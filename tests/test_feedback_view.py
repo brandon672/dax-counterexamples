@@ -1,0 +1,58 @@
+"""Integrity checks for the standalone per-draft comparison."""
+import json
+from html.parser import HTMLParser
+import unittest
+
+from feedback_view import render_comparison
+
+
+class RecordsReader(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.raw = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.active = dict(attrs).get("id") == "records"
+
+    def handle_data(self, data):
+        if self.active:
+            self.raw.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.active = False
+
+
+def example_rows():
+    parent = "initial-qwen-coder-7b-02"
+    c = {"split":"heldout", "case":"ledger", "scope":"all", "state":"error", "expected":2, "actual":None}
+    row = {"parent":parent, "arm":"generic", "task":"02", "model":"test", "shared_control":False,
+           "extracted":True, "feedback":"检查列", "raw":"</script><b>原文</b> &", "expression":"COUNTROWS(T)",
+           "execution_pass":False, "heldout_pass":False, "development_pass":False, "transfer_pass":False,
+           "checks":[c]}
+    located = dict(row, arm="located", checks=[dict(c, state="mismatch")], execution_pass=True)
+    return [row, located], {parent:"COUNTROWS(X)"}
+
+
+class ComparisonViewTests(unittest.TestCase):
+    def test_embedded_text_stays_data_and_preserves_blank_versus_error(self):
+        rows, parents = example_rows()
+        html = render_comparison(rows, parents)
+        self.assertNotIn(rows[0]["raw"], html)
+        reader = RecordsReader()
+        reader.feed(html)
+        data = json.loads("".join(reader.raw))
+        item = data["items"][0]
+        self.assertEqual(item["original"], parents[data["default"]])
+        self.assertEqual(item["arms"][0]["raw"], rows[0]["raw"])
+        self.assertIn("- COUNTROWS(X)", item["arms"][1]["diff"])
+        self.assertEqual(item["cells"][0]["values"], [["error", None], ["mismatch", None]])
+        self.assertEqual(render_comparison(list(reversed(rows)), parents), html)
+
+    def test_cross_arm_grids_must_agree(self):
+        rows, parents = example_rows()
+        rows[1]["checks"][0]["scope"] = "other"
+        with self.assertRaisesRegex(ValueError, "grids"):
+            render_comparison(rows, parents)

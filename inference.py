@@ -128,7 +128,9 @@ def model_server(root, executable, key):
     url = f"http://127.0.0.1:{port}"
     with logfile.open("wb") as log:
         process = subprocess.Popen(
-            [str(executable), "--model", str(weights), "--alias", key, "--host", "127.0.0.1",
+            # b8500 uses narrow Windows argv for model paths. The cache-relative
+            # argument stays ASCII even if its parent directory has a Unicode name.
+            [str(executable), "--model", os.path.relpath(weights, executable.parent), "--alias", key, "--host", "127.0.0.1",
              "--port", str(port), *SERVER_ARGS],
             cwd=executable.parent, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

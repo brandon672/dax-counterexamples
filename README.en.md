@@ -6,6 +6,10 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 ![Native DAX workbench](docs/media/studio.png)
 
+## Can a localized hint repair a failing measure?
+
+The v1.2 paired study revisits 16 failing drafts. A generic notification produced one revision executable across all tested contexts. The rule-based strategy produced none; neither strategy solved a complete new ledger. Rules localized five of the original faults. Two additional prompts were written by Codex at the project initiator's request. [Interactive comparison](studies/feedback/compare.html) · [Results and protocol](studies/feedback/README.md)
+
 ## A scoring decision under review
 
 Task 01 asks for a distinct customer count but leaves the empty-store display unspecified. The project initiator questioned a blanket zero requirement. Replaying the same 24 drafts under a rule that accepts BLANK for a genuinely empty transaction set changes held-out passes from 1 to 2. Three archived revisions also change classification; all three share the draft that would already pass. [Interactive case](docs/reviews/empty-store.html) · [Decision and evidence](docs/reviews/01-empty-store.md)

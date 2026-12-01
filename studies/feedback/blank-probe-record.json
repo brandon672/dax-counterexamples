@@ -1,0 +1,731 @@
+{
+  "input_sha256": "4847d249bd24cdabae8d5f14c7d89d9134a2b54c763659c56feabdcb51a576c4",
+  "recorded_utc": "2026-12-01T14:11:06+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "cells": [
+      {
+        "case": "02-base",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-base",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-base",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-base",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-base",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": null
+      },
+      {
+        "case": "02-base",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-base",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-base",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-base",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-base",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": null
+      },
+      {
+        "case": "02-dev",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-dev",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": null
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-hold-a",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": null
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": null
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": null
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 2
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 0
+      },
+      {
+        "case": "02-hold-b",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 3
+      },
+      {
+        "case": "02-dev-probe-5",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-dev-probe-3",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 0
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 1
+      },
+      {
+        "case": "02-dev-probe-1",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "gold-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "gold-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "gold-02",
+        "scope": "mar",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "gold-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "gold-02",
+        "scope": "apr",
+        "value": 0
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "mar",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "codex-initial-qwen-coder-7b-02",
+        "scope": "apr",
+        "value": null
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "mar",
+        "value": 1
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "jan-feb",
+        "value": 2
+      },
+      {
+        "case": "02-transfer-v12",
+        "formula": "posthoc-task02-coalesce",
+        "scope": "apr",
+        "value": 0
+      }
+    ],
+    "errors": []
+  }
+}

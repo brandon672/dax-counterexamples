@@ -137,6 +137,7 @@ def scored(work):
 
 def export(rows, destination):
     from feedback_report import build_report
+    from feedback_view import render_comparison
     from paper.render import to_html
     if destination.exists():
         raise ValueError("Choose a new output directory for the report.")
@@ -147,6 +148,9 @@ def export(rows, destination):
         paper = build_report(rows)
         (stage / "REPORT.md").write_text(paper, encoding="utf-8", newline="\n")
         (stage / "report.html").write_text(to_html(paper), encoding="utf-8", newline="\n")
+        parents = {g["id"]: g["expression"] for g in checked_generations(
+            read_json(ARTIFACTS / "generations.json"), read_json(ARTIFACTS / "generations-jobs.json"))}
+        (stage / "compare.html").write_text(render_comparison(rows, parents), encoding="utf-8", newline="\n")
         save(stage / "evaluation.json", rows)
         stage.rename(destination)
 
