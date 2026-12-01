@@ -6,7 +6,13 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 ![Native DAX workbench](docs/media/studio.png)
 
+## A scoring decision under review
+
+Task 01 asks for a distinct customer count but leaves the empty-store display unspecified. The project initiator questioned a blanket zero requirement. Replaying the same 24 drafts under a rule that accepts BLANK for a genuinely empty transaction set changes held-out passes from 1 to 2. Three archived revisions also change classification; all three share the draft that would already pass. [Interactive case](docs/reviews/empty-store.html) · [Decision and evidence](docs/reviews/01-empty-store.md)
+
 ## Quick start
+
+The project initiator also distinguished a confirmed zero-sales day from a store that has yet to report. A separate synthetic example tests both cases, including an incomplete store with some transactions already present. Run `python examples/daily_close.py` to replay its native DAX observations.
 
 Open `docs/index.html` directly in a browser. To rebuild the report and all manuscript tables from recorded responses and real engine observations, run the following with Python 3.11 or newer. These operations use only the standard library.
 

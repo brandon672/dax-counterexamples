@@ -1,0 +1,872 @@
+{
+  "audit_schema_version": 1,
+  "study_version": "1.0.0",
+  "development_input_sha256": "4a81f29ad3e021f92dc06b096f67a59db97af2fed5bdc2c7ce46764cdef3afb0",
+  "final_input_sha256": "0720145322d78cd6a9b65b50599cf44d6c13d2bba5484a264f71335836263163",
+  "whole_study": {
+    "initial": {
+      "n": 24,
+      "development": {
+        "strict": 1,
+        "alternate": 2
+      },
+      "heldout": {
+        "strict": 1,
+        "alternate": 2
+      },
+      "all": {
+        "strict": 1,
+        "alternate": 2
+      }
+    },
+    "repairs": {
+      "n": 37,
+      "development": {
+        "strict": 0,
+        "alternate": 3
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 3
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 3
+      }
+    }
+  },
+  "task01_by_arm": {
+    "initial": {
+      "n": 2,
+      "development": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 1
+      }
+    },
+    "ordinary": {
+      "n": 1,
+      "development": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 1
+      }
+    },
+    "random": {
+      "n": 1,
+      "development": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 1
+      }
+    },
+    "compact": {
+      "n": 1,
+      "development": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 1
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 1
+      }
+    },
+    "compiler": {
+      "n": 1,
+      "development": {
+        "strict": 0,
+        "alternate": 0
+      },
+      "heldout": {
+        "strict": 0,
+        "alternate": 0
+      },
+      "all": {
+        "strict": 0,
+        "alternate": 0
+      }
+    }
+  },
+  "task01_formulas": [
+    {
+      "id": "initial-qwen-coder-7b-01",
+      "model": "qwen-coder-7b",
+      "task": "01",
+      "arm": "initial",
+      "parent": null,
+      "strict": {
+        "development": "mismatch",
+        "heldout": "mismatch",
+        "all": "mismatch"
+      },
+      "alternate": {
+        "development": "pass",
+        "heldout": "pass",
+        "all": "pass"
+      }
+    },
+    {
+      "id": "initial-phi4-mini-01",
+      "model": "phi4-mini",
+      "task": "01",
+      "arm": "initial",
+      "parent": null,
+      "strict": {
+        "development": "error",
+        "heldout": "error",
+        "all": "error"
+      },
+      "alternate": {
+        "development": "error",
+        "heldout": "error",
+        "all": "error"
+      }
+    },
+    {
+      "id": "ordinary-qwen-coder-7b-01",
+      "model": "qwen-coder-7b",
+      "task": "01",
+      "arm": "ordinary",
+      "parent": "initial-qwen-coder-7b-01",
+      "strict": {
+        "development": "mismatch",
+        "heldout": "mismatch",
+        "all": "mismatch"
+      },
+      "alternate": {
+        "development": "pass",
+        "heldout": "pass",
+        "all": "pass"
+      }
+    },
+    {
+      "id": "random-qwen-coder-7b-01",
+      "model": "qwen-coder-7b",
+      "task": "01",
+      "arm": "random",
+      "parent": "initial-qwen-coder-7b-01",
+      "strict": {
+        "development": "mismatch",
+        "heldout": "mismatch",
+        "all": "mismatch"
+      },
+      "alternate": {
+        "development": "pass",
+        "heldout": "pass",
+        "all": "pass"
+      }
+    },
+    {
+      "id": "compact-qwen-coder-7b-01",
+      "model": "qwen-coder-7b",
+      "task": "01",
+      "arm": "compact",
+      "parent": "initial-qwen-coder-7b-01",
+      "strict": {
+        "development": "mismatch",
+        "heldout": "mismatch",
+        "all": "mismatch"
+      },
+      "alternate": {
+        "development": "pass",
+        "heldout": "pass",
+        "all": "pass"
+      }
+    },
+    {
+      "id": "compiler-phi4-mini-01",
+      "model": "phi4-mini",
+      "task": "01",
+      "arm": "compiler",
+      "parent": "initial-phi4-mini-01",
+      "strict": {
+        "development": "error",
+        "heldout": "error",
+        "all": "error"
+      },
+      "alternate": {
+        "development": "error",
+        "heldout": "error",
+        "all": "error"
+      }
+    }
+  ],
+  "changed_cells": [
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-base",
+      "split": "base",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev",
+      "split": "dev",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-hold-b",
+      "split": "heldout",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev-probe-3",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "initial-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-base",
+      "split": "base",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev",
+      "split": "dev",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-hold-b",
+      "split": "heldout",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev-probe-3",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "ordinary-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-base",
+      "split": "base",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev",
+      "split": "dev",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-hold-b",
+      "split": "heldout",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev-probe-3",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "random-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-base",
+      "split": "base",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev",
+      "split": "dev",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-hold-b",
+      "split": "heldout",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev-probe-3",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev-probe-2",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-A",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "A"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    },
+    {
+      "formula_id": "compact-qwen-coder-7b-01",
+      "case": "01-dev-probe-1",
+      "split": "probe",
+      "scope": "store-C",
+      "expected": 0,
+      "actual": null,
+      "state": "mismatch",
+      "transactions": 0,
+      "filters": [
+        {
+          "table": "Sales",
+          "column": "Store",
+          "values": [
+            "C"
+          ]
+        }
+      ],
+      "alternate_state": "pass"
+    }
+  ],
+  "changed_cells_by_split": {
+    "base": 4,
+    "dev": 4,
+    "heldout": 4,
+    "probe": 20
+  },
+  "repairs_with_already_passing_parent": [
+    "ordinary-qwen-coder-7b-01",
+    "random-qwen-coder-7b-01",
+    "compact-qwen-coder-7b-01"
+  ]
+}

@@ -20,5 +20,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python daxlab.py demo
       - run: python bench.py reproduce --out runs/rebuilt
+      - run: python examples/daily_close.py
+      - run: python audit_empty_store.py --out runs/empty-store
+      - run: python review_case_html.py --out runs/empty-store/case.html
+      - name: Check the published case and scoring audit
+        run: python -c "from pathlib import Path as P; assert all(P('runs/empty-store', src).read_text(encoding='utf-8') == P('docs/reviews', dst).read_text(encoding='utf-8') for src, dst in [('case.html','empty-store.html'), ('audit.md','audit/audit.md'), ('audit.json','audit/audit.json')])"
       - name: Check the published report and manuscript
         run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/index.html'), ('runs/rebuilt/STUDY.md','paper/STUDY.md')])"

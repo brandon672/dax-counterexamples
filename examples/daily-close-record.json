@@ -1,0 +1,59 @@
+{
+  "input_sha256": "f04bd35a58f11e9770041ce913c3088620c12e881be9469f905fe59fb2c81ba4",
+  "recorded_utc": "2026-12-01T13:48:39+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "cells": [
+      {
+        "case": "single-trading-day",
+        "formula": "transactions-only",
+        "scope": "A",
+        "value": 2
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "transactions-only",
+        "scope": "B",
+        "value": 0
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "transactions-only",
+        "scope": "C",
+        "value": 0
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "transactions-only",
+        "scope": "D",
+        "value": 1
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "status-first",
+        "scope": "A",
+        "value": 2
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "status-first",
+        "scope": "B",
+        "value": 0
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "status-first",
+        "scope": "C",
+        "value": null
+      },
+      {
+        "case": "single-trading-day",
+        "formula": "status-first",
+        "scope": "D",
+        "value": null
+      }
+    ],
+    "errors": []
+  }
+}

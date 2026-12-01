@@ -7,7 +7,7 @@
 | Qwen2.5-Coder-7B | 12 | 6 | 6 | 0 |
 | Phi-4-mini | 12 | 10 | 1 | 1 |
 
-下面按原文中的 `id` 定位五条初稿。原生记录保留了错误状态和统一的编译或求值失败提示，没有保存具体失效位置。文中指出的语法、列名和筛选方向问题来自对原文与题面的人工核对。数值、空值及报错状态来自 Power BI Desktop Tabular 17.0.83.18。[冻结题面](../benchdata/prompts.json) · [引擎记录](../artifacts/development.json)
+下面按原文中的 `id` 定位五条初稿。原生记录保留了错误状态和统一的编译或求值失败提示，没有保存具体失效位置。文中指出的语法、列名和筛选方向问题来自对Codex 对原文、公开题面和关系方向的逐项核对。数值、空值及报错状态来自 Power BI Desktop Tabular 17.0.83.18。[冻结题面](../benchdata/prompts.json) · [引擎记录](../artifacts/development.json)
 
 ### 1. 有效购买客户数 · Qwen
 
