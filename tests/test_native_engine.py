@@ -93,6 +93,31 @@ class NativeProtocolTests(unittest.TestCase):
             self.assertIsNone(cells["full", "blank", scope])
             self.assertEqual(cells["full", "before", scope], 999)
 
+    def test_runtime_error_is_local_to_its_scope(self):
+        from bench_data import tasks
+
+        task = tasks()[0]
+        task["cases"] = task["cases"][:1]
+        result = execute({
+            "protocol": 2, "tasks": [task],
+            "formulas": [
+                {"task":"01", "id":"runtime", "expression":
+                 """IF(ISFILTERED('Sales'[Store]), ERROR("selected store"), DISTINCTCOUNT('Sales'[CustomerID]))"""},
+                {"task":"01", "id":"invalid", "expression":"1 + )"},
+                {"task":"01", "id":"valid", "expression":task["gold"]},
+            ],
+        }, timeout=100)
+        values = {(r["formula"],r["scope"]):r["value"] for r in result["cells"]}
+        self.assertEqual(values, {
+            ("runtime","all"):2, ("valid","all"):2, ("valid","store-A"):2,
+            ("valid","store-B"):1, ("valid","store-C"):0,
+        })
+        runtime_errors = [e for e in result["errors"] if e["formula"]=="runtime"]
+        self.assertEqual({e["scope"] for e in runtime_errors}, {"store-A","store-B","store-C"})
+        install_errors = [e for e in result["errors"] if e["formula"]=="invalid"]
+        self.assertEqual(len(install_errors), 1)
+        self.assertNotIn("scope",install_errors[0])
+
 
 if __name__ == "__main__":
     unittest.main()

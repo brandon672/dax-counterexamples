@@ -1,0 +1,36 @@
+# DAX Counterexample Lab
+
+A local workbench and reproducible study of errors in LLM-generated Power BI measures. Paste a DAX expression, run it on Microsoft's native Tabular engine, and inspect a failing ledger, its filter context, the expected value, and the observed value.
+
+[中文说明](README.md) · [Short walkthrough](docs/media/studio-demo.gif) · [Downloadable offline report](docs/index.html) · [Research report (Chinese, PDF)](paper/STUDY.pdf)
+
+![Native DAX workbench](docs/media/studio.png)
+
+## Quick start
+
+Open `docs/index.html` directly in a browser. To rebuild the report and all manuscript tables from recorded responses and real engine observations, run the following with Python 3.11 or newer. These operations use only the standard library.
+
+```console
+python bench.py reproduce --out runs/rebuilt
+python -m unittest discover -s tests -v
+```
+
+With 64-bit Windows PowerShell 5.1 and Power BI Desktop installed:
+
+```powershell
+python studio.py
+python bench.py check --task 01 --formula examples/store-sum.dax
+python bench.py verify
+```
+
+The studio prints its local URL. Exit 1 from `check` indicates a detected discrepancy or formula error. `verify` reruns every archived formula against the engine. Set `PBI_DESKTOP_BIN` if the Desktop installation is in a custom location.
+
+## Experiment
+
+The benchmark covers 12 Chinese-language contracts across distinct customers, receipts, margins and refunds. Two pinned Q4_K_M instruction models produced 24 drafts. Development cases determine repair eligibility. For executable numerical discrepancies we compare plain expected/actual feedback, a random failing ledger, and a compact failing ledger. Each arm gets one fresh generation. Candidates with only compilation, execution or extraction errors get a separate diagnostic arm. Two held-out ledgers per task reuse the task's filter templates; their transactions and results are withheld during generation and repair.
+
+One of the 24 drafts passed all held-out checks. Seven drafts with numerical discrepancies received the three feedback variants, and 16 received execution-failure notifications. None of the 37 revisions passed every held-out check. Cell-level changes and the paired outcomes are reported separately in the manuscript.
+
+Every reference cell must agree across two independently written implementations: a Python calculation over the business transactions and a gold DAX expression executed by the native engine. The raw inputs, responses, hashes, decoding settings, engine records and paired results ship with the release. The small task suite and one sample per model/task support descriptive study results. The paper includes an exclusion analysis for an ambiguous empty-store display requirement.
+
+To run from weights, select an external cache directory, prepare the pinned assets, then run `python bench.py experiment --work-dir runs/new-records --out runs/new-report`. The documented sampler uses a Windows Vulkan build of llama.cpp. Runtime and model licenses are supplied by their respective publishers. [Model and runtime manifest](inference_manifest.json) · [Experiment protocol](docs/PROTOCOL.md) · [Contribution guide](CONTRIBUTING.md) · [MIT license for project code and synthetic fixtures](LICENSE)

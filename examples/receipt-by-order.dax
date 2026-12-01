@@ -1,0 +1,4 @@
+COALESCE (
+    SUM ( 'P'[Amount] ),
+    0
+)

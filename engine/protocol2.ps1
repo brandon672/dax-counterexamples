@@ -97,3 +97,20 @@ function Get-PublicDaxError($Exception) {
     if ($message -match 'length is invalid') { return 'The measure expression is empty or exceeds 65536 characters.' }
     return 'The Tabular engine could not compile or evaluate the supplied DAX measure.'
 }
+
+function Test-CandidateDefinitionError($Connection) {
+    # Tabular can accept the table update but leave an invalid measure in the model.
+    # MS-SSAS-T Measure.State: 5 semantic, 7 dependency, 9 syntax error.
+    $command = $Connection.CreateCommand()
+    $reader = $null
+    try {
+        $command.CommandTimeout = 30
+        $command.CommandText = 'SELECT [State] FROM $SYSTEM.TMSCHEMA_MEASURES WHERE [Name] = ''Candidate'''
+        $reader = $command.ExecuteReader()
+        if (-not $reader.Read()) { throw 'The installed measure was not found in the model.' }
+        return [int]$reader.GetValue(0) -in @(5, 7, 9)
+    } finally {
+        if ($null -ne $reader) { $reader.Dispose() }
+        $command.Dispose()
+    }
+}

@@ -1,65 +1,77 @@
-# DAX 反例实验室
+# DAX Counterexample Lab · DAX 反例实验室
 
-**v0.1.0 · 验证大模型生成的 Power BI 度量值。** 给定业务口径和一个 DAX 表达式，工具通过真实的 Tabular 引擎计算候选值，再从原始交易独立计算期望值。发生差异时，报告列出具体交易、报表筛选、期望与实际，并展示撤掉改变后的结果。
+当大模型写出一条 Power BI 度量值，怎样知道它在别的账本上仍算得对？在本地选一道业务题、粘贴公式，工作台会把真实 Tabular 引擎的结果与独立业务计算逐格核对。点开失败项，可以看到导致差异的交易、筛选、应得值和实得值。
 
-**[直接打开已运行的实验报告](示例报告.html)** · [两周实验题单](docs/两周预实验题单.md) · [实验方法与下一版](docs/研究与版本.md)
+[English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
-## 先看两个业务问题
+![本地工作台实际运行界面](docs/media/studio.png)
 
-| 题目 | 原来的账本 | 如何触发错误 |
-|---|---|---|
-| 跨门店客户去重 | 公司有 3 名客户，各店人数相加也恰好为 3 | 同一客户去另一家店购物，公司客户仍是 3；错误公式算成 4 |
-| 按到账月统计回款 | 3 月到账 100，4 月到账 50 | 把一笔 80 的到账日期推到 4 月。全期仍是 150，3 月应是 20；按下单日归期的公式仍算 100 |
+## 先跑一个例子
 
-本版有 2 个任务、16 份合成账本、每份 3 个报表范围。每题包含 1 条正确公式、1 条等价写法、1 条人为编写的错误公式和 1 条 Codex 根据业务说明生成的候选。共核对 192 个单元格，其中 144 个来自人工对照，48 个来自模型样本。两条模型候选出自同一次生成，提示词、原始回答和来源标记保存在 [examples/codex-generation.json](examples/codex-generation.json)。
+业务侧要按**到账日**统计回款，日期表默认却关联**下单日**。在第 04 题直接输入 `COALESCE(SUM(P[Amount]),0)`，原生引擎能执行，在示例账本的一月却返回 **80**，按到账日核算应为 **0**。报告可以回查这笔钱的两个日期。这个示例是刻意选取的错误公式。改用到账日期关系后，人工修正式通过全部 30 格。完整研究的模型候选均为实际生成，保留了每轮原回答。[逐笔账与可运行公式](docs/WALKTHROUGH.md)
 
-## 在任意平台回放
+| 想做什么 | 入口 | 需要的环境 |
+| --- | --- | --- |
+| 看两模型实测、公式与交易 | 解压后双击 `docs/index.html` | 浏览器，可离线 |
+| 从原始记录重算结果与论文表格 | `python bench.py reproduce` | Python 3.11+ 标准库 |
+| 粘贴自己的公式，获得原生反例报告 | `python studio.py`，打开终端显示的本地地址 | Windows x64、Power BI Desktop、Windows PowerShell 5.1、Python |
+| 重跑归档候选的完整原生检查 | `python bench.py verify` | 同上 |
+| 从零重新生成初稿与修复稿 | `python bench.py experiment`，完整命令见下 | 上述环境、支持 Vulkan 的 GPU、指定的本地模型 |
 
-只查看报告时，双击 `示例报告.html` 即可。回放与自动测试需要 Python 3.10+，使用 Python 标准库。项目目录中运行：
+## 研究内容
+
+项目有 12 份中文业务契约，覆盖客户去重、回款归期、毛利率和退款。48 份手写账本中有 24 份用于留出评测，另从开发账本产生 33 份删行样本。每题的留出评测使用新账本和相同的筛选清单。Python 直接计算业务期望，并与独立编写的参考 DAX 校准。
+
+我们保存了 Qwen2.5-Coder-7B-Instruct 与 Phi-4-mini-instruct 的 24 条原始回答。出现可观测数值错误的初稿分别收到三种反馈，只有格式或执行问题的初稿单独收到一次诊断。所有修订都有原始提示、模型输出与留出结果。研究稿列出主要结果、成对比较和题 01 空门店显示口径的敏感性分析。[完整实验协议](docs/PROTOCOL.md) · [模型原回答](artifacts/generations.json) · [真实错误案例](docs/ERROR_ANALYSIS.md)
+
+本次实测中，24 条初稿有 1 条通过全部留出检查。7 条有数值差异的初稿分别接受三种反馈，另有 16 条收到执行失败通知。37 条修订均未通过全部留出检查。检查工具能定位具体错误，这两个模型在本次单轮设置下仍未完成修复。[逐条件结果与局部变化](paper/STUDY.md)
+
+本项目用于核对有明确业务口径的任务。通过代表公式在所列交易与筛选中符合该口径。当前实验规模适合复核和扩展，对模型在其他企业或其他 DAX 任务上的表现应另行验证。
+
+## 命令行
 
 ```console
-python daxlab.py demo
+python bench.py list
+python bench.py prompt --task 04
+python bench.py reproduce --out runs/rebuilt
 python -m unittest discover -s tests -v
 ```
 
-回放读取 [真实引擎记录](recordings/verified.json)，核对输入摘要与结果完整性，再根据当前账本重新计算业务期望。终端会显示新报告的保存路径。
+`runs/rebuilt/` 包含离线 HTML、逐格 JSON 和由同一次评估生成的研究稿。命令的 `--out` 接受新目录，以便保留每次运行。
 
-## 在 Windows 重新运行 DAX
-
-本版的实时执行依赖 64 位 Windows PowerShell 5.1 和带 Tabular 引擎的 Power BI Desktop 安装。执行器启动一个仅监听本机的私有实例，每份账本对应一个临时测试数据库。所有数据来自本项目。使用结束后关闭本次实例并清理临时目录。
+Windows 上有 Power BI Desktop 时，还可执行：
 
 ```powershell
-python daxlab.py verify
-python daxlab.py prompt --task customers
-python daxlab.py check --task customers --formula examples/customer-measure.dax --source "我的候选公式"
+python bench.py check --task 01 --formula examples/store-sum.dax
+python bench.py verify
+python studio.py
 ```
 
-如果使用自定义安装目录，执行器会尝试通过开始菜单快捷方式定位。也可以在当前 PowerShell 会话显式设置，例如下面这条命令，将值替换为自己电脑上的实际路径：
+`check` 的退出码 0 表示候选通过，1 表示发现差异或公式执行错误，2 表示输入或运行环境有问题。工作台只监听本机地址，当前会话的结果可在浏览器下载。自定义安装位置可通过 `PBI_DESKTOP_BIN` 指向含 `msmdsrv.exe` 和 ADOMD 程序集的 bin 目录。
+
+## 从模型权重重跑整项研究
+
+在已有缓存时直接执行最后一行。首次下载需约 15 GB 临时空间；两模型依次载入。本项目实际使用 Windows x64 与 Vulkan，采集和回放均可在本地完成。
 
 ```powershell
-$env:PBI_DESKTOP_BIN = 'C:\Program Files\Microsoft Power BI Desktop\bin'
+$env:DAXLAB_LLM_HOME = Join-Path (Split-Path -Parent $PWD.Path) 'dax-llm-cache'
+python prepare_inference.py
+python bench.py experiment --work-dir runs/fresh-artifacts --out runs/fresh-report
 ```
 
-`verify` 重跑 6 条人工对照和 2 条保存的模型输出。`check` 接受用户提供的一个本地 DAX 度量表达式及可选来源说明，文件只需写等号右侧的表达式。`prompt --task receipts --out prompt.txt` 可单独导出回款题面。实时命令需要当前用户能启动本地分析服务、在项目所在卷创建临时测试模型。
+`--work-dir` 可续跑，`--out` 为一个新目录。模型版本、权重哈希、推理参数、断点续跑和诊断见[本地推理复现](docs/本地模型推理复现.md)。原生重跑用相同模型回答校验计算结果。重新生成模型文本时，GPU 和驱动差异可能带来输出变化。
 
-默认输出目录是 `runs/命令-时间戳/`。也可用 `--out 新目录` 指定，每次运行生成 `report.html`、`evaluation.json`、`engine-record.json`。退出码 0 表示检查按预期完成；候选形式的 `check` 发现差异返回 1；执行错误或对照失效返回 2。`verify` 和 `demo` 会检查两条人工错误是否确实暴露、四条正确/等价对照是否均通过。
+## 仓库导览
 
-## 怎样判断和定位错误
+| 路径 | 内容 |
+| --- | --- |
+| `benchdata/`、`bench_data.py` | 题面、账本与筛选、参考 DAX、Python 业务计算 |
+| `engine.ps1`、`engine/` | 创建临时 Tabular 模型、安装度量、执行检查 |
+| `inference.py`、`inference_manifest.json` | 固定权重的真实推理与请求溯源 |
+| `experiment.py`、`study.py` | 生成反馈、评分、留出隔离、研究表格 |
+| `artifacts/` | 归档模型输入/输出、原生开发与最终结果 |
+| `studio.py`、`studio/` | 浏览器工作台 |
+| `docs/index.html`、`paper/` | 自包含报告、可重建研究稿、打印版 PDF |
+| `tests/`、`.github/workflows/` | 离线回归、可选原生集成测试、GitHub Actions 配置 |
 
-- **业务计算。** 客户数由筛选后的客户编号集合求得，回款按实际到账日筛选并相加。回款原生模型含日历表、到订单日期的活动关系以及到到账日期的非活动关系。
-- **候选空间。** 客户题枚举“2 家门店 × 4 个客户”的单笔新增，另有原始账本。回款题枚举把一笔到账日移到 3 个候选日期，保留日期有效且确有变化的组合，并加入原始账本。两题分别检查全公司及两家分店、全期及两个月份。
-- **证据。** 工具优先选出需要改变项较少的失败样例；对有交易变化和筛选的样例，再查还原交易、撤去筛选时的表现。这里的最小性只涉及已枚举的一笔交易和一个筛选。人工对照、来源明确的模型候选分别标注。
-- **产品边界。** 两个内置任务都提供独立业务口径。全套检查通过表示在列出的交易与筛选下相符。新业务应先补充可信参考计算与独立手算样例，再加入引擎适配器。
-
-## 项目结构
-
-| 文件 | 用途 |
-|---|---|
-| `daxlab.py` | 命令行入口、采录、回放、反例选择及撤销验证 |
-| `cases.py` | 两项业务定义、交易变化、DAX 对照和独立 Python 参考 |
-| `engine.ps1`、`engine/model.ps1` | 启动隔离的 Power BI Desktop Tabular 引擎，建表、设关系并执行 DAX |
-| `report.py` | 生成离线 HTML，可展开原始账本、公式和逐格结果 |
-| `recordings/`、`examples/` | 真实引擎数值、采录时间、模型题面和模型输出 |
-| `tests/` | 回放完整性、错误归因、BLANK 和等价公式的回归检查 |
-
-[MIT 许可](LICENSE) 适用于仓库内的原创代码与合成样例。Power BI Desktop 由用户本机提供。[微软 DAX 查询说明](https://learn.microsoft.com/en-us/dax/dax-queries) · [USERELATIONSHIP 说明](https://learn.microsoft.com/en-us/dax/userelationship-function-dax)
+早期双题原型、两条盲生成样本和 192 格结果可通过 `python daxlab.py demo` 重放。版本差异见[变更记录](CHANGELOG.md)。项目原创代码和合成账本采用 [MIT 许可](LICENSE)。模型权重、推理运行时和 Power BI 由各自发布方授权。新增业务案例请参考[贡献指南](CONTRIBUTING.md)。

@@ -56,7 +56,7 @@ function Invoke-Tmsl($Connection, $Document) {
     } finally { $command.Dispose() }
 }
 
-function Get-FormulaCells($Connection, $Case, $Formula, [string]$Query) {
+function Get-FormulaCells($Connection, [string]$CaseId, [object[]]$Scopes, $Formula, [string]$Query) {
     $command = $Connection.CreateCommand()
     $reader = $null
     try {
@@ -64,14 +64,14 @@ function Get-FormulaCells($Connection, $Case, $Formula, [string]$Query) {
         $command.CommandTimeout = 30
         $reader = $command.ExecuteReader()
         if (-not $reader.Read()) { throw 'Measure query returned no result row.' }
-        for ($i = 0; $i -lt $Case.scopes.Count; $i++) {
+        for ($i = 0; $i -lt $Scopes.Count; $i++) {
             $value = $reader.GetValue($i)
             if ($value -is [DBNull]) { $value = $null }
             if ($null -ne $value -and ($value -isnot [ValueType] -or $value -is [bool] -or $value -is [datetime] -or
                 [double]::IsNaN([double]$value) -or [double]::IsInfinity([double]$value))) {
                 throw 'The measure must return a finite number or BLANK().'
             }
-            [ordered]@{ case = $Case.id; formula = $Formula.id; scope = $Case.scopes[$i].id; value = $value }
+            [ordered]@{ case = $CaseId; formula = $Formula.id; scope = $Scopes[$i].id; value = $value }
         }
     } finally {
         if ($null -ne $reader) { $reader.Dispose() }
@@ -155,27 +155,23 @@ try {
             }
             $homeDefinition = $model.tables | Where-Object { $_.name -eq $homeTable }
             if (-not $homeDefinition) {throw 'Measure table not found in the fixture schema.'}
-            $parts = for ($i = 0; $i -lt $case.scopes.Count; $i++) {
+            $parts = @(for ($i = 0; $i -lt $case.scopes.Count; $i++) {
                 $scope = $case.scopes[$i]
                 $expr = if ($request.protocol -eq 2) {Get-ProtocolTwoScope $task $scope} else {Get-ScopeExpression $scope $case.task}
                 '"v' + $i + '",' + $expr
-            }
+            })
             $query = 'EVALUATE ROW(' + ($parts -join ',') + ')'
             $database = @{ name = $catalog; compatibilityLevel = 1500; model = $model }
             Invoke-Tmsl $admin @{ create = @{ database = $database } }
             Invoke-Tmsl $admin @{ refresh = @{ type = 'full'; objects = @(@{database = $catalog}) } }
             try {
                 foreach ($formula in $matching) {
-                    $querySession = $null
                     try {
                         if ([string]::IsNullOrWhiteSpace($formula.expression) -or $formula.expression.Length -gt 65536) {
                             throw 'The measure expression length is invalid.'
                         }
                         $homeDefinition.measures = @(@{ name = 'Candidate'; expression = [string]$formula.expression })
                         Invoke-Tmsl $admin @{createOrReplace = @{object = @{database = $catalog; table = $homeTable}; table = $homeDefinition}}
-                        $querySession = Open-TabularConnection $port $catalog
-                        $observed = @(Get-FormulaCells $querySession $case $formula $query)
-                        foreach ($cell in $observed) { $cells.Add($cell) }
                     } catch {
                         if ($process.HasExited) { throw 'Private engine terminated.' }
                         $diagnostic = Get-PublicDaxError $_.Exception
@@ -184,8 +180,46 @@ try {
                             throw $publicFailure
                         }
                         $issues.Add([ordered]@{case = $case.id; formula = $formula.id; message = $diagnostic})
+                        continue
+                    }
+                    # A connection failure is an infrastructure error, not a failing measure.
+                    $querySession = Open-TabularConnection $port $catalog
+                    try {
+                        try {
+                            $observed = @(Get-FormulaCells $querySession $case.id $case.scopes $formula $query)
+                            foreach ($cell in $observed) { $cells.Add($cell) }
+                        } catch {
+                            if ($process.HasExited) { throw 'Private engine terminated.' }
+                            $diagnostic = Get-PublicDaxError $_.Exception
+                            if ($request.protocol -eq 1) {
+                                $publicFailure = "Case '$($case.id)', formula '$($formula.id)': $diagnostic"
+                                throw $publicFailure
+                            }
+                            if (Test-CandidateDefinitionError $querySession) {
+                                $issues.Add([ordered]@{case = $case.id; formula = $formula.id; message = $diagnostic})
+                                continue
+                            }
+                            if ($case.scopes.Count -eq 1) {
+                                $issues.Add([ordered]@{case = $case.id; formula = $formula.id; scope = $case.scopes[0].id; message = $diagnostic})
+                                continue
+                            }
+                            # A failing expression in one column can abort the whole ROW().
+                            # Recompute each column before claiming its context also failed.
+                            for ($i = 0; $i -lt $case.scopes.Count; $i++) {
+                                $scope = $case.scopes[$i]
+                                $singleQuery = 'EVALUATE ROW(' + $parts[$i] + ')'
+                                try {
+                                    $cell = Get-FormulaCells $querySession $case.id @($scope) $formula $singleQuery
+                                    $cells.Add($cell)
+                                } catch {
+                                    if ($process.HasExited) { throw 'Private engine terminated.' }
+                                    $scopeError = Get-PublicDaxError $_.Exception
+                                    $issues.Add([ordered]@{case = $case.id; formula = $formula.id; scope = $scope.id; message = $scopeError})
+                                }
+                            }
+                        }
                     } finally {
-                        if ($null -ne $querySession) { $querySession.Dispose() }
+                        $querySession.Dispose()
                     }
                 }
             } finally { Invoke-Tmsl $admin @{ delete = @{ object = @{ database = $catalog } } } }

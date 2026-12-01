@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: DAX Counterexample Lab
+message: "If you use this software or its synthetic benchmark, please cite this release."
+type: software
+authors:
+  - name: DAX Counterexample Lab contributors
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+abstract: "A reproducible benchmark and local workbench for finding and repairing errors in LLM-generated DAX measures on a native Tabular engine."
+keywords:
+  - DAX
+  - Power BI
+  - large language models
+  - counterexamples
+  - program repair

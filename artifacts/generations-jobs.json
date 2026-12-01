@@ -1,0 +1,146 @@
+[
+  {
+    "id": "initial-qwen-coder-7b-01",
+    "model": "qwen-coder-7b",
+    "task": "01",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n只有一张 `Sales(OrderID, Store, CustomerID)` 表，每行一单，订单号唯一，三个字段均非空。计算 `[购买客户数]`。门店行统计该店的不同客户，全公司合计统计所有门店合起来的不同客户。只考察单店行和无筛选的公司合计，本题没有日期字段。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-02",
+    "model": "qwen-coder-7b",
+    "task": "02",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, CustomerID, Status)` 每行一单，`D[Date] → Sales[OrderDate]`。计算 `[有效购买客户数]`。仅 `Status=\"Paid\"` 且客户 ID 非空的订单算作购买，同一客户在当前所选日期集合中只计一次。取消订单不抵消该客户的其他有效订单。空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-03",
+    "model": "qwen-coder-7b",
+    "task": "03",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, Store, CustomerID)` 每行一笔有效订单，客户 ID 非空。`D[Date] → Sales[OrderDate]`。日期切片器选完整的一个或多个月，可另筛选门店。计算 `[公司新客数]`：先在全公司完整历史中确定每位客户第一次购买的日期，再统计在所选日期内且在所选门店发生过首日交易的不同客户。同一天首次在两店购物，可在两店各计一次，在公司合计计一次。空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-04",
+    "model": "qwen-coder-7b",
+    "task": "04",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, OrderDate, ReceiptDate, Amount)` 每行一笔已到账的正额回款，允许一单分次到账。同一 `D` 对 `OrderDate` 有活动关系，对 `ReceiptDate` 有非活动关系。计算 `[期间实收额]`，仅按实际到账日期归期，允许选择一个或多个完整月份，空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-05",
+    "model": "qwen-coder-7b",
+    "task": "05",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate, OrderAmount)` 每单一行，`P(PaymentID, OrderID, ReceiptDate, Amount)` 每笔已到账正额回款一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → P[OrderID]`。计算 `[所选订单累计实收]`，选择日期用来挑选下单日落入该范围的订单，然后统计这些订单截至数据末日的全部回款，含选择期之后的到账。空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-06",
+    "model": "qwen-coder-7b",
+    "task": "06",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, ReceiptDate, Store, Amount)` 每行一笔已到账回款；`D[Date] → P[ReceiptDate]`。选择至少一个日期，令截至日为所选日期的最大值。计算 `[累计实收额]`，统计数据起点至截至日（含）之间的全部到账，即使只选择了几个不连续的日期也补计中间日期。门店筛选仍有效，空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-07",
+    "model": "qwen-coder-7b",
+    "task": "07",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 每行一个销售明细，收入和成本均为行金额。`D[Date] → Sales[SaleDate]`。计算 `[毛利率]`，在当前日期、门店条件下用“收入合计减成本合计”的差额除以收入合计。门店行和公司合计使用相同口径。分母为 0 或无明细时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-08",
+    "model": "qwen-coder-7b",
+    "task": "08",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`L(LineID, PostedDate, Kind, RevenueAbs, CostAbs)` 每行一条已入账明细，`Kind` 为 `Sale` 或 `Return`，两个金额字段均存非负绝对额。`D[Date] → L[PostedDate]`。销售增加收入与成本，退货同时冲减二者。计算 `[入账净毛利率] = (净收入 − 净成本) / 净收入`，按入账日选期；净收入为负也按定义计算，净收入为 0 或无明细时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-09",
+    "model": "qwen-coder-7b",
+    "task": "09",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 存行金额，`D[Date] → Sales[SaleDate]`。只选一个完整自然月，计算 `[毛利率环比变化百分点]`。在同一门店范围内分别计算当月与上一个自然月的总毛利除以总收入，再用“当月比率减上月比率”的结果乘 100。显示普通数值，例如从 20% 到 25% 显示 5；任一期间的收入为 0 或无明细，返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-10",
+    "model": "qwen-coder-7b",
+    "task": "10",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行，退款金额为正的绝对值；`Status` 为 `Approved`、`Completed` 或 `Cancelled`。`D[Date] → R[RefundDate]`。计算 `[实际退款额]`，只把 `Completed` 按对应退款日期计入。一个订单可以有多笔独立退款。空集显示 0。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-11",
+    "model": "qwen-coder-7b",
+    "task": "11",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[批次退款订单率]`。分母为所选日期内下单的不同订单数；分子为这些订单中，截至数据末日曾有至少一笔 `Status=\"Completed\"` 且 `Amount>0` 退款的订单数。部分退款也算，一单最多计一次。分母为 0 时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-qwen-coder-7b-12",
+    "model": "qwen-coder-7b",
+    "task": "12",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n沿用下列独立模型：`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔申请一行；另有无关系的 `Cutoff[Date]`，必须单选一个观察截至日。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[30天退款订单率]`。先按 `D` 选下单日期，再保留最后观察日已达到“下单日加 30 天”的订单作为分母。分子仅计其中在下单日至下单后第 30 天（含两端）发生过正额、`Completed` 退款的不同订单。分母为 0 时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-phi4-mini-01",
+    "model": "phi4-mini",
+    "task": "01",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n只有一张 `Sales(OrderID, Store, CustomerID)` 表，每行一单，订单号唯一，三个字段均非空。计算 `[购买客户数]`。门店行统计该店的不同客户，全公司合计统计所有门店合起来的不同客户。只考察单店行和无筛选的公司合计，本题没有日期字段。"
+  },
+  {
+    "id": "initial-phi4-mini-02",
+    "model": "phi4-mini",
+    "task": "02",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, CustomerID, Status)` 每行一单，`D[Date] → Sales[OrderDate]`。计算 `[有效购买客户数]`。仅 `Status=\"Paid\"` 且客户 ID 非空的订单算作购买，同一客户在当前所选日期集合中只计一次。取消订单不抵消该客户的其他有效订单。空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-03",
+    "model": "phi4-mini",
+    "task": "03",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, Store, CustomerID)` 每行一笔有效订单，客户 ID 非空。`D[Date] → Sales[OrderDate]`。日期切片器选完整的一个或多个月，可另筛选门店。计算 `[公司新客数]`：先在全公司完整历史中确定每位客户第一次购买的日期，再统计在所选日期内且在所选门店发生过首日交易的不同客户。同一天首次在两店购物，可在两店各计一次，在公司合计计一次。空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-04",
+    "model": "phi4-mini",
+    "task": "04",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, OrderDate, ReceiptDate, Amount)` 每行一笔已到账的正额回款，允许一单分次到账。同一 `D` 对 `OrderDate` 有活动关系，对 `ReceiptDate` 有非活动关系。计算 `[期间实收额]`，仅按实际到账日期归期，允许选择一个或多个完整月份，空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-05",
+    "model": "phi4-mini",
+    "task": "05",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate, OrderAmount)` 每单一行，`P(PaymentID, OrderID, ReceiptDate, Amount)` 每笔已到账正额回款一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → P[OrderID]`。计算 `[所选订单累计实收]`，选择日期用来挑选下单日落入该范围的订单，然后统计这些订单截至数据末日的全部回款，含选择期之后的到账。空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-06",
+    "model": "phi4-mini",
+    "task": "06",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, ReceiptDate, Store, Amount)` 每行一笔已到账回款；`D[Date] → P[ReceiptDate]`。选择至少一个日期，令截至日为所选日期的最大值。计算 `[累计实收额]`，统计数据起点至截至日（含）之间的全部到账，即使只选择了几个不连续的日期也补计中间日期。门店筛选仍有效，空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-07",
+    "model": "phi4-mini",
+    "task": "07",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 每行一个销售明细，收入和成本均为行金额。`D[Date] → Sales[SaleDate]`。计算 `[毛利率]`，在当前日期、门店条件下用“收入合计减成本合计”的差额除以收入合计。门店行和公司合计使用相同口径。分母为 0 或无明细时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-phi4-mini-08",
+    "model": "phi4-mini",
+    "task": "08",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`L(LineID, PostedDate, Kind, RevenueAbs, CostAbs)` 每行一条已入账明细，`Kind` 为 `Sale` 或 `Return`，两个金额字段均存非负绝对额。`D[Date] → L[PostedDate]`。销售增加收入与成本，退货同时冲减二者。计算 `[入账净毛利率] = (净收入 − 净成本) / 净收入`，按入账日选期；净收入为负也按定义计算，净收入为 0 或无明细时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-phi4-mini-09",
+    "model": "phi4-mini",
+    "task": "09",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 存行金额，`D[Date] → Sales[SaleDate]`。只选一个完整自然月，计算 `[毛利率环比变化百分点]`。在同一门店范围内分别计算当月与上一个自然月的总毛利除以总收入，再用“当月比率减上月比率”的结果乘 100。显示普通数值，例如从 20% 到 25% 显示 5；任一期间的收入为 0 或无明细，返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-phi4-mini-10",
+    "model": "phi4-mini",
+    "task": "10",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行，退款金额为正的绝对值；`Status` 为 `Approved`、`Completed` 或 `Cancelled`。`D[Date] → R[RefundDate]`。计算 `[实际退款额]`，只把 `Completed` 按对应退款日期计入。一个订单可以有多笔独立退款。空集显示 0。"
+  },
+  {
+    "id": "initial-phi4-mini-11",
+    "model": "phi4-mini",
+    "task": "11",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[批次退款订单率]`。分母为所选日期内下单的不同订单数；分子为这些订单中，截至数据末日曾有至少一笔 `Status=\"Completed\"` 且 `Amount>0` 退款的订单数。部分退款也算，一单最多计一次。分母为 0 时返回 `BLANK()`。"
+  },
+  {
+    "id": "initial-phi4-mini-12",
+    "model": "phi4-mini",
+    "task": "12",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n沿用下列独立模型：`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔申请一行；另有无关系的 `Cutoff[Date]`，必须单选一个观察截至日。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[30天退款订单率]`。先按 `D` 选下单日期，再保留最后观察日已达到“下单日加 30 天”的订单作为分母。分子仅计其中在下单日至下单后第 30 天（含两端）发生过正额、`Completed` 退款的不同订单。分母为 0 时返回 `BLANK()`。"
+  }
+]

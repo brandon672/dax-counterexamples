@@ -1,0 +1,7 @@
+COALESCE (
+    CALCULATE (
+        SUM ( 'P'[Amount] ),
+        USERELATIONSHIP ( 'D'[Date], 'P'[ReceiptDate] )
+    ),
+    0
+)

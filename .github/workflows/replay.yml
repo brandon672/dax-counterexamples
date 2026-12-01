@@ -1,14 +1,24 @@
-name: Replay recorded DAX results
+name: Replay archived DAX experiments
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   replay:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python daxlab.py demo
+      - run: python bench.py reproduce --out runs/rebuilt
+      - name: Check the published report and manuscript
+        run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/index.html'), ('runs/rebuilt/STUDY.md','paper/STUDY.md')])"
