@@ -2,3 +2,8 @@ __pycache__/
 *.py[cod]
 .venv/
 runs/
+.dax-run-*/
+.daxlab/
+*.gguf
+*.partial
+*.assembling

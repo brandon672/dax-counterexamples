@@ -6,6 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'engine/model.ps1')
+. (Join-Path $PSScriptRoot 'engine/protocol2.ps1')
 
 function Find-DesktopBin([string]$Override) {
     if ($Override) {
@@ -49,32 +50,29 @@ function Open-TabularConnection([int]$Port, [string]$Catalog) {
 function Invoke-Tmsl($Connection, $Document) {
     $command = $Connection.CreateCommand()
     try {
+        $command.CommandTimeout = 30
         $command.CommandText = ConvertTo-Json $Document -Depth 20 -Compress
         $null = $command.ExecuteNonQuery()
     } finally { $command.Dispose() }
 }
 
-function Get-FormulaCells($Connection, $Case, $Formula) {
-    $table = if ($Case.task -eq 'customers') { 'Sales' } else { 'Payments' }
-    $parts = for ($i = 0; $i -lt $Case.scopes.Count; $i++) {
-        '"v' + $i + '",' + (Get-ScopeExpression $Case.scopes[$i] $Case.task)
-    }
+function Get-FormulaCells($Connection, $Case, $Formula, [string]$Query) {
     $command = $Connection.CreateCommand()
     $reader = $null
     try {
-        $command.CommandText = "DEFINE MEASURE '$table'[Candidate] = " + $Formula.expression + "`nEVALUATE ROW(" + ($parts -join ',') + ')'
+        $command.CommandText = $Query
+        $command.CommandTimeout = 30
         $reader = $command.ExecuteReader()
         if (-not $reader.Read()) { throw 'Measure query returned no result row.' }
         for ($i = 0; $i -lt $Case.scopes.Count; $i++) {
             $value = $reader.GetValue($i)
             if ($value -is [DBNull]) { $value = $null }
-            if ($null -ne $value -and ($value -isnot [ValueType] -or $value -is [bool] -or $value -is [datetime])) {
-                throw 'The measure must return a number or BLANK().'
+            if ($null -ne $value -and ($value -isnot [ValueType] -or $value -is [bool] -or $value -is [datetime] -or
+                [double]::IsNaN([double]$value) -or [double]::IsInfinity([double]$value))) {
+                throw 'The measure must return a finite number or BLANK().'
             }
             [ordered]@{ case = $Case.id; formula = $Formula.id; scope = $Case.scopes[$i].id; value = $value }
         }
-    } catch {
-        throw "Case '$($Case.id)', formula '$($Formula.id)': $($_.Exception.GetBaseException().Message)"
     } finally {
         if ($null -ne $reader) { $reader.Dispose() }
         $command.Dispose()
@@ -86,6 +84,7 @@ $process = $null
 $admin = $null
 $runRoot = $null
 $runName = '.dax-run-' + [guid]::NewGuid().ToString('N')
+$publicFailure = 'Expected 64-bit Windows PowerShell 5.1, a readable request and a distinct result path.'
 try {
     if (-not [Environment]::Is64BitProcess -or $PSVersionTable.PSEdition -ne 'Desktop') {
         throw 'Run this adapter in 64-bit Windows PowerShell 5.1 (powershell.exe).'
@@ -94,9 +93,20 @@ try {
     $outputFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
     if ($inputFile -eq $outputFile) { throw 'RequestPath and ResultPath must be distinct.' }
     $request = [IO.File]::ReadAllText($inputFile, $utf8) | ConvertFrom-Json
-    if ($request.protocol -ne 1 -or -not $request.cases.Count -or -not $request.formulas.Count) {
-        throw 'Expected protocol 1 with nonempty cases and formulas.'
+    if (-not $request.formulas.Count) { throw 'Expected a nonempty formula list.' }
+    if ($request.protocol -eq 1 -and $request.cases.Count) {
+        $tasks = foreach ($group in ($request.cases | Group-Object task)) {
+            [pscustomobject]@{id = $group.Name; cases = $group.Group}
+        }
+    } elseif ($request.protocol -eq 2 -and $request.tasks.Count) {
+        $tasks = $request.tasks
+    } else { throw 'Expected protocol 1 with cases, or protocol 2 with tasks.' }
+    $taskIds = @($tasks | ForEach-Object { $_.id })
+    if (@($request.formulas | Where-Object { $_.task -notin $taskIds }).Count) {
+        $publicFailure = 'A formula refers to a task outside the request.'
+        throw $publicFailure
     }
+    $publicFailure = 'Cannot start the private Power BI Desktop engine. Check PBI_DESKTOP_BIN and write access to the project directory.'
     $bin = Find-DesktopBin $DesktopBin
     [void][Reflection.Assembly]::LoadFrom((Join-Path $bin 'Microsoft.PowerBI.AdomdClient.dll'))
     $binary = Get-Item -LiteralPath (Join-Path $bin 'msmdsrv.exe')
@@ -127,24 +137,58 @@ try {
     if ($port -le 0 -or $process.HasExited) { throw 'Private Power BI Desktop Tabular engine failed to start.' }
     $admin = Open-TabularConnection $port ''
     $cells = New-Object 'System.Collections.Generic.List[object]'
-    foreach ($case in $request.cases) {
-        if (-not $case.scopes.Count -or $null -eq $case.rows) {throw "Case '$($case.id)' requires rows and at least one scope."}
-        $matching = @($request.formulas | Where-Object task -eq $case.task)
-        if (-not $matching.Count) {throw "No formula for task '$($case.task)'."}
-        $catalog = 'Fixture' + [guid]::NewGuid().ToString('N')
-        try {
-            $database = @{ name = $catalog; compatibilityLevel = 1500; model = (New-ScenarioModel $case) }
+    $issues = New-Object 'System.Collections.Generic.List[object]'
+    $publicFailure = 'Invalid fixture, scope or relationship, or the private Tabular engine became unavailable.'
+    foreach ($task in $tasks) {
+        $matching = @($request.formulas | Where-Object task -eq $task.id)
+        if (-not $matching.Count) { throw "No formula for task '$($task.id)'." }
+        foreach ($case in $task.cases) {
+            if (-not $case.scopes.Count) { throw 'Each case requires at least one scope.' }
+            $catalog = 'Fixture' + [guid]::NewGuid().ToString('N')
+            if ($request.protocol -eq 2) {
+                $model = New-ProtocolTwoModel $task $case
+                $homeTable = $task.measure_table
+            } else {
+                if ($null -eq $case.rows) { throw 'Protocol 1 case requires rows.' }
+                $model = New-ScenarioModel $case
+                $homeTable = if ($case.task -eq 'customers') { 'Sales' } else { 'Payments' }
+            }
+            $homeDefinition = $model.tables | Where-Object { $_.name -eq $homeTable }
+            if (-not $homeDefinition) {throw 'Measure table not found in the fixture schema.'}
+            $parts = for ($i = 0; $i -lt $case.scopes.Count; $i++) {
+                $scope = $case.scopes[$i]
+                $expr = if ($request.protocol -eq 2) {Get-ProtocolTwoScope $task $scope} else {Get-ScopeExpression $scope $case.task}
+                '"v' + $i + '",' + $expr
+            }
+            $query = 'EVALUATE ROW(' + ($parts -join ',') + ')'
+            $database = @{ name = $catalog; compatibilityLevel = 1500; model = $model }
             Invoke-Tmsl $admin @{ create = @{ database = $database } }
             Invoke-Tmsl $admin @{ refresh = @{ type = 'full'; objects = @(@{database = $catalog}) } }
-            $querySession = Open-TabularConnection $port $catalog
             try {
                 foreach ($formula in $matching) {
-                    foreach ($cell in (Get-FormulaCells $querySession $case $formula)) { $cells.Add($cell) }
+                    $querySession = $null
+                    try {
+                        if ([string]::IsNullOrWhiteSpace($formula.expression) -or $formula.expression.Length -gt 65536) {
+                            throw 'The measure expression length is invalid.'
+                        }
+                        $homeDefinition.measures = @(@{ name = 'Candidate'; expression = [string]$formula.expression })
+                        Invoke-Tmsl $admin @{createOrReplace = @{object = @{database = $catalog; table = $homeTable}; table = $homeDefinition}}
+                        $querySession = Open-TabularConnection $port $catalog
+                        $observed = @(Get-FormulaCells $querySession $case $formula $query)
+                        foreach ($cell in $observed) { $cells.Add($cell) }
+                    } catch {
+                        if ($process.HasExited) { throw 'Private engine terminated.' }
+                        $diagnostic = Get-PublicDaxError $_.Exception
+                        if ($request.protocol -eq 1) {
+                            $publicFailure = "Case '$($case.id)', formula '$($formula.id)': $diagnostic"
+                            throw $publicFailure
+                        }
+                        $issues.Add([ordered]@{case = $case.id; formula = $formula.id; message = $diagnostic})
+                    } finally {
+                        if ($null -ne $querySession) { $querySession.Dispose() }
+                    }
                 }
-            } finally { $querySession.Dispose() }
-            Invoke-Tmsl $admin @{ delete = @{ object = @{ database = $catalog } } }
-        } catch {
-            throw "Case '$($case.id)': $($_.Exception.Message)"
+            } finally { Invoke-Tmsl $admin @{ delete = @{ object = @{ database = $catalog } } } }
         }
     }
     $result = [ordered]@{
@@ -152,9 +196,11 @@ try {
         version = $binary.VersionInfo.ProductVersion
         cells = $cells.ToArray()
     }
+    if ($request.protocol -eq 2) { $result.errors = $issues.ToArray() }
+    $publicFailure = 'Cannot write the result file at the requested destination.'
     [IO.File]::WriteAllText($outputFile, (ConvertTo-Json $result -Depth 8), $utf8)
 } catch {
-    [Console]::Error.WriteLine("engine.ps1: $($_.Exception.Message)")
+    [Console]::Error.WriteLine("engine.ps1: $publicFailure")
     exit 1
 } finally {
     if ($null -ne $admin) { $admin.Dispose() }
