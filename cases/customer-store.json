@@ -1,0 +1,15 @@
+{
+  "base": [
+    {"OrderID": "O01", "Store": "A", "CustomerID": "C01"},
+    {"OrderID": "O02", "Store": "B", "CustomerID": "C02"}
+  ],
+  "variants": [
+    {"id": "base", "additions": []},
+    {"id": "same_store_repeat", "additions": [
+      {"OrderID": "O03", "Store": "A", "CustomerID": "C01"}
+    ]},
+    {"id": "cross_store_repeat", "additions": [
+      {"OrderID": "O03", "Store": "B", "CustomerID": "C01"}
+    ]}
+  ]
+}

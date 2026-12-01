@@ -1,0 +1,4 @@
+SUMX (
+    VALUES ( 'Sales'[Store] ),
+    CALCULATE ( DISTINCTCOUNT ( 'Sales'[CustomerID] ) )
+)
