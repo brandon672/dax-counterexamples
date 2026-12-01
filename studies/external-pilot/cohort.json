@@ -1,0 +1,125 @@
+{
+  "design": "independent-ledger-pilot-1",
+  "software_tag": "v1.4.0",
+  "software_commit": "46ed786653bbac4ee5394bd20cdc71e6d5bbbad1",
+  "source_generations": "artifacts/generations.json",
+  "source_plan": "studies/blank-policy/recordings/plan.json",
+  "source_plan_canonical_sha256": "6f439e2f9ed84065da93d94ea3cce98701cb74399489eed81f9977ba56896807",
+  "strategies": {
+    "original": "保留原式",
+    "all_zero": "全部补零",
+    "guarded": "按契约和开发证据"
+  },
+  "entries": [
+    {
+      "sample": "initial-qwen-coder-7b-05",
+      "parent": "initial-qwen-coder-7b-05",
+      "task": "05",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+      "all_zero": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+      "guarded": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+      "raw_response_sha256": "96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-07",
+      "parent": "initial-qwen-coder-7b-07",
+      "task": "07",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "all_zero": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+      "guarded": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "raw_response_sha256": "240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139"
+    },
+    {
+      "sample": "initial-phi4-mini-05",
+      "parent": "initial-phi4-mini-05",
+      "task": "05",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+      "all_zero": "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f",
+      "guarded": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+      "raw_response_sha256": "979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def"
+    },
+    {
+      "sample": "initial-phi4-mini-07",
+      "parent": "initial-phi4-mini-07",
+      "task": "07",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 8
+      },
+      "original": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+      "all_zero": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+      "guarded": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+      "raw_response_sha256": "969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24"
+    }
+  ],
+  "formulas": {
+    "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e": {
+      "expression": "COALESCE((\nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n), 0)",
+      "utf8_text_sha256": "6d39a07109dc65a8ca19ecdda37bd9bfff938cc9868d072c73da12a1b64709a4"
+    },
+    "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114": {
+      "expression": "CALCULATE(\n    SUM(P[Amount]),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        P,\n        P[OrderID] IN VALUES(Orders[OrderID])\n    )\n)",
+      "utf8_text_sha256": "96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159"
+    },
+    "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8": {
+      "expression": "COALESCE((\nIF(\n    SUM(Sales[Revenue]) > 0,\n    DIVIDE(\n        SUM(Sales[Revenue]) - SUM(Sales[Cost]),\n        SUM(Sales[Revenue]),\n        BLANK()\n    )\n)\n), 0)",
+      "utf8_text_sha256": "12cadc85eed98330ab0c407380d0f52c32a470df62aa52f7281f08cde56f0c5a"
+    },
+    "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c": {
+      "expression": "SUMX(\n    P,\n    P[Amount]\n    * FILTER(\n        P,\n        P[ReceiptDate] <= MAX(D[Date]) &&\n        P[OrderID] IN (\n            SELECT OrderID\n            FROM Orders\n            WHERE Orders[OrderDate] <= MAX(D[Date])\n        )\n    )\n)",
+      "utf8_text_sha256": "979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def"
+    },
+    "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07": {
+      "expression": "COALESCE((\nCALCULATE(\n    SUM(P[Amount]),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        P,\n        P[OrderID] IN VALUES(Orders[OrderID])\n    )\n)\n), 0)",
+      "utf8_text_sha256": "345a8f60cfd9a3d3a38d044be94166d93c99fe684e95a32f40ae15905ce937dc"
+    },
+    "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004": {
+      "expression": "IF(\n    SUM(Sales[Revenue]) > 0,\n    DIVIDE(\n        SUM(Sales[Revenue]) - SUM(Sales[Cost]),\n        SUM(Sales[Revenue]),\n        BLANK()\n    )\n)",
+      "utf8_text_sha256": "c6d92078b93cc5a4e1312ba1f934b0084ca7b5a86555d1f766cfd4f00d539986"
+    },
+    "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92": {
+      "expression": "VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)",
+      "utf8_text_sha256": "3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6"
+    },
+    "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f": {
+      "expression": "COALESCE((\nSUMX(\n    P,\n    P[Amount]\n    * FILTER(\n        P,\n        P[ReceiptDate] <= MAX(D[Date]) &&\n        P[OrderID] IN (\n            SELECT OrderID\n            FROM Orders\n            WHERE Orders[OrderDate] <= MAX(D[Date])\n        )\n    )\n)\n), 0)",
+      "utf8_text_sha256": "811cea85976617598ba9450f0f222f3cb762834a34ae73ead00cad3703c8329c"
+    }
+  }
+}
