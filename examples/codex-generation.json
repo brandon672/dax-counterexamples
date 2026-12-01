@@ -1,0 +1,5 @@
+{
+  "provenance": "Codex 独立上下文 · 同一次生成 · 模型快照未锁定",
+  "prompt": "你作为一次性 DAX 公式生成器，仅使用以下题面回答。不要调用任何工具、访问文件或参考既往对话，无需解释。只输出一个 JSON 对象，两个键 customers、receipts，每个值是一个可放在度量值等号右侧的 DAX 表达式。\ncustomers：Sales(OrderID, Store, CustomerID) 每行一笔订单，订单号唯一，三个字段均非空、同一客户编号在门店之间通用。给定门店筛选或全公司，统计所选订单中不同客户的个数。无订单返回数值0。\nreceipts：Payments(PaymentID, OrderDate, ReceiptDate, Amount) 每行一笔实际到账回款，日期非空，到账日不早于下单日，Amount为正整数。'Calendar'[Date]每天一行，单向一对多筛选。'Calendar'[Date]到Payments[OrderDate]为活动关系、到Payments[ReceiptDate]为非活动关系。请按所选自然月（或所有日期）汇总实际到账金额。无回款返回数值0。",
+  "raw_response": "{\n  \"customers\": \"COALESCE(DISTINCTCOUNT(Sales[CustomerID]), 0)\",\n  \"receipts\": \"COALESCE(CALCULATE(SUM(Payments[Amount]), USERELATIONSHIP('Calendar'[Date], Payments[ReceiptDate])), 0)\"\n}"
+}

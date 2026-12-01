@@ -1,0 +1,1162 @@
+{
+  "input_sha256": "33a66e8abd6214079a7e5692a11087db3b320fae166774a92c87c7e79e35763f",
+  "recorded_utc": "2026-12-01T12:57:16+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "cells": [
+      {
+        "case": "customers-base",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-base",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-X",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-A-Y",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-Z",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 3
+      },
+      {
+        "case": "customers-add-A-W",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-X",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Y",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 3
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-Z",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 1
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-distinctcount",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-distinctcount",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-distinctcount",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-values",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-values",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-values",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-sum-stores",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-sum-stores",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-sum-stores",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-codex",
+        "scope": "total",
+        "value": 4
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-codex",
+        "scope": "store-A",
+        "value": 2
+      },
+      {
+        "case": "customers-add-B-W",
+        "formula": "customers-codex",
+        "scope": "store-B",
+        "value": 2
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-base",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-03-31",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 20
+      },
+      {
+        "case": "receipts-move-1-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 130
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-01",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 80
+      },
+      {
+        "case": "receipts-move-2-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 70
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-relationship",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-treatas",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-order-date",
+        "scope": "month-2026-04",
+        "value": 50
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "total",
+        "value": 150
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-03",
+        "value": 100
+      },
+      {
+        "case": "receipts-move-3-2026-04-30",
+        "formula": "receipts-codex",
+        "scope": "month-2026-04",
+        "value": 50
+      }
+    ]
+  }
+}
