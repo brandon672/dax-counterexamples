@@ -4,6 +4,8 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 [中文说明](README.md) · [Short walkthrough](docs/media/studio-demo.gif) · [Downloadable offline report](docs/index.html) · [Research report (Chinese, PDF)](paper/STUDY.pdf)
 
+The next planned release will let report authors enter a synthetic ledger and record their expected values before revealing the engine results. [Roadmap and acceptance criteria (Chinese)](ROADMAP.md)
+
 ![Task 02 on the native workbench, showing 25 of 46 checks before the change and 46 of 46 afterwards](docs/media/studio-blank-policy.png)
 
 ## When should a blank become zero?

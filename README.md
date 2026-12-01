@@ -4,6 +4,8 @@
 
 [English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
+下一版准备让报表使用者带自己的合成账本，先留下手算预期，再与模型公式逐格核对。[开发路线与验收标准](ROADMAP.md)
+
 ![第 02 题在本地工作台完成原生复核，原式通过 25 格，修正式通过全部 46 格](docs/media/studio-blank-policy.png)
 
 ## 同样是空白，什么时候能改成 0？
