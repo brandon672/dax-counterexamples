@@ -22,6 +22,9 @@ jobs:
       - run: python bench.py reproduce --out runs/rebuilt
       - run: python examples/daily_close.py
       - run: python feedback_study.py replay --out runs/paired
+      - run: python blank_study.py replay --out runs/blank-policy
+      - name: Check published blank-policy results
+        run: python -c "from pathlib import Path as P; assert all(P('runs/blank-policy', name).read_text(encoding='utf-8') == P('studies/blank-policy', name).read_text(encoding='utf-8') for name in ('REPORT.md','explore.html'))"
       - run: python studies/feedback/blank_probe.py
       - name: Check the published feedback results
         run: python -c "from pathlib import Path as P; assert all(P('runs/paired', name).read_text(encoding='utf-8') == P('studies/feedback', name).read_text(encoding='utf-8') for name in ('REPORT.md','compare.html'))"

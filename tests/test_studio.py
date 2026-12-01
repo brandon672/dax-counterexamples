@@ -101,3 +101,71 @@ class LocalStudioTest(unittest.TestCase):
         self.assertEqual(self.req("/api/catalog")[0],403)
         self.app.enabled = False
         self.assertEqual(self.req("/api/jobs",body,headers)[0],409)
+
+    def test_suggestion_reports_are_private_and_only_verified_formulas_download(self):
+        inputs = []
+        def suggest(task, formula, output):
+            self.unlock.wait(4)
+            raw = formula.read_bytes()
+            inputs.append(raw)
+            status = raw.decode("utf-8").splitlines()[-1]
+            output.mkdir()
+            report = {"status":status, "reason":"检查业务口径", "development":{"cells":6, "original_pass":4},
+                      "verification":None}
+            if status != "abstained":
+                report["verification"] = {"cells":20, "original_pass":16, "proposed_pass":20 if status=="verified" else 18,
+                                          "improvements":4 if status=="verified" else 2, "regressions":0}
+            (output/"suggestion.json").write_text(json.dumps(report,ensure_ascii=False),"utf-8")
+            # A stray file on disk must not grant permission to download it.
+            (output/"suggested.dax").write_text("COALESCE(1, 0)","utf-8")
+            return 0
+
+        self.app.suggestion_runner = suggest
+        alice, bob = self.session(), self.session()
+        for verdict in ("verified", "abstained", "withheld"):
+            with self.subTest(verdict=verdict):
+                self.unlock.clear()
+                post = json.dumps({"action":"suggest","task":"02","formula":"// multiline\n"+verdict}).encode()
+                if verdict == "verified":
+                    self.assertEqual(self.req("/api/jobs",post,{**alice,"X-DAX-Token":"bad"})[0],403)
+                code, _, body = self.req("/api/jobs",post,alice)
+                self.assertEqual(code,202)
+                job = json.loads(body)["id"]
+                job_path, result_path = "/api/jobs/"+job, "/results/"+job+"/"
+                self.assertEqual(self.req(result_path+"suggested.dax",headers=alice)[0],404)
+                self.assertEqual(self.req("/api/jobs",b'{"task":"02","formula":"1"}',bob)[0],409)
+                self.unlock.set()
+                self.app.worker.join(5)
+                self.assertEqual(inputs[-1], ("// multiline\n"+verdict).encode())
+                state = json.loads(self.req(job_path,headers=alice)[2])
+                self.assertEqual((state["status"], state["action"], state["development"]["cells"]),
+                                 (verdict, "suggest", 6))
+                self.assertEqual(self.req(state["data"],headers=alice)[0],200)
+                self.assertEqual(self.req(state["data"],headers=bob)[0],404)
+                self.assertEqual(self.req(result_path+"suggested.dax",headers=bob)[0],404)
+                self.assertEqual(self.req(result_path+"evaluation.json",headers=alice)[0],404)
+                if verdict == "verified":
+                    code, headers, raw = self.req(state["formulaDownload"],headers=alice)
+                    self.assertEqual((code,raw),(200,b"COALESCE(1, 0)"))
+                    self.assertIn('filename="suggested.dax"',headers["Content-Disposition"])
+                else:
+                    self.assertNotIn("formulaDownload",state)
+                    self.assertEqual(self.req(result_path+"suggested.dax",headers=alice)[0],404)
+
+    def test_suggestion_engine_error(self):
+        def unavailable(task, formula, output):
+            (formula.parent/"engine.log").write_text("Cannot start engine. Check PBI_DESKTOP_BIN.","utf-8")
+            return 2
+
+        self.app.suggestion_runner = unavailable
+        headers = self.session()
+        self.assertEqual(self.req("/api/jobs",b'{"task":"02","formula":"1","action":"invalid"}',headers)[0],400)
+        post = b'{"task":"02","formula":"1","action":"suggest"}'
+        _, _, body = self.req("/api/jobs",post,headers)
+        self.app.worker.join(5)
+        state = json.loads(self.req("/api/jobs/"+json.loads(body)["id"],headers=headers)[2])
+        self.assertEqual(state["status"],"error")
+        self.assertIn("Power BI Desktop",state["message"])
+        self.assertNotIn("formulaDownload",state)
+        self.app.enabled = False
+        self.assertEqual(self.req("/api/jobs",post,headers)[0],409)

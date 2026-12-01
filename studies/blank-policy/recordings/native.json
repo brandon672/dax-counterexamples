@@ -1,0 +1,2692 @@
+{
+  "input_sha256": "814854e46f416b1af2d44474eb42f355e889d8def7e6c3021c3509bcab1ebd6a",
+  "recorded_utc": "2026-12-01T14:38:47+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "cells": [
+      {
+        "case": "01-v13-edge",
+        "formula": "gold-01",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "gold-01",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "gold-01",
+        "scope": "west",
+        "value": 0
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "west",
+        "value": null
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "west",
+        "value": 0
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "west",
+        "value": null
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "west",
+        "value": 0
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "company",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "east",
+        "value": 1
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "west",
+        "value": 0
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "gold-01",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "gold-01",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "gold-01",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "company",
+        "value": 3
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "east",
+        "value": 2
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+        "scope": "west",
+        "value": 2
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "gold-02",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "gold-02",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "gold-02",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "gold-02",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "gold-02",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "gold-02",
+        "scope": "may-and-july",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+        "scope": "may-and-july",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+        "scope": "may-and-july",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+        "scope": "may-and-july",
+        "value": 2
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "gold-03",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "gold-03",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "gold-03",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "gold-03",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "may-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "may-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "may-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "may-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "gold-03",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "gold-03",
+        "scope": "may-company",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "gold-03",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "gold-03",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "june-west",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "june-west",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "june-west",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "june-west",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "may-east",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "may-company",
+        "value": 2
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "june-west",
+        "value": 1
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+        "scope": "june-company",
+        "value": 1
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "gold-04",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "gold-04",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "gold-04",
+        "scope": "may-and-july",
+        "value": 47
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "may-and-july",
+        "value": 47
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "gold-04",
+        "scope": "may",
+        "value": 21
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "gold-04",
+        "scope": "june",
+        "value": 35
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "gold-04",
+        "scope": "may-and-july",
+        "value": 61
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "may",
+        "value": 21
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "june",
+        "value": 35
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+        "scope": "may-and-july",
+        "value": 61
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "gold-05",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "gold-05",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "gold-05",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "gold-05",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "gold-05",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "gold-05",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "may",
+        "value": 60
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "june",
+        "value": 45
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+        "scope": "may-and-july",
+        "value": 73
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "gold-06",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "gold-06",
+        "scope": "two-days",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "gold-06",
+        "scope": "two-days-east",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "gold-06",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "may-12",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days-east",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days-west",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days-east",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "may-12",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days-east",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days-west",
+        "value": null
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days-east",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days-east",
+        "value": 0
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "gold-06",
+        "scope": "may-12",
+        "value": 12
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "gold-06",
+        "scope": "two-days",
+        "value": 45
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "gold-06",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "gold-06",
+        "scope": "two-days-west",
+        "value": 22
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "may-12",
+        "value": null
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+        "scope": "two-days-west",
+        "value": null
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "may-12",
+        "value": null
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+        "scope": "two-days-west",
+        "value": null
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "may-12",
+        "value": 0
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+        "scope": "two-days-west",
+        "value": 0
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "may-12",
+        "value": 12
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days",
+        "value": 45
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days-east",
+        "value": 23
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+        "scope": "two-days-west",
+        "value": 22
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "gold-07",
+        "scope": "may-east",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "gold-07",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "gold-07",
+        "scope": "june-west",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "gold-07",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "may-east",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "june-west",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "may-east",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "june-west",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "07-v13-edge",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "gold-07",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "gold-07",
+        "scope": "may-company",
+        "value": 0.4
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "gold-07",
+        "scope": "june-west",
+        "value": -0.5
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "gold-07",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "may-east",
+        "value": null
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "june-west",
+        "value": null
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "may-company",
+        "value": 0.4
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "june-west",
+        "value": -0.5
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "may-company",
+        "value": 0.4
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "june-west",
+        "value": -0.5
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "may-company",
+        "value": 0.4
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "june-west",
+        "value": -0.5
+      },
+      {
+        "case": "07-v13-mixed",
+        "formula": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "gold-08",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "gold-08",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "gold-08",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "gold-08",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "gold-08",
+        "scope": "june",
+        "value": 0.7
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "gold-08",
+        "scope": "may-and-july",
+        "value": 0.25
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "june",
+        "value": 0.7
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+        "scope": "may-and-july",
+        "value": 0.25
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "gold-09",
+        "scope": "may-east",
+        "value": null
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "gold-09",
+        "scope": "may-company",
+        "value": null
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "gold-09",
+        "scope": "june-west",
+        "value": null
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "gold-09",
+        "scope": "june-company",
+        "value": null
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "may-company",
+        "value": 0
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "june-company",
+        "value": 0
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "gold-09",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "gold-09",
+        "scope": "may-company",
+        "value": 24.999999999999993
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "gold-09",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "gold-09",
+        "scope": "june-company",
+        "value": -29.999999999999993
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "may-east",
+        "value": 0
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "may-company",
+        "value": 24.999999999999993
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "june-west",
+        "value": 0
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+        "scope": "june-company",
+        "value": -29.999999999999993
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "gold-10",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "gold-10",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "gold-10",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "gold-10",
+        "scope": "may",
+        "value": 22
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "gold-10",
+        "scope": "june",
+        "value": 11
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "gold-10",
+        "scope": "may-and-july",
+        "value": 41
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "may",
+        "value": 22
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "june",
+        "value": 11
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+        "scope": "may-and-july",
+        "value": 41
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "may",
+        "value": 22
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "june",
+        "value": 11
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+        "scope": "may-and-july",
+        "value": 41
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "may",
+        "value": 22
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "june",
+        "value": 11
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+        "scope": "may-and-july",
+        "value": 41
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "gold-11",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "gold-11",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "gold-11",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "may",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "june",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "may-and-july",
+        "value": null
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "may",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "may-and-july",
+        "value": 0
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "gold-11",
+        "scope": "may",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "gold-11",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "gold-11",
+        "scope": "may-and-july",
+        "value": 0.5
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+        "scope": "may-and-july",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "may",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "june",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+        "scope": "may-and-july",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "may",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+        "scope": "may-and-july",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "may",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "june",
+        "value": 2
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+        "scope": "may-and-july",
+        "value": 1
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "may",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "june",
+        "value": 0
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+        "scope": "may-and-july",
+        "value": 0.5
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "gold-12",
+        "scope": "may-asof-may30",
+        "value": null
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "gold-12",
+        "scope": "may-asof-may31",
+        "value": null
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "gold-12",
+        "scope": "may-asof-jun02",
+        "value": null
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "gold-12",
+        "scope": "jun-asof-jul01",
+        "value": null
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "gold-12",
+        "scope": "jun-asof-jul02",
+        "value": null
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-may30",
+        "value": 0
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-may31",
+        "value": 0
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-jun02",
+        "value": 0
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "jun-asof-jul01",
+        "value": 0
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "jun-asof-jul02",
+        "value": 0
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "gold-12",
+        "scope": "may-asof-may30",
+        "value": null
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "gold-12",
+        "scope": "may-asof-may31",
+        "value": 1
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "gold-12",
+        "scope": "may-asof-jun02",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "gold-12",
+        "scope": "jun-asof-jul01",
+        "value": 0
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "gold-12",
+        "scope": "jun-asof-jul02",
+        "value": 0.5
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-may30",
+        "value": 0
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-may31",
+        "value": 1
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "may-asof-jun02",
+        "value": 0.3333333333333333
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "jun-asof-jul01",
+        "value": 0
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+        "scope": "jun-asof-jul02",
+        "value": 0.5
+      }
+    ],
+    "errors": [
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-e2a1d7df2cb451ab441ec6bbffc1578fa4c9152c186b9b093165e36e460f9b14",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-cbc29f4026a674cd7e92ba2818bd85bf34c089d276bf470a1fabf8579cbaea79",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-ef50c32c8c8d77877f8e2562e07e80ed6691b56e9de1cd6ef62463dc0a70a353",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-edge",
+        "formula": "expr-06acb9e1770f17a60659cc389f76d96a2f9a4fb7442166a696409813faad3029",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-e2a1d7df2cb451ab441ec6bbffc1578fa4c9152c186b9b093165e36e460f9b14",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-cbc29f4026a674cd7e92ba2818bd85bf34c089d276bf470a1fabf8579cbaea79",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-ef50c32c8c8d77877f8e2562e07e80ed6691b56e9de1cd6ef62463dc0a70a353",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "01-v13-mixed",
+        "formula": "expr-06acb9e1770f17a60659cc389f76d96a2f9a4fb7442166a696409813faad3029",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-bbacca32bbe4c4cf5d8fb1b50703b6701a1aac0164440f543539c245c2db00f9",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-53ab82ca051d46a741f8a7659bf018b46d235d8b62e1e622b171d5c3d5b97d17",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-76c9023e41294be310b751613c54940d0cf8905833bf3a952dcda1883cbf51c0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-00fb4903d804e15bc91804f0a30fe82e27d2d4343cee0fbcfe3dc79737b2b25b",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-6fae07b4da604ca3fc9db0f9fb48236982084f5d90e347543632099a150b84b8",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-edge",
+        "formula": "expr-19e3e5eea2d8eea85c19017848c9f505a0f277063c52f740e08013b9b18a00af",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-bbacca32bbe4c4cf5d8fb1b50703b6701a1aac0164440f543539c245c2db00f9",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-53ab82ca051d46a741f8a7659bf018b46d235d8b62e1e622b171d5c3d5b97d17",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-76c9023e41294be310b751613c54940d0cf8905833bf3a952dcda1883cbf51c0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-00fb4903d804e15bc91804f0a30fe82e27d2d4343cee0fbcfe3dc79737b2b25b",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-6fae07b4da604ca3fc9db0f9fb48236982084f5d90e347543632099a150b84b8",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "02-v13-mixed",
+        "formula": "expr-19e3e5eea2d8eea85c19017848c9f505a0f277063c52f740e08013b9b18a00af",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-b7fe8acd435ec27bbf4485e985096a46a45c780c39547f8ef93ed0bd22b3d867",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-482547c90c3be0c38c13841eba5affdadb3c5776d2d5376b354ce347de960fe7",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-d6165cce61da953627306fd3ba7d56b21e12be7e15a3da0723dc588457cde2ad",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-edge",
+        "formula": "expr-d56aa5a24dac3917abcb290b1ce6720040bc9523174b0376d86824e7443b2f62",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-b7fe8acd435ec27bbf4485e985096a46a45c780c39547f8ef93ed0bd22b3d867",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-482547c90c3be0c38c13841eba5affdadb3c5776d2d5376b354ce347de960fe7",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-d6165cce61da953627306fd3ba7d56b21e12be7e15a3da0723dc588457cde2ad",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "03-v13-mixed",
+        "formula": "expr-d56aa5a24dac3917abcb290b1ce6720040bc9523174b0376d86824e7443b2f62",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-1680f9bc83007e74bc831d8cf167e6f69fa4eae0ba547ef314c8d7c1bfe5bc70",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-8ded4077cf9c969a921533a797b9d95e6f31377f037f3843e7ab7b16c90470c0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-6010ab105e7b15a257c32422badd7b18277269eb8faa24afe9a83a47d5d51500",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-d709aeb6b34a6363aabdbc1a215de428843a0b121585bf9c5b15dd9adbf68c4f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-4585f7a2fa943076255817076aaaeb237b1082950204e5d241386346c08686a0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-7e6ae7604ad324be340a721b78072acce96e075a0826d465819dcef497ef305a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-7ec515f8aaefd6a7a3b6d0c56e9e57218bd73444a3cdde1cf330f49c867ab4bd",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-edge",
+        "formula": "expr-34e8a20fec020cdf9bfea7824db2d9c72fa72a9d6e001ee616c941fd2658dae1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-1680f9bc83007e74bc831d8cf167e6f69fa4eae0ba547ef314c8d7c1bfe5bc70",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-8ded4077cf9c969a921533a797b9d95e6f31377f037f3843e7ab7b16c90470c0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-6010ab105e7b15a257c32422badd7b18277269eb8faa24afe9a83a47d5d51500",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-d709aeb6b34a6363aabdbc1a215de428843a0b121585bf9c5b15dd9adbf68c4f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-4585f7a2fa943076255817076aaaeb237b1082950204e5d241386346c08686a0",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-7e6ae7604ad324be340a721b78072acce96e075a0826d465819dcef497ef305a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-7ec515f8aaefd6a7a3b6d0c56e9e57218bd73444a3cdde1cf330f49c867ab4bd",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "04-v13-mixed",
+        "formula": "expr-34e8a20fec020cdf9bfea7824db2d9c72fa72a9d6e001ee616c941fd2658dae1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "05-v13-edge",
+        "formula": "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "05-v13-mixed",
+        "formula": "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-4edff4f37b5dfb78bd5b245f7e4026b8a0c9c83842ef41f2f9c12da86daf17a2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-934255f0309096aed2f47b817f91c63ca5463ef077df787a0274e645ce10eac2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-b3602731ae49d47a503429716c782daf644a05a2a464ddc9b06b8a07a021c23a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-f71aa6ef5519e80b01765d69ba4e7c9646669445ef7994e4c3c64147a5a77640",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-edge",
+        "formula": "expr-3548aacf810e2b2e91f9664ab0c0df38cda35d23418f69f8579b53f287e1e915",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-4edff4f37b5dfb78bd5b245f7e4026b8a0c9c83842ef41f2f9c12da86daf17a2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-934255f0309096aed2f47b817f91c63ca5463ef077df787a0274e645ce10eac2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-b3602731ae49d47a503429716c782daf644a05a2a464ddc9b06b8a07a021c23a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-f71aa6ef5519e80b01765d69ba4e7c9646669445ef7994e4c3c64147a5a77640",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "06-v13-mixed",
+        "formula": "expr-3548aacf810e2b2e91f9664ab0c0df38cda35d23418f69f8579b53f287e1e915",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-146c8247c94a9154596297b74be12f8cfece77b2d50ba936adc3be697df6b001",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-edge",
+        "formula": "expr-5c645d149936878f8a9fa6254da8b756fd1b79c062dda6cf294d6e6195b25d0e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-146c8247c94a9154596297b74be12f8cfece77b2d50ba936adc3be697df6b001",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "08-v13-mixed",
+        "formula": "expr-5c645d149936878f8a9fa6254da8b756fd1b79c062dda6cf294d6e6195b25d0e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-417bea528b3ba84f1d4871b9bd2e27c70972128a630314f9562be217e33953c5",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-0e9b28889531a14e4cee2bfbf195794e8a92e427475ddcc12dbc1216fd077a87",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-bc372fc40ad99fb011f58a99b28ba9f2df1e05282e09879084e8fbb6e6e90507",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-368f4f71da25cfe54f34823f6098e7a826d233af1211cddbe176e8c3d482f6c2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-edge",
+        "formula": "expr-46f327c3c49b734f6871acc2ce6e79afd7771ecf6dfeda0088dfc56124bb642b",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-417bea528b3ba84f1d4871b9bd2e27c70972128a630314f9562be217e33953c5",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-0e9b28889531a14e4cee2bfbf195794e8a92e427475ddcc12dbc1216fd077a87",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-bc372fc40ad99fb011f58a99b28ba9f2df1e05282e09879084e8fbb6e6e90507",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-368f4f71da25cfe54f34823f6098e7a826d233af1211cddbe176e8c3d482f6c2",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "09-v13-mixed",
+        "formula": "expr-46f327c3c49b734f6871acc2ce6e79afd7771ecf6dfeda0088dfc56124bb642b",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "10-v13-edge",
+        "formula": "expr-aaf3e115441590f75f360cec390fb7e8e7f49104ca63c64e402e246430bb449c",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "10-v13-mixed",
+        "formula": "expr-aaf3e115441590f75f360cec390fb7e8e7f49104ca63c64e402e246430bb449c",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-b1a21075ff37f9fa466795f97874fcb090860575c57499f5e43a1372c81eb32e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-aba8402140ce6b5259b42d0a6c67504f937882e6cf283c79c064cdb688fa78fc",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-e5ebff8701da4a0404af26dfe0477dad6ea5b7278873158798495d877db1a8c1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-edge",
+        "formula": "expr-e54964db04a70666be18f45e5c28a0ec98b3295275e02e874ba0d293f1234143",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-b1a21075ff37f9fa466795f97874fcb090860575c57499f5e43a1372c81eb32e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-aba8402140ce6b5259b42d0a6c67504f937882e6cf283c79c064cdb688fa78fc",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-e5ebff8701da4a0404af26dfe0477dad6ea5b7278873158798495d877db1a8c1",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "11-v13-mixed",
+        "formula": "expr-e54964db04a70666be18f45e5c28a0ec98b3295275e02e874ba0d293f1234143",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-5e69af7cd97a9f17e4d24d4c5f89aa57a3a2b05227fb461f7b25d986aac192ff",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-d7a626f48dd700eae640631177832d96014ea212401142635685a3853fb6499a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-df8828f757a68712da887eb0a5039e6b26f748ff06327bb374d2c040a849909e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-c9c4b612b262ecc0950a54ff4dc38b728345d3086330670457a4216c8e084f05",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-edge",
+        "formula": "expr-ed15b538d13d4995154156403c428bcfd1ed5cbc274a45043ae2167f0b8bac03",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-5e69af7cd97a9f17e4d24d4c5f89aa57a3a2b05227fb461f7b25d986aac192ff",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-d7a626f48dd700eae640631177832d96014ea212401142635685a3853fb6499a",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-df8828f757a68712da887eb0a5039e6b26f748ff06327bb374d2c040a849909e",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-c9c4b612b262ecc0950a54ff4dc38b728345d3086330670457a4216c8e084f05",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      },
+      {
+        "case": "12-v13-mixed",
+        "formula": "expr-ed15b538d13d4995154156403c428bcfd1ed5cbc274a45043ae2167f0b8bac03",
+        "message": "The Tabular engine could not compile or evaluate the supplied DAX measure."
+      }
+    ]
+  }
+}

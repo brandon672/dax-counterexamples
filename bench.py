@@ -3,13 +3,14 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 
 from benchdata.catalog import public_specs
 from daxlab import read_json, write_json, run_engine
-from experiment import (ROOT, ARTIFACTS, SPLITS, assess, checked_generations, dataset, expression,
+from experiment import (ROOT, ARTIFACTS, SPLITS, assess, checked_generations, dataset, equal, expression,
                         initial_eval, plan_repairs, public_jobs, replay, request_for)
 from study import paper, summary
 
@@ -70,6 +71,133 @@ def candidate(args):
     return int(result["formulas"][0]["states"]["all"] != "pass")
 
 
+def verify_suggestion(task, original, proposed, development):
+    from blank_challenge import challenge_cases
+    from blank_policy import DEVELOPMENT
+    from feedback_transfer import transfer_cases
+
+    extra = challenge_cases()[task["id"]]
+    if not extra or any(c["split"] != "challenge" or not c["scopes"] for c in extra):
+        raise ValueError("Expected populated v1.3 challenge ledgers")
+    cases = [*task["cases"], transfer_cases()[task["id"]], *extra]
+    splits = {*SPLITS, "transfer", "challenge"}
+    if {c["split"] for c in cases} != splits or len({c["id"] for c in cases}) != len(cases):
+        raise ValueError("Unexpected case inventory for verification")
+    pair = [original, proposed]
+    req = request_for([{**task, "cases": cases}], pair, splits)
+    record = run_engine(req)
+    before, after = assess(req, record, pair)
+    # assess traverses the same reference grid for both formulae. Recheck that the
+    # development observations used to nominate the patch reproduce in this run.
+    repeated = [c for c in before["checks"] if c["split"] in DEVELOPMENT]
+    if repeated != development:
+        raise ValueError("Original development observations did not reproduce during verification")
+
+    checks = []
+    partitions = {}
+    for old, new in zip(before["checks"], after["checks"], strict=True):
+        original_pass = old["state"] == "pass"
+        proposed_pass = new["state"] == "pass"
+        intended = (old["state"] == "mismatch" and old["actual"] is None
+                    and old["expected"] == 0 and proposed_pass and new["actual"] == 0)
+        stable = original_pass and proposed_pass and equal(old["actual"], new["actual"])
+        counts = partitions.setdefault(old["split"], dict(cells=0, original_pass=0, proposed_pass=0,
+                                                          improvements=0, regressions=0, outside_policy=0))
+        counts["cells"] += 1
+        counts["original_pass"] += original_pass
+        counts["proposed_pass"] += proposed_pass
+        counts["improvements"] += not original_pass and proposed_pass
+        counts["regressions"] += original_pass and not proposed_pass
+        counts["outside_policy"] += not (intended or stable)
+        checks.append({"split": old["split"], "case": old["case"], "scope": old["scope"],
+                       "expected": old["expected"],
+                       "original": {k: old[k] for k in ("actual", "state", "error") if k in old},
+                       "proposed": {k: new[k] for k in ("actual", "state", "error") if k in new},
+                       "within_policy": intended or stable})
+    totals = {key: sum(row[key] for row in partitions.values()) for key in next(iter(partitions.values()))}
+    return {**totals, "partitions": partitions, "checks": checks}, record
+
+
+def suggestion_markdown(report):
+    dev = report["development"]
+    lines = [f"# {report['task']} · {report['title']}", "", report["reason"], "",
+             f"空集约定 `{report['policy']}`。处理结果 `{report['status']}`。", "",
+             f"开发检查共 {dev['cells']} 格，原式通过 {dev['original_pass']} 格。"
+             f"应为 0、实得 BLANK 的开发检查有 {report['decision']['evidence_count']} 格。"]
+    verification = report["verification"]
+    if verification:
+        lines += ["", "## 原生引擎逐格复核", "",
+                  "| 数据分组 | 检查数 | 原式通过 | 候选通过 | 改善 | 退步 | 未满足放行条件 |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for label, row in verification["partitions"].items():
+            lines.append(f"| {label} | {row['cells']} | {row['original_pass']} | {row['proposed_pass']} | "
+                         f"{row['improvements']} | {row['regressions']} | {row['outside_policy']} |")
+        changes = [c for c in verification["checks"] if c['original']['state'] != 'pass' or not c['within_policy']]
+        lines += ["", "### 差异明细", "", "| 账本 | 筛选 | 应得 | 原式 | 候选 |",
+                  "| --- | --- | ---: | ---: | ---: |"]
+
+        def displayed(observation):
+            if observation["state"] == "error":
+                return "执行错误"
+            return "BLANK" if observation["actual"] is None else str(observation["actual"])
+
+        for c in changes:
+            lines.append(f"| {c['case']} | {c['scope']} | {c['expected'] if c['expected'] is not None else 'BLANK'} "
+                         f"| {displayed(c['original'])} | {displayed(c['proposed'])} |")
+    else:
+        lines += ["", "此次决策止于开发检查。完整逐格观察已记录在 `suggestion.json`。"]
+    raw = report["input_text"].replace("\r\n", "\n").replace("\r", "\n")
+    fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", raw)), default=0))
+    lines += ["", "## 输入文件原文", "", fence + "dax", raw.rstrip("\n"), fence, ""]
+    return "\n".join(lines)
+
+
+def suggest_candidate(args):
+    from blank_policy import DEVELOPMENT, decide, make_patch
+
+    if args.out.exists():
+        raise ValueError(f"Choose a new output directory: {args.out}")
+    task = next(t for t in dataset() if t["id"] == args.task)
+    raw = args.formula.read_bytes().decode("utf-8-sig")
+    measure = expression(raw)
+    if not measure:
+        raise ValueError("Supply a single non-empty DAX measure expression")
+    original = {"id": "user-" + args.task, "task": args.task, "model": "user", "expression": measure}
+    req = request_for([task], [original], DEVELOPMENT)
+    dev_record = run_engine(req)
+    checks = assess(req, dev_record, [original])[0]["checks"]
+    decision = decide(task, checks)
+    development = {"cells": len(checks), "original_pass": sum(c["state"] == "pass" for c in checks),
+                   "checks": checks}
+    report = {"task": args.task, "title": task["title"], "input_text": raw, "original_expression": measure,
+              "status": "abstained", "reason": decision["reason"], "policy": decision["policy"],
+              "decision": decision, "development": development, "verification": None}
+    record = None
+    if decision["status"] == "suggest":
+        proposed = {**original, "id": "proposed-" + args.task, "expression": make_patch(measure)}
+        verified, record = verify_suggestion(task, original, proposed, checks)
+        report.update(verification=verified, tested_expression=proposed["expression"])
+        if (verified["outside_policy"] == 0 and verified["regressions"] == 0
+                and verified["improvements"] > 0 and verified["proposed_pass"] == verified["cells"]):
+            report.update(status="verified", reason="候选在完整原题、迁移账本与新版挑战账本中逐格通过，所有改动均为将应得 0 的 BLANK 改为 0。")
+        else:
+            report.update(status="withheld", reason="候选在完整复核中仍有不符放行条件的检查。请查看差异明细。")
+    make_dir(args.out.parent)
+    with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
+        stage = make_dir(Path(tmp) / "suggestion")
+        write_json(stage / "suggestion.json", report)
+        write_json(stage / "development-engine.json", dev_record)
+        if record is not None:
+            write_json(stage / "verification-engine.json", record)
+        (stage / "report.md").write_text(suggestion_markdown(report), encoding="utf-8")
+        if report["status"] == "verified":
+            (stage / "suggested.dax").write_text(report["tested_expression"] + "\n", encoding="utf-8", newline="")
+        stage.rename(args.out)
+    print(f"{report['status']} · {report['reason']}")
+    print((args.out / "report.md").resolve())
+    return 0
+
+
 def generate(jobs, out, runtime):
     if not jobs:
         save(out, [])
@@ -115,8 +243,11 @@ def main():
     prm = sub.add_parser("prompt", help="Export one blind task statement")
     prm.add_argument("--out", type=Path)
     check = sub.add_parser("check", help="Check a local measure on Power BI Desktop's engine")
-    check.add_argument("--formula", type=Path, required=True)
-    for cmd in (prm, check):
+    suggest = sub.add_parser("suggest", help="Test an explicit empty-set-zero repair on native Tabular",
+                             description="Exit 0 for verified, abstained or withheld. Exit 2 for invalid input or a failed run.")
+    for cmd in (check, suggest):
+        cmd.add_argument("--formula", type=Path, required=True)
+    for cmd in (prm, check, suggest):
         cmd.add_argument("--task", choices=[t["id"] for t in public_specs()], required=True)
     rep = sub.add_parser("reproduce", help="Offline: rebuild the report and study from observed data")
     live = sub.add_parser("verify", help="Live: rerun all archived initial and repaired measures")
@@ -125,7 +256,7 @@ def main():
     run = sub.add_parser("experiment", help="Generate, execute, repair once and evaluate from scratch")
     run.add_argument("--runtime-dir", type=Path)
     run.add_argument("--work-dir", type=Path, required=True, help="Resumable directory for raw experiment records")
-    for cmd in (rep, live, run, check):
+    for cmd in (rep, live, run, check, suggest):
         cmd.add_argument("--out", type=Path, help="Fresh output directory, defaults to runs/<command>-<time>")
     args = parser.parse_args()
     if args.cmd == "list":
@@ -144,6 +275,8 @@ def main():
         raise ValueError(f"Output directory already exists: {args.out}")
     if args.cmd == "check":
         return candidate(args)
+    if args.cmd == "suggest":
+        return suggest_candidate(args)
     if args.cmd == "experiment":
         result = pipeline(args.work_dir, args.runtime_dir)
     elif args.cmd == "verify":
@@ -155,7 +288,6 @@ def main():
         def observations(items):
             return {(r["id"], c["case"], c["scope"]): (c["state"], c["actual"])
                     for r in items for c in r["checks"]}
-        from experiment import equal
         before, after = observations(old), observations(new)
         if before.keys() != after.keys() or any(
                 state != after[k][0] or not equal(v, after[k][1]) for k, (state, v) in before.items()):

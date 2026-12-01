@@ -4,7 +4,13 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 [中文说明](README.md) · [Short walkthrough](docs/media/studio-demo.gif) · [Downloadable offline report](docs/index.html) · [Research report (Chinese, PDF)](paper/STUDY.pdf)
 
-![Native DAX workbench](docs/media/studio.png)
+![Task 02 on the native workbench, showing 25 of 46 checks before the change and 46 of 46 afterwards](docs/media/studio-blank-policy.png)
+
+## When should a blank become zero?
+
+A cash total for an unpaid order can legitimately be zero. A margin calculated on zero revenue is undefined. The studio now checks the written contract and observed development failures, then runs the proposed change on the native engine before offering a revised DAX file. To try it, run `python studio.py`, select task 02, paste the example and choose **检查空值修正**. The archived Qwen expression passed 25 of 46 checks as written and 46 after the change. [Example expression](examples/paid-customers.dax) · [Offline ledger explorer](studies/blank-policy/explore.html)
+
+On 24 additional ledgers, two of 24 original model drafts passed every check for their task. Both unconditional zero filling and the contract-based rule raised the total to three. Unconditional filling corrected ten cells and broke eleven. The contract-based rule corrected three cells and broke none on these ledgers. Unconditional filling also broke five of twelve correct reference measures. The appendix reports the 37 related historical revisions separately. [Protocol](studies/blank-policy/PROTOCOL.md) · [Study results](studies/blank-policy/REPORT.md)
 
 ## Can a localized hint repair a failing measure?
 

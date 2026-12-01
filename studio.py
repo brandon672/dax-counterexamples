@@ -22,17 +22,21 @@ ASSETS = ROOT / "studio"
 BODY_LIMIT = 64 * 1024
 FORMULA_LIMIT = 24 * 1024
 SUPPORTED = sys.platform == "win32"
-JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json))?$")
+JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax))?$")
 
 
-def check_formula(task, formula_path, output):
-    command = [sys.executable, str(ROOT/"bench.py"), "check", "--task", task,
+def run_formula(action, task, formula_path, output):
+    command = [sys.executable, str(ROOT/"bench.py"), action, "--task", task,
                "--formula", str(formula_path), "--out", str(output)]
     with (formula_path.parent/"engine.log").open("w", encoding="utf-8") as log:
         return subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                               stdin=subprocess.DEVNULL, timeout=1200, check=False,
                               env={**os.environ, "PYTHONIOENCODING":"utf-8"},
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+
+
+check_formula = partial(run_formula, "check")
+suggest_formula = partial(run_formula, "suggest")
 
 
 def result_message(output):
@@ -53,10 +57,30 @@ def result_message(output):
     return text
 
 
+def suggestion_result(output, job_id):
+    report = json.loads((output/"suggestion.json").read_text("utf-8"))
+    status = report["status"]
+    if status not in {"verified", "abstained", "withheld"}:
+        raise ValueError("无法识别空值修正结果。")
+    development = report["development"]
+    state = {"status":status, "message":report["reason"], "data":f"/results/{job_id}/suggestion.json",
+             "development":{key:development[key] for key in ("cells", "original_pass")}}
+    verification = report["verification"]
+    if verification is not None:
+        state["verification"] = {key:verification[key] for key in
+                                 ("cells", "original_pass", "proposed_pass", "improvements", "regressions")}
+    if status == "verified":
+        if verification is None or not (output/"suggested.dax").is_file():
+            raise ValueError("复核结果缺少完整的修正记录或公式文件。")
+        state["formulaDownload"] = f"/results/{job_id}/suggested.dax"
+    return state
+
+
 class Studio:
-    def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED):
+    def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED, suggestion_runner=suggest_formula):
         self.workspace = Path(workspace)
         self.runner = runner
+        self.suggestion_runner = suggestion_runner
         self.enabled = enabled
         self.sessions = {}
         self.jobs = {}
@@ -75,7 +99,7 @@ class Studio:
             self.sessions[cookie] = secrets.token_urlsafe(32)
             return cookie, self.sessions[cookie]
 
-    def start(self, owner, task, formula):
+    def start(self, owner, task, formula, action="check"):
         with self.lock:
             if not self.enabled:
                 return 409, {"error":"原生执行需要 Windows 和 Power BI Desktop，可查看离线示例报告。"}
@@ -84,27 +108,34 @@ class Studio:
             if len(self.jobs) >= 100:
                 return 429, {"error":"本次会话已达 100 次运行。请保存所需结果后重新启动工作台。"}
             job_id = secrets.token_hex(16)
-            self.jobs[job_id] = {"owner":owner, "task":task, "status":"running"}
-            self.worker = Thread(target=self._run, args=(job_id,task,formula), daemon=False)
+            self.jobs[job_id] = {"owner":owner, "task":task, "status":"running", "action":action}
+            self.worker = Thread(target=self._run, args=(job_id,task,formula,action), daemon=False)
             self.worker.start()
             return 202, {"id":job_id, "status":"running"}
 
-    def _run(self, job_id, task, formula):
+    def _run(self, job_id, task, formula, action):
         folder = self.workspace/job_id
         update = {"status":"error", "message":"本次验证未能生成完整报告。"}
         try:
             folder.mkdir()
             formula_path = folder/"input.dax"
-            formula_path.write_text(formula, encoding="utf-8")
+            formula_path.write_text(formula, encoding="utf-8", newline="")
             output = folder/"output"
-            code = self.runner(task, formula_path, output)
-            if code in (0,1) and (output/"report.html").is_file() and (output/"evaluation.json").is_file():
+            runner = self.suggestion_runner if action == "suggest" else self.runner
+            code = runner(task, formula_path, output)
+            if action == "suggest" and code == 0:
+                update = suggestion_result(output, job_id)
+            elif action == "check" and code in (0,1) and (output/"report.html").is_file() and (output/"evaluation.json").is_file():
                 update = {"status":"passed" if code == 0 else "findings",
                           "report":f"/results/{job_id}/report.html", "data":f"/results/{job_id}/evaluation.json",
                           "message":result_message(output)}
             elif (folder/"engine.log").is_file():
                 tail = (folder/"engine.log").read_bytes()[-1000:].decode("utf-8","replace").strip()
-                update["message"] += "\n" + tail
+                if "PBI_DESKTOP_BIN" in tail or "local Power BI Desktop installation" in tail:
+                    update["message"] = ("原生引擎启动失败。请检查 Windows PowerShell、Power BI Desktop 安装和项目目录写权限。"
+                                         "自定义安装可用 PBI_DESKTOP_BIN 指向 Desktop 的 bin 目录。")
+                else:
+                    update["message"] += "\n" + tail
         except subprocess.TimeoutExpired:
             update["message"] = "本次验证超时，请检查本机引擎后重试。"
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
@@ -130,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def _reply(self, code, body, mime="application/json; charset=utf-8", *, cookie="", document=False, download=False):
+    def _reply(self, code, body, mime="application/json; charset=utf-8", *, cookie="", document=False, download=None):
         if isinstance(body, dict):
             body = json.dumps(body,ensure_ascii=False).encode("utf-8")
         elif isinstance(body,str):
@@ -148,12 +179,24 @@ class Handler(BaseHTTPRequestHandler):
         if cookie:
             self.send_header("Set-Cookie",f"dax_session={cookie}; Path=/; HttpOnly; SameSite=Strict")
         if download:
-            self.send_header("Content-Disposition",'attachment; filename="evaluation.json"')
+            self.send_header("Content-Disposition",f'attachment; filename="{download}"')
         self.end_headers()
         self.wfile.write(body)
 
     def _error(self, status, message):
         self._reply(status, {"error":message})
+
+    def _reject_post(self, status, message):
+        self._error(status, message)
+        # Some HTTP clients send the request body separately from the headers.
+        # Give small pending bodies a bounded drain so socket close preserves the error response on Windows.
+        try:
+            remaining = min(int(self.headers.get("Content-Length", "0")), BODY_LIMIT + 1)
+            if remaining > 0:
+                self.connection.settimeout(0.5)
+                self.rfile.read(remaining)
+        except (OSError, ValueError):
+            pass
 
     def _host(self):
         port = self.server.server_address[1]
@@ -200,37 +243,41 @@ class Handler(BaseHTTPRequestHandler):
             state = self.app.status(owner,job_id)
             if state and action=="api/jobs" and not file:
                 return self._reply(200,state)
-            if state and action=="results" and file and state["status"] in ("passed","findings"):
+            if state and action=="results" and file and path in (state.get("report"), state.get("data"), state.get("formulaDownload")):
                 data = (self.app.workspace/job_id/"output"/file).read_bytes()
-                mime = "text/html" if file == "report.html" else "application/json"
-                return self._reply(200,data,mime+"; charset=utf-8",document=file=="report.html",download=file=="evaluation.json")
+                mime = {"report.html":"text/html", "suggested.dax":"text/plain"}.get(file, "application/json")
+                return self._reply(200,data,mime+"; charset=utf-8",document=file=="report.html",
+                                   download=None if file=="report.html" else file)
         self._error(404,"未找到该资源。")
 
     def do_POST(self):
         if not self._host() or self.headers.get("Origin") != "http://"+self.headers.get("Host",""):
-            return self._error(403,"请求来源与本地工作台不匹配。")
+            return self._reject_post(403,"请求来源与本地工作台不匹配。")
         owner, token = self.app.session(self._cookie())
         if not owner or not secrets.compare_digest(self.headers.get("X-DAX-Token","").encode(),token.encode()):
-            return self._error(403,"会话验证失败，请刷新页面。")
+            return self._reject_post(403,"会话验证失败，请刷新页面。")
         if self.path != "/api/jobs":
-            return self._error(404,"未找到该接口。")
+            return self._reject_post(404,"未找到该接口。")
         if self.headers.get_content_type() != "application/json":
-            return self._error(415,"请求须为 JSON。")
+            return self._reject_post(415,"请求须为 JSON。")
         try:
             length = int(self.headers.get("Content-Length","-1"))
             if not 0 < length <= BODY_LIMIT:
-                return self._error(413,"请求体为空或超过 64 KiB。")
+                return self._reject_post(413,"请求体为空或超过 64 KiB。")
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload,dict):
                 raise ValueError
             task, formula = payload["task"], payload["formula"]
+            action = payload.get("action", "check")
+            if action not in {"check", "suggest"}:
+                raise ValueError
             if task not in self.app.task_ids or not isinstance(formula,str) or not formula.strip():
                 raise ValueError
             if len(formula.encode("utf-8")) > FORMULA_LIMIT:
                 return self._error(413,"公式超过 24 KiB。")
         except (KeyError, ValueError, TypeError, UnicodeError, RecursionError):
             return self._error(400,"请选择有效题目并输入 DAX 公式。")
-        code, result = self.app.start(owner,task,formula)
+        code, result = self.app.start(owner,task,formula,action)
         self._reply(code,result)
 
 

@@ -4,7 +4,15 @@
 
 [English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
-![本地工作台实际运行界面](docs/media/studio.png)
+![第 02 题在本地工作台完成原生复核，原式通过 25 格，修正式通过全部 46 格](docs/media/studio-blank-policy.png)
+
+## 同样是空白，什么时候能改成 0？
+
+五月的订单一分钱都没收回来，回款金额应显示 **0**。另一张表里，东店五月收入为零、成本为 5 元，这个月的毛利率应当**留空**。新工作台可以检查一条公式究竟遇到了哪种情况，再用 Power BI 的原生引擎验证建议。打开离线对照页可以查看这两道题的交易和计算结果。[逐格看交易与三种结果](studies/blank-policy/explore.html) · [两页研究附录](studies/blank-policy/REPORT.pdf)
+
+在预先固定的 24 份新账本上，24 条真实模型初稿中，保留原式有 2 条整题通过，一律补零和依据业务约定处理都得到 3 条。前者改对 10 格、改错 11 格，后者改对 3 格、改错 0 格。对 12 条本来正确的参考公式一律补零，有 5 条失去全过。37 条相关修订单独报告。[实验方法与复算命令](studies/blank-policy/README.md)
+
+体验工作台可运行 `python studio.py`，选第 02 题，粘贴示例公式后点「检查空值修正」。这个 Qwen 原式在完整套件中通过 25/46 格，修正后通过 46/46 格。可下载修正式，也可以查看触发建议的逐格证据。[题 02 示例公式](examples/paid-customers.dax)
 
 ## 实测：把错误指出来，模型就能改对吗？
 

@@ -1,0 +1,1 @@
+CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[Status] = "Paid", NOT ISBLANK(Sales[CustomerID]), Sales[OrderDate] IN VALUES(D[Date]))

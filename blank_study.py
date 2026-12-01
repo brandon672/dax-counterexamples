@@ -1,6 +1,5 @@
 """Compare three empty-result policies on new ledgers using archived DAX candidates."""
 import argparse
-from collections import Counter
 from pathlib import Path
 import subprocess
 import sys
@@ -154,7 +153,9 @@ def report(data):
               "## 哪些模型公式触发了建议", ""]
     selected = [r for r in rows if r["decision"]["status"] == "suggest" and r["group"] != "control"]
     if selected:
-        lines += ["| 候选 | 原开发集的空值差异格数 | 在新账本改对格 | 在新账本改错格 | 新账本全过 |",
+        distinct = len({(r["task"], r["original"]) for r in selected})
+        lines += [f"规则选中 {len(selected)} 条记录，按题号和表达式全文去重后有 {distinct} 条。开发集上观察到的问题在新账本上未必重现。", "",
+                  "| 归档候选 | 开发空值差异格 | 新增改对格 | 新增改错格 | 新账本全过 |",
                   "| --- | ---: | ---: | ---: | --- |"]
         for r in selected:
             s = r["scores"]["guarded"]
@@ -165,6 +166,26 @@ def report(data):
     damaged = [r for r in rows if r["group"] == "control" and not r["scores"]["all_zero"]["pass"]]
     ids = "、".join(r["task"] for r in damaged) or "无"
     lost = sum(r["scores"]["all_zero"]["blank_to_zero_regressions"] for r in damaged)
+    lines += ["", "## 同样是五月，何时填零，何时留空", "",
+              "题 05 按订单月份归集后续回款。第一份账本里，五月订单尚未回款，六月唯一到账的 20 元来自四月订单。"
+              "第二份账本里，五月的一张订单在六月收 10 元、七月收 50 元，两笔都属于五月订单。", "",
+              "题 07 计算毛利率。第一份账本里，东店有 5 元成本、收入为零，比率没有定义。"
+              "第二份账本里，东店收入与成本各 50 元，毛利率恰好等于零。下表直接读取这四个筛选格的原生结果。", "",
+              "| 样本与账本 | 业务期望 | 原式 | 全部补零 | 按契约和开发证据 |",
+              "| --- | ---: | ---: | ---: | ---: |"]
+    by_sample = {r["sample"]: r for r in rows}
+    def display(value):
+        return "BLANK" if value is None else f"{value:g}"
+    for sample, tid, scope, label in (("initial-qwen-coder-7b-05", "05", "may", "Qwen 初稿 · 五月订单"),
+                                     ("gold-07", "07", "may-east", "正确参考 · 五月东店")):
+        row = by_sample[sample]
+        for kind, description in (("edge", "第一份"), ("mixed", "第二份")):
+            key = f"{tid}-v13-{kind}"
+            observed = [next(c for c in data["observations"][row[k]] if c["case"] == key and c["scope"] == scope)
+                        for k in STRATEGIES]
+            values = [display(observed[0]["expected"])] + [
+                "执行错误" if c["state"] == "error" else display(c["actual"]) for c in observed]
+            lines.append("| " + " | ".join([f"{label} · {description}", *values]) + " |")
     lines += ["", "## 正确公式也可能被改坏", "",
               f"用无条件补零处理 12 条正确参考公式后，有 {len(damaged)} 条失去全过（题号 {ids}）。"
               f"其中 {lost} 个原本正确的 BLANK 格被改成了 0。独立 Python 参考与原生参考 DAX 逐格校验通过。", "",
@@ -172,11 +193,13 @@ def report(data):
               "研究表按测试前在开发集上做出的选择计分，工作台还会再次验证改式，复核通过才提供独立的 DAX 文件。"
               "规则仅识别本题库约定的空值措辞，不能从交易数据推断是否漏报。"
               "最初的灵感来自题 02 的已知案例。新交易经过预先固定，仍来自本项目；这项检验没有外部业务人员的独立评审。", "",
-              f"原生引擎版本 {data['engine']}。新账本摘要 `{data['challenge']}`。", ""]
+              f"原生引擎版本 {data['engine']}。", "",
+              "新账本 SHA-256", "", "```text", data["challenge"], "```", ""]
     return "\n".join(lines)
 
 
 def emit(directory, data):
+    from blank_view import render
     from paper.render import to_html
     if directory.exists():
         raise ValueError("Choose a fresh output directory.")
@@ -187,6 +210,7 @@ def emit(directory, data):
         md = report(data)
         (stage / "REPORT.md").write_text(md, encoding="utf-8", newline="\n")
         (stage / "report.html").write_text(to_html(md), encoding="utf-8", newline="\n")
+        (stage / "explore.html").write_text(render(data), encoding="utf-8", newline="\n")
         save(stage / "evaluation.json", data)
         stage.rename(directory)
 
@@ -211,6 +235,7 @@ def main():
         data = evaluate(args.work_dir)
         emit(args.out, data)
         print("Rebuilt report:", args.out / "report.html")
+        print("Ledger explorer:", args.out / "explore.html")
 
 
 if __name__ == "__main__":

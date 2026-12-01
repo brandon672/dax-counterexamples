@@ -30,10 +30,15 @@ function remember() {
 function renderResult() {
   const data = state.results[state.selected];
   const labels = {
-    running:["…","验证中","正在本机执行 DAX，完成后这里会显示结果。"],
+    running:data?.action === "suggest"
+      ? ["…","正在检查空值修正","正在执行原公式，并按题目口径判断是否需要复核候选公式。"]
+      : ["…","验证中","正在本机执行 DAX，完成后这里会显示结果。"],
     passed:["✓","验证通过","此公式通过了本题的全部账本与筛选检查。"],
     findings:["!","发现问题","打开报告可查看公式错误，或定位数值有差异的账本和筛选条件。"],
     error:["!","验证未完成",""],
+    verified:["✓","空值修正已通过复核",""],
+    withheld:["!","候选修正未通过复核",""],
+    abstained:["·","未提出修正",""],
     idle:["·","等待验证",state.enabled ? "粘贴公式后可检查基准、开发和留出账本。" : "此平台支持浏览题库与示例报告。原生执行需要 Windows 和 Power BI Desktop。"]
   };
   const status = data?.status || "idle";
@@ -42,20 +47,48 @@ function renderResult() {
   $("resultIcon").textContent = icon;
   $("resultTitle").textContent = title;
   $("resultText").textContent = data?.message || body;
+  const metrics = $("metrics");
+  metrics.replaceChildren();
+  metrics.hidden = !data?.development;
+  if (data?.development) {
+    const appendMetric = (name, value) => {
+      const group = element("div");
+      group.append(element("dt",name),element("dd",value));
+      metrics.append(group);
+    };
+    const dev = data.development;
+    appendMetric("开发阶段 · 原式通过",dev.original_pass+" / "+dev.cells+" 格");
+    const v = data.verification;
+    if (v) {
+      appendMetric("全量复核 · 原式通过",v.original_pass+" / "+v.cells+" 格");
+      appendMetric("全量复核 · 修正式通过",v.proposed_pass+" / "+v.cells+" 格");
+      appendMetric("变化","改善 "+v.improvements+" 格 · 退步 "+v.regressions+" 格");
+    }
+  }
   const links = $("resultLinks");
   links.replaceChildren();
+  if (data?.formulaDownload) {
+    const dax = element("a","下载修正公式 (.dax)");
+    dax.href = data.formulaDownload;
+    dax.download = "suggested.dax";
+    links.append(dax);
+  }
   if (data?.report) {
     const report = element("a","打开本次报告 ↗");
     report.href = data.report;
     report.target = "_blank";
     report.rel = "noopener";
-    const raw = element("a","下载 JSON");
+    links.append(report);
+  }
+  if (data?.data) {
+    const raw = element("a",data.action === "suggest" ? "下载逐格证据 (JSON)" : "下载 JSON");
     raw.href = data.data;
-    raw.download = "evaluation.json";
-    links.append(report,raw);
+    raw.download = data.action === "suggest" ? "suggestion.json" : "evaluation.json";
+    links.append(raw);
   }
   $("formula").readOnly = status === "running";
   $("run").disabled = !state.enabled || state.busy || !$("formula").value.trim();
+  $("suggest").disabled = $("run").disabled;
 }
 
 function updateLines() {
@@ -122,23 +155,28 @@ async function follow(task, id) {
   while (true) {
     const status = await api("/api/jobs/"+id);
     if (state.jobs[task] !== id) return;
+    const previous = state.results[task];
     state.results[task] = status;
-    renderResult();
+    if (state.selected === task && (previous?.status !== status.status || previous?.action !== status.action)) {
+      renderResult();
+    }
     if (status.status !== "running") return;
     await new Promise((done)=>setTimeout(done,750));
   }
 }
 
-async function evaluate() {
+async function evaluate(action) {
   if ($("run").disabled) return;
   const task = state.selected;
   const formula = $("formula").value;
   state.busy = true;
-  state.results[task] = {status:"running"};
+  delete state.jobs[task];
+  remember();
+  state.results[task] = {status:"running",action};
   renderResult();
   try {
     const job = await api("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json","X-DAX-Token":token},
-                                       body:JSON.stringify({task,formula})});
+                                       body:JSON.stringify({task,formula,action})});
     state.jobs[task] = job.id;
     remember();
     await follow(task,job.id);
@@ -157,9 +195,13 @@ $("formula").addEventListener("input",()=>{
 });
 $("formula").addEventListener("scroll",()=>$("lines").scrollTop=$("formula").scrollTop);
 $("formula").addEventListener("keydown",(event)=>{
-  if ((event.ctrlKey || event.metaKey) && event.key==="Enter") {event.preventDefault();evaluate();}
+  if ((event.ctrlKey || event.metaKey) && event.key==="Enter") {
+    event.preventDefault();
+    evaluate(event.shiftKey ? "suggest" : "check");
+  }
 });
-$("run").addEventListener("click",evaluate);
+$("run").addEventListener("click",()=>evaluate("check"));
+$("suggest").addEventListener("click",()=>evaluate("suggest"));
 (async()=>{
   try {
     let last;
