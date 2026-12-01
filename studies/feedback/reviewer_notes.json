@@ -1,0 +1,13 @@
+{
+  "source": "项目发起人将两条具体提醒委托给 Codex 起草。下列反馈为 Codex 编写。",
+  "notes": [
+    {
+      "parent": "initial-qwen-coder-7b-02",
+      "feedback": "在当前选定日期的订单里，先保留已付款且客户编号非空的记录，再对留下的客户编号去重计数。"
+    },
+    {
+      "parent": "initial-phi4-mini-02",
+      "feedback": "请按题面核对日期表 D；去重函数要统计 Sales[CustomerID] 这一列，付款和非空条件用于筛选记录。"
+    }
+  ]
+}
