@@ -1,0 +1,2618 @@
+[
+  {
+    "id": "initial-phi4-mini-01",
+    "task": "01",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n只有一张 `Sales(OrderID, Store, CustomerID)` 表，每行一单，订单号唯一，三个字段均非空。计算 `[购买客户数]`。门店行统计该店的不同客户，全公司合计统计所有门店合起来的不同客户。只考察单店行和无筛选的公司合计，本题没有日期字段。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "975deeeb9a9c4476c0f0bf0670f7861eaae337f4d05142f8be329d792482e92b",
+    "started_utc": "2026-12-01T13:16:42.216+00:00",
+    "raw": "SUMX(ALLEXCEPT(Sales, Sales[Store]) * COUNTROWS(FILTER(Sales, NOT ALLEXCEPT(Sales, Sales[Store])))/2",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 34,
+      "prompt_tokens": 177,
+      "total_tokens": 211,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 177,
+      "prompt_ms": 32097.746,
+      "prompt_per_token_ms": 181.343197740113,
+      "prompt_per_second": 5.514405902520383,
+      "predicted_n": 34,
+      "predicted_ms": 1241.281,
+      "predicted_per_token_ms": 36.508264705882354,
+      "predicted_per_second": 27.39105810851854
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMX(ALLEXCEPT(Sales, Sales[Store]) * COUNTROWS(FILTER(Sales, NOT ALLEXCEPT(Sales, Sales[Store])))/2"
+          }
+        }
+      ],
+      "created": 1796131035,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 34,
+        "prompt_tokens": 177,
+        "total_tokens": 211,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-wqqBA2BZYrd9qhxcTIUDmQ3tdxLQS2Ut",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 177,
+        "prompt_ms": 32097.746,
+        "prompt_per_token_ms": 181.343197740113,
+        "prompt_per_second": 5.514405902520383,
+        "predicted_n": 34,
+        "predicted_ms": 1241.281,
+        "predicted_per_token_ms": 36.508264705882354,
+        "predicted_per_second": 27.39105810851854
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:15.576+00:00",
+    "elapsed_seconds": 33.3601,
+    "raw_sha256": "4a5ef7edbc399340377ea70b243307c499ae9f58c11f3f1d9d562be8f573fcec"
+  },
+  {
+    "id": "initial-phi4-mini-02",
+    "task": "02",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, CustomerID, Status)` 每行一单，`D[Date] → Sales[OrderDate]`。计算 `[有效购买客户数]`。仅 `Status=\"Paid\"` 且客户 ID 非空的订单算作购买，同一客户在当前所选日期集合中只计一次。取消订单不抵消该客户的其他有效订单。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "fd688ddc6c0b94a43428cdb67f2128207fb404cd6d045ea977d95e83306014b6",
+    "started_utc": "2026-12-01T13:17:15.583+00:00",
+    "raw": "有效购买客户数 = DISTINCTCOUNT(\n    FILTER(\n        Sales,\n        Sales[Status] = \"Paid\" &&\n        Sales[CustomerID] <> NULL &&\n        Sales[OrderDate] IN (SELECTEDVALUES(Dates[Date]))\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 53,
+      "prompt_tokens": 186,
+      "total_tokens": 239,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 186,
+      "prompt_ms": 51.151,
+      "prompt_per_token_ms": 0.27500537634408606,
+      "prompt_per_second": 3636.2925456002813,
+      "predicted_n": 53,
+      "predicted_ms": 502.815,
+      "predicted_per_token_ms": 9.487075471698112,
+      "predicted_per_second": 105.4065610612253
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "有效购买客户数 = DISTINCTCOUNT(\n    FILTER(\n        Sales,\n        Sales[Status] = \"Paid\" &&\n        Sales[CustomerID] <> NULL &&\n        Sales[OrderDate] IN (SELECTEDVALUES(Dates[Date]))\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796131036,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 186,
+        "total_tokens": 239,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-YpjbmvDqGUEAIEPf5sLJHCyma7ebBXut",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 186,
+        "prompt_ms": 51.151,
+        "prompt_per_token_ms": 0.27500537634408606,
+        "prompt_per_second": 3636.2925456002813,
+        "predicted_n": 53,
+        "predicted_ms": 502.815,
+        "predicted_per_token_ms": 9.487075471698112,
+        "predicted_per_second": 105.4065610612253
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:16.167+00:00",
+    "elapsed_seconds": 0.5847,
+    "raw_sha256": "7dc354d8effa0fedf46783bd3b3ce8f194898bc70d87cad976162de85aab56e1"
+  },
+  {
+    "id": "initial-phi4-mini-03",
+    "task": "03",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, Store, CustomerID)` 每行一笔有效订单，客户 ID 非空。`D[Date] → Sales[OrderDate]`。日期切片器选完整的一个或多个月，可另筛选门店。计算 `[公司新客数]`：先在全公司完整历史中确定每位客户第一次购买的日期，再统计在所选日期内且在所选门店发生过首日交易的不同客户。同一天首次在两店购物，可在两店各计一次，在公司合计计一次。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "47d552e8429218df82756034d391b12986c2cbf6b4ff92892c3ef9616237289f",
+    "started_utc": "2026-12-01T13:17:16.174+00:00",
+    "raw": "```DAX\nCompanyNewCustomers = COUNTX(\n    DISTINCT(\n        FILTER(\n            Sales,\n            Sales[OrderDate] >= MIN(Sales[OrderDate]) && Sales[OrderDate] <= MAX(Sales[OrderDate]) &&\n            Sales[OrderDate] >= EARLIER(Sales[OrderDate], -1) && Sales[OrderDate] < EARLIER(Sales[OrderDate], 1) &&\n            Sales[CustomerID] <> EARLIER(Sales[CustomerID], -1)\n        )\n    ),\n    Sales[CustomerID]\n)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 120,
+      "prompt_tokens": 225,
+      "total_tokens": 345,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 225,
+      "prompt_ms": 45.363,
+      "prompt_per_token_ms": 0.20161333333333334,
+      "prompt_per_second": 4959.989418689241,
+      "predicted_n": 120,
+      "predicted_ms": 1435.957,
+      "predicted_per_token_ms": 11.966308333333334,
+      "predicted_per_second": 83.56796199329088
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nCompanyNewCustomers = COUNTX(\n    DISTINCT(\n        FILTER(\n            Sales,\n            Sales[OrderDate] >= MIN(Sales[OrderDate]) && Sales[OrderDate] <= MAX(Sales[OrderDate]) &&\n            Sales[OrderDate] >= EARLIER(Sales[OrderDate], -1) && Sales[OrderDate] < EARLIER(Sales[OrderDate], 1) &&\n            Sales[CustomerID] <> EARLIER(Sales[CustomerID], -1)\n        )\n    ),\n    Sales[CustomerID]\n)\n```"
+          }
+        }
+      ],
+      "created": 1796131037,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 120,
+        "prompt_tokens": 225,
+        "total_tokens": 345,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-KcrvDOKmwyr4ComxLZjLBXDYYHdiZgQb",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 225,
+        "prompt_ms": 45.363,
+        "prompt_per_token_ms": 0.20161333333333334,
+        "prompt_per_second": 4959.989418689241,
+        "predicted_n": 120,
+        "predicted_ms": 1435.957,
+        "predicted_per_token_ms": 11.966308333333334,
+        "predicted_per_second": 83.56796199329088
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:17.696+00:00",
+    "elapsed_seconds": 1.522,
+    "raw_sha256": "0f9a8f64f896f03f3a938ba2e47db4c06b7e11f53d912fe283219b69771248db"
+  },
+  {
+    "id": "initial-phi4-mini-04",
+    "task": "04",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, OrderDate, ReceiptDate, Amount)` 每行一笔已到账的正额回款，允许一单分次到账。同一 `D` 对 `OrderDate` 有活动关系，对 `ReceiptDate` 有非活动关系。计算 `[期间实收额]`，仅按实际到账日期归期，允许选择一个或多个完整月份，空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "eab09cfb098da12166c713d287f453313287d0c675fdaf7860dfd1daf83ee829",
+    "started_utc": "2026-12-01T13:17:17.705+00:00",
+    "raw": "PERCENTILE.DIST(Amount, 0, 0.75) - PERCENTILE.DIST(Amount, 1, 0.75) * [Period] + 0.0",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 43,
+      "prompt_tokens": 183,
+      "total_tokens": 226,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 183,
+      "prompt_ms": 86.052,
+      "prompt_per_token_ms": 0.4702295081967213,
+      "prompt_per_second": 2126.621112815507,
+      "predicted_n": 43,
+      "predicted_ms": 549.268,
+      "predicted_per_token_ms": 12.773674418604651,
+      "predicted_per_second": 78.2860097438773
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "PERCENTILE.DIST(Amount, 0, 0.75) - PERCENTILE.DIST(Amount, 1, 0.75) * [Period] + 0.0"
+          }
+        }
+      ],
+      "created": 1796131038,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 43,
+        "prompt_tokens": 183,
+        "total_tokens": 226,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-Sd0upTT6E7IkKMViL6wLtvEViKcJ2l2H",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 183,
+        "prompt_ms": 86.052,
+        "prompt_per_token_ms": 0.4702295081967213,
+        "prompt_per_second": 2126.621112815507,
+        "predicted_n": 43,
+        "predicted_ms": 549.268,
+        "predicted_per_token_ms": 12.773674418604651,
+        "predicted_per_second": 78.2860097438773
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:18.383+00:00",
+    "elapsed_seconds": 0.6784,
+    "raw_sha256": "b4ef12c616a7c438372f166705bf847eb6e8ed59716dec5cd434fe313e48141f"
+  },
+  {
+    "id": "initial-phi4-mini-05",
+    "task": "05",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate, OrderAmount)` 每单一行，`P(PaymentID, OrderID, ReceiptDate, Amount)` 每笔已到账正额回款一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → P[OrderID]`。计算 `[所选订单累计实收]`，选择日期用来挑选下单日落入该范围的订单，然后统计这些订单截至数据末日的全部回款，含选择期之后的到账。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "3e6b4528aaf4984d8651feccb115d2c75129522a09b898d38d47b66deb404ab8",
+    "started_utc": "2026-12-01T13:17:18.392+00:00",
+    "raw": "SUMX(\n    P,\n    P[Amount]\n    * FILTER(\n        P,\n        P[ReceiptDate] <= MAX(D[Date]) &&\n        P[OrderID] IN (\n            SELECT OrderID\n            FROM Orders\n            WHERE Orders[OrderDate] <= MAX(D[Date])\n        )\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 67,
+      "prompt_tokens": 220,
+      "total_tokens": 287,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 220,
+      "prompt_ms": 86.353,
+      "prompt_per_token_ms": 0.39251363636363634,
+      "prompt_per_second": 2547.6821882273925,
+      "predicted_n": 67,
+      "predicted_ms": 855.431,
+      "predicted_per_token_ms": 12.767626865671643,
+      "predicted_per_second": 78.32309093310857
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMX(\n    P,\n    P[Amount]\n    * FILTER(\n        P,\n        P[ReceiptDate] <= MAX(D[Date]) &&\n        P[OrderID] IN (\n            SELECT OrderID\n            FROM Orders\n            WHERE Orders[OrderDate] <= MAX(D[Date])\n        )\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796131039,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 67,
+        "prompt_tokens": 220,
+        "total_tokens": 287,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-UHiUoqH1zDX5oIaqyGfe9agxXaR6zU32",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 220,
+        "prompt_ms": 86.353,
+        "prompt_per_token_ms": 0.39251363636363634,
+        "prompt_per_second": 2547.6821882273925,
+        "predicted_n": 67,
+        "predicted_ms": 855.431,
+        "predicted_per_token_ms": 12.767626865671643,
+        "predicted_per_second": 78.32309093310857
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:19.384+00:00",
+    "elapsed_seconds": 0.9918,
+    "raw_sha256": "979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def"
+  },
+  {
+    "id": "initial-phi4-mini-06",
+    "task": "06",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, ReceiptDate, Store, Amount)` 每行一笔已到账回款；`D[Date] → P[ReceiptDate]`。选择至少一个日期，令截至日为所选日期的最大值。计算 `[累计实收额]`，统计数据起点至截至日（含）之间的全部到账，即使只选择了几个不连续的日期也补计中间日期。门店筛选仍有效，空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "8e6fd8b497cf7fa0258691cae7f5575937b6f53e70e263bbd50fc9347c46465f",
+    "started_utc": "2026-12-01T13:17:19.391+00:00",
+    "raw": "MAXIFS('D'[Amount], 'D'[Date], SELECTEDDATE()) * IFERROR(SUMX('P'[Amount], 'P'[ReceiptDate], 'D'[Date]), 0)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 42,
+      "prompt_tokens": 201,
+      "total_tokens": 243,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 201,
+      "prompt_ms": 81.173,
+      "prompt_per_token_ms": 0.4038457711442786,
+      "prompt_per_second": 2476.192822736624,
+      "predicted_n": 42,
+      "predicted_ms": 506.258,
+      "predicted_per_token_ms": 12.053761904761904,
+      "predicted_per_second": 82.96165196401836
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "MAXIFS('D'[Amount], 'D'[Date], SELECTEDDATE()) * IFERROR(SUMX('P'[Amount], 'P'[ReceiptDate], 'D'[Date]), 0)"
+          }
+        }
+      ],
+      "created": 1796131040,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 42,
+        "prompt_tokens": 201,
+        "total_tokens": 243,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-WN5NHPhaMrWIuZbmvS8Ye52ZpYwNYX3s",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 201,
+        "prompt_ms": 81.173,
+        "prompt_per_token_ms": 0.4038457711442786,
+        "prompt_per_second": 2476.192822736624,
+        "predicted_n": 42,
+        "predicted_ms": 506.258,
+        "predicted_per_token_ms": 12.053761904761904,
+        "predicted_per_second": 82.96165196401836
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:20.037+00:00",
+    "elapsed_seconds": 0.6455,
+    "raw_sha256": "f7eb2f1a65c7e5d51e4a0f692cdd04946dccadfa40dca4ff6f454a94f22da576"
+  },
+  {
+    "id": "initial-phi4-mini-07",
+    "task": "07",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 每行一个销售明细，收入和成本均为行金额。`D[Date] → Sales[SaleDate]`。计算 `[毛利率]`，在当前日期、门店条件下用“收入合计减成本合计”的差额除以收入合计。门店行和公司合计使用相同口径。分母为 0 或无明细时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "1d4f3214a99d5863fce1778ff587364fec1fe47e61f59c7d04b5c7c85fd2fd2d",
+    "started_utc": "2026-12-01T13:17:20.046+00:00",
+    "raw": "毛利率 = IF(\n    SUM(Sales[Revenue]) > 0,\n    DIVIDE(\n        SUM(Sales[Revenue]) - SUM(Sales[Cost]),\n        SUM(Sales[Revenue]),\n        BLANK()\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 50,
+      "prompt_tokens": 202,
+      "total_tokens": 252,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 202,
+      "prompt_ms": 82.444,
+      "prompt_per_token_ms": 0.40813861386138617,
+      "prompt_per_second": 2450.1479792343894,
+      "predicted_n": 50,
+      "predicted_ms": 616.478,
+      "predicted_per_token_ms": 12.329559999999999,
+      "predicted_per_second": 81.10589510087952
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "毛利率 = IF(\n    SUM(Sales[Revenue]) > 0,\n    DIVIDE(\n        SUM(Sales[Revenue]) - SUM(Sales[Cost]),\n        SUM(Sales[Revenue]),\n        BLANK()\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796131040,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 202,
+        "total_tokens": 252,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-UWrSy9aAlM3DUJJiqqR3uPvwQHKM1pVg",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 202,
+        "prompt_ms": 82.444,
+        "prompt_per_token_ms": 0.40813861386138617,
+        "prompt_per_second": 2450.1479792343894,
+        "predicted_n": 50,
+        "predicted_ms": 616.478,
+        "predicted_per_token_ms": 12.329559999999999,
+        "predicted_per_second": 81.10589510087952
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:20.787+00:00",
+    "elapsed_seconds": 0.7411,
+    "raw_sha256": "969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24"
+  },
+  {
+    "id": "initial-phi4-mini-08",
+    "task": "08",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`L(LineID, PostedDate, Kind, RevenueAbs, CostAbs)` 每行一条已入账明细，`Kind` 为 `Sale` 或 `Return`，两个金额字段均存非负绝对额。`D[Date] → L[PostedDate]`。销售增加收入与成本，退货同时冲减二者。计算 `[入账净毛利率] = (净收入 − 净成本) / 净收入`，按入账日选期；净收入为负也按定义计算，净收入为 0 或无明细时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "7238d63baab8ca07f4022b98f047142a1d16803238cc5281dfd6cb2034ab2f02",
+    "started_utc": "2026-12-01T13:17:20.798+00:00",
+    "raw": "RETURN IF(LIGHTNING(L), (L.RevenueAbs - L.CostAbs) / L.RevenueAbs, BLANK())",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 229,
+      "total_tokens": 257,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 229,
+      "prompt_ms": 84.878,
+      "prompt_per_token_ms": 0.370646288209607,
+      "prompt_per_second": 2697.9900563161245,
+      "predicted_n": 28,
+      "predicted_ms": 339.693,
+      "predicted_per_token_ms": 12.131892857142857,
+      "predicted_per_second": 82.42736824132379
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "RETURN IF(LIGHTNING(L), (L.RevenueAbs - L.CostAbs) / L.RevenueAbs, BLANK())"
+          }
+        }
+      ],
+      "created": 1796131041,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 28,
+        "prompt_tokens": 229,
+        "total_tokens": 257,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-cTvnnC9Ie8UPILFEQtfRNlwv3A2eAOW7",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 229,
+        "prompt_ms": 84.878,
+        "prompt_per_token_ms": 0.370646288209607,
+        "prompt_per_second": 2697.9900563161245,
+        "predicted_n": 28,
+        "predicted_ms": 339.693,
+        "predicted_per_token_ms": 12.131892857142857,
+        "predicted_per_second": 82.42736824132379
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:21.256+00:00",
+    "elapsed_seconds": 0.4587,
+    "raw_sha256": "7c4edf2b00986535e87a003b18f6341e5de3d056d67744fb3d5124c5e2dae44f"
+  },
+  {
+    "id": "initial-phi4-mini-09",
+    "task": "09",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 存行金额，`D[Date] → Sales[SaleDate]`。只选一个完整自然月，计算 `[毛利率环比变化百分点]`。在同一门店范围内分别计算当月与上一个自然月的总毛利除以总收入，再用“当月比率减上月比率”的结果乘 100。显示普通数值，例如从 20% 到 25% 显示 5；任一期间的收入为 0 或无明细，返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "536a5b31890322920a93c3e616e89b598b3642df2e5df67e1764287806165bfe",
+    "started_utc": "2026-12-01T13:17:21.266+00:00",
+    "raw": "毛利率环比变化率 = \nDIVIDE(\n    (\n        [Revenue] - [Cost]\n    ) / \n    CALCULATE(\n        [Revenue] - [Cost],\n        PREVIOUSMONTH(Sales[SaleDate])\n    ),\n    CALCULATE(\n        [Revenue] - [Cost],\n        PREVIOUSMONTH(SALES[SaleDate])\n    )\n) * 100\n\nAND\n(\n    ISBLANK([Revenue]) OR ISBLANK([Cost]) OR ISBLANK(Sales[SaleDate])\n) \n= BLANK()",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 115,
+      "prompt_tokens": 228,
+      "total_tokens": 343,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 228,
+      "prompt_ms": 44.366,
+      "prompt_per_token_ms": 0.19458771929824561,
+      "prompt_per_second": 5139.070459360772,
+      "predicted_n": 115,
+      "predicted_ms": 864.074,
+      "predicted_per_token_ms": 7.513686956521739,
+      "predicted_per_second": 133.0904529010247
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "毛利率环比变化率 = \nDIVIDE(\n    (\n        [Revenue] - [Cost]\n    ) / \n    CALCULATE(\n        [Revenue] - [Cost],\n        PREVIOUSMONTH(Sales[SaleDate])\n    ),\n    CALCULATE(\n        [Revenue] - [Cost],\n        PREVIOUSMONTH(SALES[SaleDate])\n    )\n) * 100\n\nAND\n(\n    ISBLANK([Revenue]) OR ISBLANK([Cost]) OR ISBLANK(Sales[SaleDate])\n) \n= BLANK()"
+          }
+        }
+      ],
+      "created": 1796131042,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 115,
+        "prompt_tokens": 228,
+        "total_tokens": 343,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-JUoWfhn23b2H0R37nMuXf9V4W7sNAS1n",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 228,
+        "prompt_ms": 44.366,
+        "prompt_per_token_ms": 0.19458771929824561,
+        "prompt_per_second": 5139.070459360772,
+        "predicted_n": 115,
+        "predicted_ms": 864.074,
+        "predicted_per_token_ms": 7.513686956521739,
+        "predicted_per_second": 133.0904529010247
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:22.206+00:00",
+    "elapsed_seconds": 0.9402,
+    "raw_sha256": "4a50d87c2cf2cd5478d820e3cef70b103bcc11acf4286250c54f35986cb8c09d"
+  },
+  {
+    "id": "initial-phi4-mini-10",
+    "task": "10",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行，退款金额为正的绝对值；`Status` 为 `Approved`、`Completed` 或 `Cancelled`。`D[Date] → R[RefundDate]`。计算 `[实际退款额]`，只把 `Completed` 按对应退款日期计入。一个订单可以有多笔独立退款。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "aff7055d0c371b1676bf14af5d868a046b790b177822774da2890e27a4e02770",
+    "started_utc": "2026-12-01T13:17:22.217+00:00",
+    "raw": "SUMX(VALUES(R), IF(R[Status] = \"Completed\", ABS(R[Amount]), 0))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 24,
+      "prompt_tokens": 195,
+      "total_tokens": 219,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 195,
+      "prompt_ms": 43.158,
+      "prompt_per_token_ms": 0.22132307692307693,
+      "prompt_per_second": 4518.281662727652,
+      "predicted_n": 24,
+      "predicted_ms": 176.754,
+      "predicted_per_token_ms": 7.36475,
+      "predicted_per_second": 135.78193421365287
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMX(VALUES(R), IF(R[Status] = \"Completed\", ABS(R[Amount]), 0))"
+          }
+        }
+      ],
+      "created": 1796131042,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 195,
+        "total_tokens": 219,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-Ger18ZR45GzjM3VEXV6wFYTjhPXTnZJO",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 195,
+        "prompt_ms": 43.158,
+        "prompt_per_token_ms": 0.22132307692307693,
+        "prompt_per_second": 4518.281662727652,
+        "predicted_n": 24,
+        "predicted_ms": 176.754,
+        "predicted_per_token_ms": 7.36475,
+        "predicted_per_second": 135.78193421365287
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:22.484+00:00",
+    "elapsed_seconds": 0.2673,
+    "raw_sha256": "86d6dbcc8ed338b74d02166aa6abe41d08b633ff2a18925fceeb9bfa46cf46b0"
+  },
+  {
+    "id": "initial-phi4-mini-11",
+    "task": "11",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[批次退款订单率]`。分母为所选日期内下单的不同订单数；分子为这些订单中，截至数据末日曾有至少一笔 `Status=\"Completed\"` 且 `Amount>0` 退款的订单数。部分退款也算，一单最多计一次。分母为 0 时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "f451bd43931c27ef0a5bd28189cc675a7df28995a4c5c1a9e840fdccaff21171",
+    "started_utc": "2026-12-01T13:17:22.495+00:00",
+    "raw": "[批次退款订单率] = \nCALCULATE(\n    COUNT(DISTINCT FILTER(Orders, Orders[OrderID] IN GROUP BY (Orders[OrderID]), COUNTROWS(FILTER(R, R[OrderID] IN Orders[OrderID])) > 0),\n    ALL(R),\n    R[Status] = \"Completed\" && R[Amount] > 0\n) \n    * IF(\n        COUNTROWS(FILTER(Orders, Orders[OrderDate] IN D)) > 0,\n        1,\n        BLANK()\n    )",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 116,
+      "prompt_tokens": 242,
+      "total_tokens": 358,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 242,
+      "prompt_ms": 44.803,
+      "prompt_per_token_ms": 0.18513636363636363,
+      "prompt_per_second": 5401.424011784926,
+      "predicted_n": 116,
+      "predicted_ms": 896.801,
+      "predicted_per_token_ms": 7.731043103448276,
+      "predicted_per_second": 129.34865148455452
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "[批次退款订单率] = \nCALCULATE(\n    COUNT(DISTINCT FILTER(Orders, Orders[OrderID] IN GROUP BY (Orders[OrderID]), COUNTROWS(FILTER(R, R[OrderID] IN Orders[OrderID])) > 0),\n    ALL(R),\n    R[Status] = \"Completed\" && R[Amount] > 0\n) \n    * IF(\n        COUNTROWS(FILTER(Orders, Orders[OrderDate] IN D)) > 0,\n        1,\n        BLANK()\n    )"
+          }
+        }
+      ],
+      "created": 1796131043,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 242,
+        "total_tokens": 358,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-IojkakEIg5Jx8yAZz7oDrnFiVsxdDdBA",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 242,
+        "prompt_ms": 44.803,
+        "prompt_per_token_ms": 0.18513636363636363,
+        "prompt_per_second": 5401.424011784926,
+        "predicted_n": 116,
+        "predicted_ms": 896.801,
+        "predicted_per_token_ms": 7.731043103448276,
+        "predicted_per_second": 129.34865148455452
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:23.464+00:00",
+    "elapsed_seconds": 0.9684,
+    "raw_sha256": "6dcd9d6b2230bbac148906332fb3bd02f33153504e00da381d679da8ad292e02"
+  },
+  {
+    "id": "initial-phi4-mini-12",
+    "task": "12",
+    "model": "phi4-mini",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n沿用下列独立模型：`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔申请一行；另有无关系的 `Cutoff[Date]`，必须单选一个观察截至日。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[30天退款订单率]`。先按 `D` 选下单日期，再保留最后观察日已达到“下单日加 30 天”的订单作为分母。分子仅计其中在下单日至下单后第 30 天（含两端）发生过正额、`Completed` 退款的不同订单。分母为 0 时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "327edbd97d7946660a35287977c4c176b7703641aa8430799d44b25b432100d5",
+    "started_utc": "2026-12-01T13:17:23.476+00:00",
+    "raw": "（Orders[OrderDate] = D[Date] && Orders[OrderDate] <= D[Date] + 30 && Orders[OrderDate] >= D[Date] && R[OrderID] = Orders[OrderID] && R[Status] = \"Completed\" && R[Amount] > 0 && Orders[OrderDate] >= D[Date] + 30 && Orders[OrderDate] <= D[Date] + 30 && D[Date] + 30 = CutoffDate])\n\nR[RefundID] / \n{\n    SUMX (\n        FILTER (\n            Orders,\n            Orders[OrderDate] >= D[Date] && Orders[OrderDate] <= D[Date] + 30\n        ),\n            COUNTROWS (\n                FILTER (\n                    R,\n                    R[OrderID] = Orders[OrderID] && R[Status] = \"Completed\" && R[Amount] > 0\n                )\n            )\n        ) \n    ) / \n    0 = BLANK()\n}",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 212,
+      "prompt_tokens": 280,
+      "total_tokens": 492,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 280,
+      "prompt_ms": 61.177,
+      "prompt_per_token_ms": 0.21848928571428572,
+      "prompt_per_second": 4576.883469277669,
+      "predicted_n": 212,
+      "predicted_ms": 1686.167,
+      "predicted_per_token_ms": 7.953617924528301,
+      "predicted_per_second": 125.7289461838596
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "（Orders[OrderDate] = D[Date] && Orders[OrderDate] <= D[Date] + 30 && Orders[OrderDate] >= D[Date] && R[OrderID] = Orders[OrderID] && R[Status] = \"Completed\" && R[Amount] > 0 && Orders[OrderDate] >= D[Date] + 30 && Orders[OrderDate] <= D[Date] + 30 && D[Date] + 30 = CutoffDate])\n\nR[RefundID] / \n{\n    SUMX (\n        FILTER (\n            Orders,\n            Orders[OrderDate] >= D[Date] && Orders[OrderDate] <= D[Date] + 30\n        ),\n            COUNTROWS (\n                FILTER (\n                    R,\n                    R[OrderID] = Orders[OrderID] && R[Status] = \"Completed\" && R[Amount] > 0\n                )\n            )\n        ) \n    ) / \n    0 = BLANK()\n}"
+          }
+        }
+      ],
+      "created": 1796131045,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 212,
+        "prompt_tokens": 280,
+        "total_tokens": 492,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-txctD7YBVXufah507JpSevt9zA6Hj0AL",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 280,
+        "prompt_ms": 61.177,
+        "prompt_per_token_ms": 0.21848928571428572,
+        "prompt_per_second": 4576.883469277669,
+        "predicted_n": 212,
+        "predicted_ms": 1686.167,
+        "predicted_per_token_ms": 7.953617924528301,
+        "predicted_per_second": 125.7289461838596
+      }
+    },
+    "finished_utc": "2026-12-01T13:17:25.260+00:00",
+    "elapsed_seconds": 1.7832,
+    "raw_sha256": "3bb1dcf3d25602928305cbf8a1c49b4e0d13b0565313b40a3e2257b475218a4a"
+  },
+  {
+    "id": "initial-qwen-coder-7b-01",
+    "task": "01",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n只有一张 `Sales(OrderID, Store, CustomerID)` 表，每行一单，订单号唯一，三个字段均非空。计算 `[购买客户数]`。门店行统计该店的不同客户，全公司合计统计所有门店合起来的不同客户。只考察单店行和无筛选的公司合计，本题没有日期字段。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "904bea932d65e858382c2704a140010527cdccb6b7df3b2a82292313c560cb42",
+    "started_utc": "2026-12-01T13:20:44.635+00:00",
+    "raw": "```DAX\n购买客户数 = DISTINCTCOUNT(Sales[CustomerID])\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 18,
+      "prompt_tokens": 177,
+      "total_tokens": 195,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 177,
+      "prompt_ms": 9732.78,
+      "prompt_per_token_ms": 54.98745762711865,
+      "prompt_per_second": 18.18596536652426,
+      "predicted_n": 18,
+      "predicted_ms": 189.728,
+      "predicted_per_token_ms": 10.540444444444445,
+      "predicted_per_second": 94.87265980772473
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n购买客户数 = DISTINCTCOUNT(Sales[CustomerID])\n```"
+          }
+        }
+      ],
+      "created": 1796131254,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 177,
+        "total_tokens": 195,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-vAocitF4Os7p77W2xe8adwYuVy8sSvWp",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 177,
+        "prompt_ms": 9732.78,
+        "prompt_per_token_ms": 54.98745762711865,
+        "prompt_per_second": 18.18596536652426,
+        "predicted_n": 18,
+        "predicted_ms": 189.728,
+        "predicted_per_token_ms": 10.540444444444445,
+        "predicted_per_second": 94.87265980772473
+      }
+    },
+    "finished_utc": "2026-12-01T13:20:54.582+00:00",
+    "elapsed_seconds": 9.9463,
+    "raw_sha256": "25f4695644b9426ddcc81b40a9d10cff7bff87df13f388f0046fb1cd3739b4f0"
+  },
+  {
+    "id": "initial-qwen-coder-7b-02",
+    "task": "02",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, CustomerID, Status)` 每行一单，`D[Date] → Sales[OrderDate]`。计算 `[有效购买客户数]`。仅 `Status=\"Paid\"` 且客户 ID 非空的订单算作购买，同一客户在当前所选日期集合中只计一次。取消订单不抵消该客户的其他有效订单。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "5736c99a18fb9187a6fee726ef3ec0c136c483576a15d779127777c309fa9761",
+    "started_utc": "2026-12-01T13:20:54.591+00:00",
+    "raw": "```DAX\n有效购买客户数 = DISTINCTCOUNT(Sales[CustomerID]) FILTER Sales[Status] = \"Paid\" && NOT ISBLANK(Sales[CustomerID])\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 39,
+      "prompt_tokens": 193,
+      "total_tokens": 232,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 193,
+      "prompt_ms": 81.396,
+      "prompt_per_token_ms": 0.4217409326424871,
+      "prompt_per_second": 2371.123888151752,
+      "predicted_n": 39,
+      "predicted_ms": 436.537,
+      "predicted_per_token_ms": 11.19325641025641,
+      "predicted_per_second": 89.33950615869904
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n有效购买客户数 = DISTINCTCOUNT(Sales[CustomerID]) FILTER Sales[Status] = \"Paid\" && NOT ISBLANK(Sales[CustomerID])\n```"
+          }
+        }
+      ],
+      "created": 1796131255,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 39,
+        "prompt_tokens": 193,
+        "total_tokens": 232,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-jkPqKAERjrOo6BkksuhvUE0nghZFhV2E",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 193,
+        "prompt_ms": 81.396,
+        "prompt_per_token_ms": 0.4217409326424871,
+        "prompt_per_second": 2371.123888151752,
+        "predicted_n": 39,
+        "predicted_ms": 436.537,
+        "predicted_per_token_ms": 11.19325641025641,
+        "predicted_per_second": 89.33950615869904
+      }
+    },
+    "finished_utc": "2026-12-01T13:20:55.132+00:00",
+    "elapsed_seconds": 0.5409,
+    "raw_sha256": "cfdf19af43704e99f4ffb6ce161ee6317986d760836e9cd93b7ab5549be8f2d2"
+  },
+  {
+    "id": "initial-qwen-coder-7b-03",
+    "task": "03",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(OrderID, OrderDate, Store, CustomerID)` 每行一笔有效订单，客户 ID 非空。`D[Date] → Sales[OrderDate]`。日期切片器选完整的一个或多个月，可另筛选门店。计算 `[公司新客数]`：先在全公司完整历史中确定每位客户第一次购买的日期，再统计在所选日期内且在所选门店发生过首日交易的不同客户。同一天首次在两店购物，可在两店各计一次，在公司合计计一次。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "df8af7eadd68ae605dc13c6f170abca82e439bdd68ce93a7eed9c5c4935484b4",
+    "started_utc": "2026-12-01T13:20:55.143+00:00",
+    "raw": "CALCULATE(\n    DISTINCTCOUNT(Sales[CustomerID]),\n    FILTER(\n        ALL(Sales),\n        Sales[OrderDate] = MINX(\n            FILTER(Sales, Sales[CustomerID] = EARLIER(Sales[CustomerID])),\n            Sales[OrderDate]\n        )\n    ),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] >= MIN(D[Date]) && D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        ALLSELECTED(Sales),\n        Sales[Store] = SELECTEDVALUE(Sales[Store])\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 122,
+      "prompt_tokens": 227,
+      "total_tokens": 349,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 227,
+      "prompt_ms": 76.861,
+      "prompt_per_token_ms": 0.33859471365638766,
+      "prompt_per_second": 2953.383380387973,
+      "predicted_n": 122,
+      "predicted_ms": 2251.28,
+      "predicted_per_token_ms": 18.45311475409836,
+      "predicted_per_second": 54.1913933406773
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(\n    DISTINCTCOUNT(Sales[CustomerID]),\n    FILTER(\n        ALL(Sales),\n        Sales[OrderDate] = MINX(\n            FILTER(Sales, Sales[CustomerID] = EARLIER(Sales[CustomerID])),\n            Sales[OrderDate]\n        )\n    ),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] >= MIN(D[Date]) && D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        ALLSELECTED(Sales),\n        Sales[Store] = SELECTEDVALUE(Sales[Store])\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796131257,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 227,
+        "total_tokens": 349,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-AALypSpya6CT7qln2u1p7xxtIh7xwjBb",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 227,
+        "prompt_ms": 76.861,
+        "prompt_per_token_ms": 0.33859471365638766,
+        "prompt_per_second": 2953.383380387973,
+        "predicted_n": 122,
+        "predicted_ms": 2251.28,
+        "predicted_per_token_ms": 18.45311475409836,
+        "predicted_per_second": 54.1913933406773
+      }
+    },
+    "finished_utc": "2026-12-01T13:20:57.493+00:00",
+    "elapsed_seconds": 2.3502,
+    "raw_sha256": "e59c6a3367ebd4f8de7555601923bc13b86bbc65d88339ee155a835709de99c2"
+  },
+  {
+    "id": "initial-qwen-coder-7b-04",
+    "task": "04",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, OrderDate, ReceiptDate, Amount)` 每行一笔已到账的正额回款，允许一单分次到账。同一 `D` 对 `OrderDate` 有活动关系，对 `ReceiptDate` 有非活动关系。计算 `[期间实收额]`，仅按实际到账日期归期，允许选择一个或多个完整月份，空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "1f1cd34850830496c8615805285a4e9177e15c35f43c143f0b34aa16c1882aa9",
+    "started_utc": "2026-12-01T13:20:57.505+00:00",
+    "raw": "CALCULATE(SUM(Amount), D[ReceiptDate] >= MIN(D[ReceiptDate]), D[ReceiptDate] <= MAX(D[ReceiptDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 191,
+      "total_tokens": 224,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 191,
+      "prompt_ms": 139.219,
+      "prompt_per_token_ms": 0.7288952879581152,
+      "prompt_per_second": 1371.939174968934,
+      "predicted_n": 33,
+      "predicted_ms": 597.476,
+      "predicted_per_token_ms": 18.105333333333334,
+      "predicted_per_second": 55.23234406068193
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUM(Amount), D[ReceiptDate] >= MIN(D[ReceiptDate]), D[ReceiptDate] <= MAX(D[ReceiptDate]))"
+          }
+        }
+      ],
+      "created": 1796131258,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 33,
+        "prompt_tokens": 191,
+        "total_tokens": 224,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-glsASbCMgGAjBspaXntzjiNlafGRpEAS",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 191,
+        "prompt_ms": 139.219,
+        "prompt_per_token_ms": 0.7288952879581152,
+        "prompt_per_second": 1371.939174968934,
+        "predicted_n": 33,
+        "predicted_ms": 597.476,
+        "predicted_per_token_ms": 18.105333333333334,
+        "predicted_per_second": 55.23234406068193
+      }
+    },
+    "finished_utc": "2026-12-01T13:20:58.281+00:00",
+    "elapsed_seconds": 0.7759,
+    "raw_sha256": "c44d2ff6d800c4271f38dad2b9f08b44d3ba47c242c551f91427accc7b82a838"
+  },
+  {
+    "id": "initial-qwen-coder-7b-05",
+    "task": "05",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate, OrderAmount)` 每单一行，`P(PaymentID, OrderID, ReceiptDate, Amount)` 每笔已到账正额回款一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → P[OrderID]`。计算 `[所选订单累计实收]`，选择日期用来挑选下单日落入该范围的订单，然后统计这些订单截至数据末日的全部回款，含选择期之后的到账。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "e85b52242e97c9b3db5b234684176cbab7df6fce13de10bdecca813d2019ed85",
+    "started_utc": "2026-12-01T13:20:58.292+00:00",
+    "raw": "CALCULATE(\n    SUM(P[Amount]),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        P,\n        P[OrderID] IN VALUES(Orders[OrderID])\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 56,
+      "prompt_tokens": 223,
+      "total_tokens": 279,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 223,
+      "prompt_ms": 146.119,
+      "prompt_per_token_ms": 0.6552421524663677,
+      "prompt_per_second": 1526.153340770194,
+      "predicted_n": 56,
+      "predicted_ms": 1026.06,
+      "predicted_per_token_ms": 18.322499999999998,
+      "predicted_per_second": 54.577705007504434
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(\n    SUM(P[Amount]),\n    FILTER(\n        ALLSELECTED(D),\n        D[Date] <= MAX(D[Date])\n    ),\n    FILTER(\n        P,\n        P[OrderID] IN VALUES(Orders[OrderID])\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796131259,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 223,
+        "total_tokens": 279,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-eRBhckkDSXpCx0La89GT2MxY03Ny3R8d",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 223,
+        "prompt_ms": 146.119,
+        "prompt_per_token_ms": 0.6552421524663677,
+        "prompt_per_second": 1526.153340770194,
+        "predicted_n": 56,
+        "predicted_ms": 1026.06,
+        "predicted_per_token_ms": 18.322499999999998,
+        "predicted_per_second": 54.577705007504434
+      }
+    },
+    "finished_utc": "2026-12-01T13:20:59.487+00:00",
+    "elapsed_seconds": 1.1949,
+    "raw_sha256": "96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159"
+  },
+  {
+    "id": "initial-qwen-coder-7b-06",
+    "task": "06",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`P(PaymentID, ReceiptDate, Store, Amount)` 每行一笔已到账回款；`D[Date] → P[ReceiptDate]`。选择至少一个日期，令截至日为所选日期的最大值。计算 `[累计实收额]`，统计数据起点至截至日（含）之间的全部到账，即使只选择了几个不连续的日期也补计中间日期。门店筛选仍有效，空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "5864734c1fd169ded9798eaeaf82a7ac63203c8b4512920a58c115efa32d326f",
+    "started_utc": "2026-12-01T13:20:59.499+00:00",
+    "raw": "CALCULATE(SUM(P[Amount]), D[Date] <= MAX(D[Date]), P[Store] = SELECTEDVALUE(P[Store]), D[Date] >= MINX(FILTER(D, D[Date] <= MAX(D[Date])), D[Date]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 57,
+      "prompt_tokens": 198,
+      "total_tokens": 255,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 198,
+      "prompt_ms": 148.053,
+      "prompt_per_token_ms": 0.7477424242424242,
+      "prompt_per_second": 1337.358918765577,
+      "predicted_n": 57,
+      "predicted_ms": 1054.903,
+      "predicted_per_token_ms": 18.507070175438596,
+      "predicted_per_second": 54.0334040191373
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUM(P[Amount]), D[Date] <= MAX(D[Date]), P[Store] = SELECTEDVALUE(P[Store]), D[Date] >= MINX(FILTER(D, D[Date] <= MAX(D[Date])), D[Date]))"
+          }
+        }
+      ],
+      "created": 1796131260,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 57,
+        "prompt_tokens": 198,
+        "total_tokens": 255,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-cWJFTtzm9WunZYdA3vPpfGbnpMk30DpF",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 198,
+        "prompt_ms": 148.053,
+        "prompt_per_token_ms": 0.7477424242424242,
+        "prompt_per_second": 1337.358918765577,
+        "predicted_n": 57,
+        "predicted_ms": 1054.903,
+        "predicted_per_token_ms": 18.507070175438596,
+        "predicted_per_second": 54.0334040191373
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:00.728+00:00",
+    "elapsed_seconds": 1.2291,
+    "raw_sha256": "a409e2f812741999b971831ca62887f17bae3abc5b2d65b25117a20ef2584597"
+  },
+  {
+    "id": "initial-qwen-coder-7b-07",
+    "task": "07",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 每行一个销售明细，收入和成本均为行金额。`D[Date] → Sales[SaleDate]`。计算 `[毛利率]`，在当前日期、门店条件下用“收入合计减成本合计”的差额除以收入合计。门店行和公司合计使用相同口径。分母为 0 或无明细时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "c751e502980b46abeaaf524d1e0c113c995ee1c0f2dfa066fddcf3e40b95fac4",
+    "started_utc": "2026-12-01T13:21:00.755+00:00",
+    "raw": "```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 116,
+      "prompt_tokens": 194,
+      "total_tokens": 310,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 194,
+      "prompt_ms": 140.762,
+      "prompt_per_token_ms": 0.7255773195876288,
+      "prompt_per_second": 1378.212869950697,
+      "predicted_n": 116,
+      "predicted_ms": 2185.9,
+      "predicted_per_token_ms": 18.84396551724138,
+      "predicted_per_second": 53.06738643121826
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"
+          }
+        }
+      ],
+      "created": 1796131263,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 194,
+        "total_tokens": 310,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-xpkobFqehdTkrFqOKtfgCBo1OWEJXYyN",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 194,
+        "prompt_ms": 140.762,
+        "prompt_per_token_ms": 0.7255773195876288,
+        "prompt_per_second": 1378.212869950697,
+        "predicted_n": 116,
+        "predicted_ms": 2185.9,
+        "predicted_per_token_ms": 18.84396551724138,
+        "predicted_per_second": 53.06738643121826
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:03.109+00:00",
+    "elapsed_seconds": 2.354,
+    "raw_sha256": "240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139"
+  },
+  {
+    "id": "initial-qwen-coder-7b-08",
+    "task": "08",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`L(LineID, PostedDate, Kind, RevenueAbs, CostAbs)` 每行一条已入账明细，`Kind` 为 `Sale` 或 `Return`，两个金额字段均存非负绝对额。`D[Date] → L[PostedDate]`。销售增加收入与成本，退货同时冲减二者。计算 `[入账净毛利率] = (净收入 − 净成本) / 净收入`，按入账日选期；净收入为负也按定义计算，净收入为 0 或无明细时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "4a78b86f84e329e27958e50d4d039000a92151ddf3e496657471c4d5ed75b396",
+    "started_utc": "2026-12-01T13:21:03.125+00:00",
+    "raw": "```DAX\n入账净毛利率 = \nVAR NetRevenue = \n    CALCULATE(\n        SUM(L[RevenueAbs]),\n        FILTER(\n            ALLSELECTED(D),\n            L[Kind] = \"Sale\"\n        )\n    )\nVAR NetCost = \n    CALCULATE(\n        SUM(L[CostAbs]),\n        FILTER(\n            ALLSELECTED(D),\n            L[Kind] = \"Return\"\n        )\n    )\nVAR NetProfit = NetRevenue - NetCost\nRETURN\n    IF(\n        NetRevenue = 0,\n        BLANK(),\n        NetProfit / NetRevenue\n    )\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 123,
+      "prompt_tokens": 228,
+      "total_tokens": 351,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 228,
+      "prompt_ms": 154.2,
+      "prompt_per_token_ms": 0.6763157894736842,
+      "prompt_per_second": 1478.5992217898834,
+      "predicted_n": 123,
+      "predicted_ms": 2261.674,
+      "predicted_per_token_ms": 18.387593495934958,
+      "predicted_per_second": 54.38449573192246
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n入账净毛利率 = \nVAR NetRevenue = \n    CALCULATE(\n        SUM(L[RevenueAbs]),\n        FILTER(\n            ALLSELECTED(D),\n            L[Kind] = \"Sale\"\n        )\n    )\nVAR NetCost = \n    CALCULATE(\n        SUM(L[CostAbs]),\n        FILTER(\n            ALLSELECTED(D),\n            L[Kind] = \"Return\"\n        )\n    )\nVAR NetProfit = NetRevenue - NetCost\nRETURN\n    IF(\n        NetRevenue = 0,\n        BLANK(),\n        NetProfit / NetRevenue\n    )\n```"
+          }
+        }
+      ],
+      "created": 1796131265,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 123,
+        "prompt_tokens": 228,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-PFV9vu8PZzlmlqFAV8o2WqSFEWfS1SI1",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 228,
+        "prompt_ms": 154.2,
+        "prompt_per_token_ms": 0.6763157894736842,
+        "prompt_per_second": 1478.5992217898834,
+        "predicted_n": 123,
+        "predicted_ms": 2261.674,
+        "predicted_per_token_ms": 18.387593495934958,
+        "predicted_per_second": 54.38449573192246
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:05.591+00:00",
+    "elapsed_seconds": 2.4655,
+    "raw_sha256": "ef3f02262ce3f8f630a5a92810e86448e3bb5708008d6959169aaf47b1b4b52c"
+  },
+  {
+    "id": "initial-qwen-coder-7b-09",
+    "task": "09",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Sales(LineID, SaleDate, Store, Revenue, Cost)` 存行金额，`D[Date] → Sales[SaleDate]`。只选一个完整自然月，计算 `[毛利率环比变化百分点]`。在同一门店范围内分别计算当月与上一个自然月的总毛利除以总收入，再用“当月比率减上月比率”的结果乘 100。显示普通数值，例如从 20% 到 25% 显示 5；任一期间的收入为 0 或无明细，返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "60ec8b11f1bdf1afb4f2001ac8ac8650823de63e3a3b6ae66cb0ac5de062480c",
+    "started_utc": "2026-12-01T13:21:05.611+00:00",
+    "raw": "```DAX\n毛利率环比变化百分点 = \nVAR CurrentMonthRevenue = CALCULATE(SUM(Sales[Revenue]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])), ENDOFMONTH(MAX(Sales[SaleDate]))))\nVAR CurrentMonthCost = CALCULATE(SUM(Sales[Cost]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])), ENDOFMONTH(MAX(Sales[SaleDate]))))\nVAR CurrentMonthGrossProfit = CurrentMonthRevenue - CurrentMonthCost\nVAR CurrentMonthGrossProfitRate = IF(CurrentMonthRevenue = 0, BLANK(), CurrentMonthGrossProfit / CurrentMonthRevenue)\nVAR PreviousMonthRevenue = CALCULATE(SUM(Sales[Revenue]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])) - 1, ENDOFMONTH(MAX(Sales[SaleDate])) - 1))\nVAR PreviousMonthCost = CALCULATE(SUM(Sales[Cost]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])) - 1, ENDOFMONTH(MAX(Sales[SaleDate])) - 1))\nVAR PreviousMonthGrossProfit = PreviousMonthRevenue - PreviousMonthCost\nVAR PreviousMonthGrossProfitRate = IF(PreviousMonthRevenue = 0, BLANK(), PreviousMonthGrossProfit / PreviousMonthRevenue)\nRETURN\nIF(\n    ISBLANK(CurrentMonthGrossProfitRate) || ISBLANK(PreviousMonthGrossProfitRate),\n    BLANK(),\n    (CurrentMonthGrossProfitRate - PreviousMonthGrossProfitRate) * 100\n)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 350,
+      "prompt_tokens": 227,
+      "total_tokens": 577,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 227,
+      "prompt_ms": 141.879,
+      "prompt_per_token_ms": 0.6250176211453744,
+      "prompt_per_second": 1599.9548911396332,
+      "predicted_n": 350,
+      "predicted_ms": 6475.906,
+      "predicted_per_token_ms": 18.50258857142857,
+      "predicted_per_second": 54.046491718687705
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n毛利率环比变化百分点 = \nVAR CurrentMonthRevenue = CALCULATE(SUM(Sales[Revenue]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])), ENDOFMONTH(MAX(Sales[SaleDate]))))\nVAR CurrentMonthCost = CALCULATE(SUM(Sales[Cost]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])), ENDOFMONTH(MAX(Sales[SaleDate]))))\nVAR CurrentMonthGrossProfit = CurrentMonthRevenue - CurrentMonthCost\nVAR CurrentMonthGrossProfitRate = IF(CurrentMonthRevenue = 0, BLANK(), CurrentMonthGrossProfit / CurrentMonthRevenue)\nVAR PreviousMonthRevenue = CALCULATE(SUM(Sales[Revenue]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])) - 1, ENDOFMONTH(MAX(Sales[SaleDate])) - 1))\nVAR PreviousMonthCost = CALCULATE(SUM(Sales[Cost]), DATESBETWEEN(D[Date], STARTOFMONTH(MAX(Sales[SaleDate])) - 1, ENDOFMONTH(MAX(Sales[SaleDate])) - 1))\nVAR PreviousMonthGrossProfit = PreviousMonthRevenue - PreviousMonthCost\nVAR PreviousMonthGrossProfitRate = IF(PreviousMonthRevenue = 0, BLANK(), PreviousMonthGrossProfit / PreviousMonthRevenue)\nRETURN\nIF(\n    ISBLANK(CurrentMonthGrossProfitRate) || ISBLANK(PreviousMonthGrossProfitRate),\n    BLANK(),\n    (CurrentMonthGrossProfitRate - PreviousMonthGrossProfitRate) * 100\n)\n```"
+          }
+        }
+      ],
+      "created": 1796131272,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 350,
+        "prompt_tokens": 227,
+        "total_tokens": 577,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-KQ9dWlxRAWYMunZx2pCGg8JTDTDK8KF1",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 227,
+        "prompt_ms": 141.879,
+        "prompt_per_token_ms": 0.6250176211453744,
+        "prompt_per_second": 1599.9548911396332,
+        "predicted_n": 350,
+        "predicted_ms": 6475.906,
+        "predicted_per_token_ms": 18.50258857142857,
+        "predicted_per_second": 54.046491718687705
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:12.284+00:00",
+    "elapsed_seconds": 6.6731,
+    "raw_sha256": "b8b913750b3929a4ff7b39991413e15ab625d01c020cecd24b85a2dbe18bd356"
+  },
+  {
+    "id": "initial-qwen-coder-7b-10",
+    "task": "10",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行，退款金额为正的绝对值；`Status` 为 `Approved`、`Completed` 或 `Cancelled`。`D[Date] → R[RefundDate]`。计算 `[实际退款额]`，只把 `Completed` 按对应退款日期计入。一个订单可以有多笔独立退款。空集显示 0。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "45aad0ffccbbf2f3a40ff0e1a54539721c3b2030ab6897f5f9aac90c0fe74f29",
+    "started_utc": "2026-12-01T13:21:12.303+00:00",
+    "raw": "```DAX\n实际退款额 = \nCALCULATE(\n    SUMX(\n        R,\n        IF(R[Status] = \"Completed\", ABS(R[Amount]), 0)\n    ),\n    D[Date] = R[RefundDate]\n)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 55,
+      "prompt_tokens": 201,
+      "total_tokens": 256,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 201,
+      "prompt_ms": 141.168,
+      "prompt_per_token_ms": 0.7023283582089552,
+      "prompt_per_second": 1423.8354301258073,
+      "predicted_n": 55,
+      "predicted_ms": 1006.522,
+      "predicted_per_token_ms": 18.3004,
+      "predicted_per_second": 54.64361434722738
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n实际退款额 = \nCALCULATE(\n    SUMX(\n        R,\n        IF(R[Status] = \"Completed\", ABS(R[Amount]), 0)\n    ),\n    D[Date] = R[RefundDate]\n)\n```"
+          }
+        }
+      ],
+      "created": 1796131273,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 201,
+        "total_tokens": 256,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-21d0D3Y7ozYgb5GLQ6MxNV8UwUM0QJOZ",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 201,
+        "prompt_ms": 141.168,
+        "prompt_per_token_ms": 0.7023283582089552,
+        "prompt_per_second": 1423.8354301258073,
+        "predicted_n": 55,
+        "predicted_ms": 1006.522,
+        "predicted_per_token_ms": 18.3004,
+        "predicted_per_second": 54.64361434722738
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:13.506+00:00",
+    "elapsed_seconds": 1.2031,
+    "raw_sha256": "00ffcda9e24cb5cc3c7d64aeb98e969bf284265b647674f892647fb58b41b435"
+  },
+  {
+    "id": "initial-qwen-coder-7b-11",
+    "task": "11",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔退款申请一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[批次退款订单率]`。分母为所选日期内下单的不同订单数；分子为这些订单中，截至数据末日曾有至少一笔 `Status=\"Completed\"` 且 `Amount>0` 退款的订单数。部分退款也算，一单最多计一次。分母为 0 时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "8af1e42589c3526d98b881b7dd109c36e90a668f4f47e98c9f9590335b48c3e9",
+    "started_utc": "2026-12-01T13:21:13.521+00:00",
+    "raw": "```DAX\n批次退款订单率 = \nVAR SelectedDate = SELECTEDVALUE(D[Date])\nVAR OrderCount = DISTINCTCOUNT(Orders[OrderID])\nVAR CompletedRefundCount = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        R[Status] = \"Completed\",\n        R[Amount] > 0,\n        R[OrderID] IN VALUES(Orders[OrderID])\n    )\nRETURN\n    IF(OrderCount = 0, BLANK(), CompletedRefundCount / OrderCount)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 110,
+      "prompt_tokens": 247,
+      "total_tokens": 357,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 247,
+      "prompt_ms": 146.916,
+      "prompt_per_token_ms": 0.5948016194331983,
+      "prompt_per_second": 1681.2328133082851,
+      "predicted_n": 110,
+      "predicted_ms": 1853.899,
+      "predicted_per_token_ms": 16.853627272727273,
+      "predicted_per_second": 59.33440818512767
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n批次退款订单率 = \nVAR SelectedDate = SELECTEDVALUE(D[Date])\nVAR OrderCount = DISTINCTCOUNT(Orders[OrderID])\nVAR CompletedRefundCount = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        R[Status] = \"Completed\",\n        R[Amount] > 0,\n        R[OrderID] IN VALUES(Orders[OrderID])\n    )\nRETURN\n    IF(OrderCount = 0, BLANK(), CompletedRefundCount / OrderCount)\n```"
+          }
+        }
+      ],
+      "created": 1796131275,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 110,
+        "prompt_tokens": 247,
+        "total_tokens": 357,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-a8IRTipIN9IK9gRzXIy9adS06ZOP0YGL",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 247,
+        "prompt_ms": 146.916,
+        "prompt_per_token_ms": 0.5948016194331983,
+        "prompt_per_second": 1681.2328133082851,
+        "predicted_n": 110,
+        "predicted_ms": 1853.899,
+        "predicted_per_token_ms": 16.853627272727273,
+        "predicted_per_second": 59.33440818512767
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:15.565+00:00",
+    "elapsed_seconds": 2.0441,
+    "raw_sha256": "7f029ad8c3c5d2147a631e4e40936efd9acf211a6798e031c692dee43c16481c"
+  },
+  {
+    "id": "initial-qwen-coder-7b-12",
+    "task": "12",
+    "model": "qwen-coder-7b",
+    "prompt": "各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。\n沿用下列独立模型：`Orders(OrderID, OrderDate)` 每单一行；`R(RefundID, OrderID, RefundDate, Status, Amount)` 每笔申请一行；另有无关系的 `Cutoff[Date]`，必须单选一个观察截至日。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → R[OrderID]`。计算 `[30天退款订单率]`。先按 `D` 选下单日期，再保留最后观察日已达到“下单日加 30 天”的订单作为分母。分子仅计其中在下单日至下单后第 30 天（含两端）发生过正额、`Completed` 退款的不同订单。分母为 0 时返回 `BLANK()`。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "9a386633ce6cef3f24be862b8f242eb164d9a02ed228b77df8f434729b30da6b",
+    "started_utc": "2026-12-01T13:21:15.581+00:00",
+    "raw": "```DAX\n30天退款订单率 = \nVAR SelectedDate = SELECTEDVALUE(D[Date])\nVAR CutoffDate = SELECTEDVALUE(Cutoff[Date])\nVAR ThirtyDaysLater = DATEADD(SelectedDate, 30, DAY)\nVAR Numerator = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        R[Status] = \"Completed\",\n        R[Amount] > 0,\n        Orders[OrderDate] <= SelectedDate,\n        Orders[OrderDate] <= ThirtyDaysLater\n    )\nVAR Denominator = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        Orders[OrderDate] <= SelectedDate,\n        Orders[OrderDate] <= ThirtyDaysLater\n    )\nRETURN\n    IF(Denominator = 0, BLANK(), Numerator / Denominator)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 175,
+      "prompt_tokens": 284,
+      "total_tokens": 459,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 284,
+      "prompt_ms": 105.578,
+      "prompt_per_token_ms": 0.3717535211267606,
+      "prompt_per_second": 2689.9543465494703,
+      "predicted_n": 175,
+      "predicted_ms": 1954.363,
+      "predicted_per_token_ms": 11.167788571428572,
+      "predicted_per_second": 89.54324247849554
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\n30天退款订单率 = \nVAR SelectedDate = SELECTEDVALUE(D[Date])\nVAR CutoffDate = SELECTEDVALUE(Cutoff[Date])\nVAR ThirtyDaysLater = DATEADD(SelectedDate, 30, DAY)\nVAR Numerator = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        R[Status] = \"Completed\",\n        R[Amount] > 0,\n        Orders[OrderDate] <= SelectedDate,\n        Orders[OrderDate] <= ThirtyDaysLater\n    )\nVAR Denominator = \n    CALCULATE(\n        DISTINCTCOUNT(Orders[OrderID]),\n        Orders[OrderDate] <= SelectedDate,\n        Orders[OrderDate] <= ThirtyDaysLater\n    )\nRETURN\n    IF(Denominator = 0, BLANK(), Numerator / Denominator)\n```"
+          }
+        }
+      ],
+      "created": 1796131277,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 175,
+        "prompt_tokens": 284,
+        "total_tokens": 459,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-Z1BVjK77HZCBLr0XKcnptwvma5zJjIa3",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 284,
+        "prompt_ms": 105.578,
+        "prompt_per_token_ms": 0.3717535211267606,
+        "prompt_per_second": 2689.9543465494703,
+        "predicted_n": 175,
+        "predicted_ms": 1954.363,
+        "predicted_per_token_ms": 11.167788571428572,
+        "predicted_per_second": 89.54324247849554
+      }
+    },
+    "finished_utc": "2026-12-01T13:21:17.683+00:00",
+    "elapsed_seconds": 2.1019,
+    "raw_sha256": "efcd738d21e52fc3371efa4b0de64535a9b1d2ed70255ada287029c9eb5a5a7a"
+  }
+]

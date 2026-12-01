@@ -1,0 +1,30 @@
+{
+  "runtime": {
+    "tag": "b8500",
+    "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+    "bytes": 55609771,
+    "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+    "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+  },
+  "models": {
+    "qwen-coder-7b": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "phi4-mini": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    }
+  }
+}
