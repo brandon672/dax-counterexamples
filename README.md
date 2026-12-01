@@ -4,9 +4,13 @@
 
 [English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
-下一版准备让报表使用者带自己的合成账本，先留下手算预期，再与模型公式逐格核对。[开发路线与验收标准](ROADMAP.md)
+## 带自己的账本来复核
 
-![第 02 题在本地工作台完成原生复核，原式通过 25 格，修正式通过全部 46 格](docs/media/studio-blank-policy.png)
+五月，东店收入为零、成本为 50 元；西店收入和成本各 50 元。你会让两个门店都显示 0% 吗？在工作台中填入交易、选月份和门店、先保存自己的判断，然后揭示原生引擎的结果。这份项目样例里，东店毛利率为空白，西店为 0%；归档的 Qwen 公式在西店也返回了空白。[离线查看毛利率逐格报告](examples/ledgers/margin/report.html) · [跨月回款报告](examples/ledgers/receipts/report.html)
+
+运行 `python studio.py`，在终端显示的本地地址打开「自带账本」。填账本和保存预期只需 Python 3.11+ 与浏览器，运行新的原生复核需要安装了 Power BI Desktop 的 Windows。你也可以把锁定 JSON 带到另一台机器复核。每次修改预期都保留上一个锁定版本。[使用说明和空白模板](examples/ledgers/README.md) · [研究路线](ROADMAP.md)
+
+![在本地工作台录入门店交易、保存手算预期并锁定账本](docs/media/studio-ledgers.png)
 
 ## 同样是空白，什么时候能改成 0？
 

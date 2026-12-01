@@ -4,9 +4,11 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 [中文说明](README.md) · [Short walkthrough](docs/media/studio-demo.gif) · [Downloadable offline report](docs/index.html) · [Research report (Chinese, PDF)](paper/STUDY.pdf)
 
-The next planned release will let report authors enter a synthetic ledger and record their expected values before revealing the engine results. [Roadmap and acceptance criteria (Chinese)](ROADMAP.md)
+## Bring your own ledger
 
-![Task 02 on the native workbench, showing 25 of 46 checks before the change and 46 of 46 afterwards](docs/media/studio-blank-policy.png)
+Run `python studio.py` and open **自带账本** to enter fictional transactions, select a month or store, and lock your expected answers. The order-cohort receipts and gross-margin tasks support this workflow. Python and a browser are enough to author a ledger. A Windows machine with Power BI Desktop can compare it with a Python business calculation, a native DAX reference and two archived model drafts. The standalone report reopens in a browser and records earlier revisions. [Example margin report](examples/ledgers/margin/report.html) · [Receipts report](examples/ledgers/receipts/report.html) · [Instructions and templates (Chinese)](examples/ledgers/README.md)
+
+![Local ledger workbench for entering transactions and locking expected values](docs/media/studio-ledgers.png)
 
 ## When should a blank become zero?
 

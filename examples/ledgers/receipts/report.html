@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五月订单的两笔跨月回款 · 账本复核</title><style>
+:root{color-scheme:light;--ink:#162c30;--muted:#506568;--green:#07594d;--line:#cbd9d4}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:var(--ink);font:16px/1.57 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:34px 30px 64px}header,section{margin:0 0 28px}header{border-top:5px solid var(--green);padding-top:18px}
+h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.22;overflow-wrap:anywhere}
+h2{font-size:1.26rem}h3{font-size:1.02rem}small,.meta,.hint{color:var(--muted)}.meta{font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0}a{color:var(--green)}a:focus-visible,summary:focus-visible,.table-scroll:focus-visible{outline:3px solid #4091a1;outline-offset:2px}
+.lead{background:#e3eee7;border-left:3px solid var(--green);padding:12px 16px}.table-scroll{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;font-size:.93rem;width:100%;background:white;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}th{background:#e9efeb;color:#234942;white-space:nowrap}
+details{border:1px solid var(--line);background:white;margin:8px 0;border-radius:6px;padding:0 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;overflow-wrap:anywhere}details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f1;padding:12px;border-radius:4px;font-size:.87rem}code,.digest{overflow-wrap:anywhere}
+.observation{display:block;font-variant-numeric:tabular-nums}.pass,.eligible{color:#125d42}.mismatch,.error,.reference_error,.reference_disagreement,.human_disagreement{color:#933626}
+.diagnostic{font-size:.82rem;color:#8a3329;white-space:pre-wrap;overflow-wrap:anywhere}.blank{color:#505c70}.context,.reason{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:640px){main{padding:18px 12px 32px}td,th{padding:7px 8px}.table-scroll{max-width:100%}details{padding:0 10px}}
+@media print{body{background:white}main{max-width:none;padding:0}nav{display:none}table{font-size:9pt}.table-scroll{overflow:visible}header{border-top:0}.diagnostic{font-size:8pt}}
+</style></head><body><main><header><p class="meta">DAX 反例实验室　/　自带账本复核　/　第 05 题 · 订单批次</p><h1>五月订单的两笔跨月回款</h1><p class="meta">Codex · 项目自编验收样例 · 工具生成 · 填写时是否看过相关示例：已看过 · 同意公开收录 · 修订 2</p><nav aria-label="报告章节"><a href="#cells">逐格复核</a><a href="#transactions">原始交易</a><a href="#formulas">执行的公式</a><a href="#revisions">填写历史</a></nav></header><section><h2>复核结果</h2><p class="lead">共 3 个筛选，有 2 格可计分，1 格暂不计分。</p><p>可计分 2　手算与参考有分歧 1</p><div class="table-scroll" tabindex="0" role="region" aria-label="每个模型按筛选格的复核结果"><table><thead><tr><th scope="col">归档模型</th><th scope="col">通过</th><th scope="col">数值不符</th><th scope="col">执行错误</th><th scope="col">未计分</th></tr></thead><tbody><tr><td>Qwen2.5-Coder-7B-Instruct</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>Phi-4-mini-instruct</td><td>0</td><td>0</td><td>2</td><td>1</td></tr></tbody></table></div><p class="hint">两份参考与已填写的数值或明确空白一致时，该格进入两个模型共同的计分范围。模型执行错误单列。回款按整数金额精确比较。</p></section><section id="cells"><h2>逐格复核</h2><details open><summary>五月订单 · 2025-05　<span class="eligible">可计分</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="五月订单 · 2025-05"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>60</td><td>五月这张订单在六月收到 10 元、七月收到 50 元，合计 60 元。</td></tr><tr><td>Python 业务计算</td><td>60</td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td>60</td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td>60</td><td><strong class="pass">通过</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td><span class="error">执行错误</span><div class="diagnostic">The Tabular engine could not compile or evaluate the supplied DAX measure.</div></td><td><strong class="error">执行错误</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>订单（OrderID）　1<br>回款（PaymentID）　1、2</p></details><details><summary>六月订单 · 2025-06　<span class="human_disagreement">手算与参考有分歧</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="六月订单 · 2025-06"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>10</td><td>刻意设置的口径分歧：这项预期把六月到账的 10 元算给六月订单。</td></tr><tr><td>Python 业务计算</td><td>0</td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td>0</td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="excluded">未计分</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td><span class="error">执行错误</span><div class="diagnostic">The Tabular engine could not compile or evaluate the supplied DAX measure.</div></td><td><strong class="excluded">未计分</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>订单（OrderID）　2<br>回款（PaymentID）　无</p></details><details><summary>七月订单 · 2025-07　<span class="eligible">可计分</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="七月订单 · 2025-07"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>0</td><td>七月没有下单，依题面显示 0。</td></tr><tr><td>Python 业务计算</td><td>0</td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td>0</td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="mismatch">数值不符</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td><span class="error">执行错误</span><div class="diagnostic">The Tabular engine could not compile or evaluate the supplied DAX measure.</div></td><td><strong class="error">执行错误</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>订单（OrderID）　无<br>回款（PaymentID）　无</p></details></section><section id="transactions"><h2>原始交易</h2><details><summary>订单 · Orders · 2 行</summary><div class="table-scroll" tabindex="0" role="region" aria-label="订单 · Orders · 2 行"><table><thead><tr><th scope="col">OrderID</th><th scope="col">OrderDate</th><th scope="col">OrderAmount</th></tr></thead><tbody><tr><td>1</td><td>2025-05-15</td><td>100</td></tr><tr><td>2</td><td>2025-06-05</td><td>40</td></tr></tbody></table></div></details><details><summary>回款 · P · 2 行</summary><div class="table-scroll" tabindex="0" role="region" aria-label="回款 · P · 2 行"><table><thead><tr><th scope="col">PaymentID</th><th scope="col">OrderID</th><th scope="col">ReceiptDate</th><th scope="col">Amount</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2025-06-10</td><td>10</td></tr><tr><td>2</td><td>1</td><td>2025-07-01</td><td>50</td></tr></tbody></table></div></details></section><section id="formulas"><h2>执行的公式与业务口径</h2><p class="context">各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。
+`Orders(OrderID, OrderDate, OrderAmount)` 每单一行，`P(PaymentID, OrderID, ReceiptDate, Amount)` 每笔已到账正额回款一行。活动关系为 `D[Date] → Orders[OrderDate]` 和 `Orders[OrderID] → P[OrderID]`。计算 `[所选订单累计实收]`，选择日期用来挑选下单日落入该范围的订单，然后统计这些订单截至数据末日的全部回款，含选择期之后的到账。空集显示 0。</p><details><summary>原生参考 DAX</summary><pre>COALESCE(SUM(&#x27;P&#x27;[Amount]), 0)</pre></details><details><summary>Qwen2.5-Coder-7B-Instruct · 归档初稿</summary><pre>CALCULATE(
+    SUM(P[Amount]),
+    FILTER(
+        ALLSELECTED(D),
+        D[Date] &lt;= MAX(D[Date])
+    ),
+    FILTER(
+        P,
+        P[OrderID] IN VALUES(Orders[OrderID])
+    )
+)</pre><p class="meta digest">原始文件　artifacts/generations.json<br>候选编号　initial-qwen-coder-7b-05<br>模型版本　13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>模型回答 SHA-256　96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159</p></details><details><summary>Phi-4-mini-instruct · 归档初稿</summary><pre>SUMX(
+    P,
+    P[Amount]
+    * FILTER(
+        P,
+        P[ReceiptDate] &lt;= MAX(D[Date]) &amp;&amp;
+        P[OrderID] IN (
+            SELECT OrderID
+            FROM Orders
+            WHERE Orders[OrderDate] &lt;= MAX(D[Date])
+        )
+    )
+)</pre><p class="meta digest">原始文件　artifacts/generations.json<br>候选编号　initial-phi4-mini-05<br>模型版本　7ff82c2aaa4dde30121698a973765f39be5288c0<br>模型回答 SHA-256　979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def</p></details></section><section id="revisions"><h2>锁定的原始填写记录</h2><details><summary>修订 1 · 五月订单的两笔跨月回款 · a61d423116c4</summary><p class="meta digest">当前 SHA-256　a61d423116c4d700b1d9b923826d104a9941f63e7e77f186e5bf537180807685<br>上一版　初版</p><pre>{
+  &quot;format&quot;: &quot;dax-ledger/1&quot;,
+  &quot;task&quot;: &quot;05&quot;,
+  &quot;title&quot;: &quot;五月订单的两笔跨月回款&quot;,
+  &quot;author&quot;: {
+    &quot;name&quot;: &quot;Codex · 项目自编验收样例&quot;,
+    &quot;origin&quot;: &quot;tool&quot;,
+    &quot;seen&quot;: &quot;yes&quot;,
+    &quot;share&quot;: true
+  },
+  &quot;tables&quot;: {
+    &quot;Orders&quot;: [
+      {
+        &quot;OrderID&quot;: 1,
+        &quot;OrderDate&quot;: &quot;2025-05-15&quot;,
+        &quot;OrderAmount&quot;: 100
+      },
+      {
+        &quot;OrderID&quot;: 2,
+        &quot;OrderDate&quot;: &quot;2025-06-05&quot;,
+        &quot;OrderAmount&quot;: 40
+      }
+    ],
+    &quot;P&quot;: [
+      {
+        &quot;PaymentID&quot;: 1,
+        &quot;OrderID&quot;: 1,
+        &quot;ReceiptDate&quot;: &quot;2025-06-10&quot;,
+        &quot;Amount&quot;: 10
+      },
+      {
+        &quot;PaymentID&quot;: 2,
+        &quot;OrderID&quot;: 1,
+        &quot;ReceiptDate&quot;: &quot;2025-07-01&quot;,
+        &quot;Amount&quot;: 50
+      }
+    ]
+  },
+  &quot;scopes&quot;: [
+    {
+      &quot;id&quot;: &quot;五月订单&quot;,
+      &quot;month&quot;: &quot;2025-05&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;unanswered&quot;,
+        &quot;value&quot;: null,
+        &quot;reason&quot;: &quot;&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;六月订单&quot;,
+      &quot;month&quot;: &quot;2025-06&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 10,
+        &quot;reason&quot;: &quot;刻意设置的口径分歧：这项预期把六月到账的 10 元算给六月订单。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;七月订单&quot;,
+      &quot;month&quot;: &quot;2025-07&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 0,
+        &quot;reason&quot;: &quot;七月没有下单，依题面显示 0。&quot;
+      }
+    }
+  ]
+}</pre></details><details><summary>修订 2 · 五月订单的两笔跨月回款 · 7bace98fd57c</summary><p class="meta digest">当前 SHA-256　7bace98fd57c0873599849d0ff9f1d4dc252ec5b968fd02a374779c6fdd5755e<br>上一版　a61d423116c4d700b1d9b923826d104a9941f63e7e77f186e5bf537180807685</p><pre>{
+  &quot;format&quot;: &quot;dax-ledger/1&quot;,
+  &quot;task&quot;: &quot;05&quot;,
+  &quot;title&quot;: &quot;五月订单的两笔跨月回款&quot;,
+  &quot;author&quot;: {
+    &quot;name&quot;: &quot;Codex · 项目自编验收样例&quot;,
+    &quot;origin&quot;: &quot;tool&quot;,
+    &quot;seen&quot;: &quot;yes&quot;,
+    &quot;share&quot;: true
+  },
+  &quot;tables&quot;: {
+    &quot;Orders&quot;: [
+      {
+        &quot;OrderID&quot;: 1,
+        &quot;OrderDate&quot;: &quot;2025-05-15&quot;,
+        &quot;OrderAmount&quot;: 100
+      },
+      {
+        &quot;OrderID&quot;: 2,
+        &quot;OrderDate&quot;: &quot;2025-06-05&quot;,
+        &quot;OrderAmount&quot;: 40
+      }
+    ],
+    &quot;P&quot;: [
+      {
+        &quot;PaymentID&quot;: 1,
+        &quot;OrderID&quot;: 1,
+        &quot;ReceiptDate&quot;: &quot;2025-06-10&quot;,
+        &quot;Amount&quot;: 10
+      },
+      {
+        &quot;PaymentID&quot;: 2,
+        &quot;OrderID&quot;: 1,
+        &quot;ReceiptDate&quot;: &quot;2025-07-01&quot;,
+        &quot;Amount&quot;: 50
+      }
+    ]
+  },
+  &quot;scopes&quot;: [
+    {
+      &quot;id&quot;: &quot;五月订单&quot;,
+      &quot;month&quot;: &quot;2025-05&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 60,
+        &quot;reason&quot;: &quot;五月这张订单在六月收到 10 元、七月收到 50 元，合计 60 元。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;六月订单&quot;,
+      &quot;month&quot;: &quot;2025-06&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 10,
+        &quot;reason&quot;: &quot;刻意设置的口径分歧：这项预期把六月到账的 10 元算给六月订单。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;七月订单&quot;,
+      &quot;month&quot;: &quot;2025-07&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 0,
+        &quot;reason&quot;: &quot;七月没有下单，依题面显示 0。&quot;
+      }
+    }
+  ]
+}</pre></details></section><footer><p>Microsoft Power BI Desktop Tabular (msmdsrv) 17.0.83.18　·　原生记录 2026-12-01T15:06:27+00:00</p><p class="digest">本次锁定 SHA-256　7bace98fd57c0873599849d0ff9f1d4dc252ec5b968fd02a374779c6fdd5755e<br>执行请求 SHA-256　cad1caa6d87bfc4b0dcb184106bd9e99953e1f681a604f81c56b6c2535ef95a6</p></footer></main></body></html>

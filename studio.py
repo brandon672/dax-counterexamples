@@ -13,22 +13,35 @@ import subprocess
 import sys
 import tempfile
 from threading import Lock, Thread
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from benchdata.catalog import public_specs
+from ledger import new_json
+from ledger_model import loads, lock as lock_ledger, template, validate_draft, validate_lock
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "studio"
 BODY_LIMIT = 64 * 1024
+LEDGER_BODY_LIMIT = 16 * 1024 * 1024
 FORMULA_LIMIT = 24 * 1024
 SUPPORTED = sys.platform == "win32"
-JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax))?$")
+JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json))?$")
+LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock", "/api/ledger/review"}
 
 
 def run_formula(action, task, formula_path, output):
     command = [sys.executable, str(ROOT/"bench.py"), action, "--task", task,
                "--formula", str(formula_path), "--out", str(output)]
-    with (formula_path.parent/"engine.log").open("w", encoding="utf-8") as log:
+    return run_logged(command, formula_path.parent)
+
+
+def run_ledger(envelope_path, output):
+    command = [sys.executable, str(ROOT/"ledger.py"), "review", str(envelope_path), "--out", str(output)]
+    return run_logged(command, envelope_path.parent)
+
+
+def run_logged(command, folder):
+    with (folder/"engine.log").open("w", encoding="utf-8") as log:
         return subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                               stdin=subprocess.DEVNULL, timeout=1200, check=False,
                               env={**os.environ, "PYTHONIOENCODING":"utf-8"},
@@ -77,10 +90,12 @@ def suggestion_result(output, job_id):
 
 
 class Studio:
-    def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED, suggestion_runner=suggest_formula):
+    def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED, suggestion_runner=suggest_formula,
+                 ledger_runner=run_ledger):
         self.workspace = Path(workspace)
         self.runner = runner
         self.suggestion_runner = suggestion_runner
+        self.ledger_runner = ledger_runner
         self.enabled = enabled
         self.sessions = {}
         self.jobs = {}
@@ -99,6 +114,18 @@ class Studio:
             self.sessions[cookie] = secrets.token_urlsafe(32)
             return cookie, self.sessions[cookie]
 
+    def remember_ledger(self, owner, envelope):
+        digest = envelope["history"][-1]["digest"]
+        path = self.workspace/"locked"/owner/(digest + ".json")
+        try:
+            new_json(path, envelope)
+        except FileExistsError:
+            # The same digest can also arrive via a previously downloaded submission.
+            stored = loads(path.read_bytes())
+            validate_lock(stored)
+            if stored != envelope:
+                raise ValueError("本会话中已经保存不同的锁定内容。")
+
     def start(self, owner, task, formula, action="check"):
         with self.lock:
             if not self.enabled:
@@ -113,17 +140,28 @@ class Studio:
             self.worker.start()
             return 202, {"id":job_id, "status":"running"}
 
-    def _run(self, job_id, task, formula, action):
+    def _run(self, job_id, task, submission, action):
         folder = self.workspace/job_id
         update = {"status":"error", "message":"本次验证未能生成完整报告。"}
         try:
             folder.mkdir()
-            formula_path = folder/"input.dax"
-            formula_path.write_text(formula, encoding="utf-8", newline="")
             output = folder/"output"
-            runner = self.suggestion_runner if action == "suggest" else self.runner
-            code = runner(task, formula_path, output)
-            if action == "suggest" and code == 0:
+            if action == "ledger":
+                envelope_path = folder/"lock.json"
+                new_json(envelope_path, submission)
+                code = self.ledger_runner(envelope_path, output)
+            else:
+                formula_path = folder/"input.dax"
+                formula_path.write_text(submission, encoding="utf-8", newline="")
+                runner = self.suggestion_runner if action == "suggest" else self.runner
+                code = runner(task, formula_path, output)
+            if action == "ledger" and code == 0:
+                files = {"report":"report.html", "data":"evaluation.json", "record":"native.json", "locked":"lock.json"}
+                if not all((output/file).is_file() for file in files.values()):
+                    raise ValueError("账本复核结果不完整。")
+                update = {"status":"reviewed", "message":"账本复核完成。",
+                          **{key:f"/results/{job_id}/{file}" for key,file in files.items()}}
+            elif action == "suggest" and code == 0:
                 update = suggestion_result(output, job_id)
             elif action == "check" and code in (0,1) and (output/"report.html").is_file() and (output/"evaluation.json").is_file():
                 update = {"status":"passed" if code == 0 else "findings",
@@ -214,14 +252,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host():
             return self._error(403,"仅接受本机工作台地址。")
-        path = urlsplit(self.path).path
-        if path == "/":
+        address = urlsplit(self.path)
+        path = address.path
+        if path in {"/", "/ledgers"}:
             owner, token = self.app.session(self._cookie(), create=True)
             if not owner:
                 return self._error(429,"会话数量已达上限，请重启工作台。")
-            html = (ASSETS/"index.html").read_text("utf-8").replace("__TOKEN__",token)
+            html = (ASSETS/("ledger.html" if path == "/ledgers" else "index.html")).read_text("utf-8").replace("__TOKEN__",token)
             return self._reply(200, html, "text/html; charset=utf-8", cookie=owner)
-        assets = {"/studio.css":("studio.css","text/css"), "/studio.js":("studio.js","text/javascript")}
+        assets = {"/studio.css":("studio.css","text/css"), "/studio.js":("studio.js","text/javascript"),
+                  "/ledger.css":("ledger.css","text/css"), "/ledger.js":("ledger.js","text/javascript")}
         if path in assets:
             name, mime = assets[path]
             return self._reply(200,(ASSETS/name).read_bytes(),mime+"; charset=utf-8")
@@ -237,13 +277,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(403,"请先打开工作台建立会话。")
         if path == "/api/catalog":
             return self._reply(200,{"tasks":self.app.catalog,"enabled":self.app.enabled})
+        if path == "/api/ledger/template":
+            task = parse_qs(address.query).get("task", [])
+            if len(task) != 1 or task[0] not in {"05", "07"}:
+                return self._error(400, "请指定题 05 或 07。")
+            return self._reply(200, template(task[0]))
         match = JOB_URL.fullmatch(path)
         if match:
             action, job_id, file = match.groups()
             state = self.app.status(owner,job_id)
             if state and action=="api/jobs" and not file:
                 return self._reply(200,state)
-            if state and action=="results" and file and path in (state.get("report"), state.get("data"), state.get("formulaDownload")):
+            if state and action=="results" and file and path in (state.get("report"), state.get("data"), state.get("formulaDownload"),
+                                                                  state.get("record"), state.get("locked")):
                 data = (self.app.workspace/job_id/"output"/file).read_bytes()
                 mime = {"report.html":"text/html", "suggested.dax":"text/plain"}.get(file, "application/json")
                 return self._reply(200,data,mime+"; charset=utf-8",document=file=="report.html",
@@ -256,15 +302,19 @@ class Handler(BaseHTTPRequestHandler):
         owner, token = self.app.session(self._cookie())
         if not owner or not secrets.compare_digest(self.headers.get("X-DAX-Token","").encode(),token.encode()):
             return self._reject_post(403,"会话验证失败，请刷新页面。")
-        if self.path != "/api/jobs":
+        if self.path != "/api/jobs" and self.path not in LEDGER_POST:
             return self._reject_post(404,"未找到该接口。")
         if self.headers.get_content_type() != "application/json":
             return self._reject_post(415,"请求须为 JSON。")
         try:
             length = int(self.headers.get("Content-Length","-1"))
-            if not 0 < length <= BODY_LIMIT:
-                return self._reject_post(413,"请求体为空或超过 64 KiB。")
-            payload = json.loads(self.rfile.read(length))
+            limit = LEDGER_BODY_LIMIT if self.path in LEDGER_POST else BODY_LIMIT
+            if not 0 < length <= limit:
+                return self._reject_post(413,f"请求体为空或超过 {limit//1024} KiB。")
+            body = self.rfile.read(length)
+            if self.path in LEDGER_POST:
+                return self._ledger_post(owner, body)
+            payload = json.loads(body)
             if not isinstance(payload,dict):
                 raise ValueError
             task, formula = payload["task"], payload["formula"]
@@ -279,6 +329,29 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400,"请选择有效题目并输入 DAX 公式。")
         code, result = self.app.start(owner,task,formula,action)
         self._reply(code,result)
+
+    def _ledger_post(self, owner, body):
+        try:
+            payload = loads(body)
+            if not isinstance(payload, dict):
+                raise ValueError("请求应为 JSON 对象。")
+            if self.path == "/api/ledger/lock":
+                envelope = lock_ledger(payload["draft"], payload.get("previous"))
+                self.app.remember_ledger(owner, envelope)
+                return self._reply(200, envelope)
+            if self.path == "/api/ledger/validate":
+                return self._reply(200, {"draft":validate_draft(payload["draft"])})
+            envelope = payload["envelope"]
+            draft = validate_lock(envelope)
+            if self.path == "/api/ledger/inspect":
+                return self._reply(200, {"draft":draft})
+            self.app.remember_ledger(owner, envelope)
+            code, state = self.app.start(owner, draft["task"], envelope, "ledger")
+            return self._reply(code, state)
+        except (ValueError, KeyError, TypeError, UnicodeError, RecursionError) as exc:
+            return self._error(400, str(exc))
+        except OSError:
+            return self._error(500, "本机写入失败，请检查工作目录后重试。")
 
 
 def serve(port=8765):

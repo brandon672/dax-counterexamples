@@ -169,3 +169,50 @@ class LocalStudioTest(unittest.TestCase):
         self.assertNotIn("formulaDownload",state)
         self.app.enabled = False
         self.assertEqual(self.req("/api/jobs",post,headers)[0],409)
+
+    def test_authors_can_lock_and_revise_without_a_native_engine(self):
+        headers = self.session()
+        self.app.enabled = False
+        code, _, body = self.req("/ledgers", headers=headers)
+        self.assertEqual(code, 200)
+        self.assertIn(b'name="dax-token"', body)
+        self.assertNotIn(b"__TOKEN__", body)
+        code, _, body = self.req("/api/ledger/template?task=07", headers=headers)
+        draft = json.loads(body)
+        self.assertEqual((code, draft["tables"]), (200, {"Sales":[]}))
+        def post(path, payload):
+            code, _, body = self.req("/api/ledger/"+path, json.dumps(payload).encode(), headers)
+            return code, json.loads(body)
+        code, first = post("lock", {"draft":draft})
+        self.assertEqual(code, 200)
+        draft["title"] = "我的第二版"
+        code, second = post("lock", {"draft":draft, "previous":first})
+        self.assertEqual((code, second["history"][:-1]), (200, first["history"]))
+        self.assertEqual(post("inspect", {"envelope":second}), (200, {"draft":draft}))
+        self.assertEqual(post("review", {"envelope":second})[0], 409)
+        self.assertEqual(post("review", {"envelope":draft})[0], 400)
+        second["history"][0]["draft"]["title"] = "another submission"
+        self.assertEqual(post("inspect", {"envelope":second})[0], 400)
+        self.assertEqual(self.req("/api/ledger/validate", b'{"draft":null,"draft":null}', headers)[0], 400)
+        self.assertEqual(self.app.jobs, {})
+
+    def test_ledger_results_are_scoped_to_the_submission_session(self):
+        from ledger import read_file, review_to_directory
+        from pathlib import Path
+        original = Path(__file__).resolve().parents[1] / "examples/ledgers/margin"
+        def replay(locked, out):
+            review_to_directory(read_file(locked), out, read_file(original/"native.json"))
+            return 0
+        self.app.ledger_runner = replay
+        alice, bob = self.session(), self.session()
+        body = json.dumps({"envelope":read_file(original/"lock.json")}).encode()
+        self.assertEqual(self.req("/api/ledger/review", body, {**alice, "X-DAX-Token":"wrong"})[0],403)
+        code, _, result = self.req("/api/ledger/review", body, alice)
+        self.assertEqual(code, 202)
+        self.app.worker.join(10)
+        job = json.loads(result)["id"]
+        state = json.loads(self.req("/api/jobs/"+job,headers=alice)[2])
+        self.assertEqual(state["status"], "reviewed")
+        for key in ("report", "record", "data", "locked"):
+            self.assertEqual(self.req(state[key], headers=alice)[0], 200)
+            self.assertEqual(self.req(state[key], headers=bob)[0], 404)

@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>两家店的五月毛利率 · 账本复核</title><style>
+:root{color-scheme:light;--ink:#162c30;--muted:#506568;--green:#07594d;--line:#cbd9d4}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:var(--ink);font:16px/1.57 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:34px 30px 64px}header,section{margin:0 0 28px}header{border-top:5px solid var(--green);padding-top:18px}
+h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.22;overflow-wrap:anywhere}
+h2{font-size:1.26rem}h3{font-size:1.02rem}small,.meta,.hint{color:var(--muted)}.meta{font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0}a{color:var(--green)}a:focus-visible,summary:focus-visible,.table-scroll:focus-visible{outline:3px solid #4091a1;outline-offset:2px}
+.lead{background:#e3eee7;border-left:3px solid var(--green);padding:12px 16px}.table-scroll{overflow-x:auto;margin:8px 0 16px}
+table{border-collapse:collapse;font-size:.93rem;width:100%;background:white;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}th{background:#e9efeb;color:#234942;white-space:nowrap}
+details{border:1px solid var(--line);background:white;margin:8px 0;border-radius:6px;padding:0 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;overflow-wrap:anywhere}details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f1;padding:12px;border-radius:4px;font-size:.87rem}code,.digest{overflow-wrap:anywhere}
+.observation{display:block;font-variant-numeric:tabular-nums}.pass,.eligible{color:#125d42}.mismatch,.error,.reference_error,.reference_disagreement,.human_disagreement{color:#933626}
+.diagnostic{font-size:.82rem;color:#8a3329;white-space:pre-wrap;overflow-wrap:anywhere}.blank{color:#505c70}.context,.reason{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:640px){main{padding:18px 12px 32px}td,th{padding:7px 8px}.table-scroll{max-width:100%}details{padding:0 10px}}
+@media print{body{background:white}main{max-width:none;padding:0}nav{display:none}table{font-size:9pt}.table-scroll{overflow:visible}header{border-top:0}.diagnostic{font-size:8pt}}
+</style></head><body><main><header><p class="meta">DAX 反例实验室　/　自带账本复核　/　第 07 题 · 合计加权毛利率</p><h1>两家店的五月毛利率</h1><p class="meta">Codex · 项目自编验收样例 · 工具生成 · 填写时是否看过相关示例：已看过 · 同意公开收录 · 修订 1</p><nav aria-label="报告章节"><a href="#cells">逐格复核</a><a href="#transactions">原始交易</a><a href="#formulas">执行的公式</a><a href="#revisions">填写历史</a></nav></header><section><h2>复核结果</h2><p class="lead">共 4 个筛选，有 2 格可计分，2 格暂不计分。</p><p>可计分 2　信息不足 1　未填写 1</p><div class="table-scroll" tabindex="0" role="region" aria-label="每个模型按筛选格的复核结果"><table><thead><tr><th scope="col">归档模型</th><th scope="col">通过</th><th scope="col">数值不符</th><th scope="col">执行错误</th><th scope="col">未计分</th></tr></thead><tbody><tr><td>Qwen2.5-Coder-7B-Instruct</td><td>1</td><td>1</td><td>0</td><td>2</td></tr><tr><td>Phi-4-mini-instruct</td><td>2</td><td>0</td><td>0</td><td>2</td></tr></tbody></table></div><p class="hint">两份参考与已填写的数值或明确空白一致时，该格进入两个模型共同的计分范围。模型执行错误单列。毛利率以原始比例比较，绝对及相对容差均为 1e-8；表中按百分比显示。</p></section><section id="cells"><h2>逐格复核</h2><details><summary>东店五月 · 2025-05 · 东店　<span class="eligible">可计分</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="东店五月 · 2025-05 · 东店"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td><span class="blank">BLANK（空白）</span></td><td>东店没有收入，毛利率的分母为零。</td></tr><tr><td>Python 业务计算</td><td><span class="blank">BLANK（空白）</span></td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td><span class="blank">BLANK（空白）</span></td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="pass">通过</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="pass">通过</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>销售明细（LineID）　1</p></details><details open><summary>西店五月 · 2025-05 · 西店　<span class="eligible">可计分</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="西店五月 · 2025-05 · 西店"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>0%</td><td>西店收入和成本同为 50 元，毛利为零，收入大于零。</td></tr><tr><td>Python 业务计算</td><td>0%</td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td>0%</td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="mismatch">数值不符</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td>0%</td><td><strong class="pass">通过</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>销售明细（LineID）　2</p></details><details><summary>全公司五月 · 2025-05 · 全部门店　<span class="insufficient">信息不足</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="全公司五月 · 2025-05 · 全部门店"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>信息不足</td><td>这个示范格模拟填写者想先确认报表是否已收齐所有门店的数据。</td></tr><tr><td>Python 业务计算</td><td>-100%</td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td>-100%</td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="excluded">未计分</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td>-100%</td><td><strong class="excluded">未计分</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>销售明细（LineID）　1、2</p></details><details><summary>东店六月 · 2025-06 · 东店　<span class="unanswered">未填写</span></summary><div class="table-scroll" tabindex="0" role="region" aria-label="东店六月 · 2025-06 · 东店"><table><thead><tr><th scope="col">来源</th><th scope="col">结果</th><th scope="col">理由或判定</th></tr></thead><tbody><tr><td>填写者预期</td><td>未填写</td><td>—</td></tr><tr><td>Python 业务计算</td><td><span class="blank">BLANK（空白）</span></td><td>按题面从交易行计算</td></tr><tr><td>原生参考 DAX</td><td><span class="blank">BLANK（空白）</span></td><td>Power BI 引擎</td></tr><tr><td>Qwen2.5-Coder-7B-Instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="excluded">未计分</strong></td></tr><tr><td>Phi-4-mini-instruct</td><td><span class="blank">BLANK（空白）</span></td><td><strong class="excluded">未计分</strong></td></tr></tbody></table></div><p class="context">纳入 Python 业务计算的交易编号<br>销售明细（LineID）　无</p></details></section><section id="transactions"><h2>原始交易</h2><details><summary>销售明细 · Sales · 2 行</summary><div class="table-scroll" tabindex="0" role="region" aria-label="销售明细 · Sales · 2 行"><table><thead><tr><th scope="col">LineID</th><th scope="col">SaleDate</th><th scope="col">Store</th><th scope="col">Revenue</th><th scope="col">Cost</th></tr></thead><tbody><tr><td>1</td><td>2025-05-06</td><td>东店</td><td>0</td><td>50</td></tr><tr><td>2</td><td>2025-05-12</td><td>西店</td><td>50</td><td>50</td></tr></tbody></table></div></details></section><section id="formulas"><h2>执行的公式与业务口径</h2><p class="context">各题模型独立。日期不含时间，金额同币种；日期表 D 连续按天，所有关系从一端到多端单向筛选。请生成题目要求的一个 DAX 度量值。
+`Sales(LineID, SaleDate, Store, Revenue, Cost)` 每行一个销售明细，收入和成本均为行金额。`D[Date] → Sales[SaleDate]`。计算 `[毛利率]`，在当前日期、门店条件下用“收入合计减成本合计”的差额除以收入合计。门店行和公司合计使用相同口径。分母为 0 或无明细时返回 `BLANK()`。</p><details><summary>原生参考 DAX</summary><pre>DIVIDE(SUM(&#x27;Sales&#x27;[Revenue]) - SUM(&#x27;Sales&#x27;[Cost]), SUM(&#x27;Sales&#x27;[Revenue]))</pre></details><details><summary>Qwen2.5-Coder-7B-Instruct · 归档初稿</summary><pre>VAR CurrentDate = SELECTEDVALUE(D[Date])
+VAR CurrentStore = SELECTEDVALUE(Sales[Store])
+VAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)
+VAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)
+RETURN
+IF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)</pre><p class="meta digest">原始文件　artifacts/generations.json<br>候选编号　initial-qwen-coder-7b-07<br>模型版本　13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>模型回答 SHA-256　240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139</p></details><details><summary>Phi-4-mini-instruct · 归档初稿</summary><pre>IF(
+    SUM(Sales[Revenue]) &gt; 0,
+    DIVIDE(
+        SUM(Sales[Revenue]) - SUM(Sales[Cost]),
+        SUM(Sales[Revenue]),
+        BLANK()
+    )
+)</pre><p class="meta digest">原始文件　artifacts/generations.json<br>候选编号　initial-phi4-mini-07<br>模型版本　7ff82c2aaa4dde30121698a973765f39be5288c0<br>模型回答 SHA-256　969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24</p></details></section><section id="revisions"><h2>锁定的原始填写记录</h2><details><summary>修订 1 · 两家店的五月毛利率 · a1ccc767ace2</summary><p class="meta digest">当前 SHA-256　a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228<br>上一版　初版</p><pre>{
+  &quot;format&quot;: &quot;dax-ledger/1&quot;,
+  &quot;task&quot;: &quot;07&quot;,
+  &quot;title&quot;: &quot;两家店的五月毛利率&quot;,
+  &quot;author&quot;: {
+    &quot;name&quot;: &quot;Codex · 项目自编验收样例&quot;,
+    &quot;origin&quot;: &quot;tool&quot;,
+    &quot;seen&quot;: &quot;yes&quot;,
+    &quot;share&quot;: true
+  },
+  &quot;tables&quot;: {
+    &quot;Sales&quot;: [
+      {
+        &quot;LineID&quot;: 1,
+        &quot;SaleDate&quot;: &quot;2025-05-06&quot;,
+        &quot;Store&quot;: &quot;东店&quot;,
+        &quot;Revenue&quot;: 0,
+        &quot;Cost&quot;: 50
+      },
+      {
+        &quot;LineID&quot;: 2,
+        &quot;SaleDate&quot;: &quot;2025-05-12&quot;,
+        &quot;Store&quot;: &quot;西店&quot;,
+        &quot;Revenue&quot;: 50,
+        &quot;Cost&quot;: 50
+      }
+    ]
+  },
+  &quot;scopes&quot;: [
+    {
+      &quot;id&quot;: &quot;东店五月&quot;,
+      &quot;month&quot;: &quot;2025-05&quot;,
+      &quot;store&quot;: &quot;东店&quot;,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;blank&quot;,
+        &quot;value&quot;: null,
+        &quot;reason&quot;: &quot;东店没有收入，毛利率的分母为零。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;西店五月&quot;,
+      &quot;month&quot;: &quot;2025-05&quot;,
+      &quot;store&quot;: &quot;西店&quot;,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;number&quot;,
+        &quot;value&quot;: 0,
+        &quot;reason&quot;: &quot;西店收入和成本同为 50 元，毛利为零，收入大于零。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;全公司五月&quot;,
+      &quot;month&quot;: &quot;2025-05&quot;,
+      &quot;store&quot;: null,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;insufficient&quot;,
+        &quot;value&quot;: null,
+        &quot;reason&quot;: &quot;这个示范格模拟填写者想先确认报表是否已收齐所有门店的数据。&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;东店六月&quot;,
+      &quot;month&quot;: &quot;2025-06&quot;,
+      &quot;store&quot;: &quot;东店&quot;,
+      &quot;expect&quot;: {
+        &quot;kind&quot;: &quot;unanswered&quot;,
+        &quot;value&quot;: null,
+        &quot;reason&quot;: &quot;&quot;
+      }
+    }
+  ]
+}</pre></details></section><footer><p>Microsoft Power BI Desktop Tabular (msmdsrv) 17.0.83.18　·　原生记录 2026-12-01T15:06:26+00:00</p><p class="digest">本次锁定 SHA-256　a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228<br>执行请求 SHA-256　bb2cf5ecbed577643ec9c450349876b906e26068be66a4b09c3c2583870932f9</p></footer></main></body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="dax-token" content="__TOKEN__"><title>自带账本复核 · DAX Lab</title>
+  <link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/ledger.css"><script defer src="/ledger.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="返回 DAX Lab 首页"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
+    <span class="workspace-name">自带账本复核</span>
+    <div class="top-right"><span class="local"><i></i> 本地会话</span><a class="demo" href="/">公式工作台 ↗</a></div>
+  </header>
+  <div class="ledger-layout">
+    <aside class="ledger-rail" aria-label="账本操作">
+      <h2>业务题目</h2>
+      <div class="task-buttons"><button type="button" class="task" data-task="07"><small>07</small> 合计加权毛利率</button><button type="button" class="task" data-task="05"><small>05</small> 订单批次回款</button></div>
+      <section class="files"><h2>账本文件</h2>
+        <button type="button" id="import">导入 JSON</button>
+        <button type="button" id="export">导出草稿</button>
+        <button type="button" id="new">新建空白账本</button>
+        <input hidden type="file" id="file" accept=".json,application/json">
+      </section>
+    </aside>
+    <main class="ledger-main">
+      <div class="breadcrumb" id="crumb">自带账本复核</div>
+      <div class="page-title"><h1 id="heading">正在载入账本…</h1><span id="stage-label">草稿</span></div>
+      <p id="contract" class="contract"></p>
+      <nav class="steps" aria-label="填写进度">
+        <button type="button" data-step="facts" aria-current="step">交易明细</button>
+        <button type="button" data-step="expect">手算预期</button>
+        <button type="button" data-step="review">锁定与复核</button>
+      </nav>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+      <div id="editor" inert>
+        <section id="facts" class="panel">
+          <div class="field wide"><label for="title">账本名称</label><input id="title" maxlength="180" autocomplete="off"></div>
+          <div id="tables"></div>
+          <details class="contributor"><summary>填写者与使用许可</summary>
+            <div class="author-grid">
+              <label>署名（选填）<input id="author-name" autocomplete="off"></label>
+              <label>账本来源<select id="origin"><option value="unspecified">尚未说明</option><option value="external">独立参与者编写</option><option value="project">项目内部编写</option><option value="tool">工具生成</option></select></label>
+              <label>填写前看过相关示例吗？<select id="seen"><option value="unknown">未说明或记不清</option><option value="no">没有看过</option><option value="yes">看过</option></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="share">同意公开这份虚构账本和我填写的预期</label>
+            <p class="hint">选项只记录授权。账本保存在本机，你可以自行决定是否分享。</p>
+          </details>
+          <footer class="panel-actions"><button type="button" class="primary" data-go="expect">填写手算预期 →</button></footer>
+        </section>
+        <section id="expect" class="panel" hidden>
+          <div class="section-intro"><h2>筛选与手算</h2><p>每个筛选范围单独填写。选“信息不足”时，请记下还缺哪条业务信息。</p></div>
+          <div id="scopes"></div>
+          <button type="button" class="secondary" id="add-scope">＋ 添加筛选</button>
+          <footer class="panel-actions"><button type="button" class="plain" data-go="facts">← 返回明细</button><button type="button" class="primary" data-go="review">检查并锁定 →</button></footer>
+        </section>
+        <section id="review" class="panel" hidden>
+          <div class="section-intro"><h2>保存原始预期</h2><p>锁定后可下载带摘要的记录，再运行 Power BI。后续修改会另存一个修订版本。</p></div>
+          <dl class="counts"><div><dt>交易行</dt><dd id="rows-count"></dd></div><div><dt>筛选范围</dt><dd id="scope-count"></dd></div><div><dt>已填预期</dt><dd id="answered-count"></dd></div></dl>
+          <div class="review-actions"><button type="button" id="lock" class="primary">锁定当前版本</button><button type="button" id="download-lock" class="secondary" hidden>下载锁定记录</button></div>
+          <details id="history" hidden><summary>修订记录</summary><ol id="history-list"></ol></details>
+          <div class="review-native"><h2>原生复核</h2><p id="review-info">锁定账本后，可以执行参考 DAX 和归档的模型公式。</p>
+            <button type="button" class="primary" id="reveal" disabled>运行并揭示结果</button>
+            <div id="results" hidden></div>
+          </div>
+        </section>
+      </div>
+      <p class="footnote" id="autosave"></p>
+    </main>
+  </div>
+</body>
+</html>

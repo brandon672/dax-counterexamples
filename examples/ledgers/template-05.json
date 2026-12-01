@@ -1,0 +1,27 @@
+{
+  "format": "dax-ledger/1",
+  "task": "05",
+  "title": "我的回款账本",
+  "author": {
+    "name": "",
+    "origin": "unspecified",
+    "seen": "unknown",
+    "share": false
+  },
+  "tables": {
+    "Orders": [],
+    "P": []
+  },
+  "scopes": [
+    {
+      "id": "scope-1",
+      "month": "2025-05",
+      "store": null,
+      "expect": {
+        "kind": "unanswered",
+        "value": null,
+        "reason": ""
+      }
+    }
+  ]
+}

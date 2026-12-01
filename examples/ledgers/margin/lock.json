@@ -1,0 +1,80 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "两家店的五月毛利率",
+        "author": {
+          "name": "Codex · 项目自编验收样例",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 1,
+              "SaleDate": "2025-05-06",
+              "Store": "东店",
+              "Revenue": 0,
+              "Cost": 50
+            },
+            {
+              "LineID": 2,
+              "SaleDate": "2025-05-12",
+              "Store": "西店",
+              "Revenue": 50,
+              "Cost": 50
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "东店五月",
+            "month": "2025-05",
+            "store": "东店",
+            "expect": {
+              "kind": "blank",
+              "value": null,
+              "reason": "东店没有收入，毛利率的分母为零。"
+            }
+          },
+          {
+            "id": "西店五月",
+            "month": "2025-05",
+            "store": "西店",
+            "expect": {
+              "kind": "number",
+              "value": 0,
+              "reason": "西店收入和成本同为 50 元，毛利为零，收入大于零。"
+            }
+          },
+          {
+            "id": "全公司五月",
+            "month": "2025-05",
+            "store": null,
+            "expect": {
+              "kind": "insufficient",
+              "value": null,
+              "reason": "这个示范格模拟填写者想先确认报表是否已收齐所有门店的数据。"
+            }
+          },
+          {
+            "id": "东店六月",
+            "month": "2025-06",
+            "store": "东店",
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

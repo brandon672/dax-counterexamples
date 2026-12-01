@@ -1,0 +1,84 @@
+{
+  "input_sha256": "bb2cf5ecbed577643ec9c450349876b906e26068be66a4b09c3c2583870932f9",
+  "recorded_utc": "2026-12-01T15:06:26+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "cells": [
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "gold-07",
+        "scope": "东店五月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "gold-07",
+        "scope": "西店五月",
+        "value": 0
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "gold-07",
+        "scope": "全公司五月",
+        "value": -1
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "gold-07",
+        "scope": "东店六月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-qwen-coder-7b-07",
+        "scope": "东店五月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-qwen-coder-7b-07",
+        "scope": "西店五月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-qwen-coder-7b-07",
+        "scope": "全公司五月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-qwen-coder-7b-07",
+        "scope": "东店六月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-phi4-mini-07",
+        "scope": "东店五月",
+        "value": null
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-phi4-mini-07",
+        "scope": "西店五月",
+        "value": 0
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-phi4-mini-07",
+        "scope": "全公司五月",
+        "value": -1
+      },
+      {
+        "case": "submitted-07-615d52153d19ff2f6fd9567f49cd57be3f13defcc4b76e7e13f0a0ab3f72ae01",
+        "formula": "initial-phi4-mini-07",
+        "scope": "东店六月",
+        "value": null
+      }
+    ],
+    "errors": []
+  },
+  "lock_sha256": "a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228"
+}

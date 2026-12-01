@@ -21,6 +21,7 @@ jobs:
       - run: python daxlab.py demo
       - run: python bench.py reproduce --out runs/rebuilt
       - run: python examples/daily_close.py
+      - run: python ledger.py replay examples/ledgers/margin/lock.json --recording examples/ledgers/margin/native.json --out runs/my-ledger
       - run: python feedback_study.py replay --out runs/paired
       - run: python blank_study.py replay --out runs/blank-policy
       - name: Check published blank-policy results
