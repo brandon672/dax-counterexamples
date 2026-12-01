@@ -1,0 +1,1327 @@
+{
+  "study": "1.3.0",
+  "source_input_sha256": "0720145322d78cd6a9b65b50599cf44d6c13d2bba5484a264f71335836263163",
+  "challenge_sha256": "2f347fb7cb3ee75ceba58f26e8e033bfd210fa7e200b0018b56f43386a3bb548",
+  "native_input_sha256": "814854e46f416b1af2d44474eb42f355e889d8def7e6c3021c3509bcab1ebd6a",
+  "strategies": {
+    "original": "保留原式",
+    "all_zero": "全部补零",
+    "guarded": "按契约和开发证据"
+  },
+  "entries": [
+    {
+      "sample": "initial-qwen-coder-7b-01",
+      "parent": "initial-qwen-coder-7b-01",
+      "task": "01",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 7,
+        "nonzero_controls": 13
+      },
+      "original": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f",
+      "all_zero": "expr-c76fe09f3cf47e8540c673f3ff57e171b4939e1120ca8a87faaf03c24c7808b6",
+      "guarded": "expr-b0f4b839719b3b4a91c2ad04238ec8388a197c5848946fe5ddb464813a77965f"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-02",
+      "parent": "initial-qwen-coder-7b-02",
+      "task": "02",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-bbacca32bbe4c4cf5d8fb1b50703b6701a1aac0164440f543539c245c2db00f9",
+      "all_zero": "expr-53ab82ca051d46a741f8a7659bf018b46d235d8b62e1e622b171d5c3d5b97d17",
+      "guarded": "expr-bbacca32bbe4c4cf5d8fb1b50703b6701a1aac0164440f543539c245c2db00f9"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-03",
+      "parent": "initial-qwen-coder-7b-03",
+      "task": "03",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 18,
+        "nonzero_controls": 14
+      },
+      "original": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1",
+      "all_zero": "expr-032f38adafb940c28f814662924f62174502cf9fdd643016d2f4326aa465c051",
+      "guarded": "expr-52c924475bd64ce2ddadc158e2a4b17d85e10a91e8b58a7f077e395c4e05b6a1"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-04",
+      "parent": "initial-qwen-coder-7b-04",
+      "task": "04",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-1680f9bc83007e74bc831d8cf167e6f69fa4eae0ba547ef314c8d7c1bfe5bc70",
+      "all_zero": "expr-8ded4077cf9c969a921533a797b9d95e6f31377f037f3843e7ab7b16c90470c0",
+      "guarded": "expr-1680f9bc83007e74bc831d8cf167e6f69fa4eae0ba547ef314c8d7c1bfe5bc70"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-05",
+      "parent": "initial-qwen-coder-7b-05",
+      "task": "05",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+      "all_zero": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+      "guarded": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-06",
+      "parent": "initial-qwen-coder-7b-06",
+      "task": "06",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 9,
+        "nonzero_controls": 1
+      },
+      "original": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8",
+      "all_zero": "expr-99323d3ed09814e907674697f6b850a456205cd7d9830af00ad1e209e5b009a0",
+      "guarded": "expr-2a1372e84c0517eff62f3a7ec443133b5b124c1b744c131904d995eaa50b87d8"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-07",
+      "parent": "initial-qwen-coder-7b-07",
+      "task": "07",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "all_zero": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+      "guarded": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-08",
+      "parent": "initial-qwen-coder-7b-08",
+      "task": "08",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40",
+      "all_zero": "expr-146c8247c94a9154596297b74be12f8cfece77b2d50ba936adc3be697df6b001",
+      "guarded": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-09",
+      "parent": "initial-qwen-coder-7b-09",
+      "task": "09",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06",
+      "all_zero": "expr-417bea528b3ba84f1d4871b9bd2e27c70972128a630314f9562be217e33953c5",
+      "guarded": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-10",
+      "parent": "initial-qwen-coder-7b-10",
+      "task": "10",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc",
+      "all_zero": "expr-aaf3e115441590f75f360cec390fb7e8e7f49104ca63c64e402e246430bb449c",
+      "guarded": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-11",
+      "parent": "initial-qwen-coder-7b-11",
+      "task": "11",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+      "all_zero": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+      "guarded": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da"
+    },
+    {
+      "sample": "initial-qwen-coder-7b-12",
+      "parent": "initial-qwen-coder-7b-12",
+      "task": "12",
+      "model": "qwen-coder-7b",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486",
+      "all_zero": "expr-5e69af7cd97a9f17e4d24d4c5f89aa57a3a2b05227fb461f7b25d986aac192ff",
+      "guarded": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486"
+    },
+    {
+      "sample": "initial-phi4-mini-01",
+      "parent": "initial-phi4-mini-01",
+      "task": "01",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e2a1d7df2cb451ab441ec6bbffc1578fa4c9152c186b9b093165e36e460f9b14",
+      "all_zero": "expr-cbc29f4026a674cd7e92ba2818bd85bf34c089d276bf470a1fabf8579cbaea79",
+      "guarded": "expr-e2a1d7df2cb451ab441ec6bbffc1578fa4c9152c186b9b093165e36e460f9b14"
+    },
+    {
+      "sample": "initial-phi4-mini-02",
+      "parent": "initial-phi4-mini-02",
+      "task": "02",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-76c9023e41294be310b751613c54940d0cf8905833bf3a952dcda1883cbf51c0",
+      "all_zero": "expr-00fb4903d804e15bc91804f0a30fe82e27d2d4343cee0fbcfe3dc79737b2b25b",
+      "guarded": "expr-76c9023e41294be310b751613c54940d0cf8905833bf3a952dcda1883cbf51c0"
+    },
+    {
+      "sample": "initial-phi4-mini-03",
+      "parent": "initial-phi4-mini-03",
+      "task": "03",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-b7fe8acd435ec27bbf4485e985096a46a45c780c39547f8ef93ed0bd22b3d867",
+      "all_zero": "expr-482547c90c3be0c38c13841eba5affdadb3c5776d2d5376b354ce347de960fe7",
+      "guarded": "expr-b7fe8acd435ec27bbf4485e985096a46a45c780c39547f8ef93ed0bd22b3d867"
+    },
+    {
+      "sample": "initial-phi4-mini-04",
+      "parent": "initial-phi4-mini-04",
+      "task": "04",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-6010ab105e7b15a257c32422badd7b18277269eb8faa24afe9a83a47d5d51500",
+      "all_zero": "expr-d709aeb6b34a6363aabdbc1a215de428843a0b121585bf9c5b15dd9adbf68c4f",
+      "guarded": "expr-6010ab105e7b15a257c32422badd7b18277269eb8faa24afe9a83a47d5d51500"
+    },
+    {
+      "sample": "initial-phi4-mini-05",
+      "parent": "initial-phi4-mini-05",
+      "task": "05",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+      "all_zero": "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f",
+      "guarded": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c"
+    },
+    {
+      "sample": "initial-phi4-mini-06",
+      "parent": "initial-phi4-mini-06",
+      "task": "06",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-4edff4f37b5dfb78bd5b245f7e4026b8a0c9c83842ef41f2f9c12da86daf17a2",
+      "all_zero": "expr-934255f0309096aed2f47b817f91c63ca5463ef077df787a0274e645ce10eac2",
+      "guarded": "expr-4edff4f37b5dfb78bd5b245f7e4026b8a0c9c83842ef41f2f9c12da86daf17a2"
+    },
+    {
+      "sample": "initial-phi4-mini-07",
+      "parent": "initial-phi4-mini-07",
+      "task": "07",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 8
+      },
+      "original": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004",
+      "all_zero": "expr-4e41304c1f9861b51b957073a46070b6a8720535565948045088827921ef73f8",
+      "guarded": "expr-991f153f3e64b7a09bf3c871c76bc5a90e50b24e28e69d50aa08cd0c3800f004"
+    },
+    {
+      "sample": "initial-phi4-mini-08",
+      "parent": "initial-phi4-mini-08",
+      "task": "08",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f",
+      "all_zero": "expr-5c645d149936878f8a9fa6254da8b756fd1b79c062dda6cf294d6e6195b25d0e",
+      "guarded": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f"
+    },
+    {
+      "sample": "initial-phi4-mini-09",
+      "parent": "initial-phi4-mini-09",
+      "task": "09",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-0e9b28889531a14e4cee2bfbf195794e8a92e427475ddcc12dbc1216fd077a87",
+      "all_zero": "expr-bc372fc40ad99fb011f58a99b28ba9f2df1e05282e09879084e8fbb6e6e90507",
+      "guarded": "expr-0e9b28889531a14e4cee2bfbf195794e8a92e427475ddcc12dbc1216fd077a87"
+    },
+    {
+      "sample": "initial-phi4-mini-10",
+      "parent": "initial-phi4-mini-10",
+      "task": "10",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 13,
+        "nonzero_controls": 12
+      },
+      "original": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+      "all_zero": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+      "guarded": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4"
+    },
+    {
+      "sample": "initial-phi4-mini-11",
+      "parent": "initial-phi4-mini-11",
+      "task": "11",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-b1a21075ff37f9fa466795f97874fcb090860575c57499f5e43a1372c81eb32e",
+      "all_zero": "expr-aba8402140ce6b5259b42d0a6c67504f937882e6cf283c79c064cdb688fa78fc",
+      "guarded": "expr-b1a21075ff37f9fa466795f97874fcb090860575c57499f5e43a1372c81eb32e"
+    },
+    {
+      "sample": "initial-phi4-mini-12",
+      "parent": "initial-phi4-mini-12",
+      "task": "12",
+      "model": "phi4-mini",
+      "group": "draft",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-d7a626f48dd700eae640631177832d96014ea212401142635685a3853fb6499a",
+      "all_zero": "expr-df8828f757a68712da887eb0a5039e6b26f748ff06327bb374d2c040a849909e",
+      "guarded": "expr-d7a626f48dd700eae640631177832d96014ea212401142635685a3853fb6499a"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-01",
+      "parent": "initial-qwen-coder-7b-01",
+      "task": "01",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 7,
+        "nonzero_controls": 13
+      },
+      "original": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+      "all_zero": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+      "guarded": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d"
+    },
+    {
+      "sample": "random-qwen-coder-7b-01",
+      "parent": "initial-qwen-coder-7b-01",
+      "task": "01",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 7,
+        "nonzero_controls": 13
+      },
+      "original": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+      "all_zero": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+      "guarded": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-01",
+      "parent": "initial-qwen-coder-7b-01",
+      "task": "01",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 7,
+        "nonzero_controls": 13
+      },
+      "original": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d",
+      "all_zero": "expr-e636de91371476a2dc261280dbc17f7418e8af28ee60c3d6e0e4b4c6b8204d2b",
+      "guarded": "expr-94ae0bd1541a11f2e2530613b0119e46a4d539891fdd86dceb95a5b77f11d21d"
+    },
+    {
+      "sample": "compiler-phi4-mini-01",
+      "parent": "initial-phi4-mini-01",
+      "task": "01",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-ef50c32c8c8d77877f8e2562e07e80ed6691b56e9de1cd6ef62463dc0a70a353",
+      "all_zero": "expr-06acb9e1770f17a60659cc389f76d96a2f9a4fb7442166a696409813faad3029",
+      "guarded": "expr-ef50c32c8c8d77877f8e2562e07e80ed6691b56e9de1cd6ef62463dc0a70a353"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-02",
+      "parent": "initial-qwen-coder-7b-02",
+      "task": "02",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-40b4ec76c2c301c031ffe57624a7645d045fe5b1ca22796ea0e7864d7a65ab40",
+      "all_zero": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982",
+      "guarded": "expr-63a42925fe012c19a8db3c337256b12ca52f1578a06687eed48e796f7e431982"
+    },
+    {
+      "sample": "compiler-phi4-mini-02",
+      "parent": "initial-phi4-mini-02",
+      "task": "02",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-6fae07b4da604ca3fc9db0f9fb48236982084f5d90e347543632099a150b84b8",
+      "all_zero": "expr-19e3e5eea2d8eea85c19017848c9f505a0f277063c52f740e08013b9b18a00af",
+      "guarded": "expr-6fae07b4da604ca3fc9db0f9fb48236982084f5d90e347543632099a150b84b8"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-03",
+      "parent": "initial-qwen-coder-7b-03",
+      "task": "03",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 18,
+        "nonzero_controls": 14
+      },
+      "original": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+      "all_zero": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+      "guarded": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b"
+    },
+    {
+      "sample": "random-qwen-coder-7b-03",
+      "parent": "initial-qwen-coder-7b-03",
+      "task": "03",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 18,
+        "nonzero_controls": 14
+      },
+      "original": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+      "all_zero": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+      "guarded": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-03",
+      "parent": "initial-qwen-coder-7b-03",
+      "task": "03",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 18,
+        "nonzero_controls": 14
+      },
+      "original": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b",
+      "all_zero": "expr-fd11be015c4e1ae99d523504c9e30bfc5dccfbc1e9a5c09701672d8c0b63c8ef",
+      "guarded": "expr-0f416a52643b6a6518396800be7ba026f5cddda497755346420be08120be3d3b"
+    },
+    {
+      "sample": "compiler-phi4-mini-03",
+      "parent": "initial-phi4-mini-03",
+      "task": "03",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-d6165cce61da953627306fd3ba7d56b21e12be7e15a3da0723dc588457cde2ad",
+      "all_zero": "expr-d56aa5a24dac3917abcb290b1ce6720040bc9523174b0376d86824e7443b2f62",
+      "guarded": "expr-d6165cce61da953627306fd3ba7d56b21e12be7e15a3da0723dc588457cde2ad"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-04",
+      "parent": "initial-qwen-coder-7b-04",
+      "task": "04",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-4585f7a2fa943076255817076aaaeb237b1082950204e5d241386346c08686a0",
+      "all_zero": "expr-7e6ae7604ad324be340a721b78072acce96e075a0826d465819dcef497ef305a",
+      "guarded": "expr-4585f7a2fa943076255817076aaaeb237b1082950204e5d241386346c08686a0"
+    },
+    {
+      "sample": "compiler-phi4-mini-04",
+      "parent": "initial-phi4-mini-04",
+      "task": "04",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-7ec515f8aaefd6a7a3b6d0c56e9e57218bd73444a3cdde1cf330f49c867ab4bd",
+      "all_zero": "expr-34e8a20fec020cdf9bfea7824db2d9c72fa72a9d6e001ee616c941fd2658dae1",
+      "guarded": "expr-7ec515f8aaefd6a7a3b6d0c56e9e57218bd73444a3cdde1cf330f49c867ab4bd"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-05",
+      "parent": "initial-qwen-coder-7b-05",
+      "task": "05",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-050beded4a67b0f15ddcf876a40f9c8314837fb6cb894d62a6698273c17b16be",
+      "all_zero": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33",
+      "guarded": "expr-cec0fcd232e28613e78c1d3eb199f615021fe26cd41944a5840da9a1f6258d33"
+    },
+    {
+      "sample": "random-qwen-coder-7b-05",
+      "parent": "initial-qwen-coder-7b-05",
+      "task": "05",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+      "all_zero": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+      "guarded": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-05",
+      "parent": "initial-qwen-coder-7b-05",
+      "task": "05",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 12,
+        "nonzero_controls": 13
+      },
+      "original": "expr-3a6902c34614664a35e46d7492e466332695a26ac1cf82ff09b1674497353114",
+      "all_zero": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07",
+      "guarded": "expr-5ef694e0698db1328ba831351f0e6d661d244969617b2e8e3bd61440f9764d07"
+    },
+    {
+      "sample": "compiler-phi4-mini-05",
+      "parent": "initial-phi4-mini-05",
+      "task": "05",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c",
+      "all_zero": "expr-fd3c1deae1e792aae489dd5a9e801db7633c58c00e86c9c1585f5c901067e52f",
+      "guarded": "expr-5c31d9b804351a9fdb9c43061fce2713464394ec09e8b5509ca76472c2a0023c"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-06",
+      "parent": "initial-qwen-coder-7b-06",
+      "task": "06",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1",
+      "all_zero": "expr-b3602731ae49d47a503429716c782daf644a05a2a464ddc9b06b8a07a021c23a",
+      "guarded": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1"
+    },
+    {
+      "sample": "random-qwen-coder-7b-06",
+      "parent": "initial-qwen-coder-7b-06",
+      "task": "06",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1",
+      "all_zero": "expr-b3602731ae49d47a503429716c782daf644a05a2a464ddc9b06b8a07a021c23a",
+      "guarded": "expr-ac9309a4805a0ef3ad08e23d68b188a2e81511860a43d035aea7be79ddc9e6f1"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-06",
+      "parent": "initial-qwen-coder-7b-06",
+      "task": "06",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "mixed_failure",
+        "reason": "开发检查还存在其他数值差异，只调整空白显示无法解释这些差异。",
+        "evidence_count": 9,
+        "nonzero_controls": 1
+      },
+      "original": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de",
+      "all_zero": "expr-38064f6ae655113873c4a3929426230311e47d51d8d69a49b61eea9d036a43be",
+      "guarded": "expr-6d576dbf54d00cce96fcfc66bab993dae99fe194bd07939dc30ecca708b535de"
+    },
+    {
+      "sample": "compiler-phi4-mini-06",
+      "parent": "initial-phi4-mini-06",
+      "task": "06",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-f71aa6ef5519e80b01765d69ba4e7c9646669445ef7994e4c3c64147a5a77640",
+      "all_zero": "expr-3548aacf810e2b2e91f9664ab0c0df38cda35d23418f69f8579b53f287e1e915",
+      "guarded": "expr-f71aa6ef5519e80b01765d69ba4e7c9646669445ef7994e4c3c64147a5a77640"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-07",
+      "parent": "initial-qwen-coder-7b-07",
+      "task": "07",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "all_zero": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+      "guarded": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92"
+    },
+    {
+      "sample": "random-qwen-coder-7b-07",
+      "parent": "initial-qwen-coder-7b-07",
+      "task": "07",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "all_zero": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+      "guarded": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-07",
+      "parent": "initial-qwen-coder-7b-07",
+      "task": "07",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92",
+      "all_zero": "expr-1d3276c80c7103b2bc103689bc628706450eb6b1c6bd64743f0a59f6a945853e",
+      "guarded": "expr-cb6d6390a47da931cdc35972983fdbdcaea22b8fa9a4023b6deadda6288cdb92"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-08",
+      "parent": "initial-qwen-coder-7b-08",
+      "task": "08",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40",
+      "all_zero": "expr-146c8247c94a9154596297b74be12f8cfece77b2d50ba936adc3be697df6b001",
+      "guarded": "expr-e8c45762c496c7c1562f8b0c0c2e6aca6d515cd23a70ca0b8366d2cbd7b04d40"
+    },
+    {
+      "sample": "compiler-phi4-mini-08",
+      "parent": "initial-phi4-mini-08",
+      "task": "08",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f",
+      "all_zero": "expr-5c645d149936878f8a9fa6254da8b756fd1b79c062dda6cf294d6e6195b25d0e",
+      "guarded": "expr-9d954ca49ff4f6a967974d03647c1fefbf03de7197d566de05889cb90fd9316f"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-09",
+      "parent": "initial-qwen-coder-7b-09",
+      "task": "09",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06",
+      "all_zero": "expr-417bea528b3ba84f1d4871b9bd2e27c70972128a630314f9562be217e33953c5",
+      "guarded": "expr-e4906f68d475096ebf016cf34213a7424412255f1912ba5f5c2ada2cff61df06"
+    },
+    {
+      "sample": "compiler-phi4-mini-09",
+      "parent": "initial-phi4-mini-09",
+      "task": "09",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-368f4f71da25cfe54f34823f6098e7a826d233af1211cddbe176e8c3d482f6c2",
+      "all_zero": "expr-46f327c3c49b734f6871acc2ce6e79afd7771ecf6dfeda0088dfc56124bb642b",
+      "guarded": "expr-368f4f71da25cfe54f34823f6098e7a826d233af1211cddbe176e8c3d482f6c2"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-10",
+      "parent": "initial-qwen-coder-7b-10",
+      "task": "10",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "execution_error",
+        "reason": "开发检查中有执行或提取错误，先处理公式本身的错误。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc",
+      "all_zero": "expr-aaf3e115441590f75f360cec390fb7e8e7f49104ca63c64e402e246430bb449c",
+      "guarded": "expr-1711f39aab1c31d89f9265b3f2b2a17d6f47b531576650abe9f17b7cda4bc3fc"
+    },
+    {
+      "sample": "ordinary-phi4-mini-10",
+      "parent": "initial-phi4-mini-10",
+      "task": "10",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 13,
+        "nonzero_controls": 12
+      },
+      "original": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+      "all_zero": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+      "guarded": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4"
+    },
+    {
+      "sample": "random-phi4-mini-10",
+      "parent": "initial-phi4-mini-10",
+      "task": "10",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 13,
+        "nonzero_controls": 12
+      },
+      "original": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+      "all_zero": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+      "guarded": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4"
+    },
+    {
+      "sample": "compact-phi4-mini-10",
+      "parent": "initial-phi4-mini-10",
+      "task": "10",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "suggest",
+        "reason_code": "eligible",
+        "reason": "开发检查中所有差异均为应得 0、实得 BLANK，并且存在已算对的非零对照。",
+        "evidence_count": 13,
+        "nonzero_controls": 12
+      },
+      "original": "expr-743632e1cad02945b2653f82295c333c8ff1ac1494b42c1895d93012b45979df",
+      "all_zero": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4",
+      "guarded": "expr-89bcc26c36733a66548cd209f3ee98344269f95845ac63d840c3aa8bf25c41b4"
+    },
+    {
+      "sample": "ordinary-qwen-coder-7b-11",
+      "parent": "initial-qwen-coder-7b-11",
+      "task": "11",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 1,
+        "nonzero_controls": 4
+      },
+      "original": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+      "all_zero": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+      "guarded": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059"
+    },
+    {
+      "sample": "random-qwen-coder-7b-11",
+      "parent": "initial-qwen-coder-7b-11",
+      "task": "11",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 1,
+        "nonzero_controls": 4
+      },
+      "original": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059",
+      "all_zero": "expr-41cd71155ddc291590ca0ce4bc510e8756ff61772d5d779120ecfb45fd982dc0",
+      "guarded": "expr-7fd227afba5b7618b3b963f7410e40bc9ebe99b19215a9cecece4adde98c5059"
+    },
+    {
+      "sample": "compact-qwen-coder-7b-11",
+      "parent": "initial-qwen-coder-7b-11",
+      "task": "11",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da",
+      "all_zero": "expr-ababdb2c9dc0312753a6cc39b3ffc19b0c876df49f3476470f934191027c086c",
+      "guarded": "expr-25c11710cb4bc8f07844d3a84819cdba32aaa5d6cc1a5e613ea771ec427568da"
+    },
+    {
+      "sample": "compiler-phi4-mini-11",
+      "parent": "initial-phi4-mini-11",
+      "task": "11",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-e5ebff8701da4a0404af26dfe0477dad6ea5b7278873158798495d877db1a8c1",
+      "all_zero": "expr-e54964db04a70666be18f45e5c28a0ec98b3295275e02e874ba0d293f1234143",
+      "guarded": "expr-e5ebff8701da4a0404af26dfe0477dad6ea5b7278873158798495d877db1a8c1"
+    },
+    {
+      "sample": "compiler-qwen-coder-7b-12",
+      "parent": "initial-qwen-coder-7b-12",
+      "task": "12",
+      "model": "qwen-coder-7b",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486",
+      "all_zero": "expr-5e69af7cd97a9f17e4d24d4c5f89aa57a3a2b05227fb461f7b25d986aac192ff",
+      "guarded": "expr-61c3dd0c9768d57de45c652b3c7eb15d0440805cbb8ffb51473edfd9f095d486"
+    },
+    {
+      "sample": "compiler-phi4-mini-12",
+      "parent": "initial-phi4-mini-12",
+      "task": "12",
+      "model": "phi4-mini",
+      "group": "repair",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 0
+      },
+      "original": "expr-c9c4b612b262ecc0950a54ff4dc38b728345d3086330670457a4216c8e084f05",
+      "all_zero": "expr-ed15b538d13d4995154156403c428bcfd1ed5cbc274a45043ae2167f0b8bac03",
+      "guarded": "expr-c9c4b612b262ecc0950a54ff4dc38b728345d3086330670457a4216c8e084f05"
+    },
+    {
+      "sample": "gold-01",
+      "parent": "gold-01",
+      "task": "01",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "unspecified",
+        "status": "abstain",
+        "reason_code": "policy_unspecified",
+        "reason": "公开题面没有唯一明确的空集显示约定，需要业务方决定。",
+        "evidence_count": 0,
+        "nonzero_controls": 13
+      },
+      "original": "gold-01",
+      "all_zero": "expr-67bc59bc0605a96d95a241d68caaea095b7c3f11c9c34e2ff6c8119c397993e6",
+      "guarded": "gold-01"
+    },
+    {
+      "sample": "gold-02",
+      "parent": "gold-02",
+      "task": "02",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 13
+      },
+      "original": "gold-02",
+      "all_zero": "expr-1c2b971c469f36ac733d6ca0974c7b5ee8d005cd8d734189e37268a9cac66e21",
+      "guarded": "gold-02"
+    },
+    {
+      "sample": "gold-03",
+      "parent": "gold-03",
+      "task": "03",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 22
+      },
+      "original": "gold-03",
+      "all_zero": "expr-8e3fb5168ed477fafb2d2a55886abc28e24213dcc42b5b8434aacaa2457c4a7e",
+      "guarded": "gold-03"
+    },
+    {
+      "sample": "gold-04",
+      "parent": "gold-04",
+      "task": "04",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 10
+      },
+      "original": "gold-04",
+      "all_zero": "expr-cd328ad951267f1c21e8deef9cce1002203ebd9eab25ec499a82e2456c159df0",
+      "guarded": "gold-04"
+    },
+    {
+      "sample": "gold-05",
+      "parent": "gold-05",
+      "task": "05",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 13
+      },
+      "original": "gold-05",
+      "all_zero": "expr-0484c9b2a0e760b157415d2f08add83b279fb2c3eea5a23cffeeac3c3ea71bea",
+      "guarded": "gold-05"
+    },
+    {
+      "sample": "gold-06",
+      "parent": "gold-06",
+      "task": "06",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 26
+      },
+      "original": "gold-06",
+      "all_zero": "expr-c8cf564ba07516a26fb3f462f332b3664dd3f93a809c021e6a4446c8ef3536ba",
+      "guarded": "gold-06"
+    },
+    {
+      "sample": "gold-07",
+      "parent": "gold-07",
+      "task": "07",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 8
+      },
+      "original": "gold-07",
+      "all_zero": "expr-488cc2cdd60269fe9da827935e5d9c83f04e7e14366d4b73deac56dfc11be417",
+      "guarded": "gold-07"
+    },
+    {
+      "sample": "gold-08",
+      "parent": "gold-08",
+      "task": "08",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 9
+      },
+      "original": "gold-08",
+      "all_zero": "expr-b29e374a8242e2c79be68ff0bb6d000034608f6956547cde7d2095c508213a30",
+      "guarded": "gold-08"
+    },
+    {
+      "sample": "gold-09",
+      "parent": "gold-09",
+      "task": "09",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 5
+      },
+      "original": "gold-09",
+      "all_zero": "expr-8e717511efc94939d24654152a17774de8169720882959fb118d1517f2f57b6f",
+      "guarded": "gold-09"
+    },
+    {
+      "sample": "gold-10",
+      "parent": "gold-10",
+      "task": "10",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "explicit_zero",
+        "status": "abstain",
+        "reason_code": "no_blank_mismatch",
+        "reason": "开发检查中没有发现期望为 0、实得为 BLANK 的差异。",
+        "evidence_count": 0,
+        "nonzero_controls": 12
+      },
+      "original": "gold-10",
+      "all_zero": "expr-96b2aa6eb5714d68c0fedcb94b9c48a3c1ab01122c57ae52e24620944dba4113",
+      "guarded": "gold-10"
+    },
+    {
+      "sample": "gold-11",
+      "parent": "gold-11",
+      "task": "11",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 10
+      },
+      "original": "gold-11",
+      "all_zero": "expr-5497b4348ad690556fe3c824843d8d2780049eb62ed2761cc6427469ce523ae7",
+      "guarded": "gold-11"
+    },
+    {
+      "sample": "gold-12",
+      "parent": "gold-12",
+      "task": "12",
+      "model": "reference",
+      "group": "control",
+      "decision": {
+        "policy": "preserve_blank",
+        "status": "abstain",
+        "reason_code": "preserve_blank",
+        "reason": "公开题面要求在指定情形下返回 BLANK，保留原表达式。",
+        "evidence_count": 0,
+        "nonzero_controls": 14
+      },
+      "original": "gold-12",
+      "all_zero": "expr-733ecdf2e270ce3a603ac2db34b1737989af0ee49a5e26e0936f1f63fc0b8b95",
+      "guarded": "gold-12"
+    }
+  ]
+}
