@@ -1,0 +1,61 @@
+{
+  "format": "dax-rollup-transfer/1",
+  "parent": "da11a54e31ab915928852c3bb48344487945555f",
+  "model_jobs_sha256": "aca536f60e2a2cc5e78dcb3cc769e484bca4ca74275f70a3a077f045e057b076",
+  "engine_version": "17.0.83.18",
+  "tasks": [
+    "revenue",
+    "margin",
+    "customers",
+    "days",
+    "mean_day",
+    "peak_day"
+  ],
+  "variants": [
+    "A",
+    "B",
+    "C"
+  ],
+  "models": [
+    "qwen-coder-7b",
+    "phi4-mini"
+  ],
+  "ledgers": [
+    "screen",
+    "audit_a",
+    "audit_b"
+  ],
+  "screen_mixed_detail": [
+    [
+      "北桥",
+      "2025-03-03"
+    ],
+    [
+      "北桥",
+      "2025-03-10"
+    ],
+    [
+      "南街",
+      "2025-03-07"
+    ]
+  ],
+  "controls": [
+    {
+      "id": "control-distinct",
+      "task": "customers",
+      "expression": "DISTINCTCOUNT('Sales'[CustomerID])",
+      "expected": "all_pass"
+    },
+    {
+      "id": "control-sum-daily-counts",
+      "task": "customers",
+      "expression": "SUMX(VALUES('D'[Date]), CALCULATE(DISTINCTCOUNT('Sales'[CustomerID])))",
+      "expected": "details_pass_rollup_wrong"
+    }
+  ],
+  "ledger_sha256": {
+    "screen": "c1a103224d1357b499bd0f5f7c2077b7ded068c140e134eed388e72b929f7a53",
+    "audit_a": "2ab383919ff36024dc1f8efab44244177e0a6e93d0241ff267716ccf2d9885df",
+    "audit_b": "d0d9d07cae8c6d901414c1d782949081804a2b0b4259adffd40c3f6beed292b5"
+  }
+}
