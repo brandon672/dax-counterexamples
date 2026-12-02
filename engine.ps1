@@ -94,10 +94,14 @@ try {
     $outputFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
     if ($inputFile -eq $outputFile) { throw 'RequestPath and ResultPath must be distinct.' }
     $request = [IO.File]::ReadAllText($inputFile, $utf8) | ConvertFrom-Json
-    if ($request.protocol -eq 3) {
-        if ($request.task.id -ne '07' -or $request.task.measure_table -ne 'Sales' -or
-            $null -eq $request.case.tables -or [string]::IsNullOrWhiteSpace($request.reference)) {
-            throw 'Expected a task 07 matrix request.'
+    if ($request.protocol -in @(3, 4)) {
+        $validLayout = if ($request.protocol -eq 3) {
+            $request.task.id -eq '07' -and $request.task.measure_table -eq 'Sales'
+        } else {
+            $request.task.id -eq 'account-balance' -and $request.task.measure_table -eq 'Balances'
+        }
+        if (-not $validLayout -or $null -eq $request.case.tables -or [string]::IsNullOrWhiteSpace($request.reference)) {
+            throw 'Invalid matrix request.'
         }
     } else {
         if (-not $request.formulas.Count) { throw 'Expected a nonempty formula list.' }
@@ -144,7 +148,7 @@ try {
     }
     if ($port -le 0 -or $process.HasExited) { throw 'Private Power BI Desktop Tabular engine failed to start.' }
     $admin = Open-TabularConnection $port ''
-    if ($request.protocol -eq 3) {
+    if ($request.protocol -in @(3, 4)) {
         $publicFailure = 'Cannot build the matrix model or read the private Power BI engine.'
         $result = Invoke-MatrixRun $request $admin $port $binary.VersionInfo.ProductVersion
         $publicFailure = 'Cannot write the matrix recording at the requested destination.'

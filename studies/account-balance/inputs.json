@@ -1,0 +1,182 @@
+{
+  "screen": {
+    "start": "2025-03-01",
+    "end": "2025-03-31",
+    "rows": [
+      {
+        "SnapshotID": 100,
+        "Account": "A01",
+        "SnapshotDate": "2025-02-27",
+        "Amount": 420
+      },
+      {
+        "SnapshotID": 101,
+        "Account": "A01",
+        "SnapshotDate": "2025-03-02",
+        "Amount": 120
+      },
+      {
+        "SnapshotID": 102,
+        "Account": "A01",
+        "SnapshotDate": "2025-03-12",
+        "Amount": 0
+      },
+      {
+        "SnapshotID": 103,
+        "Account": "A01",
+        "SnapshotDate": "2025-03-25",
+        "Amount": 94
+      },
+      {
+        "SnapshotID": 104,
+        "Account": "B02",
+        "SnapshotDate": "2025-03-04",
+        "Amount": -8
+      },
+      {
+        "SnapshotID": 105,
+        "Account": "B02",
+        "SnapshotDate": "2025-03-12",
+        "Amount": 33
+      },
+      {
+        "SnapshotID": 106,
+        "Account": "B02",
+        "SnapshotDate": "2025-03-29",
+        "Amount": 61
+      },
+      {
+        "SnapshotID": 107,
+        "Account": "Z90",
+        "SnapshotDate": "2025-02-26",
+        "Amount": 230
+      },
+      {
+        "SnapshotID": 108,
+        "Account": "B02",
+        "SnapshotDate": "2025-04-01",
+        "Amount": 870
+      }
+    ]
+  },
+  "audit_a": {
+    "start": "2025-04-28",
+    "end": "2025-05-08",
+    "rows": [
+      {
+        "SnapshotID": 200,
+        "Account": "B12",
+        "SnapshotDate": "2025-04-27",
+        "Amount": 380
+      },
+      {
+        "SnapshotID": 201,
+        "Account": "A11",
+        "SnapshotDate": "2025-04-29",
+        "Amount": 55
+      },
+      {
+        "SnapshotID": 202,
+        "Account": "A11",
+        "SnapshotDate": "2025-05-01",
+        "Amount": 0
+      },
+      {
+        "SnapshotID": 203,
+        "Account": "A11",
+        "SnapshotDate": "2025-05-07",
+        "Amount": -27
+      },
+      {
+        "SnapshotID": 204,
+        "Account": "B12",
+        "SnapshotDate": "2025-04-28",
+        "Amount": -42
+      },
+      {
+        "SnapshotID": 205,
+        "Account": "B12",
+        "SnapshotDate": "2025-04-30",
+        "Amount": 18
+      },
+      {
+        "SnapshotID": 206,
+        "Account": "B12",
+        "SnapshotDate": "2025-05-03",
+        "Amount": 84
+      },
+      {
+        "SnapshotID": 207,
+        "Account": "Z91",
+        "SnapshotDate": "2025-04-26",
+        "Amount": -400
+      },
+      {
+        "SnapshotID": 208,
+        "Account": "A11",
+        "SnapshotDate": "2025-05-09",
+        "Amount": 943
+      }
+    ]
+  },
+  "audit_b": {
+    "start": "2025-09-01",
+    "end": "2025-09-22",
+    "rows": [
+      {
+        "SnapshotID": 300,
+        "Account": "A21",
+        "SnapshotDate": "2025-08-31",
+        "Amount": 771
+      },
+      {
+        "SnapshotID": 301,
+        "Account": "A21",
+        "SnapshotDate": "2025-09-01",
+        "Amount": 68
+      },
+      {
+        "SnapshotID": 302,
+        "Account": "A21",
+        "SnapshotDate": "2025-09-08",
+        "Amount": -6
+      },
+      {
+        "SnapshotID": 303,
+        "Account": "A21",
+        "SnapshotDate": "2025-09-22",
+        "Amount": 0
+      },
+      {
+        "SnapshotID": 304,
+        "Account": "B22",
+        "SnapshotDate": "2025-09-02",
+        "Amount": 0
+      },
+      {
+        "SnapshotID": 305,
+        "Account": "B22",
+        "SnapshotDate": "2025-09-08",
+        "Amount": 35
+      },
+      {
+        "SnapshotID": 306,
+        "Account": "B22",
+        "SnapshotDate": "2025-09-22",
+        "Amount": 35
+      },
+      {
+        "SnapshotID": 307,
+        "Account": "Z92",
+        "SnapshotDate": "2025-08-30",
+        "Amount": 1105
+      },
+      {
+        "SnapshotID": 308,
+        "Account": "B22",
+        "SnapshotDate": "2025-09-23",
+        "Amount": 895
+      }
+    ]
+  }
+}

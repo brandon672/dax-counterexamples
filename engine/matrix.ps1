@@ -77,8 +77,10 @@ function Invoke-MatrixBatches($Connection, [object[]]$Queries) {
 
 function Invoke-MatrixRun($Request, $Admin, [int]$Port, [string]$Version) {
     $model = New-ProtocolTwoModel $Request.task $Request.case
-    $salesDefinition = $model.tables | Where-Object name -eq 'Sales'
-    if (-not $salesDefinition) { throw 'Expected the task 07 sales table.' }
+    $homeTable = $Request.task.measure_table
+    $homeDefinition = $model.tables | Where-Object name -eq $homeTable
+    if (-not $homeDefinition) { throw 'Expected a measure table in the matrix model.' }
+    $referenceName = if ($Request.protocol -eq 3) { 'Margin' } else { 'BalanceReference' }
     $catalog = 'Matrix' + [guid]::NewGuid().ToString('N')
     $session = $null
     Invoke-Tmsl $Admin @{create = @{database = @{name = $catalog; compatibilityLevel = 1500; model = $model}}}
@@ -87,14 +89,14 @@ function Invoke-MatrixRun($Request, $Admin, [int]$Port, [string]$Version) {
         $session = Open-TabularConnection $Port $catalog
         $definitionError = $null
         $candidate = @{name = 'Candidate'; expression = [string]$Request.formula}
-        $tableObject = @{database = $catalog; table = 'Sales'}
+        $tableObject = @{database = $catalog; table = $homeTable}
         try {
             if ([string]::IsNullOrWhiteSpace($candidate.expression) -or $candidate.expression.Length -gt 65536) {
                 throw 'The measure expression length is invalid.'
             }
             # Check the submitted formula before adding the internal reference measure to its model.
-            $salesDefinition.measures = @($candidate)
-            Invoke-Tmsl $Admin @{createOrReplace = @{object = $tableObject; table = $salesDefinition}}
+            $homeDefinition.measures = @($candidate)
+            Invoke-Tmsl $Admin @{createOrReplace = @{object = $tableObject; table = $homeDefinition}}
         } catch {
             $definitionError = Get-PublicDaxError $_.Exception
             Confirm-MatrixConnection $session
@@ -106,8 +108,8 @@ function Invoke-MatrixRun($Request, $Admin, [int]$Port, [string]$Version) {
             # Keep the row inventory and reference evidence, even when the candidate cannot compile.
             $candidate = @{name = 'Candidate'; expression = 'BLANK()'}
         }
-        $salesDefinition.measures = @(@{name = 'Margin'; expression = [string]$Request.reference}, $candidate)
-        Invoke-Tmsl $Admin @{createOrReplace = @{object = $tableObject; table = $salesDefinition}}
+        $homeDefinition.measures = @(@{name = $referenceName; expression = [string]$Request.reference}, $candidate)
+        Invoke-Tmsl $Admin @{createOrReplace = @{object = $tableObject; table = $homeDefinition}}
         $axes = [ordered]@{}
         foreach ($axis in $Request.queries.PSObject.Properties) {
             if ($axis.Name -cnotin @('fact', 'dimension')) { throw 'Unknown date axis.' }

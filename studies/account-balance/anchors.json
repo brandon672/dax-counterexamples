@@ -1,0 +1,281 @@
+{
+  "screen": {
+    "cells": [
+      {
+        "account": "A01",
+        "day": "2025-03-02",
+        "level": "detail",
+        "expected": 120,
+        "latest_ids": [
+          101
+        ]
+      },
+      {
+        "account": "A01",
+        "day": "2025-03-12",
+        "level": "detail",
+        "expected": 0,
+        "latest_ids": [
+          102
+        ]
+      },
+      {
+        "account": "A01",
+        "day": "2025-03-25",
+        "level": "detail",
+        "expected": 94,
+        "latest_ids": [
+          103
+        ]
+      },
+      {
+        "account": "B02",
+        "day": "2025-03-04",
+        "level": "detail",
+        "expected": -8,
+        "latest_ids": [
+          104
+        ]
+      },
+      {
+        "account": "B02",
+        "day": "2025-03-12",
+        "level": "detail",
+        "expected": 33,
+        "latest_ids": [
+          105
+        ]
+      },
+      {
+        "account": "B02",
+        "day": "2025-03-29",
+        "level": "detail",
+        "expected": 61,
+        "latest_ids": [
+          106
+        ]
+      },
+      {
+        "account": "A01",
+        "day": null,
+        "level": "subtotal",
+        "expected": 94,
+        "latest_ids": [
+          103
+        ]
+      },
+      {
+        "account": "B02",
+        "day": null,
+        "level": "subtotal",
+        "expected": 61,
+        "latest_ids": [
+          106
+        ]
+      },
+      {
+        "account": null,
+        "day": null,
+        "level": "total",
+        "expected": 155,
+        "latest_ids": [
+          103,
+          106
+        ]
+      }
+    ],
+    "boundary": {
+      "account": "Z90",
+      "day": null,
+      "level": "boundary",
+      "expected": null,
+      "latest_ids": []
+    }
+  },
+  "audit_a": {
+    "cells": [
+      {
+        "account": "A11",
+        "day": "2025-04-29",
+        "level": "detail",
+        "expected": 55,
+        "latest_ids": [
+          201
+        ]
+      },
+      {
+        "account": "A11",
+        "day": "2025-05-01",
+        "level": "detail",
+        "expected": 0,
+        "latest_ids": [
+          202
+        ]
+      },
+      {
+        "account": "A11",
+        "day": "2025-05-07",
+        "level": "detail",
+        "expected": -27,
+        "latest_ids": [
+          203
+        ]
+      },
+      {
+        "account": "B12",
+        "day": "2025-04-28",
+        "level": "detail",
+        "expected": -42,
+        "latest_ids": [
+          204
+        ]
+      },
+      {
+        "account": "B12",
+        "day": "2025-04-30",
+        "level": "detail",
+        "expected": 18,
+        "latest_ids": [
+          205
+        ]
+      },
+      {
+        "account": "B12",
+        "day": "2025-05-03",
+        "level": "detail",
+        "expected": 84,
+        "latest_ids": [
+          206
+        ]
+      },
+      {
+        "account": "A11",
+        "day": null,
+        "level": "subtotal",
+        "expected": -27,
+        "latest_ids": [
+          203
+        ]
+      },
+      {
+        "account": "B12",
+        "day": null,
+        "level": "subtotal",
+        "expected": 84,
+        "latest_ids": [
+          206
+        ]
+      },
+      {
+        "account": null,
+        "day": null,
+        "level": "total",
+        "expected": 57,
+        "latest_ids": [
+          203,
+          206
+        ]
+      }
+    ],
+    "boundary": {
+      "account": "Z91",
+      "day": null,
+      "level": "boundary",
+      "expected": null,
+      "latest_ids": []
+    }
+  },
+  "audit_b": {
+    "cells": [
+      {
+        "account": "A21",
+        "day": "2025-09-01",
+        "level": "detail",
+        "expected": 68,
+        "latest_ids": [
+          301
+        ]
+      },
+      {
+        "account": "A21",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": -6,
+        "latest_ids": [
+          302
+        ]
+      },
+      {
+        "account": "A21",
+        "day": "2025-09-22",
+        "level": "detail",
+        "expected": 0,
+        "latest_ids": [
+          303
+        ]
+      },
+      {
+        "account": "B22",
+        "day": "2025-09-02",
+        "level": "detail",
+        "expected": 0,
+        "latest_ids": [
+          304
+        ]
+      },
+      {
+        "account": "B22",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": 35,
+        "latest_ids": [
+          305
+        ]
+      },
+      {
+        "account": "B22",
+        "day": "2025-09-22",
+        "level": "detail",
+        "expected": 35,
+        "latest_ids": [
+          306
+        ]
+      },
+      {
+        "account": "A21",
+        "day": null,
+        "level": "subtotal",
+        "expected": 0,
+        "latest_ids": [
+          303
+        ]
+      },
+      {
+        "account": "B22",
+        "day": null,
+        "level": "subtotal",
+        "expected": 35,
+        "latest_ids": [
+          306
+        ]
+      },
+      {
+        "account": null,
+        "day": null,
+        "level": "total",
+        "expected": 35,
+        "latest_ids": [
+          303,
+          306
+        ]
+      }
+    ],
+    "boundary": {
+      "account": "Z92",
+      "day": null,
+      "level": "boundary",
+      "expected": null,
+      "latest_ids": []
+    }
+  }
+}

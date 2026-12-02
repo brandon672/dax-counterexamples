@@ -1,0 +1,41 @@
+{
+  "format": "account-balance-preregistration/1",
+  "prior_commit": "6423d5488808478f72d42ab93d2a88a18cb2fc0a",
+  "engine_version": "17.0.83.18",
+  "sha256": {
+    "jobs": "2d121dcba58848b3178b8db334fdbfe63c04215c9674acc2ce9470812e9855a1",
+    "inputs": "fe7b626b60671b3771497cd1283bd7a13b955f091ba4970b61f88029c94f6adb",
+    "anchors": "799e8e110926cca7920a6aab36e318b9fb27e76071e09813355a1116ddeb967f"
+  },
+  "screen_mixed_detail": [
+    [
+      "A01",
+      "2025-03-02"
+    ],
+    [
+      "A01",
+      "2025-03-25"
+    ],
+    [
+      "B02",
+      "2025-03-12"
+    ]
+  ],
+  "controls": [
+    {
+      "id": "control-account-last",
+      "expression": "SUMX(VALUES('Balances'[Account]), VAR LastDay = CALCULATE(MAX('Balances'[SnapshotDate])) RETURN CALCULATE(SUM('Balances'[Amount]), KEEPFILTERS('Balances'[SnapshotDate] = LastDay)))"
+    },
+    {
+      "id": "control-global-last",
+      "expression": "VAR LastDay = MAX('Balances'[SnapshotDate]) RETURN CALCULATE(SUM('Balances'[Amount]), KEEPFILTERS('Balances'[SnapshotDate] = LastDay))"
+    }
+  ],
+  "control_failures": {
+    "control-account-last": {},
+    "control-global-last": {
+      "screen": 61,
+      "audit_a": -27
+    }
+  }
+}
