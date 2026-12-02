@@ -1,0 +1,450 @@
+{
+  "control-distinct": {
+    "screen": [
+      {
+        "store": "北桥",
+        "day": "2025-03-03",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": "2025-03-06",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": "2025-03-10",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 3,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-03",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-07",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-10",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 3,
+        "state": "pass"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 5,
+        "actual": 5,
+        "state": "pass"
+      }
+    ],
+    "audit_a": [
+      {
+        "store": "海东",
+        "day": "2025-05-31",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": "2025-06-01",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": "2025-06-05",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": null,
+        "level": "subtotal",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-05-30",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-06-01",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-06-05",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 3,
+        "state": "pass"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 4,
+        "actual": 4,
+        "state": "pass"
+      }
+    ],
+    "audit_b": [
+      {
+        "store": "长巷",
+        "day": "2025-09-02",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": "2025-09-16",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": null,
+        "level": "subtotal",
+        "expected": 4,
+        "actual": 4,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-02",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-16",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": null,
+        "level": "subtotal",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 4,
+        "actual": 4,
+        "state": "pass"
+      }
+    ]
+  },
+  "control-sum-daily-counts": {
+    "screen": [
+      {
+        "store": "北桥",
+        "day": "2025-03-03",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": "2025-03-06",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": "2025-03-10",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "北桥",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 4,
+        "state": "wrong"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-03",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-07",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": "2025-03-10",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "南街",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 4,
+        "state": "wrong"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 5,
+        "actual": 7,
+        "state": "wrong"
+      }
+    ],
+    "audit_a": [
+      {
+        "store": "海东",
+        "day": "2025-05-31",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": "2025-06-01",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": "2025-06-05",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "海东",
+        "day": null,
+        "level": "subtotal",
+        "expected": 2,
+        "actual": 4,
+        "state": "wrong"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-05-30",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-06-01",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": "2025-06-05",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "湖西",
+        "day": null,
+        "level": "subtotal",
+        "expected": 3,
+        "actual": 5,
+        "state": "wrong"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 4,
+        "actual": 9,
+        "state": "wrong"
+      }
+    ],
+    "audit_b": [
+      {
+        "store": "长巷",
+        "day": "2025-09-02",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": "2025-09-16",
+        "level": "detail",
+        "expected": 2,
+        "actual": 2,
+        "state": "pass"
+      },
+      {
+        "store": "长巷",
+        "day": null,
+        "level": "subtotal",
+        "expected": 4,
+        "actual": 5,
+        "state": "wrong"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-02",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-08",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": "2025-09-16",
+        "level": "detail",
+        "expected": 1,
+        "actual": 1,
+        "state": "pass"
+      },
+      {
+        "store": "青石",
+        "day": null,
+        "level": "subtotal",
+        "expected": 2,
+        "actual": 3,
+        "state": "wrong"
+      },
+      {
+        "store": null,
+        "day": null,
+        "level": "total",
+        "expected": 4,
+        "actual": 8,
+        "state": "wrong"
+      }
+    ]
+  }
+}

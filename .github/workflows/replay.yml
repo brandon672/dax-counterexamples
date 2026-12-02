@@ -32,6 +32,10 @@ jobs:
         run: python studies/matrix-context/frozen/study.py replay --out runs/frozen-study
       - name: Verify the published paired counts and report
         run: python -c "from pathlib import Path as P; assert all(P('runs/frozen-study', n).read_bytes() == P('studies/matrix-context/frozen', n).read_bytes() for n in ('summary.json', 'REPORT.md'))"
+      - name: Replay the six-cell transfer experiment from native evidence
+        run: python studies/rollup-transfer/run_study.py replay --out runs/rollup-transfer-ci
+      - name: Compare transfer results, calibration controls and paired report
+        run: python -c "from pathlib import Path as P; assert all(P('runs/rollup-transfer-ci', n).read_bytes() == P('studies/rollup-transfer', n).read_bytes() for n in ('summary.json','controls.json','REPORT.md'))"
       - run: python feedback_study.py replay --out runs/paired
       - run: python blank_study.py replay --out runs/blank-policy
       - name: Calibrate the external pilot on archived internal ledgers

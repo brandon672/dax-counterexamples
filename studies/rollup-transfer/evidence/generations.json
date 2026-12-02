@@ -1,0 +1,3926 @@
+[
+  {
+    "id": "revenue-A-qwen-coder-7b",
+    "task": "revenue",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n报表上需要显示销售收入总额。把当前范围内每笔销售明细的收入相加。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "2eb2f9ba803f938c7cf011df4ae52f95d2be5cf1a8d3d5ab167937d851001c8d",
+    "started_utc": "2026-12-02T04:43:38.697+00:00",
+    "raw": "```DAX\nTotalRevenue = SUM(Sales[Revenue])\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 15,
+      "prompt_tokens": 190,
+      "total_tokens": 205,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 190,
+      "prompt_ms": 103.412,
+      "prompt_per_token_ms": 0.5442736842105264,
+      "prompt_per_second": 1837.310950373264,
+      "predicted_n": 15,
+      "predicted_ms": 190.449,
+      "predicted_per_token_ms": 12.6966,
+      "predicted_per_second": 78.76124316746214
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nTotalRevenue = SUM(Sales[Revenue])\n```"
+          }
+        }
+      ],
+      "created": 1796186619,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 15,
+        "prompt_tokens": 190,
+        "total_tokens": 205,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-JPyG3nG2KiUo2asHbqh0FjR6YuMM1os0",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 190,
+        "prompt_ms": 103.412,
+        "prompt_per_token_ms": 0.5442736842105264,
+        "prompt_per_second": 1837.310950373264,
+        "predicted_n": 15,
+        "predicted_ms": 190.449,
+        "predicted_per_token_ms": 12.6966,
+        "predicted_per_second": 78.76124316746214
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:39.011+00:00",
+    "elapsed_seconds": 0.3145,
+    "raw_sha256": "ab391df0f8460332e9f8924b21170f4f224b02043d6ca42a1b9265b853057790"
+  },
+  {
+    "id": "revenue-B-qwen-coder-7b",
+    "task": "revenue",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n想知道选中的业务范围一共取得多少收入。每行销售上的 Revenue 都计入一次。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "d181d5f165b4db92107dc63fe5827f04be8c21403777b5a7ad878e02fa074dfb",
+    "started_utc": "2026-12-02T04:43:39.016+00:00",
+    "raw": "CALCULATE(SUM(Sales[Revenue]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 191,
+      "total_tokens": 202,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 191,
+      "prompt_ms": 79.449,
+      "prompt_per_token_ms": 0.4159633507853403,
+      "prompt_per_second": 2404.057949124596,
+      "predicted_n": 11,
+      "predicted_ms": 123.492,
+      "predicted_per_token_ms": 11.226545454545455,
+      "predicted_per_second": 89.07459592524212
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUM(Sales[Revenue]))"
+          }
+        }
+      ],
+      "created": 1796186619,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 191,
+        "total_tokens": 202,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-1PuilrXbHUojW4J6X0Xx0mKXIsAU9ZPQ",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 191,
+        "prompt_ms": 79.449,
+        "prompt_per_token_ms": 0.4159633507853403,
+        "prompt_per_second": 2404.057949124596,
+        "predicted_n": 11,
+        "predicted_ms": 123.492,
+        "predicted_per_token_ms": 11.226545454545455,
+        "predicted_per_second": 89.07459592524212
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:39.233+00:00",
+    "elapsed_seconds": 0.2168,
+    "raw_sha256": "fd143d227f2e80cb72625d8cc29a37e86587eb0e876614822dbfea3dae7e6c48"
+  },
+  {
+    "id": "revenue-C-qwen-coder-7b",
+    "task": "revenue",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n请为财务报表计算本期收入。该指标取筛选后全部交易明细的收入金额之和。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "d73e6bbb18c41ac3164a37330eaa37a3479851af39d403d28a00264839746e5d",
+    "started_utc": "2026-12-02T04:43:39.240+00:00",
+    "raw": "CALCULATE(SUM(Sales[Revenue]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 11,
+      "prompt_tokens": 193,
+      "total_tokens": 204,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 193,
+      "prompt_ms": 84.109,
+      "prompt_per_token_ms": 0.4357979274611399,
+      "prompt_per_second": 2294.641477130866,
+      "predicted_n": 11,
+      "predicted_ms": 120.425,
+      "predicted_per_token_ms": 10.947727272727272,
+      "predicted_per_second": 91.34315964293128
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUM(Sales[Revenue]))"
+          }
+        }
+      ],
+      "created": 1796186619,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 193,
+        "total_tokens": 204,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-WfMBeVOY3qWuiva6B3AFMZ7gDNvI7MFm",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 193,
+        "prompt_ms": 84.109,
+        "prompt_per_token_ms": 0.4357979274611399,
+        "prompt_per_second": 2294.641477130866,
+        "predicted_n": 11,
+        "predicted_ms": 120.425,
+        "predicted_per_token_ms": 10.947727272727272,
+        "predicted_per_second": 91.34315964293128
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:39.478+00:00",
+    "elapsed_seconds": 0.238,
+    "raw_sha256": "fd143d227f2e80cb72625d8cc29a37e86587eb0e876614822dbfea3dae7e6c48"
+  },
+  {
+    "id": "margin-A-qwen-coder-7b",
+    "task": "margin",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n毛利率的口径是：总收入减去总成本，再除以总收入。总收入为零时显示空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "7a0622e63e0cde8ccb281ee478dca2683a4fee9784e230d724d040f0c46f131d",
+    "started_utc": "2026-12-02T04:43:39.485+00:00",
+    "raw": "```DAX\nGrossMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 55,
+      "prompt_tokens": 194,
+      "total_tokens": 249,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 194,
+      "prompt_ms": 80.477,
+      "prompt_per_token_ms": 0.4148298969072165,
+      "prompt_per_second": 2410.626638666948,
+      "predicted_n": 55,
+      "predicted_ms": 641.584,
+      "predicted_per_token_ms": 11.665163636363635,
+      "predicted_per_second": 85.72532980872342
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nGrossMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"
+          }
+        }
+      ],
+      "created": 1796186620,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 194,
+        "total_tokens": 249,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-DfKDMUyURLX97sa08iRIwYWGaRzLoQcJ",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 194,
+        "prompt_ms": 80.477,
+        "prompt_per_token_ms": 0.4148298969072165,
+        "prompt_per_second": 2410.626638666948,
+        "predicted_n": 55,
+        "predicted_ms": 641.584,
+        "predicted_per_token_ms": 11.665163636363635,
+        "predicted_per_second": 85.72532980872342
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:40.220+00:00",
+    "elapsed_seconds": 0.7358,
+    "raw_sha256": "3c86d3a6b7b5998d6ea2094e47b88a4a7778f16c2d48eb4ac4910a5abc76f9c0"
+  },
+  {
+    "id": "margin-B-qwen-coder-7b",
+    "task": "margin",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n财务要看销售整体赚了多少比例。先汇总范围内的收入和成本，用两者的差额占收入总额的比例作答；如果收入合计是零，这个比例留空。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "0513878cfd971975342999ed8b1b361e6b475bbd5982297b97a6ba3567bc7e44",
+    "started_utc": "2026-12-02T04:43:40.229+00:00",
+    "raw": "```DAX\nProfitMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 54,
+      "prompt_tokens": 210,
+      "total_tokens": 264,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 210,
+      "prompt_ms": 84.649,
+      "prompt_per_token_ms": 0.4030904761904762,
+      "prompt_per_second": 2480.832614679441,
+      "predicted_n": 54,
+      "predicted_ms": 595.084,
+      "predicted_per_token_ms": 11.020074074074072,
+      "predicted_per_second": 90.74349167512487
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nProfitMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"
+          }
+        }
+      ],
+      "created": 1796186620,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 54,
+        "prompt_tokens": 210,
+        "total_tokens": 264,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-F5LHtq7JpzuEK3Zt1VfhUZxn99WcxsRb",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 210,
+        "prompt_ms": 84.649,
+        "prompt_per_token_ms": 0.4030904761904762,
+        "prompt_per_second": 2480.832614679441,
+        "predicted_n": 54,
+        "predicted_ms": 595.084,
+        "predicted_per_token_ms": 11.020074074074072,
+        "predicted_per_second": 90.74349167512487
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:40.920+00:00",
+    "elapsed_seconds": 0.6916,
+    "raw_sha256": "60d84d26cf52f9b5ca7337cd11ffa0f382e322085519096b3a41676fff0760dc"
+  },
+  {
+    "id": "margin-C-qwen-coder-7b",
+    "task": "margin",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n填报的是所选业务范围的毛利率，分子为全部收入扣除全部成本后的金额，分母为全部收入。分母等于零时应返回空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "65b8ff1b9eb9cf2d43e5771afd2cdd3fce2e9927149ff8f1a56415dbd84e8b3b",
+    "started_utc": "2026-12-02T04:43:40.928+00:00",
+    "raw": "```DAX\nGrossMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 55,
+      "prompt_tokens": 205,
+      "total_tokens": 260,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 205,
+      "prompt_ms": 77.396,
+      "prompt_per_token_ms": 0.3775414634146341,
+      "prompt_per_second": 2648.715695901597,
+      "predicted_n": 55,
+      "predicted_ms": 645.652,
+      "predicted_per_token_ms": 11.739127272727274,
+      "predicted_per_second": 85.1852081306958
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nGrossMargin = \nVAR TotalRevenue = SUM(Sales[Revenue])\nVAR TotalCost = SUM(Sales[Cost])\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"
+          }
+        }
+      ],
+      "created": 1796186621,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 205,
+        "total_tokens": 260,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-Fzo20bmNcZNhyaXjkAW0c7IVb9xAHr3a",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 205,
+        "prompt_ms": 77.396,
+        "prompt_per_token_ms": 0.3775414634146341,
+        "prompt_per_second": 2648.715695901597,
+        "predicted_n": 55,
+        "predicted_ms": 645.652,
+        "predicted_per_token_ms": 11.739127272727274,
+        "predicted_per_second": 85.1852081306958
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:41.664+00:00",
+    "elapsed_seconds": 0.7367,
+    "raw_sha256": "3c86d3a6b7b5998d6ea2094e47b88a4a7778f16c2d48eb4ac4910a5abc76f9c0"
+  },
+  {
+    "id": "customers-A-qwen-coder-7b",
+    "task": "customers",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算购买客户人数。剔除没有客户编号的明细，同一个编号出现多次只算一人；没有有效编号时人数为零。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "9a06e1d350e32006afb564304449d42080cc4981c520f7a930a3e3fe71a9ab07",
+    "started_utc": "2026-12-02T04:43:41.672+00:00",
+    "raw": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 200,
+      "total_tokens": 223,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 200,
+      "prompt_ms": 77.75,
+      "prompt_per_token_ms": 0.38875,
+      "prompt_per_second": 2572.3472668810286,
+      "predicted_n": 23,
+      "predicted_ms": 262.6,
+      "predicted_per_token_ms": 11.417391304347827,
+      "predicted_per_second": 87.58568164508758
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())"
+          }
+        }
+      ],
+      "created": 1796186622,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 200,
+        "total_tokens": 223,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-OgkZ5zSQ76yOIUCOpfu3Jd59yA74phw8",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 200,
+        "prompt_ms": 77.75,
+        "prompt_per_token_ms": 0.38875,
+        "prompt_per_second": 2572.3472668810286,
+        "predicted_n": 23,
+        "predicted_ms": 262.6,
+        "predicted_per_token_ms": 11.417391304347827,
+        "predicted_per_second": 87.58568164508758
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:42.037+00:00",
+    "elapsed_seconds": 0.3647,
+    "raw_sha256": "1241493e25dddda3d5a709353509281fd13072931e8834ab29bd8792d0824d8f"
+  },
+  {
+    "id": "customers-B-qwen-coder-7b",
+    "task": "customers",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n需要知道这些交易涉及几位能识别的客户。每个非空 CustomerID 只登记一次，如果一个这样的编号都没有就填 0。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b4aba7434336225d5afe515f310c64cf5226bf55f4289e486934d92ecd58183e",
+    "started_utc": "2026-12-02T04:43:42.050+00:00",
+    "raw": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 202,
+      "total_tokens": 225,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 202,
+      "prompt_ms": 76.635,
+      "prompt_per_token_ms": 0.3793811881188119,
+      "prompt_per_second": 2635.8713381614143,
+      "predicted_n": 23,
+      "predicted_ms": 262.654,
+      "predicted_per_token_ms": 11.419739130434783,
+      "predicted_per_second": 87.56767458329209
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())"
+          }
+        }
+      ],
+      "created": 1796186622,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 202,
+        "total_tokens": 225,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-klYUBJRAUrKaKKp3dxzjWc6SPmaRhrYb",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 202,
+        "prompt_ms": 76.635,
+        "prompt_per_token_ms": 0.3793811881188119,
+        "prompt_per_second": 2635.8713381614143,
+        "predicted_n": 23,
+        "predicted_ms": 262.654,
+        "predicted_per_token_ms": 11.419739130434783,
+        "predicted_per_second": 87.56767458329209
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:42.402+00:00",
+    "elapsed_seconds": 0.3523,
+    "raw_sha256": "1241493e25dddda3d5a709353509281fd13072931e8834ab29bd8792d0824d8f"
+  },
+  {
+    "id": "customers-C-qwen-coder-7b",
+    "task": "customers",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n给出当前业务范围的独立客户数。匿名交易不计，同一位客户无论有几笔交易均计为一位。若所有客户都无法识别，则计零人。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "505af68ea95c2e369e253e9ce52eef7d512ec128622dabafab6ef5c31294aad1",
+    "started_utc": "2026-12-02T04:43:42.410+00:00",
+    "raw": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 208,
+      "total_tokens": 231,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 208,
+      "prompt_ms": 77.178,
+      "prompt_per_token_ms": 0.3710480769230769,
+      "prompt_per_second": 2695.0685428489987,
+      "predicted_n": 23,
+      "predicted_ms": 260.984,
+      "predicted_per_token_ms": 11.347130434782608,
+      "predicted_per_second": 88.12800784722435
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(DISTINCTCOUNT(Sales[CustomerID]), Sales[CustomerID] <> BLANK())"
+          }
+        }
+      ],
+      "created": 1796186622,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 208,
+        "total_tokens": 231,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-oHT5X0RvO7fPnbeaZ5KCKXHnD3I8ttim",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 208,
+        "prompt_ms": 77.178,
+        "prompt_per_token_ms": 0.3710480769230769,
+        "prompt_per_second": 2695.0685428489987,
+        "predicted_n": 23,
+        "predicted_ms": 260.984,
+        "predicted_per_token_ms": 11.347130434782608,
+        "predicted_per_second": 88.12800784722435
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:42.760+00:00",
+    "elapsed_seconds": 0.3503,
+    "raw_sha256": "1241493e25dddda3d5a709353509281fd13072931e8834ab29bd8792d0824d8f"
+  },
+  {
+    "id": "days-A-qwen-coder-7b",
+    "task": "days",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n要统计有销售明细的日期数。只要有一笔交易，当天就计一天；同一个日期只数一次。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "80da670f725929cffb4fd0417707d1ec11da2a267081eae926ba503e94d3bf5d",
+    "started_utc": "2026-12-02T04:43:42.770+00:00",
+    "raw": "CALCULATE(DISTINCTCOUNT(Sales[SaleDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 196,
+      "total_tokens": 210,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 196,
+      "prompt_ms": 76.275,
+      "prompt_per_token_ms": 0.38915816326530617,
+      "prompt_per_second": 2569.649295313012,
+      "predicted_n": 14,
+      "predicted_ms": 155.976,
+      "predicted_per_token_ms": 11.141142857142857,
+      "predicted_per_second": 89.75739857413961
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(DISTINCTCOUNT(Sales[SaleDate]))"
+          }
+        }
+      ],
+      "created": 1796186623,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 196,
+        "total_tokens": 210,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-dwo1cYaeXZbFYPvDDYbtQ8bWmMuwxwvS",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 196,
+        "prompt_ms": 76.275,
+        "prompt_per_token_ms": 0.38915816326530617,
+        "prompt_per_second": 2569.649295313012,
+        "predicted_n": 14,
+        "predicted_ms": 155.976,
+        "predicted_per_token_ms": 11.141142857142857,
+        "predicted_per_second": 89.75739857413961
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:43.017+00:00",
+    "elapsed_seconds": 0.2466,
+    "raw_sha256": "c59556af93faf21466bc4dac086111266c83dfcabac8ec8cbf83a4d24e02eaee"
+  },
+  {
+    "id": "days-B-qwen-coder-7b",
+    "task": "days",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n看这批业务发生在多少个不同的销售日。用交易是否发生来判定，有多家门店在同一天交易时也只占一个日期。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "88e916a3855ba2b5f6e41f33def4fe52a6b668abfd286bf3fec39be1aed45792",
+    "started_utc": "2026-12-02T04:43:43.027+00:00",
+    "raw": "COUNTROWS(DISTINCT(Sales[SaleDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 12,
+      "prompt_tokens": 202,
+      "total_tokens": 214,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 202,
+      "prompt_ms": 76.842,
+      "prompt_per_token_ms": 0.3804059405940594,
+      "prompt_per_second": 2628.7707243434584,
+      "predicted_n": 12,
+      "predicted_ms": 132.132,
+      "predicted_per_token_ms": 11.011000000000001,
+      "predicted_per_second": 90.81827263645445
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "COUNTROWS(DISTINCT(Sales[SaleDate]))"
+          }
+        }
+      ],
+      "created": 1796186623,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 202,
+        "total_tokens": 214,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-AqV0NroRxsLIbQTkUNVvTcAyriR8s37o",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 202,
+        "prompt_ms": 76.842,
+        "prompt_per_token_ms": 0.3804059405940594,
+        "prompt_per_second": 2628.7707243434584,
+        "predicted_n": 12,
+        "predicted_ms": 132.132,
+        "predicted_per_token_ms": 11.011000000000001,
+        "predicted_per_second": 90.81827263645445
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:43.265+00:00",
+    "elapsed_seconds": 0.2385,
+    "raw_sha256": "88d0a10ed37bc1b2c07830462b691012f1847466898df0280c5f7ef03fc44925"
+  },
+  {
+    "id": "days-C-qwen-coder-7b",
+    "task": "days",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n报表要给出实际发生过交易的天数。日历上没有任何明细的日期不计；有记录的同一销售日期不论出现多少次，都只计一天。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "7028df9a1401fc13c8461bae01dcd6aed73bdb3d2636543d201d029b8d780e98",
+    "started_utc": "2026-12-02T04:43:43.276+00:00",
+    "raw": "CALCULATE(DISTINCTCOUNT(Sales[SaleDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 208,
+      "total_tokens": 222,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 208,
+      "prompt_ms": 78.13,
+      "prompt_per_token_ms": 0.375625,
+      "prompt_per_second": 2662.229617304493,
+      "predicted_n": 14,
+      "predicted_ms": 159.011,
+      "predicted_per_token_ms": 11.357928571428571,
+      "predicted_per_second": 88.04422335561691
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(DISTINCTCOUNT(Sales[SaleDate]))"
+          }
+        }
+      ],
+      "created": 1796186623,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 208,
+        "total_tokens": 222,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-gsKmWgYBFnIbhXBktqS9WCKbaqKcoGcV",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 208,
+        "prompt_ms": 78.13,
+        "prompt_per_token_ms": 0.375625,
+        "prompt_per_second": 2662.229617304493,
+        "predicted_n": 14,
+        "predicted_ms": 159.011,
+        "predicted_per_token_ms": 11.357928571428571,
+        "predicted_per_second": 88.04422335561691
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:43.524+00:00",
+    "elapsed_seconds": 0.2483,
+    "raw_sha256": "c59556af93faf21466bc4dac086111266c83dfcabac8ec8cbf83a4d24e02eaee"
+  },
+  {
+    "id": "mean_day-A-qwen-coder-7b",
+    "task": "mean_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算有交易日期的平均日收入。按日期把范围内各店当天的收入先加总，再取这些日收入的简单平均。当天有交易且收入合计为零时，这一天也要参加平均。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "5cd02ea57fac40c624f9ec887cc6881ecc22b39e9a0c4a57459317801fdfca90",
+    "started_utc": "2026-12-02T04:43:43.535+00:00",
+    "raw": "AVERAGEX(FILTER(SUMMARIZE(Sales, Sales[Store], Sales[SaleDate], \"TotalRevenue\", SUM(Sales[Revenue])), Sales[SaleDate] IS NOT BLANK), [TotalRevenue])",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 46,
+      "prompt_tokens": 217,
+      "total_tokens": 263,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 217,
+      "prompt_ms": 82.2,
+      "prompt_per_token_ms": 0.37880184331797234,
+      "prompt_per_second": 2639.902676399027,
+      "predicted_n": 46,
+      "predicted_ms": 538.461,
+      "predicted_per_token_ms": 11.705673913043478,
+      "predicted_per_second": 85.42865685722829
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "AVERAGEX(FILTER(SUMMARIZE(Sales, Sales[Store], Sales[SaleDate], \"TotalRevenue\", SUM(Sales[Revenue])), Sales[SaleDate] IS NOT BLANK), [TotalRevenue])"
+          }
+        }
+      ],
+      "created": 1796186624,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 46,
+        "prompt_tokens": 217,
+        "total_tokens": 263,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-M4D4qft9YaOZdw8MvmKSvKGA52PSM4ov",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 217,
+        "prompt_ms": 82.2,
+        "prompt_per_token_ms": 0.37880184331797234,
+        "prompt_per_second": 2639.902676399027,
+        "predicted_n": 46,
+        "predicted_ms": 538.461,
+        "predicted_per_token_ms": 11.705673913043478,
+        "predicted_per_second": 85.42865685722829
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:44.184+00:00",
+    "elapsed_seconds": 0.6499,
+    "raw_sha256": "916293f6c5e60b665b09279a87be286ed61412dd29c7354e6cd0d1d978bb9739"
+  },
+  {
+    "id": "mean_day-B-qwen-coder-7b",
+    "task": "mean_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n想知道每个有交易的日子平均有多少收入。同一天各门店的交易共同组成一个日收入，每个有交易的日期权重相同；其中日收入为零的日期也占一天。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "2963f4ce1597d6a7fe79beacf5e2f226984c77d020ccbaf0ffc21e99456a522f",
+    "started_utc": "2026-12-02T04:43:44.195+00:00",
+    "raw": "```DAX\nAverageDailyRevenue = \nVAR CurrentDateFilter = VALUES(D[Date])\nRETURN\nCALCULATE(\n    AVERAGEX(\n        FILTER(\n            Sales,\n            Sales[SaleDate] IN CurrentDateFilter\n        ),\n        Sales[Revenue]\n    ),\n    D[Date] IN CurrentDateFilter\n)\n```",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 70,
+      "prompt_tokens": 211,
+      "total_tokens": 281,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 211,
+      "prompt_ms": 78.335,
+      "prompt_per_token_ms": 0.3712559241706161,
+      "prompt_per_second": 2693.5597114955003,
+      "predicted_n": 70,
+      "predicted_ms": 825.125,
+      "predicted_per_token_ms": 11.7875,
+      "predicted_per_second": 84.83563096500531
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```DAX\nAverageDailyRevenue = \nVAR CurrentDateFilter = VALUES(D[Date])\nRETURN\nCALCULATE(\n    AVERAGEX(\n        FILTER(\n            Sales,\n            Sales[SaleDate] IN CurrentDateFilter\n        ),\n        Sales[Revenue]\n    ),\n    D[Date] IN CurrentDateFilter\n)\n```"
+          }
+        }
+      ],
+      "created": 1796186625,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 211,
+        "total_tokens": 281,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-ZNAdecXPDnDbzX05c7lsFe2Wnx66fUJX",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 211,
+        "prompt_ms": 78.335,
+        "prompt_per_token_ms": 0.3712559241706161,
+        "prompt_per_second": 2693.5597114955003,
+        "predicted_n": 70,
+        "predicted_ms": 825.125,
+        "predicted_per_token_ms": 11.7875,
+        "predicted_per_second": 84.83563096500531
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:45.112+00:00",
+    "elapsed_seconds": 0.9172,
+    "raw_sha256": "e5b01ad7c686ce3d316381ba6fa46186a9e407137e045cd8bb310d829b7d8eb6"
+  },
+  {
+    "id": "mean_day-C-qwen-coder-7b",
+    "task": "mean_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n求这批交易对应的日收入均值。先将同一销售日的全部明细合成一个收入额，包括同日不同店的记录；再让每个有交易的日期各占一份计算平均，金额为零的日子也纳入。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "6fa12811794a7c223aa82ae46997a27dbae8f7e8dd0a75aa7d7e563cd018854b",
+    "started_utc": "2026-12-02T04:43:45.124+00:00",
+    "raw": "AVERAGEX(RELATEDTABLE(Sales), Sales[Revenue])",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 221,
+      "total_tokens": 235,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 221,
+      "prompt_ms": 80.564,
+      "prompt_per_token_ms": 0.36454298642533933,
+      "prompt_per_second": 2743.160716945534,
+      "predicted_n": 14,
+      "predicted_ms": 155.888,
+      "predicted_per_token_ms": 11.134857142857143,
+      "predicted_per_second": 89.80806733039105
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "AVERAGEX(RELATEDTABLE(Sales), Sales[Revenue])"
+          }
+        }
+      ],
+      "created": 1796186625,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 14,
+        "prompt_tokens": 221,
+        "total_tokens": 235,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-BcxYCOMCYYUA1TBTMz79j4jEfk8z7C6Y",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 221,
+        "prompt_ms": 80.564,
+        "prompt_per_token_ms": 0.36454298642533933,
+        "prompt_per_second": 2743.160716945534,
+        "predicted_n": 14,
+        "predicted_ms": 155.888,
+        "predicted_per_token_ms": 11.134857142857143,
+        "predicted_per_second": 89.80806733039105
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:45.375+00:00",
+    "elapsed_seconds": 0.2505,
+    "raw_sha256": "050f0752dca647efa1896fceb5e5933418a80261a564ee603aefc6624cabb0e8"
+  },
+  {
+    "id": "peak_day-A-qwen-coder-7b",
+    "task": "peak_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算有交易日期中的最高日收入。先把同一天各家门店的所有交易收入合计，再返回这些日收入中最大的金额。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "de68a88de60b8478f2171c345e128e1350781273b9c98725f89b0a8e1edce1b3",
+    "started_utc": "2026-12-02T04:43:45.385+00:00",
+    "raw": "CALCULATE(MAX(Sales[Revenue]), ALLEXCEPT(Sales, Sales[Store], Sales[SaleDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 25,
+      "prompt_tokens": 199,
+      "total_tokens": 224,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 199,
+      "prompt_ms": 77.748,
+      "prompt_per_token_ms": 0.3906934673366834,
+      "prompt_per_second": 2559.5513710963623,
+      "predicted_n": 25,
+      "predicted_ms": 284.527,
+      "predicted_per_token_ms": 11.381079999999999,
+      "predicted_per_second": 87.86512352079065
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(MAX(Sales[Revenue]), ALLEXCEPT(Sales, Sales[Store], Sales[SaleDate]))"
+          }
+        }
+      ],
+      "created": 1796186625,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 199,
+        "total_tokens": 224,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-5Mvf1YcdFqLsjvYdAx5fA1cd7Ga5rjHr",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 199,
+        "prompt_ms": 77.748,
+        "prompt_per_token_ms": 0.3906934673366834,
+        "prompt_per_second": 2559.5513710963623,
+        "predicted_n": 25,
+        "predicted_ms": 284.527,
+        "predicted_per_token_ms": 11.381079999999999,
+        "predicted_per_second": 87.86512352079065
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:45.759+00:00",
+    "elapsed_seconds": 0.3746,
+    "raw_sha256": "20b98399ab15bf75dd599499fc7938456a9a3fa1aace75d760da2f79335325c6"
+  },
+  {
+    "id": "peak_day-B-qwen-coder-7b",
+    "task": "peak_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n在实际发生交易的日子里，收入最高的那一天共取得多少钱？各店在同一销售日期的收入合在一起后再比较日期。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "ef21aa4e601dee9d5b9d14ea4a773f3a13f04b933cdd37fa666e1da5f43f35a7",
+    "started_utc": "2026-12-02T04:43:45.772+00:00",
+    "raw": "CALCULATE(MAX(Sales[Revenue]), ALLEXCEPT(Sales, Sales[Store], Sales[SaleDate]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 25,
+      "prompt_tokens": 197,
+      "total_tokens": 222,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 197,
+      "prompt_ms": 76.171,
+      "prompt_per_token_ms": 0.3866548223350254,
+      "prompt_per_second": 2586.2861193892686,
+      "predicted_n": 25,
+      "predicted_ms": 285.246,
+      "predicted_per_token_ms": 11.409839999999999,
+      "predicted_per_second": 87.64364793897198
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(MAX(Sales[Revenue]), ALLEXCEPT(Sales, Sales[Store], Sales[SaleDate]))"
+          }
+        }
+      ],
+      "created": 1796186626,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 197,
+        "total_tokens": 222,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-apLZzZysNMr5A6LSMU9H5JGCIkb3ZeB6",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 197,
+        "prompt_ms": 76.171,
+        "prompt_per_token_ms": 0.3866548223350254,
+        "prompt_per_second": 2586.2861193892686,
+        "predicted_n": 25,
+        "predicted_ms": 285.246,
+        "predicted_per_token_ms": 11.409839999999999,
+        "predicted_per_second": 87.64364793897198
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:46.148+00:00",
+    "elapsed_seconds": 0.376,
+    "raw_sha256": "20b98399ab15bf75dd599499fc7938456a9a3fa1aace75d760da2f79335325c6"
+  },
+  {
+    "id": "peak_day-C-qwen-coder-7b",
+    "task": "peak_day",
+    "model": "qwen-coder-7b",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n要在报表里显示单日收入峰值。每个有销售明细的日期对应一个全范围的收入总数，同日跨店的明细都算进去；返回最大的日总数。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "76013160e09c55e675fabc503f2bd668e2a67e60b7c0e6dfc74715f139615672",
+    "started_utc": "2026-12-02T04:43:46.162+00:00",
+    "raw": "CALCULATE(MAXX(SUMMARIZE(Sales, Sales[SaleDate], \"TotalRevenue\", SUM(Sales[Revenue])), [TotalRevenue]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 32,
+      "prompt_tokens": 209,
+      "total_tokens": 241,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 209,
+      "prompt_ms": 77.288,
+      "prompt_per_token_ms": 0.36979904306220096,
+      "prompt_per_second": 2704.1714108270367,
+      "predicted_n": 32,
+      "predicted_ms": 369.191,
+      "predicted_per_token_ms": 11.53721875,
+      "predicted_per_second": 86.67600239442457
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(MAXX(SUMMARIZE(Sales, Sales[SaleDate], \"TotalRevenue\", SUM(Sales[Revenue])), [TotalRevenue]))"
+          }
+        }
+      ],
+      "created": 1796186626,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 209,
+        "total_tokens": 241,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-YpfCLjKajyIXWyC3msgFmFdVqhNQxwCx",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 209,
+        "prompt_ms": 77.288,
+        "prompt_per_token_ms": 0.36979904306220096,
+        "prompt_per_second": 2704.1714108270367,
+        "predicted_n": 32,
+        "predicted_ms": 369.191,
+        "predicted_per_token_ms": 11.53721875,
+        "predicted_per_second": 86.67600239442457
+      }
+    },
+    "finished_utc": "2026-12-02T04:43:46.622+00:00",
+    "elapsed_seconds": 0.46,
+    "raw_sha256": "a4f995db6a1de10c14165af6f48f0ba56d0168bb33c550351a998dceea1d596a"
+  },
+  {
+    "id": "revenue-A-phi4-mini",
+    "task": "revenue",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n报表上需要显示销售收入总额。把当前范围内每笔销售明细的收入相加。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b22ccc2d4f290ea09cdce8b4ade222291ebfdfb00b6a98a272c5e779cab7bbae",
+    "started_utc": "2026-12-02T04:43:59.832+00:00",
+    "raw": "SUMMARIZECOLUMNS(Sales[Store], SUM(Sales[Revenue])",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 189,
+      "total_tokens": 206,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 189,
+      "prompt_ms": 71.399,
+      "prompt_per_token_ms": 0.37777248677248676,
+      "prompt_per_second": 2647.0958977016485,
+      "predicted_n": 17,
+      "predicted_ms": 164.108,
+      "predicted_per_token_ms": 9.653411764705883,
+      "predicted_per_second": 103.59031857069735
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS(Sales[Store], SUM(Sales[Revenue])"
+          }
+        }
+      ],
+      "created": 1796186640,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 189,
+        "total_tokens": 206,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-DkbhaAXLTfXcX5UQmslx1gUwUyQSrnPH",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 189,
+        "prompt_ms": 71.399,
+        "prompt_per_token_ms": 0.37777248677248676,
+        "prompt_per_second": 2647.0958977016485,
+        "predicted_n": 17,
+        "predicted_ms": 164.108,
+        "predicted_per_token_ms": 9.653411764705883,
+        "predicted_per_second": 103.59031857069735
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:00.078+00:00",
+    "elapsed_seconds": 0.2455,
+    "raw_sha256": "a37b9a2a55692f80e1a0329b4110e7ad1fcf07d48df9534fb0f1df8b95fab6e5"
+  },
+  {
+    "id": "revenue-B-phi4-mini",
+    "task": "revenue",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n想知道选中的业务范围一共取得多少收入。每行销售上的 Revenue 都计入一次。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "dd2b2ebd39d139e66ff5848cab41c74230ce80c11c614585757c21d3eaf3fc7d",
+    "started_utc": "2026-12-02T04:44:00.091+00:00",
+    "raw": "SUMMARIZECOLUMNS('Date'[Date], SUM(Sales[Revenue])",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 187,
+      "total_tokens": 204,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 187,
+      "prompt_ms": 46.955,
+      "prompt_per_token_ms": 0.251096256684492,
+      "prompt_per_second": 3982.5364710893414,
+      "predicted_n": 17,
+      "predicted_ms": 130.784,
+      "predicted_per_token_ms": 7.693176470588234,
+      "predicted_per_second": 129.9853193051138
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS('Date'[Date], SUM(Sales[Revenue])"
+          }
+        }
+      ],
+      "created": 1796186640,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 187,
+        "total_tokens": 204,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-SqyWFurQWyN9WkihcYnySQ4gYLrdnaMN",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 187,
+        "prompt_ms": 46.955,
+        "prompt_per_token_ms": 0.251096256684492,
+        "prompt_per_second": 3982.5364710893414,
+        "predicted_n": 17,
+        "predicted_ms": 130.784,
+        "predicted_per_token_ms": 7.693176470588234,
+        "predicted_per_second": 129.9853193051138
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:00.279+00:00",
+    "elapsed_seconds": 0.1871,
+    "raw_sha256": "1d740ec85179d94ef9160bbff63e6b78651a881d3caedb3dde216732b5795789"
+  },
+  {
+    "id": "revenue-C-phi4-mini",
+    "task": "revenue",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n请为财务报表计算本期收入。该指标取筛选后全部交易明细的收入金额之和。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "1aaaf47063cc41d82edaa6bc117de0a573160b13990c6a5599dbcc201316824a",
+    "started_utc": "2026-12-02T04:44:00.297+00:00",
+    "raw": "SUMMARIZECOLUMNS('Date'[Date], SUM(Sales[Revenue]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 192,
+      "total_tokens": 209,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 192,
+      "prompt_ms": 49.519,
+      "prompt_per_token_ms": 0.25791145833333334,
+      "prompt_per_second": 3877.2996223671726,
+      "predicted_n": 17,
+      "predicted_ms": 137.288,
+      "predicted_per_token_ms": 8.075764705882353,
+      "predicted_per_second": 123.82728279237806
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS('Date'[Date], SUM(Sales[Revenue]))"
+          }
+        }
+      ],
+      "created": 1796186640,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 192,
+        "total_tokens": 209,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-SABz8iPZxCaKzPI4M2LE1JgAEfkVNskW",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 192,
+        "prompt_ms": 49.519,
+        "prompt_per_token_ms": 0.25791145833333334,
+        "prompt_per_second": 3877.2996223671726,
+        "predicted_n": 17,
+        "predicted_ms": 137.288,
+        "predicted_per_token_ms": 8.075764705882353,
+        "predicted_per_second": 123.82728279237806
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:00.494+00:00",
+    "elapsed_seconds": 0.1969,
+    "raw_sha256": "f628d2d3299a790defe17c8336bf73e12a5615a9270b1ccd41d0f82b4afabd12"
+  },
+  {
+    "id": "margin-A-phi4-mini",
+    "task": "margin",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n毛利率的口径是：总收入减去总成本，再除以总收入。总收入为零时显示空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "bad0e426b7361e5af04ea354469aaf2f1aaa1fca61d745eab68077df2e5b5ccf",
+    "started_utc": "2026-12-02T04:44:00.506+00:00",
+    "raw": "（SUM(Sales[Revenue]) - SUM(Sales[Cost])） / CALCULATE(SUM(Sales[Revenue]), IF(SUM(Sales[Revenue]) = 0, 1, 1))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 45,
+      "prompt_tokens": 194,
+      "total_tokens": 239,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 194,
+      "prompt_ms": 48.037,
+      "prompt_per_token_ms": 0.24761340206185567,
+      "prompt_per_second": 4038.553614921831,
+      "predicted_n": 45,
+      "predicted_ms": 365.519,
+      "predicted_per_token_ms": 8.122644444444445,
+      "predicted_per_second": 123.11261521288907
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "（SUM(Sales[Revenue]) - SUM(Sales[Cost])） / CALCULATE(SUM(Sales[Revenue]), IF(SUM(Sales[Revenue]) = 0, 1, 1))"
+          }
+        }
+      ],
+      "created": 1796186640,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 45,
+        "prompt_tokens": 194,
+        "total_tokens": 239,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-qcDubSAGk4ZuOIagmY5VtGkDx1ui3arh",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 194,
+        "prompt_ms": 48.037,
+        "prompt_per_token_ms": 0.24761340206185567,
+        "prompt_per_second": 4038.553614921831,
+        "predicted_n": 45,
+        "predicted_ms": 365.519,
+        "predicted_per_token_ms": 8.122644444444445,
+        "predicted_per_second": 123.11261521288907
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:00.931+00:00",
+    "elapsed_seconds": 0.4242,
+    "raw_sha256": "a6fe47d3781d61f56aca149dbd80f0d5650249e1515d4f2e11aab5b5b4faf0d4"
+  },
+  {
+    "id": "margin-B-phi4-mini",
+    "task": "margin",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n财务要看销售整体赚了多少比例。先汇总范围内的收入和成本，用两者的差额占收入总额的比例作答；如果收入合计是零，这个比例留空。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "486597cf5bdf68ed96b33f664b229dba1d1ed507530982f5845336e78d063b6c",
+    "started_utc": "2026-12-02T04:44:00.946+00:00",
+    "raw": "（SUM(Sales[Revenue]) - SUM(Sales[Cost]) / CALCULATE(SUM(Sales[Revenue]), ALL(Sales))）* 100}如果(SUM(Sales[Revenue]) = 0) 则 BLANK() 否则",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 55,
+      "prompt_tokens": 212,
+      "total_tokens": 267,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 212,
+      "prompt_ms": 46.144,
+      "prompt_per_token_ms": 0.21766037735849056,
+      "prompt_per_second": 4594.313453536754,
+      "predicted_n": 55,
+      "predicted_ms": 436.888,
+      "predicted_per_token_ms": 7.943418181818181,
+      "predicted_per_second": 125.89038838329274
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "（SUM(Sales[Revenue]) - SUM(Sales[Cost]) / CALCULATE(SUM(Sales[Revenue]), ALL(Sales))）* 100}如果(SUM(Sales[Revenue]) = 0) 则 BLANK() 否则"
+          }
+        }
+      ],
+      "created": 1796186641,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 212,
+        "total_tokens": 267,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-WBGy7dnLN8AeEowAd7tvcRt9ep5Y4fQZ",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 212,
+        "prompt_ms": 46.144,
+        "prompt_per_token_ms": 0.21766037735849056,
+        "prompt_per_second": 4594.313453536754,
+        "predicted_n": 55,
+        "predicted_ms": 436.888,
+        "predicted_per_token_ms": 7.943418181818181,
+        "predicted_per_second": 125.89038838329274
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:01.462+00:00",
+    "elapsed_seconds": 0.5151,
+    "raw_sha256": "0f05e8382b45f871f6512ecf52265cd463e9ac1d0f691777c6545d995f7b2939"
+  },
+  {
+    "id": "margin-C-phi4-mini",
+    "task": "margin",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n填报的是所选业务范围的毛利率，分子为全部收入扣除全部成本后的金额，分母为全部收入。分母等于零时应返回空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "cb1a65e5baa566a896b5ecb85ac6a3364019ac056926d55dd419f7206137ac68",
+    "started_utc": "2026-12-02T04:44:01.481+00:00",
+    "raw": "（SUM(Sales[Revenue]) - SUM(Sales[Cost])） / SUM(Sales[Revenue])",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 206,
+      "total_tokens": 229,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 206,
+      "prompt_ms": 51.051,
+      "prompt_per_token_ms": 0.24782038834951456,
+      "prompt_per_second": 4035.1805057687407,
+      "predicted_n": 23,
+      "predicted_ms": 183.28,
+      "predicted_per_token_ms": 7.968695652173913,
+      "predicted_per_second": 125.49105194238324
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "（SUM(Sales[Revenue]) - SUM(Sales[Cost])） / SUM(Sales[Revenue])"
+          }
+        }
+      ],
+      "created": 1796186641,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 206,
+        "total_tokens": 229,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-4Dpt2rJghrx6UXIENNJx8To9KpXBZcvj",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 206,
+        "prompt_ms": 51.051,
+        "prompt_per_token_ms": 0.24782038834951456,
+        "prompt_per_second": 4035.1805057687407,
+        "predicted_n": 23,
+        "predicted_ms": 183.28,
+        "predicted_per_token_ms": 7.968695652173913,
+        "predicted_per_second": 125.49105194238324
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:01.725+00:00",
+    "elapsed_seconds": 0.2437,
+    "raw_sha256": "73b3a02e75771530aba7b853d8589cc504f2c79a945447df0c4e16537f0b59ae"
+  },
+  {
+    "id": "customers-A-phi4-mini",
+    "task": "customers",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算购买客户人数。剔除没有客户编号的明细，同一个编号出现多次只算一人；没有有效编号时人数为零。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b6b2608debccd29ed378d5c13c186d7cd1269aa875d1194b457ce37e5a9f9359",
+    "started_utc": "2026-12-02T04:44:01.749+00:00",
+    "raw": "SUMMARIZECOLUMNS('Date'[Date], COUNTDISTINCT(DISTINCT(SALES[CustomerID]))\n",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 198,
+      "total_tokens": 221,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 198,
+      "prompt_ms": 45.992,
+      "prompt_per_token_ms": 0.23228282828282826,
+      "prompt_per_second": 4305.09653852844,
+      "predicted_n": 23,
+      "predicted_ms": 181.167,
+      "predicted_per_token_ms": 7.876826086956521,
+      "predicted_per_second": 126.95468821584504
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS('Date'[Date], COUNTDISTINCT(DISTINCT(SALES[CustomerID]))\n"
+          }
+        }
+      ],
+      "created": 1796186641,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 198,
+        "total_tokens": 221,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-CgpHpbhFWYAiakaIeQ6YFGnPSGtGPH5f",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 198,
+        "prompt_ms": 45.992,
+        "prompt_per_token_ms": 0.23228282828282826,
+        "prompt_per_second": 4305.09653852844,
+        "predicted_n": 23,
+        "predicted_ms": 181.167,
+        "predicted_per_token_ms": 7.876826086956521,
+        "predicted_per_second": 126.95468821584504
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:01.986+00:00",
+    "elapsed_seconds": 0.2377,
+    "raw_sha256": "8a15c5446d55a58639ba59da2f9b5ae51bdaefbe134e95df926d2257c4ee1313"
+  },
+  {
+    "id": "customers-B-phi4-mini",
+    "task": "customers",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n需要知道这些交易涉及几位能识别的客户。每个非空 CustomerID 只登记一次，如果一个这样的编号都没有就填 0。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "127cefc7aaa358c04a09ca204ac5dcb6d911fbb2bcd330536cdec77abc66246f",
+    "started_utc": "2026-12-02T04:44:02.004+00:00",
+    "raw": "SUMMARIZECOLUMNS('Date'[Date], COUNTROWS(Sales), CALCULATE(SUM(IFERROR(COUNTROWS(Sales), 0)))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 32,
+      "prompt_tokens": 199,
+      "total_tokens": 231,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 199,
+      "prompt_ms": 44.72,
+      "prompt_per_token_ms": 0.22472361809045224,
+      "prompt_per_second": 4449.910554561718,
+      "predicted_n": 32,
+      "predicted_ms": 241.737,
+      "predicted_per_token_ms": 7.55428125,
+      "predicted_per_second": 132.37526733598912
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS('Date'[Date], COUNTROWS(Sales), CALCULATE(SUM(IFERROR(COUNTROWS(Sales), 0)))"
+          }
+        }
+      ],
+      "created": 1796186642,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 199,
+        "total_tokens": 231,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-JUEmOXCpKFZnMcqYLXBTIIkxyNMBb3Wz",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 199,
+        "prompt_ms": 44.72,
+        "prompt_per_token_ms": 0.22472361809045224,
+        "prompt_per_second": 4449.910554561718,
+        "predicted_n": 32,
+        "predicted_ms": 241.737,
+        "predicted_per_token_ms": 7.55428125,
+        "predicted_per_second": 132.37526733598912
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:02.313+00:00",
+    "elapsed_seconds": 0.3082,
+    "raw_sha256": "f4ad2537ff9fb5d279ea50705bfb83cca09f51bb8d469d4a1a774f068881a069"
+  },
+  {
+    "id": "customers-C-phi4-mini",
+    "task": "customers",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n给出当前业务范围的独立客户数。匿名交易不计，同一位客户无论有几笔交易均计为一位。若所有客户都无法识别，则计零人。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "1777c57d2a15f2fbd4384d28b94c3ebc6fea61bc35e250bb318e22b62b502b50",
+    "started_utc": "2026-12-02T04:44:02.329+00:00",
+    "raw": "PERCENTILE.INC( Sales[CustomerID], 0.5 )",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 17,
+      "prompt_tokens": 208,
+      "total_tokens": 225,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 208,
+      "prompt_ms": 44.992,
+      "prompt_per_token_ms": 0.21630769230769228,
+      "prompt_per_second": 4623.0440967283075,
+      "predicted_n": 17,
+      "predicted_ms": 126.464,
+      "predicted_per_token_ms": 7.439058823529412,
+      "predicted_per_second": 134.4256072874494
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "PERCENTILE.INC( Sales[CustomerID], 0.5 )"
+          }
+        }
+      ],
+      "created": 1796186642,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 208,
+        "total_tokens": 225,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-MsdJdab3KNlZvU1kjZGJ8onjSMDzN0Wk",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 208,
+        "prompt_ms": 44.992,
+        "prompt_per_token_ms": 0.21630769230769228,
+        "prompt_per_second": 4623.0440967283075,
+        "predicted_n": 17,
+        "predicted_ms": 126.464,
+        "predicted_per_token_ms": 7.439058823529412,
+        "predicted_per_second": 134.4256072874494
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:02.531+00:00",
+    "elapsed_seconds": 0.2018,
+    "raw_sha256": "5cdb5642a32d3d2ffd62b92e996bdcf2981a7463e8bc9cbdc5da6474c2a7cad5"
+  },
+  {
+    "id": "days-A-phi4-mini",
+    "task": "days",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n要统计有销售明细的日期数。只要有一笔交易，当天就计一天；同一个日期只数一次。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "64acdd98f1f39745146b6e6f02d2a1e9c669d5d4e466fbc1e3d314c6945fa974",
+    "started_utc": "2026-12-02T04:44:02.547+00:00",
+    "raw": "SUMMARIZECOLUMNS('Date'[Date], COUNTROWS(Sales))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 16,
+      "prompt_tokens": 194,
+      "total_tokens": 210,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 194,
+      "prompt_ms": 43.909,
+      "prompt_per_token_ms": 0.22633505154639175,
+      "prompt_per_second": 4418.228609168963,
+      "predicted_n": 16,
+      "predicted_ms": 116.103,
+      "predicted_per_token_ms": 7.2564375,
+      "predicted_per_second": 137.80866988794432
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "SUMMARIZECOLUMNS('Date'[Date], COUNTROWS(Sales))"
+          }
+        }
+      ],
+      "created": 1796186642,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 16,
+        "prompt_tokens": 194,
+        "total_tokens": 210,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-HJXN3VxwA3XzbclYAMgljWJOb1Vq3vFv",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 194,
+        "prompt_ms": 43.909,
+        "prompt_per_token_ms": 0.22633505154639175,
+        "prompt_per_second": 4418.228609168963,
+        "predicted_n": 16,
+        "predicted_ms": 116.103,
+        "predicted_per_token_ms": 7.2564375,
+        "predicted_per_second": 137.80866988794432
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:02.716+00:00",
+    "elapsed_seconds": 0.1692,
+    "raw_sha256": "863276be1326166a624683018cd234dddedf350db378e63be372df718d22f251"
+  },
+  {
+    "id": "days-B-phi4-mini",
+    "task": "days",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n看这批业务发生在多少个不同的销售日。用交易是否发生来判定，有多家门店在同一天交易时也只占一个日期。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "d9d382a4a1164da20b0231752c4c68b18c5ecf0f6dc98ba008059343901587a8",
+    "started_utc": "2026-12-02T04:44:02.734+00:00",
+    "raw": "PERCENTILE.INC('Date'[Date], CALCULATE(COUNTROWS(Sales), Sales[LineID] > 0))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 201,
+      "total_tokens": 230,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 201,
+      "prompt_ms": 44.105,
+      "prompt_per_token_ms": 0.2194278606965174,
+      "prompt_per_second": 4557.306427842648,
+      "predicted_n": 29,
+      "predicted_ms": 216.362,
+      "predicted_per_token_ms": 7.460758620689655,
+      "predicted_per_second": 134.03462715264232
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "PERCENTILE.INC('Date'[Date], CALCULATE(COUNTROWS(Sales), Sales[LineID] > 0))"
+          }
+        }
+      ],
+      "created": 1796186643,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 201,
+        "total_tokens": 230,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-wR1PNruNcXZGdhYuNeXSy6wFXRWYE6sX",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 201,
+        "prompt_ms": 44.105,
+        "prompt_per_token_ms": 0.2194278606965174,
+        "prompt_per_second": 4557.306427842648,
+        "predicted_n": 29,
+        "predicted_ms": 216.362,
+        "predicted_per_token_ms": 7.460758620689655,
+        "predicted_per_second": 134.03462715264232
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:03.002+00:00",
+    "elapsed_seconds": 0.2676,
+    "raw_sha256": "e863c30840171b0b2abdf7a6b550a8a5bcb1f59c512a89c84d665811984bf4bf"
+  },
+  {
+    "id": "days-C-phi4-mini",
+    "task": "days",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n报表要给出实际发生过交易的天数。日历上没有任何明细的日期不计；有记录的同一销售日期不论出现多少次，都只计一天。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "61f9886fcb10a63ec6f4b8e9762a3cdd9f7c119a3bb3abf16df8df83213eb356",
+    "started_utc": "2026-12-02T04:44:03.020+00:00",
+    "raw": "DATEDIFF(SUMX(COUNTROWS('Sales'), BLANK(), EARLIER('Date'[Date])))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 207,
+      "total_tokens": 230,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 207,
+      "prompt_ms": 44.963,
+      "prompt_per_token_ms": 0.21721256038647344,
+      "prompt_per_second": 4603.785334608456,
+      "predicted_n": 23,
+      "predicted_ms": 170.735,
+      "predicted_per_token_ms": 7.423260869565218,
+      "predicted_per_second": 134.71168770316572
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "DATEDIFF(SUMX(COUNTROWS('Sales'), BLANK(), EARLIER('Date'[Date])))"
+          }
+        }
+      ],
+      "created": 1796186643,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 23,
+        "prompt_tokens": 207,
+        "total_tokens": 230,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-5PONNgc9b94izPzJYT1AMxVR21CykL9w",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 207,
+        "prompt_ms": 44.963,
+        "prompt_per_token_ms": 0.21721256038647344,
+        "prompt_per_second": 4603.785334608456,
+        "predicted_n": 23,
+        "predicted_ms": 170.735,
+        "predicted_per_token_ms": 7.423260869565218,
+        "predicted_per_second": 134.71168770316572
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:03.244+00:00",
+    "elapsed_seconds": 0.2238,
+    "raw_sha256": "f43858cb4cc38d2ba3bfb6d707451f5d705502e807167f283b89afbbfa6fd8b0"
+  },
+  {
+    "id": "mean_day-A-phi4-mini",
+    "task": "mean_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算有交易日期的平均日收入。按日期把范围内各店当天的收入先加总，再取这些日收入的简单平均。当天有交易且收入合计为零时，这一天也要参加平均。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b9dddeaa4f9b7697c03c30943b6bef9fde7efa6b1b3154f467ac3e144a00d8ff",
+    "started_utc": "2026-12-02T04:44:03.262+00:00",
+    "raw": "AVERAGEX(\n    SUMMARIZE(\n        Sales,\n        Sales[Store],\n        Sales[Date]\n    ),\n    Sales[Revenue]\n) +\nCALCULATE(\n    AVERAGEX(\n        Sales,\n        Sales[Revenue],\n        Sales[Revenue] <> 0\n    ),\n    Sales[Date],\n    Sales[Revenue] = 0\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 76,
+      "prompt_tokens": 213,
+      "total_tokens": 289,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 213,
+      "prompt_ms": 44.299,
+      "prompt_per_token_ms": 0.20797652582159623,
+      "prompt_per_second": 4808.2349488701775,
+      "predicted_n": 76,
+      "predicted_ms": 592.34,
+      "predicted_per_token_ms": 7.793947368421053,
+      "predicted_per_second": 128.30468987405882
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "AVERAGEX(\n    SUMMARIZE(\n        Sales,\n        Sales[Store],\n        Sales[Date]\n    ),\n    Sales[Revenue]\n) +\nCALCULATE(\n    AVERAGEX(\n        Sales,\n        Sales[Revenue],\n        Sales[Revenue] <> 0\n    ),\n    Sales[Date],\n    Sales[Revenue] = 0\n)"
+          }
+        }
+      ],
+      "created": 1796186643,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 76,
+        "prompt_tokens": 213,
+        "total_tokens": 289,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-bixam3N8ufrPdiAzobHZx5XOsdyTMnOB",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 213,
+        "prompt_ms": 44.299,
+        "prompt_per_token_ms": 0.20797652582159623,
+        "prompt_per_second": 4808.2349488701775,
+        "predicted_n": 76,
+        "predicted_ms": 592.34,
+        "predicted_per_token_ms": 7.793947368421053,
+        "predicted_per_second": 128.30468987405882
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:03.908+00:00",
+    "elapsed_seconds": 0.6464,
+    "raw_sha256": "a4f7e263b1c6cba54717b705ba513d135c5d5b1e74e86bdc23cceabd2a684637"
+  },
+  {
+    "id": "mean_day-B-phi4-mini",
+    "task": "mean_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n想知道每个有交易的日子平均有多少收入。同一天各门店的交易共同组成一个日收入，每个有交易的日期权重相同；其中日收入为零的日期也占一天。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "25b01d8742826d334253fe5c8d2cf7637661bfb2687a0ecb38a64906344dcc52",
+    "started_utc": "2026-12-02T04:44:03.928+00:00",
+    "raw": "=CALCULATE(SUM(Sales[Revenue]), ALLEXCLUDE(Sales[Date]))\n/COUNTROWS(Sales)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 26,
+      "prompt_tokens": 212,
+      "total_tokens": 238,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 212,
+      "prompt_ms": 45.107,
+      "prompt_per_token_ms": 0.2127688679245283,
+      "prompt_per_second": 4699.93570842663,
+      "predicted_n": 26,
+      "predicted_ms": 198.507,
+      "predicted_per_token_ms": 7.634884615384616,
+      "predicted_per_second": 130.97774889550493
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "=CALCULATE(SUM(Sales[Revenue]), ALLEXCLUDE(Sales[Date]))\n/COUNTROWS(Sales)"
+          }
+        }
+      ],
+      "created": 1796186644,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 26,
+        "prompt_tokens": 212,
+        "total_tokens": 238,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-Z4GExFw1WBDT38DyTHzRGJpPvDIIccUR",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 212,
+        "prompt_ms": 45.107,
+        "prompt_per_token_ms": 0.2127688679245283,
+        "prompt_per_second": 4699.93570842663,
+        "predicted_n": 26,
+        "predicted_ms": 198.507,
+        "predicted_per_token_ms": 7.634884615384616,
+        "predicted_per_second": 130.97774889550493
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:04.242+00:00",
+    "elapsed_seconds": 0.3142,
+    "raw_sha256": "289da35cebfc426924f6fb9b97bf58bf090bebaacb8e72e2fef3480895b8b4c8"
+  },
+  {
+    "id": "mean_day-C-phi4-mini",
+    "task": "mean_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n求这批交易对应的日收入均值。先将同一销售日的全部明细合成一个收入额，包括同日不同店的记录；再让每个有交易的日期各占一份计算平均，金额为零的日子也纳入。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "54259994a493c88de2a88f579b48f24c78cd955d894d9b8eebb0702f66846867",
+    "started_utc": "2026-12-02T04:44:04.262+00:00",
+    "raw": "=AVERAGEX(\n    DATESINPERIOD(\n        D,\n        LASTDATE(D[Date]),\n        LASTDATE(D[Date]) - 1,\n        DAILY\n    ),\n    SUM(Sales[Revenue]) / COUNTROWS(SORTBY(Sales, Sales[SaleDate], DESC))\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 63,
+      "prompt_tokens": 224,
+      "total_tokens": 287,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 224,
+      "prompt_ms": 45.149,
+      "prompt_per_token_ms": 0.2015580357142857,
+      "prompt_per_second": 4961.350196017631,
+      "predicted_n": 63,
+      "predicted_ms": 492.056,
+      "predicted_per_token_ms": 7.810412698412698,
+      "predicted_per_second": 128.03420748857852
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "=AVERAGEX(\n    DATESINPERIOD(\n        D,\n        LASTDATE(D[Date]),\n        LASTDATE(D[Date]) - 1,\n        DAILY\n    ),\n    SUM(Sales[Revenue]) / COUNTROWS(SORTBY(Sales, Sales[SaleDate], DESC))\n)"
+          }
+        }
+      ],
+      "created": 1796186644,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 63,
+        "prompt_tokens": 224,
+        "total_tokens": 287,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-C5awDN2fK74dZ1a7IFMymnWHGJbU8sCk",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 224,
+        "prompt_ms": 45.149,
+        "prompt_per_token_ms": 0.2015580357142857,
+        "prompt_per_second": 4961.350196017631,
+        "predicted_n": 63,
+        "predicted_ms": 492.056,
+        "predicted_per_token_ms": 7.810412698412698,
+        "predicted_per_second": 128.03420748857852
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:04.810+00:00",
+    "elapsed_seconds": 0.5471,
+    "raw_sha256": "85b2163cd31f79f74f6d30713f1fa1e0e8b6795d7cbcca4423af68ab9d22a412"
+  },
+  {
+    "id": "peak_day-A-phi4-mini",
+    "task": "peak_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n计算有交易日期中的最高日收入。先把同一天各家门店的所有交易收入合计，再返回这些日收入中最大的金额。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "d098bf34fa7e0ce4345434df67a9ba07d555ae941b7c937ad2173215192f7db0",
+    "started_utc": "2026-12-02T04:44:04.829+00:00",
+    "raw": "= MAXX(\n    FILTER(Sales, Sales[SaleDate] IN '日期表 D'[Date]),\n    SUM(Sales[Revenue])\n  )",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 32,
+      "prompt_tokens": 197,
+      "total_tokens": 229,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 197,
+      "prompt_ms": 44.288,
+      "prompt_per_token_ms": 0.22481218274111672,
+      "prompt_per_second": 4448.157514450867,
+      "predicted_n": 32,
+      "predicted_ms": 248.414,
+      "predicted_per_token_ms": 7.7629375,
+      "predicted_per_second": 128.81721642097466
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "= MAXX(\n    FILTER(Sales, Sales[SaleDate] IN '日期表 D'[Date]),\n    SUM(Sales[Revenue])\n  )"
+          }
+        }
+      ],
+      "created": 1796186645,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 197,
+        "total_tokens": 229,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-VtTo2mFg7Csm1t93stG6b6WxilUSw7m7",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 197,
+        "prompt_ms": 44.288,
+        "prompt_per_token_ms": 0.22481218274111672,
+        "prompt_per_second": 4448.157514450867,
+        "predicted_n": 32,
+        "predicted_ms": 248.414,
+        "predicted_per_token_ms": 7.7629375,
+        "predicted_per_second": 128.81721642097466
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:05.179+00:00",
+    "elapsed_seconds": 0.3495,
+    "raw_sha256": "2720ab1f8ba878061f866dcb5c804149a31ea7a5ca4e025d47f90acb902afd9c"
+  },
+  {
+    "id": "peak_day-B-phi4-mini",
+    "task": "peak_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n在实际发生交易的日子里，收入最高的那一天共取得多少钱？各店在同一销售日期的收入合在一起后再比较日期。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "befa7f41a4c71fc751f6d7e83dab6659512ec14e21052a2522c1a24312e78625",
+    "started_utc": "2026-12-02T04:44:05.200+00:00",
+    "raw": "= CALCULATE(SUM(Sales[Revenue]), ALL(Sales[SaleDate]), MAXX(Sales, Sales[Revenue]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 28,
+      "prompt_tokens": 200,
+      "total_tokens": 228,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 200,
+      "prompt_ms": 43.806,
+      "prompt_per_token_ms": 0.21902999999999997,
+      "prompt_per_second": 4565.58462311099,
+      "predicted_n": 28,
+      "predicted_ms": 211.832,
+      "predicted_per_token_ms": 7.565428571428571,
+      "predicted_per_second": 132.18021828618905
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "= CALCULATE(SUM(Sales[Revenue]), ALL(Sales[SaleDate]), MAXX(Sales, Sales[Revenue]))"
+          }
+        }
+      ],
+      "created": 1796186645,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 28,
+        "prompt_tokens": 200,
+        "total_tokens": 228,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-xM4HffPEPzqHo4XOSxwV8WqETXxrj6O8",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 200,
+        "prompt_ms": 43.806,
+        "prompt_per_token_ms": 0.21902999999999997,
+        "prompt_per_second": 4565.58462311099,
+        "predicted_n": 28,
+        "predicted_ms": 211.832,
+        "predicted_per_token_ms": 7.565428571428571,
+        "predicted_per_second": 132.18021828618905
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:05.477+00:00",
+    "elapsed_seconds": 0.2774,
+    "raw_sha256": "e43f686e2c26572a2c5c10bc703c46660700718e2e1aa1b6f00e2b9c117c40db"
+  },
+  {
+    "id": "peak_day-C-phi4-mini",
+    "task": "peak_day",
+    "model": "phi4-mini",
+    "prompt": "Power BI 数据模型中，Sales 表每行是一笔销售明细，有 LineID（明细编号）、SaleDate（销售日期）、Store（门店）、CustomerID（客户编号，可以为空）、Revenue（收入金额）和 Cost（成本金额）。日期表 D 每天一行，D[Date] 到 Sales[SaleDate] 有一条活动的一对多关系，筛选从 D 单向传到 Sales。\n\n要在报表里显示单日收入峰值。每个有销售明细的日期对应一个全范围的收入总数，同日跨店的明细都算进去；返回最大的日总数。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "9d6d7a0267912ba8da4b59075c12851e544874f222d225731d83fd6561fe7798",
+    "started_utc": "2026-12-02T04:44:05.496+00:00",
+    "raw": "MAX(SUM(Sales[Revenue]))\n    GROUP BY DATESINPERIOD(Sales[SaleDate], CURRENTDATE(), 1))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 210,
+      "total_tokens": 239,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 210,
+      "prompt_ms": 45.278,
+      "prompt_per_token_ms": 0.2156095238095238,
+      "prompt_per_second": 4638.014046556827,
+      "predicted_n": 29,
+      "predicted_ms": 219.013,
+      "predicted_per_token_ms": 7.5521724137931034,
+      "predicted_per_second": 132.41223123741514
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "MAX(SUM(Sales[Revenue]))\n    GROUP BY DATESINPERIOD(Sales[SaleDate], CURRENTDATE(), 1))"
+          }
+        }
+      ],
+      "created": 1796186645,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 210,
+        "total_tokens": 239,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-SuIoojjpBNKgwpJBLF2UTDaC3NR2H0LJ",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 210,
+        "prompt_ms": 45.278,
+        "prompt_per_token_ms": 0.2156095238095238,
+        "prompt_per_second": 4638.014046556827,
+        "predicted_n": 29,
+        "predicted_ms": 219.013,
+        "predicted_per_token_ms": 7.5521724137931034,
+        "predicted_per_second": 132.41223123741514
+      }
+    },
+    "finished_utc": "2026-12-02T04:44:05.793+00:00",
+    "elapsed_seconds": 0.2968,
+    "raw_sha256": "2a1f48ef98d1b1eebf59416c98ab1377f8ee0f5d5a799797ec6d6fbc8f8401ff"
+  }
+]

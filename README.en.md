@@ -26,6 +26,8 @@ This example was selected before the engine run. Across 28 business coordinates 
 
 ## Reproduce the result
 
+A follow-up compares two ways to spend a six-cell audit budget across six business measures. Both screens caught all five responses that failed on separate ledgers. Only the screen with totals caught a hand-built formula that double-counted customers across days. Of the 36 new model responses, 18 failed at measure definition. [Two-page supplement (Chinese)](paper/ROLLUP-TRANSFER.pdf) · [Results and replay instructions](studies/rollup-transfer/README.md)
+
 Download the source from the release and run the following command from the repository root with Python 3.11 or later. It scores the archived engine records offline using the standard library and writes `REPORT.md` to a new output directory. [v1.6.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.6.0) · [Offline Huai Street case](docs/huai-street/README.md)
 
 ```console

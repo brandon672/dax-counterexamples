@@ -26,6 +26,8 @@
 
 ## 在本地复核
 
+后续实验把问题扩展到六个业务指标。同样只验六格，全部查门店日与留三格查汇总都拦下了新账证错的 5 份作答。一个手工设置的跨日客户重复计数错误则只有查汇总才能发现。36 份模型作答中有 18 份未通过原生定义检查。[两页实验附录](paper/ROLLUP-TRANSFER.pdf) · [逐条结果与复现](studies/rollup-transfer/README.md)
+
 从正式版下载源码，在仓库根目录运行以下命令。Python 3.11 或以上版本即可从归档的原生结果离线重算，输出写入新目录，汇总见其中的 `REPORT.md`。[v1.6.0 正式发布](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.6.0) · [槐街交互案例的离线版](docs/huai-street/README.md)
 
 ```console
