@@ -4,6 +4,12 @@
 
 [English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
+## 在另一位作者的账本上，补零还算得对吗？
+
+v1.5.0 可以批量复核第 05 题的订单回款与第 07 题的毛利率。同一位作者先写下交易、筛选和预期，锁定两份账本后再看结果。报告把保留模型原式、一律补零和按业务口径处理的结果逐格并排，点开一个筛选就能查到原本正确的结果有没有被改错。
+
+先看项目自编的两份校准账本。7 个筛选中有 4 个可计分，每格核对该题两条模型初稿，共 8 次观察。保留原式通过 4/8，一律补零也是 4/8，但这个相同的总分包含 2 格改对、2 格改错。按业务口径处理通过 5/8，改对 1 格。外部作者实收 **0 人、0 份账本**。运行 `python pilot.py calibrate --out runs/pilot-calibration` 可以从归档观察重算报告。[打开离线校准报告](studies/external-pilot/calibration.html) · [组织者收件与回放指南](studies/external-pilot/README.md) · [参与者填写手册](studies/external-pilot/AUTHOR.md)
+
 ## 带自己的账本来复核
 
 五月，东店收入为零、成本为 50 元；西店收入和成本各 50 元。你会让两个门店都显示 0% 吗？在工作台中填入交易、选月份和门店、先保存自己的判断，然后揭示原生引擎的结果。这份项目样例里，东店毛利率为空白，西店为 0%；归档的 Qwen 公式在西店也返回了空白。[离线查看毛利率逐格报告](examples/ledgers/margin/report.html) · [跨月回款报告](examples/ledgers/receipts/report.html)
@@ -95,6 +101,7 @@ python bench.py experiment --work-dir runs/fresh-artifacts --out runs/fresh-repo
 | `experiment.py`、`study.py` | 生成反馈、评分、留出隔离、研究表格 |
 | `artifacts/` | 归档模型输入/输出、原生开发与最终结果 |
 | `studio.py`、`studio/` | 浏览器工作台 |
+| `pilot.py`、`studies/external-pilot/` | 独立账本试点的收件、批量原生复核与离线回放 |
 | `docs/index.html`、`paper/` | 自包含报告、可重建研究稿、打印版 PDF |
 | `tests/`、`.github/workflows/` | 离线回归、可选原生集成测试、GitHub Actions 配置 |
 

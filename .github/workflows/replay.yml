@@ -24,6 +24,14 @@ jobs:
       - run: python ledger.py replay examples/ledgers/margin/lock.json --recording examples/ledgers/margin/native.json --out runs/my-ledger
       - run: python feedback_study.py replay --out runs/paired
       - run: python blank_study.py replay --out runs/blank-policy
+      - name: Calibrate the external pilot on archived internal ledgers
+        run: python pilot.py calibrate --out runs/pilot-calibration
+      - name: Rebuild the paired scores and report offline
+        run: python pilot.py replay runs/pilot-calibration --out runs/pilot-replayed
+      - name: Check reproduced pilot scores and HTML
+        run: python -c "from pathlib import Path as P; assert all(P('runs/pilot-calibration', name).read_bytes() == P('runs/pilot-replayed', name).read_bytes() for name in ('evaluation.json','report.html'))"
+      - name: Check the published pilot calibration report
+        run: python -c "from pathlib import Path as P; assert P('runs/pilot-calibration/report.html').read_text(encoding='utf-8') == P('studies/external-pilot/calibration.html').read_text(encoding='utf-8')"
       - name: Check published blank-policy results
         run: python -c "from pathlib import Path as P; assert all(P('runs/blank-policy', name).read_text(encoding='utf-8') == P('studies/blank-policy', name).read_text(encoding='utf-8') for name in ('REPORT.md','explore.html'))"
       - run: python studies/feedback/blank_probe.py

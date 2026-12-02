@@ -4,6 +4,12 @@ A local workbench and reproducible study of errors in LLM-generated Power BI mea
 
 [中文说明](README.md) · [Short walkthrough](docs/media/studio-demo.gif) · [Downloadable offline report](docs/index.html) · [Research report (Chinese, PDF)](paper/STUDY.pdf)
 
+## Does zero filling still help on someone else's ledger?
+
+Version 1.5.0 accepts paired, locked submissions for order-cohort receipts (task 05) and weighted gross margin (task 07). For each eligible filter context, the pilot compares the original model draft, unconditional zero filling and a rule fixed on earlier development data. The offline report shows which changes corrected a result and which broke a previously correct result.
+
+Two project-authored calibration ledgers contained seven filter contexts. Four qualified for scoring, giving eight observations across the two model drafts per task. The original drafts passed 4/8. Unconditional zero filling also passed 4/8, with two gains and two losses. The frozen rule passed 5/8, with one gain and no losses. The pilot has received **zero external ledgers** so far. Run `python pilot.py calibrate --out runs/pilot-calibration` to rebuild the example with Python 3.11+ and the recorded engine observations. [Offline calibration report](studies/external-pilot/calibration.html) · [Batch commands and intake guide (Chinese)](studies/external-pilot/README.md)
+
 ## Bring your own ledger
 
 Run `python studio.py` and open **自带账本** to enter fictional transactions, select a month or store, and lock your expected answers. The order-cohort receipts and gross-margin tasks support this workflow. Python and a browser are enough to author a ledger. A Windows machine with Power BI Desktop can compare it with a Python business calculation, a native DAX reference and two archived model drafts. The standalone report reopens in a browser and records earlier revisions. [Example margin report](examples/ledgers/margin/report.html) · [Receipts report](examples/ledgers/receipts/report.html) · [Instructions and templates (Chinese)](examples/ledgers/README.md)
