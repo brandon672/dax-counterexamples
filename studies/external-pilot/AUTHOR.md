@@ -1,29 +1,28 @@
-# 填写者手册｜用两份小账本核对报表
+# Write two ledgers for a report you would use
 
-请你独立编两份虚构账本，每题一份。交易日期、金额、门店和要看的月份都由你定。我们想知道的是，拿着自己写下的交易，你希望在报表上看到什么。你可以用纸笔或计算器核算，填写时无需懂 DAX，也无需安装 Power BI。
+Choose the transactions, stores and dates yourself. For each ledger, record the number or blank you would expect to see on the report. A pencil and calculator are enough. Use fictional information, including names. Your files will retain earlier revisions.
 
-## 从空白工作台开始
+## Choose a way to enter your answers
 
-请组织者在一台电脑上打开「自带账本复核」的空白工作台，你可以在这台电脑上直接填写。如果你已有项目文件和 Python 3.11 或更新版本，可在项目目录运行 `python studio.py`，把终端打印的本机地址末尾的路径改为 `/ledgers`，直接打开填写页。先完成并交回两份锁定记录，再查看系统结果与项目里的演示。
+Ask the organizer for the blank ledger workbench, or fill in the [offline worksheet in English](worksheet.txt). If someone transcribes a worksheet for you, check the transactions, filters and expected values in **both** locked files before looking at any results.
 
-## 写下自己的交易与判断
+If you have the repository and Python 3.11 or newer, run `python studio.py` from its root. Open the local address printed in the terminal and go directly to `/ledgers`. Start with an empty ledger. Leave the demonstrations and results until you have handed in both files.
 
-如果手边没有已准备好的工作台，可以直接用材料包里的《离线填写纸》写两道题。组织者会照原稿代录。请先核对两份锁定文件里的交易、筛选和预期，确认后再看结果。
+## Write one ledger for each task
 
-1. 在「业务题目」中选择一题，阅读页面顶部的业务口径并给账本取名。在「交易明细」里添加自己编的记录。
+| Task | Transactions to enter | What to work out |
+| --- | --- | --- |
+| 05 · Receipts by order cohort | For each order, give its ID, date and amount. For each receipt, give its ID, order ID, receipt date and amount. | Choose a month by **order date**. Add every receipt for those orders through the end of your ledger, including later payments. An empty sum is 0. |
+| 07 · Weighted gross margin | For each sales line, give its ID, sale date, store, revenue and cost. | Choose a sales month and optionally a store. Subtract total cost from total revenue, then divide by total revenue. A selection with no sales rows or zero revenue has a blank margin. |
 
-   | 题目 | 需要填写的明细 | 可选择的范围 |
-   | --- | --- | --- |
-   | 05 订单批次回款 | 每张订单的编号、下单日期和订单金额；每笔到账的编号、关联订单、到账日期和回款金额 | 一个下单月份 |
-   | 07 合计加权毛利率 | 每条明细的编号、销售日期、门店、收入和成本 | 一个月份，可再指定门店 |
+Give each ledger a title. Under **Expected values**, choose two or three filters you would normally check. For each one, enter a number, an explicit BLANK, “insufficient information,” or “unanswered.” Enter a margin as a decimal. If you used particular transactions, note which ones. If something is missing, write the question you would ask.
 
-2. 进入「手算预期」，每份账本建议挑 2–3 个你平常会看的范围。用「添加筛选」逐项填写。可选「数值」「明确期望空白（BLANK）」「信息不足」或「尚未填写」。毛利率按小数填写。你可以在「手算理由」里写下一句话，说明用到了哪些交易或哪条业务约定。选「信息不足」时，写下你最想再确认的事；暂时跳过某项可以选「尚未填写」。
-3. 展开「填写者与使用许可」，按实际情况选账本来源，以及填写前是否看过相关示例。署名可以留空或填写代号。若两份都用代号，请保持一致。
+Record who prepared the ledger and whether you had seen related examples before writing it. You may use a private participant code or leave the author name blank. If you use a code, use the same one for both ledgers.
 
-## 锁定两份，再看结果
+## Hand in both files before revealing either result
 
-完成第一题，点「锁定与复核」→「锁定当前版本」→「下载锁定记录」。接着切换到另一题，重复填写、锁定和下载。两份都完成后，经与你约定的渠道把两个锁定 JSON 交回组织者。等组织者确认收到两个文件，你就可以点「运行并揭示结果」，或请组织者提供离线报告。
+In **Lock and check**, choose **Lock revision**, then **Download locked ledger**. Repeat for the other task and send both JSON files to the organizer through the agreed private channel. After the organizer has received both, you may run the engine or ask for an offline report.
 
-如果在交回前已经看过系统结果，可以直接告知组织者看的是哪一题、哪一版。发现笔误也可以说明，保留原先下载的文件；在同一账本上改正后再次锁定，会生成关联的修订。
+If you saw results earlier, tell the organizer which task and revision you saw. To correct an entry, keep the original file, edit the same ledger and lock a new revision. This records the change with its original context.
 
-**你可以自行决定是否分享。** 不勾选公开许可也可以在本地填写、锁定和复核。锁定文件包含历史版本中的署名、交易和理由，请从第一笔起就使用虚构数据。提交给组织者供试点使用与对外公开分开确认，组织者拟公开某份记录时，会先让你核对具体内容并确认。
+You decide whether the organizer can use your judgments in the study. Permission to publish a ledger is a separate choice. The organizer will show you the exact material and ask for confirmation before publication. You can use the workbench privately with the sharing box unchecked.

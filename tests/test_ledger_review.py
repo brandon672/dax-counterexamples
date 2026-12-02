@@ -59,7 +59,7 @@ class LedgerReviewTests(unittest.TestCase):
     def test_rejects_cross_revision_record_even_when_only_reason_changes(self):
         self.draft["scopes"][0]["expect"]["reason"] = "修改理由"
         latest = lock(self.draft, self.locked)
-        with self.assertRaisesRegex(ValueError, "摘要"):
+        with self.assertRaisesRegex(ValueError, "digest"):
             review(latest, self.recording)
         # Changing only the visible digest on the native record still leaves a different native request.
         relabeled = {**self.recording, "lock_sha256": latest["history"][-1]["digest"]}
@@ -69,7 +69,7 @@ class LedgerReviewTests(unittest.TestCase):
             revised, _ = review(latest)
         self.assertEqual(revised["history"][0], self.locked["history"][0])
         self.assertIn("修改理由", render_report(revised))
-        self.assertIn("修订 1", render_report(revised))
+        self.assertIn("Revision 1", render_report(revised))
 
     def test_reference_and_candidate_errors_are_distinct(self):
         altered = deepcopy(self.recording)
@@ -99,8 +99,8 @@ class LedgerReviewTests(unittest.TestCase):
         self.assertNotIn("script", seen)
         self.assertNotIn("交易", seen)
         self.assertIn("&lt;b&gt;说明&lt;/b&gt;", html)
-        for txt in ["0%", "BLANK（空白）", "信息不足", "未填写", "artifacts/generations.json",
-                    "原生参考 DAX", "Python 业务计算", "Qwen2.5-Coder", "Phi-4-mini", "LineID", "锁定的原始填写记录"]:
+        for txt in ["0%", "BLANK", "Insufficient information", "Unanswered", "artifacts/generations.json",
+                    "Native DAX reference", "Python reference", "Qwen2.5-Coder", "Phi-4-mini", "LineID", "Locked revisions"]:
             self.assertIn(txt, html)
 
     def test_damaged_record_fails_as_an_input_error(self):

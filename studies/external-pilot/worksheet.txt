@@ -1,0 +1,44 @@
+Independent ledger worksheet
+
+Use this sheet on paper or in a text editor. Add as many rows as you need.
+Make up all names and transactions. Complete both tasks, then check both
+transcribed, locked ledgers before opening either result.
+
+Private participant code (optional)
+Had you seen related project examples or results beforehand?  No / Yes / Unsure
+How did you prepare these entries?  On my own / Other (please describe)
+
+Task 05. Receipts by order cohort
+
+Select orders by order month. Add the money received for those orders through
+the last date of the ledger, even if a receipt falls after the selected month.
+An empty sum is 0.
+
+Ledger title
+Orders         | Order ID | Order date | Order amount
+Receipts       | Receipt ID | Order ID | Receipt date | Positive integer amount
+Expected cells | Order month | Answer type | Value, if any | Reason or question
+
+Task 07. Weighted gross margin
+
+For the selected sales month and store, subtract total cost from total revenue
+and divide by total revenue. Leave the margin blank when total revenue is
+zero or there are no sales lines.
+
+Ledger title
+Sales lines    | Line ID | Sale date | Store | Revenue | Cost
+Expected cells | Sales month | Store or all | Answer type | Margin | Reason or question
+
+Choose two or three filters per task. Use one whole currency unit throughout.
+Answer types are number, explicitly BLANK, insufficient information and
+unanswered. Mark a margin as a decimal or a percentage. For insufficient
+information, write down what you would need to know.
+
+Permissions (answer each separately, blank means no permission has been given)
+May the organizer use this worksheet and my judgments in the study?  Yes / No
+Am I willing to consider publishing the fictional ledger and my judgments,
+subject to seeing and separately approving exactly what will appear?  Yes / No
+
+After transcription
+Do both locked files match my entries?
+Had I seen any results from either task when I confirmed the files?

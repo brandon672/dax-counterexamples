@@ -14,7 +14,7 @@ function element(tag, text, className) {
 async function api(url, options={}) {
   const response = await fetch(url, {cache:"no-store", ...options});
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "本地服务请求失败。");
+  if (!response.ok) throw new Error(data.error || "The local request failed.");
   return data;
 }
 
@@ -24,22 +24,22 @@ function remember() {
     sessionStorage.setItem(jobsKey,JSON.stringify(state.jobs));
     sessionStorage.setItem("daxlab-selected",state.selected);
   }
-  catch (_) { /* 禁用浏览器存储时，当前页仍可使用。 */ }
+  catch (_) { /* Keep the page usable when session storage is unavailable. */ }
 }
 
 function renderResult() {
   const data = state.results[state.selected];
   const labels = {
     running:data?.action === "suggest"
-      ? ["…","正在检查空值修正","正在执行原公式，并按题目口径判断是否需要复核候选公式。"]
-      : ["…","验证中","正在本机执行 DAX，完成后这里会显示结果。"],
-    passed:["✓","验证通过","此公式通过了本题的全部账本与筛选检查。"],
-    findings:["!","发现问题","打开报告可查看公式错误，或定位数值有差异的账本和筛选条件。"],
-    error:["!","验证未完成",""],
-    verified:["✓","空值修正已通过复核",""],
-    withheld:["!","候选修正未通过复核",""],
-    abstained:["·","未提出修正",""],
-    idle:["·","等待验证",state.enabled ? "粘贴公式后可检查基准、开发和留出账本。" : "此平台支持浏览题库与示例报告。原生执行需要 Windows 和 Power BI Desktop。"]
+      ? ["…","Checking BLANK handling","Running the submitted measure against the task's BLANK policy."]
+      : ["…","Running checks","The local Tabular engine is evaluating the measure."],
+    passed:["✓","All checks passed","The measure matched every expected cell for this task."],
+    findings:["!","Checks failed","Open the report to see which ledger and filter context exposed the failure."],
+    error:["!","Run incomplete",""],
+    verified:["✓","BLANK fix verified",""],
+    withheld:["!","Proposed fix failed verification",""],
+    abstained:["·","No fix proposed",""],
+    idle:["·","Ready to run",state.enabled ? "Paste a measure to check the baseline, development and held-out ledgers." : "Browse the tasks and archived report here. Native checks require Windows and Power BI Desktop."]
   };
   const status = data?.status || "idle";
   const [icon,title,body] = labels[status];
@@ -57,31 +57,31 @@ function renderResult() {
       metrics.append(group);
     };
     const dev = data.development;
-    appendMetric("开发阶段 · 原式通过",dev.original_pass+" / "+dev.cells+" 格");
+    appendMetric("Development · Submitted measure",dev.original_pass+" / "+dev.cells+" cells");
     const v = data.verification;
     if (v) {
-      appendMetric("全量复核 · 原式通过",v.original_pass+" / "+v.cells+" 格");
-      appendMetric("全量复核 · 修正式通过",v.proposed_pass+" / "+v.cells+" 格");
-      appendMetric("变化","改善 "+v.improvements+" 格 · 退步 "+v.regressions+" 格");
+      appendMetric("Full suite · Submitted measure",v.original_pass+" / "+v.cells+" cells");
+      appendMetric("Full suite · Proposed fix",v.proposed_pass+" / "+v.cells+" cells");
+      appendMetric("Changes","Improved: "+v.improvements+" cells · Regressed: "+v.regressions+" cells");
     }
   }
   const links = $("resultLinks");
   links.replaceChildren();
   if (data?.formulaDownload) {
-    const dax = element("a","下载修正公式 (.dax)");
+    const dax = element("a","Download verified measure (.dax)");
     dax.href = data.formulaDownload;
     dax.download = "suggested.dax";
     links.append(dax);
   }
   if (data?.report) {
-    const report = element("a","打开本次报告 ↗");
+    const report = element("a","Open report ↗");
     report.href = data.report;
     report.target = "_blank";
     report.rel = "noopener";
     links.append(report);
   }
   if (data?.data) {
-    const raw = element("a",data.action === "suggest" ? "下载逐格证据 (JSON)" : "下载 JSON");
+    const raw = element("a",data.action === "suggest" ? "Download cell evidence (JSON)" : "Download JSON");
     raw.href = data.data;
     raw.download = data.action === "suggest" ? "suggestion.json" : "evaluation.json";
     links.append(raw);
@@ -107,8 +107,7 @@ function selectTask(id) {
   $("taskTitle").textContent = task.title;
   const prompt = $("prompt");
   prompt.replaceChildren();
-  const localPrompt = task.prompt.split("\n").slice(1).join("\n") || task.prompt;
-  for (const [index,part] of localPrompt.split("`").entries())
+  for (const [index,part] of task.description.split("`").entries())
     prompt.append(index%2 ? element("code",part) : document.createTextNode(part));
   const body = $("schemaBody");
   body.replaceChildren();
@@ -120,7 +119,7 @@ function selectTask(id) {
     body.append(row);
   }
   for (const r of task.relationships)
-    body.append(element("p",r.toTable+"["+r.toColumn+"] → "+r.fromTable+"["+r.fromColumn+"] · "+(r.active?"活动关系":"非活动关系"),"rel"));
+    body.append(element("p",r.toTable+"["+r.toColumn+"] → "+r.fromTable+"["+r.fromColumn+"] · "+(r.active?"Active relationship":"Inactive relationship"),"rel"));
   $("formula").value = state.drafts[id] || "";
   updateLines();
   renderResult();
@@ -220,5 +219,5 @@ $("suggest").addEventListener("click",()=>evaluate("suggest"));
     }));
     state.busy=false;
     renderResult();
-  } catch (error) {$("taskTitle").textContent="工作台载入失败";$("prompt").textContent=error.message;}
+  } catch (error) {$("taskTitle").textContent="Could not load the workbench";$("prompt").textContent=error.message;}
 })();

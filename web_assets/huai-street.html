@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>槐街店的月报，可以签字吗？ · DAX 反例实验室</title>
+  <title>Huai Street's March margin | DAX Counterexample Lab</title>
   <style>
     :root { --paper:#faf9f5; --ink:#182e2a; --muted:#52635a; --line:#c6cec4; --brand:#0a4f41; --pale:#e9efe7 }
     * { box-sizing:border-box }
-    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 "Source Sans 3","Microsoft YaHei","PingFang SC",sans-serif }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 "Source Sans 3","Segoe UI",sans-serif }
     .frame { width:min(100% - 44px,960px); margin-inline:auto }
     .mast { border-bottom:1px solid var(--line); background:#123c33; color:white }
     .mast .frame { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:60px }
@@ -18,7 +18,7 @@
     .hero { display:grid; grid-template-columns:1.08fr 1fr; align-items:center; gap:clamp(24px,5vw,62px) }
     .context,.label { margin:0 0 10px; font-size:14px; color:var(--muted) }
     h1,h2,h3,p { margin:0 }
-    h1 { font:700 clamp(38px,5.4vw,68px)/1.14 "STSong","Songti SC","SimSun",serif; letter-spacing:-.055em }
+    h1 { font:700 clamp(38px,5.4vw,68px)/1.14 "STIX Two Text",Georgia,serif; letter-spacing:-.055em }
     .lead { max-width:27em; margin-top:19px; color:var(--muted); line-height:1.8 }
     .slip { border:1px solid var(--line); border-top:4px solid var(--brand); background:white; padding:clamp(16px,2.6vw,28px) }
     .slip caption { font-weight:700; padding:0 0 12px; color:var(--ink) }
@@ -43,7 +43,7 @@
     h2 { font-size:clamp(23px,3vw,32px); line-height:1.35; letter-spacing:-.025em }
     h3 { font-size:20px; line-height:1.45 }
     .amounts { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:580px; margin:22px 0 18px }
-    .amounts strong { display:block; color:var(--brand); font:600 clamp(32px,4.5vw,50px)/1.1 "STIX Two Text",Georgia,"SimSun",serif;
+    .amounts strong { display:block; color:var(--brand); font:600 clamp(32px,4.5vw,50px)/1.1 "STIX Two Text",Georgia,serif;
       font-variant-numeric:tabular-nums }
     .amounts .label { display:block; margin:0 0 6px }
     .answer p { max-width:46em }
@@ -70,56 +70,56 @@
   </style>
 </head>
 <body>
-<header class="mast"><div class="frame"><strong>DAX 反例实验室</strong><small>第 07 题 · 合成账本</small></div></header>
+<header class="mast"><div class="frame"><strong>DAX Counterexample Lab</strong><small>Task 07 · Synthetic ledger</small></div></header>
 <main class="frame">
   <div class="hero">
     <div>
-      <p class="context">2024 年 3 月 / 门店毛利率</p>
-      <h1>槐街店的月报，<br>可以签字吗？</h1>
-      <p class="lead">Qwen 写了一条毛利率公式。按日期表查看，三个营业日的明细都算对了。仅凭这三个百分比，你能确认公司总计吗？</p>
+      <p class="context">March 2024 / Gross margin</p>
+      <h1>The missing March margin</h1>
+      <p class="lead">Grouped by calendar date, Qwen got Huai Street’s gross margin right on every trading day. What should the store report for the month?</p>
     </div>
     <div class="slip">
       <table id="preview">
-        <caption>槐街店 · 毛利率日报</caption>
-        <thead><tr><th scope="col">营业日</th><th scope="col">模型算出的毛利率</th></tr></thead>
+        <caption>Huai Street · Daily gross margin</caption>
+        <thead><tr><th scope="col">Trading day</th><th scope="col">Qwen's margin</th></tr></thead>
         <tbody>$preview_rows</tbody>
       </table>
     </div>
   </div>
   <details id="reveal">
-    <summary><span class="when-closed">翻开四笔交易，核对总计</span><span class="when-open">收起核账结果</span></summary>
+    <summary><span class="when-closed">Check the four sales</span><span class="when-open">Hide the reconciliation</span></summary>
     <section class="answer" aria-labelledby="verdict">
-      <h2 id="verdict">签字前，还得核对总计。</h2>
+      <h2 id="verdict">The monthly total is missing.</h2>
       <div class="amounts">
-        <div><span class="label">按交易重算</span><strong id="expected-total">$rate</strong></div>
-        <div><span class="label">模型返回</span><strong id="observed-total">$actual</strong></div>
+        <div><span class="label">Margin from the ledger</span><strong id="expected-total">$rate</strong></div>
+        <div><span class="label">Qwen's grand total</span><strong id="observed-total">$actual</strong></div>
       </div>
-      <p>全月收入 $revenue，成本 $cost。毛利 $profit ÷ 收入 $revenue = <strong>$rate</strong>。三个日毛利率的简单平均为 $simple_mean，其中收入最大的营业日与其他日子被赋予了相同权重。</p>
+      <p>March revenue was $revenue and cost was $cost. Divide gross profit ($profit) by revenue ($revenue) to get <strong>$rate</strong>. Averaging the three daily percentages gives $simple_mean because each day gets the same weight, even though most sales happened on March 12.</p>
     </section>
     <div class="records">
       <section aria-labelledby="receipts-heading">
-        <h3 id="receipts-heading">四笔原始交易</h3>
+        <h3 id="receipts-heading">Sales ledger</h3>
         <table id="receipts" aria-labelledby="receipts-heading">
-          <thead><tr><th scope="col">交易号</th><th scope="col">营业日</th><th scope="col">收入</th><th scope="col">成本</th></tr></thead>
+          <thead><tr><th scope="col">Sale ID</th><th scope="col">Trading day</th><th scope="col">Revenue</th><th scope="col">Cost</th></tr></thead>
           <tbody>$sales_rows</tbody>
-          <tfoot><tr><th scope="row">合计</th><td>$receipt_count 笔</td><td>$revenue</td><td>$cost</td></tr></tfoot>
+          <tfoot><tr><th scope="row">Total</th><td>$receipt_count sales</td><td>$revenue</td><td>$cost</td></tr></tfoot>
         </table>
       </section>
       <section aria-labelledby="axes-heading">
-        <h3 id="axes-heading">同一条公式，换个日期字段</h3>
+        <h3 id="axes-heading">One measure, two date fields</h3>
         <table id="axis-values" aria-labelledby="axes-heading">
-          <thead><tr><th scope="col">矩阵行</th><th scope="col">业务应得</th><th scope="col">Qwen<br>销售日期</th><th scope="col">Qwen<br>日期表</th></tr></thead>
+          <thead><tr><th scope="col">Matrix row</th><th scope="col">Expected</th><th scope="col">Qwen<br>Sale date</th><th scope="col">Qwen<br>Date dimension</th></tr></thead>
           <tbody>$axis_rows</tbody>
         </table>
       </section>
     </div>
-    <p class="explain">3 月 8 日收入等于成本，0% 表示当天毛利确实为零。“空白”表示引擎返回 DAX BLANK。Qwen 用 <code>SELECTEDVALUE(D[Date])</code> 取日期。在每天的明细格中，按销售日期分组时可见 $detail_fact_dates 个日期，按日期表分组时只见 $detail_dim_dates 个。公司总计在日期表轴上仍可见 $total_dim_dates 个日期。</p>
+    <p class="explain">On March 8 the store broke even. Its margin was 0%. BLANK is a separate engine result. Qwen used <code>SELECTEDVALUE(D[Date])</code> to pick a date. Grouping a daily row by sale date left $detail_fact_dates dates visible in the date dimension. Grouping it by the date dimension left $detail_dim_dates visible date. At the grand total, $total_dim_dates dates were visible and the measure returned BLANK.</p>
     <details id="sources">
-      <summary>查看实测公式与归档来源</summary>
-      <p>本例使用冻结研究的 <code>weights</code> 合成账本与 Qwen2.5-Coder-7B-Instruct 的第 07 题原式。表中的模型值来自 Power BI Desktop Tabular $engine 的分组查询。原生执行记录时间为 <code>$timestamp</code>。</p>
+      <summary>Inspect the DAX and engine record</summary>
+      <p>The measure below is Qwen2.5-Coder-7B-Instruct's original answer to task 07. The dataset is the synthetic <code>weights</code> ledger. Power BI Desktop Tabular $engine returned these values for a grouped matrix query, recorded at <code>$timestamp</code>.</p>
       <pre><code>$expression</code></pre>
-      <p>在仓库的 <code>studies/matrix-context/frozen/</code> 下，交易见 <code>inputs/weights.json</code>，原生返回见 <code>evidence/weights-qwen.json</code>，请求与返回摘要见 <code>evidence/manifest.json</code>。该次原生响应的规范化 SHA-256 为 <code>$evidence_hash</code>。</p>
-      <p>在仓库根目录运行以下命令即可离线核对本页。</p>
+      <p>Under <code>studies/matrix-context/frozen/</code>, the four sales are in <code>inputs/weights.json</code>, the recorded query result is in <code>evidence/weights-qwen.json</code>, and the request and response digests are in <code>evidence/manifest.json</code>. The canonical SHA-256 of the response is <code>$evidence_hash</code>.</p>
+      <p>To verify this page against the archived run, execute this command at the repository root.</p>
       <pre><code>python studies/matrix-context/frozen/showcase.py --check</code></pre>
     </details>
   </details>

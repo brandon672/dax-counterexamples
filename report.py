@@ -6,10 +6,10 @@ from html import escape
 
 
 KIND_LABELS = {
-    "correct": "人工对照 · 正确公式",
-    "equivalent": "人工对照 · 等价写法",
-    "mutant": "人工对照 · 错误公式",
-    "candidate": "待测候选",
+    "correct": "Reference measure",
+    "equivalent": "Equivalent control",
+    "mutant": "Faulty control",
+    "candidate": "Candidate",
 }
 
 
@@ -19,9 +19,22 @@ def _text(value):
     return escape(str(value), quote=True)
 
 
+def _change(description):
+    """Display the descriptions embedded in the frozen prototype request in English."""
+    if description == "基准交易记录":
+        return "Baseline rows"
+    order = re.fullmatch(r"新增订单 (.+)：门店 (.+)、客户 (.+)", description)
+    if order:
+        return f"Add order {order[1]} at Store {order[2]} for customer {order[3]}"
+    receipt = re.fullmatch(r"回款 (.+) 的到账日由 (.+) 改为 (.+)", description)
+    if receipt:
+        return f"Move payment {receipt[1]} from {receipt[2]} to {receipt[3]}"
+    return description
+
+
 def _value(value):
     if value is None:
-        return '<span class="blank" title="DAX 空值">BLANK</span>'
+        return '<span class="blank" title="DAX blank">BLANK</span>'
     if isinstance(value, bool):
         return "TRUE" if value else "FALSE"
     if isinstance(value, float) and value.is_integer():
@@ -38,12 +51,12 @@ def _different(cell):
 
 def _scope(value):
     if value in ("all", "total"):
-        return "总计"
+        return "Grand total"
     if isinstance(value, str) and value.startswith("store-") and len(value) > 6:
-        return f"{_text(value[6:])} 店"
+        return f"Store {_text(value[6:])}"
     month = re.fullmatch(r"month-([0-9]{4})-(0[1-9]|1[0-2])", str(value))
     if month:
-        return f"{month[1]} 年 {int(month[2])} 月"
+        return f"{month[1]}-{month[2]}"
     return _text(value)
 
 
@@ -59,12 +72,12 @@ def _table(headings, rows, caption):
 
 def _row_table(records, caption):
     if not records:
-        return '<p class="note">没有交易行。</p>'
+        return '<p class="note">No transactions.</p>'
     columns = list(dict.fromkeys(key for record in records for key in record))
     if not columns:
-        return f'<p class="note">{len(records)} 条空记录。</p>'
+        return f'<p class="note">{len(records)} empty records.</p>'
     rows = [
-        [_value(record[key]) if key in record else '<span class="muted">缺少字段</span>' for key in columns]
+        [_value(record[key]) if key in record else '<span class="muted">Field absent</span>' for key in columns]
         for record in records
     ]
     return _table([_text(key) for key in columns], rows, caption)
@@ -75,67 +88,69 @@ def _witness_card(result):
     scope = witness["scope_id"]
     before = witness.get("rows_before", [])
     after = witness.get("rows_after", [])
-    baseline_label = "基准交易"
+    baseline_label = "Baseline transactions"
     compare_rows = []
     # A newly introduced scope need not have a cell in the baseline. Its absence is not a DAX BLANK.
     if any(c["baseline"] and c["scope_id"] == scope for c in result.get("cells", [])):
         compare_rows.append([baseline_label, _value(witness["base_expected"]), _value(witness["base_actual"])])
-    compare_rows.append(["反例交易", _value(witness["expected"]), _value(witness["actual"])])
-    comparison = _table(["交易数据", "业务期望", "公式实际"], compare_rows, "同一筛选范围的结果对比")
+    compare_rows.append(["Counterexample transactions", _value(witness["expected"]), _value(witness["actual"])])
+    comparison = _table(["Ledger", "Expected", "Measure"], compare_rows, "Comparison under the same filter")
     label = KIND_LABELS.get(result["kind"], result["kind"])
     checks = witness.get("removal_checks", [])
     rollback = ""
     if checks:
-        status = "逐项撤销后差异均消失。" if witness.get("minimal") else "逐项撤销后仍有差异。"
+        status = "Each rollback removes the discrepancy." if witness.get("minimal") else "The discrepancy survives at least one rollback."
         checked_rows = [
             [_text(check["action"]), _value(check["expected"]), _value(check["actual"]),
-             "差异仍在" if _different(check) else "差异消失"]
+             "Still differs" if _different(check) else "Matches"]
             for check in checks
         ]
-        checked = _table(["复核动作", "期望", "实际", "结果"], checked_rows, "逐项撤销复核")
-        rollback = f'<h4>逐项撤销复核</h4><p class="note">{status}</p>{checked}'
+        checked = _table(["Rollback", "Expected", "Observed", "Result"], checked_rows, "Rollback checks")
+        rollback = f'<h4>Rollback checks</h4><p class="note">{status}</p>{checked}'
     return (
-        '<div class="witness"><div class="witness-head"><h3>触发差异的反例</h3>'
+        '<div class="witness"><div class="witness-head"><h3>A failing case</h3>'
         f'<span class="tag amber">{_text(label)}</span></div>'
-        f'<p class="change">{_text(witness["change"])}</p>'
-        f'<p class="meta-line">筛选范围 <strong>{_scope(scope)}</strong>'
-        f' <span>·</span> 场景 <code>{_text(witness["case_id"])}</code></p>'
-        f'{comparison}{rollback}<details class="rows"><summary>查看触发差异的公式'
+        f'<p class="change">{_text(_change(witness["change"]))}</p>'
+        f'<p class="meta-line">Filter <strong>{_scope(scope)}</strong>'
+        f' <span>·</span> Case <code>{_text(witness["case_id"])}</code></p>'
+        f'{comparison}{rollback}<details class="rows"><summary>Measure in this case'
         f'<small>{_text(result["formula_id"])}</small></summary>'
         f'<pre><code>{_text(result["expression"])}</code></pre></details>'
-        f'<details class="rows"><summary>核对交易明细'
-        f'<small>{len(before)} 行 → {len(after)} 行</small></summary>'
-        f'<h4>变更前</h4>{_row_table(before, "变更前的交易")}'
-        f'<h4>变更后</h4>{_row_table(after, "变更后的交易")}</details></div>'
+        f'<details class="rows"><summary>Transaction rows'
+        f'<small>{len(before)} rows → {len(after)} rows</small></summary>'
+        f'<h4>Before</h4>{_row_table(before, "Rows before the change")}'
+        f'<h4>After</h4>{_row_table(after, "Rows after the change")}</details></div>'
     )
 
 
 def _coverage(cells):
     if not cells:
-        return '<p class="note">没有记录结果单元。</p>'
+        return '<p class="note">No cells recorded.</p>'
     rows = []
     for cell in cells:
         scenario = _text(cell["case_id"])
         if cell["baseline"]:
-            scenario += ' <span class="minor">基准</span>'
+            scenario += ' <span class="minor">Baseline</span>'
         scope = _scope(cell["scope_id"])
         if cell["default_scope"]:
-            scope += ' <span class="minor">默认</span>'
-        result = '<span class="flag fail">有差异</span>' if _different(cell) else '<span class="flag pass">一致</span>'
-        rows.append([scenario, _text(cell["change"]), scope, _value(cell["expected"]), _value(cell["actual"]), result])
-    return _table(["交易场景", "数据变化", "筛选范围", "期望", "实际", "结果"], rows, "全部搜索结果")
+            scope += ' <span class="minor">Default</span>'
+        result = '<span class="flag fail">Mismatch</span>' if _different(cell) else '<span class="flag pass">Match</span>'
+        rows.append([scenario, _text(_change(cell["change"])), scope, _value(cell["expected"]), _value(cell["actual"]), result])
+    return _table(["Ledger case", "Change", "Filter", "Expected", "Observed", "Result"], rows, "All checked cells")
 
 
 def _formula_detail(result, *, inline_witness):
     cells = result.get("cells", [])
     mismatches = sum(_different(cell) for cell in cells)
-    state = f"{mismatches} 处差异" if mismatches else ("覆盖内一致" if cells else "未检验")
+    state = f"{mismatches} mismatches" if mismatches else ("All checked cells match" if cells else "Unchecked")
     tone = "fail" if mismatches else ("pass" if cells else "")
     label = KIND_LABELS.get(result["kind"], result["kind"])
     source = next((result.get(k) for k in ("model_id", "model_name", "model", "provenance", "source") if result.get(k)), None)
-    provenance = f'<p class="meta-line">记录来源 <strong>{_text(source)}</strong></p>' if source else ""
+    if source == "Codex 独立上下文 · 同一次生成 · 模型快照未锁定":
+        source = "Codex, fresh conversation, both expressions from one generation, model snapshot unpinned"
+    provenance = f'<p class="meta-line">Source <strong>{_text(source)}</strong></p>' if source else ""
     if result["kind"] == "candidate" and not source:
-        provenance = '<p class="note">该候选的来源未注明。</p>'
+        provenance = '<p class="note">Candidate source was unspecified.</p>'
     if result.get("witness") and inline_witness:
         witness = _witness_card(result)
     else:
@@ -147,8 +162,8 @@ def _formula_detail(result, *, inline_witness):
         f'<span class="formula-label">{_text(label)} <code>{_text(result["formula_id"])}</code></span>'
         f'<span class="flag {tone}">{state}</span></summary><div class="inside">{provenance}'
         f'<pre><code>{_text(result["expression"])}</code></pre>{witness}'
-        f'<details class="coverage"><summary>查看搜索范围和逐格结果'
-        f'<small>{cases} 个场景 · {scopes} 个筛选范围 · {len(cells)} 个结果单元</small></summary>'
+        f'<details class="coverage"><summary>Inspect every cell'
+        f'<small>{cases} cases · {scopes} filters · {len(cells)} cells</small></summary>'
         f'{_coverage(cells)}</details></div></details>'
     )
 
@@ -158,20 +173,20 @@ def _task(index, metadata, results):
     if sample is None:
         sample = next((r for r in results if r.get("witness")), None)
     reference = next((r for r in results if r["kind"] == "correct"), None)
-    card = _witness_card(sample) if sample else '<p class="note">本题没有记录反例。</p>'
+    card = _witness_card(sample) if sample else '<p class="note">No counterexample on the tested inputs.</p>'
     reference_html = ""
     if reference:
         reference_html = (
-            '<div class="reference"><h3>正确对照公式</h3>'
+            '<div class="reference"><h3>Reference measure</h3>'
             f'<pre><code>{_text(reference["expression"])}</code></pre></div>'
         )
     details = "".join(_formula_detail(r, inline_witness=r is not sample) for r in results)
     if not details:
-        details = '<p class="note">本题没有记录公式。</p>'
+        details = '<p class="note">No measures recorded.</p>'
     return (
         f'<section class="task" id="task-{index}"><div class="task-heading">'
         f'<h2>{_text(metadata["title"])}</h2></div><p class="contract">{_text(metadata["contract"])}</p>'
-        f'{card}{reference_html}<h3 class="list-title">逐式检查 <small>{len(results)} 个公式</small></h3>'
+        f'{card}{reference_html}<h3 class="list-title">Measures <small>{len(results)} measures</small></h3>'
         f'{details}</section>'
     )
 
@@ -201,12 +216,12 @@ def render_report(report: dict) -> str:
     tasks = report["tasks"]
     evaluations = report["evaluations"]
     task_list = list(tasks.items())
-    mode = {"live": "本次实跑", "replay": "历史实跑回放"}.get(report["mode"], report["mode"])
+    mode = {"live": "Live engine run", "replay": "Archived engine run"}.get(report["mode"], report["mode"])
     candidates = sum(r["kind"] == "candidate" for r in evaluations)
     controls = sum(r["kind"] in {"correct", "equivalent", "mutant"} for r in evaluations)
-    provenance_note = "候选公式的来源列在各自的检查记录中。" if candidates else "本次记录没有模型候选，人工对照用于校准检查方法。"
+    provenance_note = " Each candidate lists its source." if candidates else " This run contains calibration controls."
     recorded = report.get("recorded_utc")
-    recorded_label = f' · 采录时间 {_text(recorded)}（UTC）' if recorded else ""
+    recorded_label = f' · recorded {_text(recorded)} UTC' if recorded else ""
     cells = sum(len(r.get("cells", [])) for r in evaluations)
     links = " ".join(f'<a href="#task-{i}">{_text(t["title"])}</a>' for i, (_, t) in enumerate(task_list))
     sections = "".join(
@@ -215,21 +230,21 @@ def render_report(report: dict) -> str:
     )
     stats = "".join(
         f"<div><dt>{label}</dt><dd>{size}</dd></div>"
-        for label, size in (("业务题", len(task_list)), ("人工对照公式", controls),
-                            ("待测候选公式", candidates), ("已比较结果单元", cells))
+        for label, size in (("Tasks", len(task_list)), ("Calibration controls", controls),
+                            ("Candidates", candidates), ("Cells checked", cells))
     )
     raw = _text(json.dumps(report, ensure_ascii=False, indent=2))
     return (
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>DAX 公式反例报告</title>'
+        '<title>DAX counterexamples on two ledgers</title>'
         f'<style>{_CSS}</style></head><body><main><header class="hero">'
-        f'<span class="tag">{_text(mode)}</span><h1>DAX 公式反例报告</h1>'
-        f'<p>对照业务口径查看公式结果，展开交易明细可核对触发差异的数据。{provenance_note}</p>'
-        f'<p class="meta-line">报告版本 {_text(report["version"])} · '
+        f'<span class="tag">{_text(mode)}</span><h1>DAX counterexamples on two ledgers</h1>'
+        f'<p>Compare each measure with the expected result, then inspect the transactions that explain a mismatch.{provenance_note}</p>'
+        f'<p class="meta-line">Prototype {_text(report["version"])} · '
         f'{_text(report["engine"])} {_text(report["engine_version"])}{recorded_label}</p>'
-        f'<dl class="stats">{stats}</dl></header><nav aria-label="报告目录">{links}'
-        '<a href="#full-report">完整记录</a></nav>'
-        f'{sections}<details class="raw" id="full-report"><summary>查看完整实验记录（JSON）</summary>'
+        f'<dl class="stats">{stats}</dl></header><nav aria-label="Report contents">{links}'
+        '<a href="#full-report">Full record</a></nav>'
+        f'{sections}<details class="raw" id="full-report"><summary>Original evaluation record (JSON)</summary>'
         f'<pre><code>{raw}</code></pre></details></main></body></html>'
     )

@@ -1,35 +1,42 @@
-# 逐账户期末余额的六格验收
+# Closing balances when accounts report on different days
 
-这个报表里的账户可能在不同日期最后一次上报。筛查账里，A01 于 3 月 25 日上报 94，B02 于 3 月 29 日上报 61，公司期末余额应为 155。只认全公司最后一天会算出 61。该例用于检查测量程序；模型是否另行犯了这种错，见逐份结果。[论文附录](../../paper/ACCOUNT-BALANCE.pdf) · [六份作答逐条判定](REPORT.md) · [校准公式的原生结果](controls.json)
+Account A01 last reported 94 on March 25. B02 last reported 61 on March 29. Their March closing balance is **155**. One Qwen response looked up the last calendar day in the filter, March 31, and returned BLANK for each account subtotal and the grand total. The same measure passed all six account-days. When both accounts happened to report on the last calendar day of a held-out period, it passed all nine cells on that ledger. [Paper (PDF)](../../paper/en/closing-balances.pdf) · [Results by response](REPORT.md)
 
-业务定义取自 SQLBI 的逐客户末次上报口径。模型看到了表结构和业务要求。三本合成账、快照、答案及提示均由本项目准备。生成前固定了每本账的九个矩阵格、每格应取的快照编号和一个无本期快照的账户。正确数值由 SQLite、Python 和原生 DAX 三种实现交叉验证。[外部业务定义](https://www.daxpatterns.com/semi-additive-calculations/#first-and-last-date-by-customer) · [生成前的冻结提交](https://github.com/brandon672/dax-counterexamples/commit/0759b954239e8e812c56546690b3957eac97b436) · [完整方案](PROTOCOL.md)
+Two models each answered three Chinese wordings of the same task. Four responses failed at measure definition. The two that ran both failed on the held-out ledgers. Checking all six account-days missed one faulty measure. Checking three account-days, both account subtotals and the grand total caught both. The project selected this task to investigate a specific failure mechanism. Two eligible responses give a count for this panel, with little basis for estimating its frequency in other reports. [Methods](METHODS.md) · [Frozen study plan](https://github.com/brandon672/dax-counterexamples/tree/0759b954239e8e812c56546690b3957eac97b436/studies/account-balance)
 
-## 读一份回答
+## Trace a result
 
-在模型记录中按作答编号查找 `raw` 字段，即可看到真实回答。在原生归档中，`assignments` 把作答编号和账本映射到特定请求，`observations` 保留这些请求的实际引擎行。原生记录包含快照编号、余额、上下文和错误标记。六格筛查发生在第一本账；判错依据另两本账的 18 格，每本另测一个本期缺报账户。单项结果中的 BLANK、零和求值错误分别保留。[模型原文](evidence/generations.json) · [原生矩阵](evidence/native.json) · [逐格汇总](summary.json) · [项目自编快照](inputs.json) · [冻结答案](anchors.json)
+Look up `balance-A-qwen-coder-7b` in the model archive and read its `raw` field. In the native archive, `assignments` identifies its request for each ledger. Look up that request in `observations` to see the snapshot IDs, date context, reference balances, candidate values and error flags. The answer key records the last eligible snapshot ID for each account. [Model responses](evidence/generations.json) · [Native matrix results](evidence/native.json) · [Expected balances](anchors.json) · [Snapshots](inputs.json)
 
-## 离线复核
+The hand-written control for a different mistake takes the latest **observed** date across all accounts. It gives 61 instead of 155. The control and the model response have separate identifiers and separate counts. [Control results](controls.json) · [Model results](summary.json)
 
-在仓库根目录使用 Python 3.11 或以上版本，以下命令只需标准库。第一条从原始快照重新找出每户末次快照；第二条将登记的模型和引擎证据从头评分，并输出到一个新目录。
+## Replay with Python
+
+From the repository root, run these commands with Python 3.11 or later. The first recalculates the answer key from the snapshots in SQLite. The second scores the model responses against the archived native results and writes `REPORT.md`, `summary.json` and `controls.json` to a new directory.
 
 ```console
 python studies/account-balance/independent.py
 python studies/account-balance/run_balance.py replay --out runs/balance-replay
-python -c "from pathlib import Path as P; names=('summary.json','controls.json','REPORT.md'); assert all(P('runs/balance-replay', n).read_bytes() == P('studies/account-balance', n).read_bytes() for n in names); print('OK')"
 ```
 
-## 在原生环境重新采集
+This command compares all three outputs with the checked-in files.
 
-Windows 电脑安装协议指定的 Power BI Desktop 引擎后，可仅重新计算已归档的作答。首次实跑用一个新的缓存目录；重试时可用相同缓存续跑。
-
-```powershell
-python studies/account-balance/run_balance.py record --cache runs/balance-rerun-cache --out runs/balance-rerun
+```console
+python -c "from pathlib import Path as P; files=('REPORT.md','summary.json','controls.json'); assert all(P('runs/balance-replay', n).read_bytes() == P('studies/account-balance', n).read_bytes() for n in files); print('OK')"
 ```
 
-若要从头向两份固定权重出题，先准备本地推理环境。以下命令另外保存这次回答和引擎结果，再用这一对新记录离线复核。[本地推理环境](../../docs/本地模型推理复现.md) · [冻结题面](prompts.json)
+## Run the original measures on Windows
 
-```powershell
-python studies/account-balance/generate_balance.py generate --runtime-dir "../本地推理环境" --out runs/balance-new/generations.json
+With the specified Power BI Desktop engine installed, start with a fresh cache to collect new native results. The same cache can resume an interrupted run.
+
+```console
+python studies/account-balance/run_balance.py record --cache runs/balance-new-cache --out runs/balance-rerun
+```
+
+To generate new responses too, put the pinned local inference runtime and model weights in a directory such as `../dax-llm-cache`. Keep each new generation file with the native results produced from it. [Local inference setup](../../docs/local-inference.md) · [Original Chinese prompts](prompts.json)
+
+```console
+python studies/account-balance/generate_balance.py generate --runtime-dir "../dax-llm-cache" --out runs/balance-new/generations.json
 python studies/account-balance/run_balance.py record --generations runs/balance-new/generations.json --cache runs/balance-new/cache --out runs/balance-new/record
 python studies/account-balance/run_balance.py replay --generations runs/balance-new/generations.json --native runs/balance-new/record/native.json --out runs/balance-new/replay
 ```

@@ -1,7 +1,7 @@
 {
   "format": "dax-ledger/1",
   "task": "07",
-  "title": "我的毛利率账本",
+  "title": "Weighted gross margin",
   "author": {
     "name": "",
     "origin": "unspecified",

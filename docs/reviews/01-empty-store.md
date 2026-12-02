@@ -1,47 +1,38 @@
-# C 店没有成交，购买客户数该显示什么？
+# Can Store C report zero customers?
 
-2026 年 12 月 1 日 · 第 01 题评分复核
+On December 1, 2026, the project initiator reviewed task 01. The model counted two buyers at A, one at B and two distinct buyers across both. Store C had no sales rows. DAX returned BLANK there and the frozen reference expected 0. The prompt did not specify how to display an empty store. [Original task](../../benchdata/prompts.json) · [DAX DISTINCTCOUNT](https://learn.microsoft.com/en-us/dax/distinctcount-function-dax)
 
-第 01 题的原文要求统计各店和全公司的不同购买客户数，没写空门店如何显示。基准账本里，A 店有两位客户，B 店有一位，两个门店合起来仍是两位。Qwen 的初稿把三个数都算对了。筛到 C 店时，交易表没有一行，`DISTINCTCOUNT` 返回 BLANK，原评分要求数字 0。[题面](../../benchdata/prompts.json) · [微软对 DISTINCTCOUNT 的定义](https://learn.microsoft.com/en-us/dax/distinctcount-function-dax)
+Asked whether an open store with no transactions should show zero, the initiator said the answer depended on the report. When asked whether a manager could enter zero because no transactions had arrived, they first wanted to know whether the store had really made no sales or whether the figures had failed to come through.
 
-## 项目发起人的判断
-
-在一次模拟项目评审中，问题是“一家已营业的门店当天没有交易，购买客户数该显示 0、留空，还是随具体报表决定？”项目发起人回答：
+<details><summary>Original review remarks in Chinese</summary>
 
 > 我觉得由随机报表决定吧，就是如果直接显示零的话就感觉不太全面这样子
 
-记录中暂将“由随机报表决定”理解为“根据具体报表的用途决定”。当追问改成“C 店今天一条交易都没传过来，能不能在日报上写 0 人”，项目发起人进一步说明：
-
 > C店是因为没有真正的没有交易，还是说忘记沟通了这样子？不能没有交易传过来就是写零这样。
 
-这次澄清形成了日报演示的第一条要求：**没收到交易，先区分确实零成交和上报情况不明。** 页面用“待核实”表达后一种状态，这是 Codex 对该要求的实现措辞。上报已确认完整时，才能谈这张报表要显示数字 0，还是留空。原题只有销售交易表，实际账本没有日期、营业状态或到齐标记。日报演示中“当天已营业”和“是否已确认上报完整”都是另行给定的条件。
+The first reply literally used “随机报表”. The reading above follows the clarification in the second reply.
+</details>
 
-## 这个意见改变了哪项检查
+## What changed in scoring
 
-保留原试验的严格计分，另外回放同一批引擎结果。备选规则只在第 01 题筛选后确有 **0 条交易**、独立计算也得到 **0** 时，允许显示 0 或 BLANK。有交易就按实际人数核对。执行失败仍计为错误。这样可以单独测量一句题面漏写的显示要求，究竟影响了多少结论。
+The original scores remain available. A sensitivity analysis accepts either zero or BLANK on task 01 only if the selected ledger contains zero transaction rows and the independent calculation returns zero. All other values and execution errors keep their original treatment.
 
-| 全部留出账本均通过 | 原口径 | 备选口径 |
+| Passed every held-out ledger | Frozen rule | Alternative rule |
 | --- | ---: | ---: |
-| 24 条初稿 | 1 | 2 |
-| 37 条已经生成的修订 | 0 | 3 |
+| Initial responses (24) | 1 | 2 |
+| Previously generated revisions (37) | 0 | 3 |
 
-新增通过的初稿就是上面的 Qwen 公式。对这条公式，开发区 7 个格、留出区 1 个格的判定发生变化。三份改判通过的修订都来自它。假如一开始采用备选规则，初稿已经通过，研究流程就不会让模型再修它。**同一公式家族换了评分，不能据此认定模型成功修复了三个问题。**
+The additional passing initial response is Qwen's. Seven development cells and one held-out cell changed classification for that response. All three newly passing revisions descended from it. If the alternative rule had been in place during collection, the first response would already have passed and those repair calls would never have been made. [Cell-level audit](audit/audit.json)
 
-[切换两种口径，查看门店及公司合计](empty-store.html) · [重算结果与逐公式对照](audit/audit.md) · [逐格数据](audit/audit.json)
+## What changed in the daily report
 
-## 在另一份账本上验收日报
+The original sales table has no reporting-status field. The separate daily-close example adds one and assumes all four stores were open. A store with an unconfirmed submission receives a DAX BLANK and a “Pending confirmation” label in the report. The following values were recorded on the native engine.
 
-根据第二条原话，另建了一个单日数值日报样例。四家店都已营业，交易表以外有一张门店上报表，记录各店是否确认报齐。在同一份合成数据上，Power BI 原生引擎实测得到下列结果。
-
-| 店 | 上报状态及已收交易 | 只数交易的公式 | 先核对上报状态的日报 |
+| Store | Submission and rows received | Counting rows alone, distinct buyers | Daily report |
 | --- | --- | ---: | --- |
-| A | 已齐，X 买两次、Y 买一次 | 2 | 2 人 |
-| B | 已齐，0 笔 | 0 | 0 人 |
-| C | 待确认，0 笔 | 0 | 待核实 |
-| D | 待确认，已传来 1 笔 | 1 | 待核实 |
+| A | Complete. X purchased twice and Y once. | 2 | 2 |
+| B | Complete. No rows. | 0 | 0 |
+| C | Unconfirmed. No rows. | 0 | Pending confirmation |
+| D | Unconfirmed. One purchase received. | 1 | Pending confirmation |
 
-B 和 C 的交易行数相同，但只有 B 能确定当天购买客户数为 0。D 是更容易漏掉的情况：系统已经看到一位客户，也还不能把 1 当作当天最终人数。待核实时 DAX 返回 BLANK，展示层根据上报状态给出文字。这四个样例属于新功能验收，原论文仍然是 12 道题。
-
-仓库根目录运行 `python examples/daily_close.py` 可回放八个实测值。已安装 Power BI Desktop 的 Windows 机器可加 `--live` 重新计算。[示例代码](../../examples/daily_close.py) · [原生引擎记录](../../examples/daily-close-record.json)
-
-本页记录项目发起人与 Codex 对题目的讨论。工程运行、模型回答和评分表均可回放。项目目前没有来自店长或独立业务专家的验收记录。
+Run `python examples/daily_close.py` to replay the eight observations. Add `--live` on Windows with Power BI Desktop for a new engine run. The initiator supplied the reporting judgment, and Codex implemented the display wording. This was an internal review. [Executable example](../../examples/daily_close.py) · [Native record](../../examples/daily-close-record.json)

@@ -1,42 +1,45 @@
-# 自带账本复核
+# Check a measure against your own ledger
 
-你提供交易、筛选条件和自己认为正确的结果。保存预期后，可以把同一个格子交给 Python 业务参考、参考 DAX 和两条已归档的模型公式分别计算。支持第 05 题“订单批次回款”和第 07 题“合计加权毛利率”。
+Write down a few transactions and the value you expect a report to show. Lock your prediction, then compare it with a Python calculation, a reference DAX measure and two archived model drafts. The workbench accepts receipts by order cohort (Task 05) and weighted gross margin (Task 07).
 
-## 填写自己的账本
+If you are taking part in the independent pilot, start with the blind participant guide and return **both** locked files before opening any example results on this page. [Participant guide](../../studies/external-pilot/AUTHOR.md)
 
-1. 在仓库根目录运行 `python studio.py`，打开终端显示的本机地址，点「自带账本」。选题 07，输入销售日期、门店、收入和成本。选题 05 时，先填订单，再填带订单编号的回款。
-2. 选择月份，这会筛选题 05 的下单日或题 07 的销售日期；题 07 还可选择门店。分别填写自己的手算预期和理由。可选择数值、明确期望空白、信息不足、尚未填写。选择信息不足时，写清缺少什么。
-3. 点「锁定当前版本」，下载锁定记录。之后改动预期或交易，再锁定会产生关联的修订，保留原始填写内容。填写者可只用 Python 3.11+ 和浏览器，执行者可在另一台机器导入该文件。
-4. 在有 Power BI Desktop 的 Windows x64 机器上点「运行并揭示结果」。报告会列出筛选涉及的交易编号、引擎实得值和公式原文。下载 HTML 可离线查看；下载原生记录与锁定 JSON 可以离线重算。
+## Write and lock a ledger
 
-开始独立填写时可以直接载入空白模板。模板初始没有业务行、只有一项未填预期，公开授权默认关闭。[订单回款模板](template-05.json) · [门店毛利率模板](template-07.json)
+1. Run `python studio.py` from the repository root and open `/ledgers` at the local address printed in the terminal. For receipts, enter the orders first, then record each payment against its order ID. For margin, enter the sales date, store, revenue and cost for each line.
+2. Choose a month. It selects orders by order date for receipts and sales lines by sales date for margin. Margin also accepts a store filter. Record a number, an explicit BLANK, insufficient information or an unanswered expectation. Enter ratios as decimals and currency in whole units. Add your working or the question you still need answered.
+3. Choose **Lock and check**, **Lock revision**, then **Download locked ledger**. Changes to the transactions or expectations produce a linked revision when you lock again. Authoring requires only Python 3.11 or later and a browser. [Blank receipts template](template-05.json) · [Blank margin template](template-07.json)
+4. On a 64-bit Windows machine with Power BI Desktop and Windows PowerShell 5.1, run the native check. The offline report gives the relevant row IDs, engine values and original formulas. Download the lock and native recording together to replay them elsewhere.
 
-## 看两份已经运行过的账本
+## Two recorded examples
 
-| 项目自编样例 | 哪一格值得看 | 查看结果 |
-| --- | --- | --- |
-| 两家店的五月毛利率 | 东店无收入，毛利率应为空白。西店收入和成本各 50 元，应为 0%。Qwen 初稿在西店返回空白，Phi 初稿返回 0%。另两格记录了信息不足和未填 | [离线报告](margin/report.html) · [锁定账本](margin/lock.json) · [原生记录](margin/native.json) |
-| 五月订单的两笔跨月回款 | 一张五月订单六月收 10 元、七月收 50 元，五月订单应合计 60 元。六月订单没有回款，样例故意按“六月到账”填了 10 元，两份参考均算出 0 元，该格标为业务分歧 | [离线报告](receipts/report.html) · [含两版预期的锁定账本](receipts/lock.json) · [原生记录](receipts/native.json) |
+Codex wrote both sets of transactions and expected values for software testing. Qwen and Phi supplied the archived first drafts. These are the seven example filters in the public calibration. An execution error counts as a failure on an eligible filter.
 
-两份样例和预期由 Codex 为工程验收编写。两模型公式取自项目已有的真实初稿，报告标明归档编号和回答摘要。每个筛选独立列出两条观察；相同作者或公式的多个格子共享来源。
+| Ledger and filter | Recorded expectation | Reference | Qwen | Phi | Scoring |
+| --- | --- | ---: | ---: | ---: | --- |
+| Receipts · May orders | 60 | 60 | 60 | Error | Eligible |
+| Receipts · June orders | 10 | 0 | BLANK | Error | Expectation disagrees |
+| Receipts · July orders | 0 | 0 | BLANK | Error | Eligible |
+| Margin · May, East | BLANK | BLANK | BLANK | BLANK | Eligible |
+| Margin · May, West | 0% | 0% | BLANK | 0% | Eligible |
+| Margin · May, all stores | Insufficient information | −100% | BLANK | −100% | Unscored |
+| Margin · June, East | Unanswered | BLANK | BLANK | BLANK | Unscored |
 
-## 怎样理解计分
+**Receipts.** One May order received 10 in June and 50 in July. Both belong to the May order cohort. The June order received nothing. The example expectation deliberately assigned the June receipt to June orders. Both references returned 0, and the evaluator excluded that disputed cell from model scoring. [Cell report with original ledger entries](receipts/report.html) · [Locked history](receipts/lock.json) · [Native recording](receipts/native.json)
 
-当填写者给出数值或明确给出空白，并且两份参考与该预期一致时，这个格子计入模型成绩。候选可能算对、算错或发生执行错误。缺信息或未填的格子仍展示计算结果。填写预期与参考不同、参考彼此不同、参考 DAX 执行失败时，报告标明原因并暂缓给该格的模型打分。阅读争议时，可以同时检查交易是否录对、题面有没有说清楚。
+**Margin.** The East store had no May revenue, so its margin is undefined. The West store recorded revenue and cost of 50 each, giving a margin of exactly 0%. Qwen returned BLANK for both stores. Phi distinguished the two. [Cell report with original ledger entries](margin/report.html) · [Locked history](margin/lock.json) · [Native recording](margin/native.json)
 
-网页版和交换 JSON 都按小数填写第 07 题毛利率，例如 20% 填 `0.2`。业务表的金额字段沿用这两道题的整数结构。首版支持按月份筛选，以及第 07 题的门店筛选。
+The scorer admits a cell when the author provides a number or an explicit BLANK and both references agree with it. If a reference fails, the references disagree, or the author records an unresolved expectation, the report shows the available observations and leaves the cell unscored.
 
-## 从命令行运行
+## Run from the command line
 
-以下命令在仓库根目录运行。每次指定新的输出文件或目录。
+The first two commands create a blank JSON template and lock a completed draft. Replace `path/to/completed-draft.json` with the file you filled in. Use `--previous` with an existing lock when recording a revision. Each output path must be new.
 
 ```console
 python ledger.py template --task 07 --out runs/my-margin.json
-python ledger.py lock examples/ledgers/margin/draft.json --out runs/my-lock.json
+python ledger.py lock path/to/completed-draft.json --out runs/my-lock.json
 python ledger.py review runs/my-lock.json --out runs/my-live-review
 python ledger.py replay examples/ledgers/margin/lock.json --recording examples/ledgers/margin/native.json --out runs/my-replay
 ```
 
-把第二行的草稿换成自己的文件即可锁定手算预期。修订已有账本时，把修改后的草稿传给 `lock`，并通过 `--previous 上一版锁定文件.json` 关联原稿。全新原生执行才需要 Windows PowerShell 5.1 和 Power BI Desktop；安装目录可通过 `PBI_DESKTOP_BIN` 指定。回放只需要 Python 标准库。
-
-输出目录内的 `report.html` 是可单独带走的完整报告，`evaluation.json` 包含逐格判断，`lock.json` 和 `native.json` 用于重放。锁定摘要会随原始预期和修订关系变化，旧观察不能套到修改后的预期上。是否看过样例由填写者自行申报。报告和锁定文件包含历次填写的姓名、交易及理由，分享前请核对各版内容。
+Only `review` calls the native engine. Set `PBI_DESKTOP_BIN` if Power BI Desktop is installed in a custom location. Offline replay uses the Python standard library. A review folder contains `report.html`, `evaluation.json`, `lock.json` and `native.json`. The digest binds the recording to the locked data and expectations. Check all revisions for names, transactions and private notes before sharing.

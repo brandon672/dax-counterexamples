@@ -29,23 +29,23 @@ def require(condition, message):
 
 def plans(protocol, directory):
     require(protocol["format"] == "dax-matrix-frozen/1" and protocol["axes"] == list(AXES)
-            and protocol["views"] == ["scalar", "matrix"], "冻结协议或查询布局不匹配。")
+            and protocol["views"] == ["scalar", "matrix"], "The study protocol or query layout differs from the frozen design.")
     require([item["id"] for item in protocol["ledgers"]] == list(LEDGERS)
-            and set(protocol["models"]) == set(MODELS), "冻结实验的账本或公式清单不完整。")
+            and set(protocol["models"]) == set(MODELS), "The frozen ledger or model list is incomplete.")
     candidates = {}
     for model, spec in protocol["models"].items():
         candidate = archived_candidate(model)
         identity = {key: candidate[key] for key in ("source", "raw_sha256", "expression_sha256")}
-        require(identity == spec, f"{model} 的原始记录与冻结摘要不同。")
+        require(identity == spec, f"The archived {model} response does not match its frozen hash.")
         candidates[model] = candidate
     for item in protocol["ledgers"]:
         ledger = item["id"]
-        require(item["input"] == f"inputs/{ledger}.json", f"{ledger} 冻结文件名不匹配。")
+        require(item["input"] == f"inputs/{ledger}.json", f"Unexpected input filename for {ledger}.")
         envelope = read_file(directory / item["input"])
         revision = envelope["history"][-1]
         sales = revision["draft"]["tables"]["Sales"]
         require(input_hash(envelope) == item["input_sha256"] and revision["digest"] == item["lock_sha256"]
-                and input_hash(sales) == item["sales_sha256"], f"{ledger} 账本与冻结输入不同。")
+                and input_hash(sales) == item["sales_sha256"], f"Ledger {ledger} differs from the frozen input.")
         for model, candidate in candidates.items():
             request = build_request(envelope, candidate["expression"], list(AXES))
             identity = {"ledger": ledger, "model": model, **protocol["models"][model],
@@ -75,7 +75,7 @@ def observation(protocol, identity, request, domain, native):
 
 def error_message(exc):
     if isinstance(exc, subprocess.CalledProcessError):
-        return f"Power BI 引擎进程退出，退出码 {exc.returncode}。"
+        return f"The Power BI engine exited with code {exc.returncode}."
     if isinstance(exc, OSError):
         return f"{type(exc).__name__}: {exc.strerror or str(exc)}"
     return str(exc)
@@ -94,13 +94,13 @@ def live(protocol, identity, request, domain):
 def load_manifest(source, protocol, scheduled):
     manifest = read_file(source / "manifest.json")
     require(manifest["format"] == FORMAT and manifest["protocol_sha256"] == input_hash(protocol),
-            "原生记录归档与冻结方案的摘要不同。")
+            "The native archive does not match the frozen protocol hash.")
     entries = manifest["runs"]
     require(isinstance(entries, dict) and set(entries) == set(scheduled),
-            "归档的运行编号与冻结清单不同。")
+            "Run IDs in the archive differ from the frozen schedule.")
     files = {"manifest.json"}
     files.update(f"{name}.json" for name, item in entries.items() if item["native_sha256"] is not None)
-    require({p.name for p in source.iterdir()} == files, "归档缺少原生文件或包含额外记录。")
+    require({p.name for p in source.iterdir()} == files, "The archive contains missing or unexpected native files.")
     return entries
 
 
@@ -109,11 +109,11 @@ def reread(protocol, identity, request, domain, entry, path):
         reason = entry["error"]
         expected = {**identity, "native_sha256": None, "status": "engine_failure", "error": reason}
         require(entry == expected and isinstance(reason, str) and reason.strip(),
-                f"{path.stem} 的执行失败记录不完整。")
+                f"Incomplete engine failure record for {path.stem}.")
         return expected, None, None
     native = read_file(path)
     expected, review = observation(protocol, identity, request, domain, native)
-    require(entry == expected, f"{path.stem} 的输入、原生摘要或计分状态与登记不同。")
+    require(entry == expected, f"The inputs, native hash or score status for {path.stem} differ from the manifest.")
     return expected, review, native
 
 
@@ -152,11 +152,11 @@ def execute(directory, output, evidence=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    run = sub.add_parser("run", help="在冻结账本上执行两条原生公式")
-    replay = sub.add_parser("replay", help="读取原生记录，从头复核所有格与研究指标")
+    run = sub.add_parser("run", help="Run both archived measures against the frozen ledgers in Power BI Desktop.")
+    replay = sub.add_parser("replay", help="Rebuild cell scores and paired counts from the archived Tabular responses.")
     replay.add_argument("--evidence", type=Path, default=HERE / "evidence")
     for command in (run, replay):
-        command.add_argument("--out", type=Path, required=True, help="尚未创建的输出目录")
+        command.add_argument("--out", type=Path, required=True, help="Write results to a new directory.")
     args = parser.parse_args()
     execute(HERE, args.out, getattr(args, "evidence", None))
 
@@ -167,4 +167,4 @@ if __name__ == "__main__":
     try:
         main()
     except (ValueError, KeyError, OSError, TypeError, IndexError) as exc:
-        sys.exit(f"冻结实验失败：{exc}")
+        sys.exit(f"Matrix study failed: {exc}")

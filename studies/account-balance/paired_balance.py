@@ -4,7 +4,7 @@ from itertools import combinations
 
 
 LEDGERS = ("screen", "audit_a", "audit_b")
-LEDGER_LABELS = {"screen": "筛查账", "audit_a": "留出 A", "audit_b": "留出 B"}
+LEDGER_LABELS = {"screen": "screening ledger", "audit_a": "Held-out A", "audit_b": "Held-out B"}
 STATES = {"pass", "wrong", "candidate_error", "definition_error"}
 PAIR_KEYS = ("both", "detail_only", "hierarchy_only", "neither")
 BINS = ("0", "1-3", "4-9")
@@ -124,68 +124,83 @@ def _value(x):
     return "BLANK" if x is None else f"{x:.9g}"
 
 
-def _witness(c):
-    if c is None:
+def _witness(cell):
+    if cell is None:
         return "—"
-    actual = "候选求值错误" if c["state"] == "candidate_error" else _value(c["actual"])
-    where = " ".join(v for v in (c["account"], c["day"]) if v) or "公司总计"
-    return f"{LEDGER_LABELS[c['ledger']]} {where}（应 {_value(c['expected'])}，得 {actual}）"
+    actual = "evaluation error" if cell["state"] == "candidate_error" else _value(cell["actual"])
+    if cell["day"]:
+        where = f"{cell['account']} on {cell['day']}"
+    elif cell["account"]:
+        where = f"{cell['account']} subtotal"
+    else:
+        where = "grand total"
+    return f"{LEDGER_LABELS[cell['ledger']]}, {where} (expected {_value(cell['expected'])}, got {actual})"
 
 
 def _result_row(name, counts):
     pairs = counts["paired_false_admissions"]
-    vals = [name, counts["attempts"], counts["defined"], counts["audit_fails"], counts["detail_false_admitted"],
-            counts["hierarchy_false_admitted"], *(pairs[key] for key in PAIR_KEYS)]
-    return "| " + " | ".join(map(str, vals)) + " |"
+    values = [name, counts["attempts"], counts["defined"], counts["audit_fails"], counts["detail_false_admitted"],
+              counts["hierarchy_false_admitted"], *(pairs[k] for k in PAIR_KEYS)]
+    return "| " + " | ".join(map(str, values)) + " |"
 
 
 def markdown(summary):
     c = summary["overall"]
     n = c["audit_fails"]
-    lines = ["# 逐账户期末余额的六格配对复验", "",
-             f"{c['attempts']} 份新作答中，{c['defined']} 份可在原生引擎求值，{c['definition_error']} 份定义失败，"
-             f"{c['unextractable']} 份未提取到表达式。两本留出账的 18 格证实其中 {n} 份有错。", "",
-             "D 查六个账户日。H 查三个冻结账户日、两个账户小计与公司总计。"
-             "只有本策略六格都正确才放行。以下四格配对仅统计留出账已证错的可定义作答。", "",
-             "| 口径 | 作答 | 可定义 | 留出证错 | D 误放 | H 误放 | 双方误放 | 仅 D 误放 | 仅 H 误放 | 双方拦下 |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-             _result_row("全体", c), *(_result_row(k,v) for k,v in summary["by_model"].items()),
-             _result_row("同模型相同表达式去重", summary["unique_expression"]), ""]
+    lines = [
+        "# Which closing-balance errors can six cells catch?", "",
+        f"Power BI accepted {c['defined']} of {c['attempts']} responses as measures. "
+        f"The engine rejected {c['definition_error']} at definition and the extractor found no expression in {c['unextractable']}. "
+        f"Across 18 cells on two held-out ledgers, {n} defined measures failed.", "",
+        "The detail-only check (D) inspects all six account-days. The mixed-level check (H) inspects three "
+        "account-days, both account subtotals and the grand total. A response clears a check only if all six values match. "
+        "A miss in the table means that a check accepted a measure the held-out ledgers showed was wrong.", "",
+        "| Responses | Attempts | Defined | Failed on held-out ledgers | D missed | H missed | Both missed | D alone missed | H alone missed | Both caught |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        _result_row("All", c), *(_result_row(k, v) for k, v in summary["by_model"].items()),
+        _result_row("Unique expressions within each model", summary["unique_expression"]), "",
+    ]
     if n:
-        lines += [f"已证错作答中 D 误放 {c['detail_false_admitted']}/{n}，H 误放 {c['hierarchy_false_admitted']}/{n}。"
-                  f"配对差（D 减 H）为 {c['false_admission_difference_pp']:.1f} 个百分点。"]
+        lines.append(f"The detail-only check missed {c['detail_false_admitted']}/{n} failed measures. "
+                     f"The mixed-level check missed {c['hierarchy_false_admitted']}/{n}. "
+                     f"The paired difference (D minus H) was {c['false_admission_difference_pp']:.1f} percentage points.")
     else:
-        lines += ["本次两份留出账没有证错任何可定义的作答，误放率与差值无可用分母。"]
-    lines += [f"全部作答中 D 放行 {c['detail_admitted']}/{c['attempts']}，H 放行 {c['hierarchy_admitted']}/{c['attempts']}。",
-              "", "## 错误落在哪些筛查格", "",
-              "留出证错之后，回看每份作答在筛查账上九格中的错格数。零格代表筛查账没有暴露该错误；"
-              "一至三格允许六格选法产生差异，四格及以上保证任何六格组合都会遇错。", "",
-              "| 错格数 | 作答数 | 作答编号 |", "| --- | ---: | --- |"]
+        lines.append("Neither held-out ledger identified a faulty measure. The miss rates have no denominator.")
+    lines += [
+        f"Across all {c['attempts']} responses, D accepted {c['detail_admitted']} and H accepted {c['hierarchy_admitted']}.",
+        "", "## Where the failures occurred", "",
+        "Of the nine cells in the screening ledger, a faulty measure must fail between one and three for a choice "
+        "of six cells to make a difference. If it fails four or more, every six-cell selection catches it. "
+        "Zero means the screening ledger exposed no failure.", "",
+        "| Wrong screening cells | Responses | Response IDs |", "| --- | ---: | --- |",
+    ]
     for key, ids in c["sparsity_bins"].items():
         lines.append(f"| {key} | {len(ids)} | " + (", ".join(f"`{i}`" for i in ids) or "—") + " |")
-    lines += ["", "| 任取六格时误放几份已证错作答 | 84 种选法中占几种 |",
-              "| ---: | ---: |"]
-    for number, frequency in summary["six_cell_distributions"]["attempts"].items():
-        lines.append(f"| {number} | {frequency} |")
-    lines += ["", "同一张矩阵上枚举 84 种选法，是对位置的检查。"
-              "同一模型的措辞变体与这些选法共享数据，不构成额外独立样本。",
-              "", "## 每份作答的留出反例与缺报探针", "",
-              "每本账另问一个只有期前快照的账户。业务答案为 BLANK。探针独立于九格矩阵，"
-              "不改变放行和留出证错判定。末列依次给出筛查账、留出 A、留出 B 的探针结果；偏离 BLANK 时列出实际值或求值错误。", "",
-              "| 作答 | D / H | 筛查错格 | A 错值 / 求值错 | B 错值 / 求值错 | 首个留出反例 | 缺报探针（筛查 / A / B） |",
-              "| --- | --- | ---: | --- | --- | --- | --- |"]
-    for r in summary["candidates"]:
-        if r["status"] != "defined":
-            label = "定义失败" if r["status"] == "definition_error" else "未提取"
-            lines.append(f"| `{r['id']}` | {label} | — | — | — | — | — |")
+    lines += ["", "| Faulty measures missed | Selections out of 84 |", "| ---: | ---: |"]
+    for misses, frequency in summary["six_cell_distributions"]["attempts"].items():
+        lines.append(f"| {misses} | {frequency} |")
+    lines += [
+        "", "All 84 selections reuse the same nine cells and responses.", "",
+        "## First held-out failure and missing-account checks", "",
+        "Each ledger also contains an account whose only snapshot predates the reporting period. "
+        "Its expected closing balance is BLANK. These three separate checks do not count toward either screen "
+        "or the held-out failure total. The last column lists their results in screening ledger, A, B order.", "",
+        "| Response | D / H | Wrong screening cells | A wrong values / evaluation errors | B wrong values / evaluation errors | First held-out failure | Missing-account results |",
+        "| --- | --- | ---: | --- | --- | --- | --- |",
+    ]
+    for row in summary["candidates"]:
+        if row["status"] != "defined":
+            label = "Definition failed" if row["status"] == "definition_error" else "No expression"
+            lines.append(f"| `{row['id']}` | {label} | — | — | — | — | — |")
             continue
-        verdict = " / ".join("放行" if r[k] else "拦下" for k in ("detail_pass", "hierarchy_pass"))
-        audit = [f"{r['audit_counts'][name]['wrong']} / {r['audit_counts'][name]['candidate_error']}" for name in LEDGERS[1:]]
-        probes = " / ".join("正确" if r["boundary"][k]["state"] == "pass" else
-                            "求值错" if r["boundary"][k]["state"] == "candidate_error" else
-                            _value(r["boundary"][k]["actual"]) for k in LEDGERS)
-        lines.append(f"| `{r['id']}` | {verdict} | {len(r['screen_errors'])} | {audit[0]} | {audit[1]} | "
-                     f"{_witness(r['first_audit_failure'])} | {probes} |")
-    lines += ["", "每条作答的九个筛查坐标、期望值、候选值与错误位置均见 [summary.json](summary.json)。"
-              "两份留出账通过仅代表该范围内尚未发现错误。", ""]
+        verdict = " / ".join("pass" if row[k] else "fail" for k in ("detail_pass", "hierarchy_pass"))
+        audit = [f"{row['audit_counts'][name]['wrong']} / {row['audit_counts'][name]['candidate_error']}"
+                 for name in LEDGERS[1:]]
+        probes = " / ".join("pass" if row["boundary"][k]["state"] == "pass" else
+                            "evaluation error" if row["boundary"][k]["state"] == "candidate_error" else
+                            _value(row["boundary"][k]["actual"]) for k in LEDGERS)
+        lines.append(f"| `{row['id']}` | {verdict} | {len(row['screen_errors'])} | {audit[0]} | {audit[1]} | "
+                     f"{_witness(row['first_audit_failure'])} | {probes} |")
+    lines += ["", "Match each response to its nine screening cells, expected balances and actual values "
+              "in [the machine-readable results](summary.json).", ""]
     return "\n".join(lines)

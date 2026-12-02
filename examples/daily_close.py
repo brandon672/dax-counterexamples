@@ -66,7 +66,7 @@ def compare(req, record):
             "store": store, "complete": marker["IsComplete"] == 1,
             "transactions": sum(row["Store"] == store for row in tables["Sales"]),
             "expected": expected, "transactions_only": observed["transactions-only", case["id"], store],
-            "status_first": actual, "report_display": "待核实" if actual is None else str(actual),
+            "status_first": actual, "report_display": "Pending confirmation" if actual is None else str(actual),
         })
     return result
 
@@ -75,21 +75,28 @@ def report(rows, record):
     def display(value):
         return "BLANK" if value is None else str(value)
 
-    lines = ["# 门店日报验收", "",
-             "立项人提出先区分正常营业无成交与漏报。Codex 据此编写了这个独立的合成样例、两条 DAX 和验收值。"
-             "本例用数值日报展示已报齐的零购买客户，数据待补全时显示“待核实”。示例范围为同一天营业的四家虚构门店，与十二题模型实验分开。", "",
-             f"营业日 {DAY}。StoreClose 每个门店一行，由交易明细以外的上报流程给出 IsComplete 标记。"
-             "Sales 每笔交易一行。单日模型按 Store 将 StoreClose 一端连接到 Sales 多端，由前者向后者筛选。", "",
-             "| 门店 | 已报齐 | 当前交易行 | 验收期望 | 仅看交易 | 先判状态 | 日报显示 |",
-             "| --- | --- | ---: | ---: | ---: | ---: | --- |"]
+    lines = [
+        "# A daily customer count for four stores", "",
+        "The project initiator asked whether Store C had made no sales or had simply failed to report. "
+        "Codex built this four-store example, including the two DAX measures and expected values, "
+        "from that distinction. It is a separate example from the 12-task benchmark.", "",
+        f"All four stores were open on {DAY}. StoreClose has one row per store. Its IsComplete flag comes "
+        "from the reporting process. Sales has one row per transaction. For this single trading day, "
+        "StoreClose filters Sales by store.", "",
+        "| Store | Submission complete | Sales rows | Expected | Transactions only | Check status first | Report display |",
+        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
+    ]
     for r in rows:
-        lines.append(f"| {r['store']} | {'是' if r['complete'] else '否'} | {r['transactions']} | "
+        lines.append(f"| {r['store']} | {'Yes' if r['complete'] else 'No'} | {r['transactions']} | "
                      f"{display(r['expected'])} | {display(r['transactions_only'])} | "
                      f"{display(r['status_first'])} | {r['report_display']} |")
-    lines += ["", "DAX 返回数值或 BLANK，最后一列由日报展示层映射。A 店三笔交易中 X 消费两次，Y 消费一次。"
-              "B 与 C 都没有交易行，只有 B 已确认报齐。D 已收到一笔交易，日报仍需等待完整上报。", "",
-              f"执行引擎 {record['result']['engine']} {record['result']['version']}。"
-              f"原生记录时间 {record['recorded_utc']}。"]
+    lines += [
+        "", "X bought twice at Store A and Y bought once, so the distinct count is two. B and C both have "
+        "zero transaction rows, but only B confirmed its submission. D has one sale on file and still has "
+        "an unconfirmed submission. The DAX measure returns BLANK for C and D. The report displays "
+        "“Pending confirmation” for those two cells.", "",
+        f"Recorded on {record['result']['engine']} {record['result']['version']} at {record['recorded_utc']}.",
+    ]
     return "\n".join(lines)
 
 

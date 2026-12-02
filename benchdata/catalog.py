@@ -53,3 +53,25 @@ def public_specs():
                                   "active": not rule.startswith("!")})
         item.update(schema=schema, relationships=relationships, measure_table=next(iter(tables)))
     return public
+
+
+def english_specs():
+    """English task descriptions for readers. Model runs use the original public_specs()."""
+    display = json.loads(Path(__file__).with_name("prompts.en.json").read_text(encoding="utf-8"))
+    labels = {item["id"]: item for item in display}
+    specs = []
+    for task in public_specs():
+        label = labels[task["id"]]
+        description = label["prompt"]
+        lines = [f"Write one DAX measure named [{label['title']}].", description]
+        tables = [f"`{name}({', '.join(cols)})`" for name, cols in task["schema"].items()]
+        lines.append("Tables: " + ", ".join(tables) + ".")
+        if "D" in task["schema"]:
+            lines.append("Dates have no time component. The date table D contains every calendar day. All amounts use one currency.")
+        for rel in task["relationships"]:
+            dimension = f"{rel['toTable']}[{rel['toColumn']}]"
+            fact = f"{rel['fromTable']}[{rel['fromColumn']}]"
+            state = "Active" if rel["active"] else "Inactive"
+            lines.append(f"{state} one-to-many relationship, single-direction: `{dimension} → {fact}`.")
+        specs.append({**task, **label, "description": description, "prompt": "\n".join(lines)})
+    return specs

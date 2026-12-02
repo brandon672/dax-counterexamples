@@ -1,37 +1,33 @@
-# 独立账本试点 · 收件与复算
+# Independent ledger pilot
 
-换一位报表使用者编写交易，同一条模型公式补零后，哪些原先算错的格子变对，哪些原先正确的格子反而算错？第 05 题按下单月份统计订单回款，第 07 题按月份和门店计算加权毛利率。每题使用 Qwen 和 Phi 各一条已归档初稿。三种处理及选择规则已在收件前固定。[执行方案](PROTOCOL.md) · [冻结候选及摘要](cohort.json)
+Can a zero replacement that helped on the project's transactions also help on ledgers written by independent report users? Each participant writes two ledgers and records their expected values before seeing either result. Each task uses one archived Qwen draft and one archived Phi draft. The candidate formulas and three treatments were fixed before collection. The v1.5 archive contains **zero external participants and zero external ledgers**. [Frozen cohort](cohort.json) · [Original protocol in Chinese](PROTOCOL.md)
 
-v1.5.0 的外部实收为 **0 人、0 份账本**。下面的示范使用两份项目自编账本。参加试点的填写者只需阅读无答案的材料，写完两题、交回锁定文件后，再看任何一题的结果。[参与者填写手册](AUTHOR.md) · [离线填写纸](OFFLINE-FORM.txt)
+**Writing a ledger for the pilot?** Start with the participant guide or the blank worksheet. The rest of this page discusses the public demonstration and is for organizers and readers of the results. [Participant guide](AUTHOR.md) · [English worksheet](worksheet.txt)
 
-## 用公开样例核对安装
+## Results from the two internal calibration ledgers
 
-在仓库根目录运行命令。校准和回放归档只需要 Python 3.11 或更新版本的标准库，生成的 `report.html` 可在浏览器离线打开。每个 `--out` 示例使用一个新目录。
+The project used two synthetic ledgers to check the scoring pipeline. Their seven filters included four eligible for scoring. Of the other three, one hand calculation disagreed with both references, one marked the information insufficient and one was unanswered. Each of the four eligible filters was paired with two drafts, giving eight paired formula-cell observations.
+
+| Treatment | Correct formula-cell results | Wrong to right | Right to wrong |
+| --- | ---: | ---: | ---: |
+| Original formula | 4/8 | — | — |
+| Always replace BLANK with 0 | 4/8 | 2 | 2 |
+| Apply the frozen rule | 5/8 | 1 | 0 |
+
+The 4/8 score hides two fixes and two new errors under unconditional replacement. One project-generated source supplied both ledgers. The pilot has no estimate of the effect on independent authors. [English worked examples](../../examples/ledgers/README.md#two-recorded-examples) · [Cell-by-cell calibration report](calibration.html) · [Native results and expected values](internal-check.json)
+
+From the repository root, run the two commands below to reproduce the calibration and then replay the resulting archive. Python 3.11 or newer is sufficient. Use a fresh output directory for each command. For a fresh native calibration, add `--live` to the first command on 64-bit Windows with Power BI Desktop and Windows PowerShell 5.1. The formulas are already archived.
 
 ```console
 python pilot.py calibrate --out runs/pilot-calibration
 python pilot.py replay runs/pilot-calibration --out runs/pilot-replay
 ```
 
-两份账本共 7 个筛选，4 个满足计分条件，分别配对该题的两条模型初稿。另 3 格分别是手算与双参考分歧、信息不足、未填。逐格复算应得到下表。[下载离线校准报告后打开](calibration.html) · [原生观察与原始预期](internal-check.json)
+## Receive independent submissions
 
-| 处理 | 通过的公式 × 筛选 | 原错改对 | 原对改错 |
-| --- | --- | --- | --- |
-| 保留原式 | 4/8 | 基线 | 基线 |
-| 一律补零 | 4/8 | 2 | 2 |
-| 按冻结规则处理 | 5/8 | 1 | 0 |
-
-若要在自己的机器上重新测量，使用装有 Power BI Desktop、64 位 Windows PowerShell 5.1 的 Windows 电脑。新运行使用同一批已固定的模型公式，无需下载模型权重。
-
-```powershell
-python pilot.py calibrate --out runs/pilot-calibration-live --live
-```
-
-## 组织第一批收件
-
-1. 为这一批记录首次实际邀请的日期、时区、14 天收件窗口的结束时间及邀请登记顺序。按登记顺序最多接收三位，目标为 2–3 位平时看报表的独立作者；若三位提早交齐可提早结束。首次收件时间用于识别一个作者的首次交件，不能代替邀请时间或登记顺序。到期按实际交回数结项。资料存放在本机私有目录。
-2. 运行下方的 `init` 生成工作区。把参与者手册、离线填写纸或空白工作台交给填写者。若由组织者代录，请作者在揭示前核对两份锁定文件。分别取得研究使用同意、公开原始账本许可、最终展示确认；后两项按实际进度登记。[第 05 题空白模板](../../examples/ledgers/template-05.json) · [第 07 题空白模板](../../examples/ledgers/template-07.json)
-3. 只有明确同意供研究使用的文件才执行 `receive`。下面的 `A01-05.json` 和 `A01-07.json` 代表对方实际交回的路径。命令校验锁定文件、按摘要存入工作区，并给出首次提交根摘要、选定版本及最新版本摘要。组织者另行填写工作区的 `INTAKE.csv`，保持 UTF-8、原始表头和列顺序。用表格软件时，将题号和摘要列设为文本以保留前导零。
+1. Record the time and time zone of the first actual invitation, the end of the 14-day collection window and invitation order. Invite two or three independent report users, admitting at most three in registered order. Close early if all three submit both ledgers. Record what arrived by the deadline.
+2. Give each participant the guide and two blank templates or the worksheet. If someone transcribes the worksheet, ask the participant to verify both locked versions before either result is revealed. Record research consent, permission for a public ledger and approval of the specific material proposed for display separately. [Blank receipts template](../../examples/ledgers/template-05.json) · [Blank margin template](../../examples/ledgers/template-07.json)
+3. Initialize a private workspace outside the repository. Import files only after explicit consent for research use. Substitute the paths to the two locked files actually received. Keep the original UTF-8 header, column order and two-digit task IDs in `INTAKE.csv`. The collector accepts English answers for the fields below.
 
 ```console
 python pilot.py init --out ../pilot-private
@@ -39,40 +35,27 @@ python pilot.py receive ../pilot-incoming/A01-05.json --workspace ../pilot-priva
 python pilot.py receive ../pilot-incoming/A01-07.json --workspace ../pilot-private
 ```
 
-首次交回的文件可能已有修订链。需要冻结链中较早的版本时，在 `receive` 末尾加 `--version DIGEST`，将 `DIGEST` 换成所选版本的完整 64 位小写十六进制摘要。命令会同时保存所选版与最新完整链。在首次收件行登记所选版；如最新版本更晚，把最新摘要记入该行的“后续修订摘要”，让报告能回查完整链。如揭示后另收新修订，用 `receive` 导入新文件，把新摘要追加到原行，保留原行的冻结版本与收件时间。
-
-### 怎么填登记表
-
-| 列名 | 填写约定 |
+| Columns in the supplied register, in order | What to enter |
 | --- | --- |
-| 参与者代号、题号 | 使用两题一致的私有代号；题号为 `05` 或 `07`。 |
-| 首次收到时间及所在时区 | 填入实际收到的时刻和 UTC 偏移，例如 `2026-12-02T14:30:00+08:00`。 |
-| 首次提交根摘要、主分析使用的锁定版本摘要 | 分别填修订链第一版与收件时选定版的摘要；只有初版时二者相同。 |
-| 填写来源 | `external` 外部、`project` 项目自编、`tool` 工具生成或 `unspecified` 未说明。系统同时核对冻结账本里记录的来源。 |
-| 独立作答自报、填写前样例接触、两题揭示前确认 | 各列可填“是”“否”“不确定”。“样例接触”填“否”表示填写前未看过该项目的相关样例或输出。 |
-| 录入方式 | 直接录入写“本人填写”；根据纸稿代录且本人已核对写“本人核对代录”。待核对时按实说明。 |
-| 研究使用同意、许可公开原账本、最终展示内容确认 | 逐项填“是”“否”“不确定”，空白按未知处理。研究同意为“否”或未知时，批量复核跳过相应文件。许可公开原账本与作者锁定文件中的分享选择均需核对；实际公开前仍需作者核对拟展示内容。 |
-| 入组类别或原因 | 常规行可留空。对超额、超时等情况，组织者按真实登记证据注明“排除：原因”或“补充：原因”。备注可降低入组等级。 |
-| 后续修订摘要 | 可留空。记录后续收到的完整修订摘要，多个用空格或逗号分隔。程序核对它们是否位于冻结版之后。 |
+| 1–3 · Participant, task, first receipt time | Use the same private code for both tasks. Use `05` or `07` and the actual ISO timestamp with UTC offset. |
+| 4–5 · Root digest, frozen digest | Copy the first revision's digest and the digest chosen for primary scoring from `receive`. |
+| 6 · Source | `external`, `project`, `tool` or `unspecified`. |
+| 7–9 · Independent, saw examples, confirmed both before reveal | Enter `yes`, `no` or `unknown` separately. A participant who had never seen examples has `no` in column 8. |
+| 10 · Entry mode | Use `direct` for self-entry or `confirmed_transcription` for transcription checked by the author. Record any other situation as it occurred. |
+| 11–13 · Research consent, raw-ledger permission, final display approval | Record each decision separately. An empty field means unknown. Scoring skips files without positive research consent. |
+| 14–15 · Organizer's note, later digests | Leave blank for a routine submission. Record deviations under the protocol and list subsequent revision digests, separated by spaces or commas. See the original protocol and intake parser for classification directives. |
 
-主组要求同一外部作者交齐两题，均独立、填写时未见样例、揭示前已确认、录入方式可核对且同意研究使用。只交一题、接触情况未知等已获研究同意的记录可列入补充组。项目自编或工具生成的账本列入工程对照。程序按含时区的首次收到时间选择每人每题的第一份记录；时间相同按表中先后。相同根摘要换代号再次交件、同一人同题改用另一份文件均记录为重交。程序只查找登记指定的冻结摘要、根摘要及后续摘要对应的 JSON，核对相同的历史前缀后，按冻结版计分。
+The register retains its original Chinese column names for compatibility with the frozen intake format. Use `--version DIGEST` with `receive` to pin an earlier revision in a submitted chain. Copy that digest into the original receipt row. If a later revision arrives, add its digest to the same row and keep the frozen receipt time and version. [Register header](INTAKE.csv) · [Collector and accepted values](../../pilot_intake.py)
 
-## 运行、复核和保存
+## Score and audit
 
-收件结束后，从仓库根目录执行。首条命令在 Windows 原生引擎上核对获准使用的真实账本，第二条命令从第一条产生的归档重算。目录示例均位于仓库外。
+The main group requires both tasks from one external author, independently written without prior exposure, confirmed before reveal, with verifiable entry mode and research consent. Consented incomplete pairs or uncertain exposure can enter the supplementary group. Project and tool examples count as internal controls. Repeated submissions stay traceable to their original chain. Selection uses the first receipt by author and task, with register order breaking time ties.
 
 ```console
 python pilot.py run ../pilot-private --out ../pilot-results
 python pilot.py replay ../pilot-results --out ../pilot-rechecked
 ```
 
-| 归档内容 | 用途 |
-| --- | --- |
-| `report.html`、`evaluation.json` | 阅读各组的作者与账本数、按题分母、改对与改错，或读取机器可处理的逐格结果。 |
-| `manifest.json` | 核对冻结候选、分析输入与原生执行记录的摘要。连同其余目录保管，供离线回放使用。 |
-| `inputs/INTAKE.csv`、`inputs/locks/` | 实收登记表及本轮实际读取的已获同意文件。锁定文件含完整修订历史，可能含原署名、交易和手算理由。 |
-| `records/` | 保存原生执行记录，供复算和核对各个筛选的原生输出。 |
+A number or an explicit BLANK is eligible only if the Python and native DAX references both agree with the author's expectation. Repeated selections of the same month and store are counted once. Conflicting expectations for a repeated selection go to review. A formula execution error fails an eligible cell. A rate with no eligible denominator is undefined.
 
-同账本同月份、同门店的重复筛选按首次出现处理，重复预期冲突的筛选进入分歧复核。只有明确数值或空白且与 Python、原生 DAX 双参考一致的筛选可计分。公式执行错误计失败；原错或原对分母为零时，报告显示“无法估计”。回访时可让作者指出手算选了哪些交易，依据了题面中的哪句话，再按实际解释保留修订。
-
-真实收件的工作区、报告与归档默认只在本地使用。项目仓库附带的是内部校准材料。论文中的外部作者数、可计分格数和改对、改错结果，都要等真实收件完成后再填入。
+The output includes the offline `report.html`, cell results in `evaluation.json`, a digest manifest, the consented intake files and engine recordings. Keep real submissions and their archives private. Locked histories may contain earlier names, transactions and written explanations. Confirm any proposed public excerpt with its author.

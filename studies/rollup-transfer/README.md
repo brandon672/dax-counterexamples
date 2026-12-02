@@ -1,48 +1,36 @@
-# 六格验收能发现哪些 DAX 汇总错误？
+# Checking six cells across six business measures
 
-假设每条公式只能人工核对六个报表格。是把六格全部留给门店日，还是牺牲三个门店日，改查两项门店小计和公司总计？本实验让两种方法检查同一批公式，再用另外两本账核查被放行的公式。可直接查看逐条判定和第一个裁判反例。[实验报告](REPORT.md) · [机器可读结果](summary.json)
+Suppose a reviewer can verify six cells per measure. Should all six be store-days, or should three go to store subtotals and the grand total? Across 36 new model responses, 18 measures could run. Two held-out ledgers exposed errors in five. Both six-cell checks caught all five. After exact duplicates within a task and model were collapsed, both caught all four faulty expressions. [Paper (PDF)](../../paper/en/six-cell-audit.pdf) · [Paired results](REPORT.md)
 
-## 实验怎样配对
+On June 1, East Bay had two transactions with revenue of 54 and 46. Its mean daily revenue for that one day is **100**. A Qwen response averaged transaction amounts and returned **50**. Errors of that kind are already visible at the store-day level. A separate hand-written control counted a returning customer again on each new day. It passed every store-day and failed the check that included totals. The control is excluded from the model counts. [Transactions](ledgers.csv) · [Control results](controls.json)
 
-两个本地模型各回答六项业务指标，每个指标有三种中文提法，共 36 个作答位置。筛查账中两家门店各有三个营业日。策略 D 查全部六个门店日，策略 H 查执行前选定的三个门店日、两项小计和公司总计。每种策略的六格都通过才放行。预算衡量需要核账的格数，两种策略使用同一张原生矩阵。[18 个题面](prompts.json) · [筛查坐标与校准公式](protocol.json)
+## Study design
 
-裁判账 A、B 各查九格，共 18 格。任一格与业务答案不符或出现可归因于候选的求值错误，即可证伪该公式。主要分母是这些已证错且原生引擎接受定义的作答，分子是其中被相应策略放行的份数。每次作答只计一次。提示变体共享业务定义，同一公式的格子共享交易；报告另列同题同模型内表达式按原文去重的结果。全部通过的公式仍可能在其他账本出错。[冻结方案](PROTOCOL.md) · [生成前的冻结提交 ad984b7](https://github.com/brandon672/dax-counterexamples/commit/ad984b722063ef6cb0e78c369e347203cac62f2e) · [三本账的交易](ledgers.csv)
+Each of two models answered six tasks in three Chinese wordings. Both checks used the same native matrix on the screening ledger. The two held-out ledgers contributed nine cells each to the final assessment. The main denominator counts defined responses with a confirmed held-out failure. [Methods and business definitions](METHODS.md) · [Inputs and scoring frozen before generation](https://github.com/brandon672/dax-counterexamples/commit/ad984b722063ef6cb0e78c369e347203cac62f2e)
 
-## 用归档记录离线复现
+The English report uses English labels for the synthetic stores. The transaction file, prompts and native responses retain the original identifiers. Join records by line ID, date and response ID to trace the example. For East Bay on June 1, the line IDs are 207 and 208. [Model responses](evidence/generations.json) · [Native archive](evidence/native.json) · [Scored responses](summary.json)
 
-在仓库根目录使用 Python 3.11 或以上版本执行。只需标准库，三份复现输出写入新目录。
+## Replay with Python
 
-```console
-python studies/rollup-transfer/run_study.py replay --out runs/rollup-transfer-replay
-```
-
-程序核对模型原文及配置、冻结请求和原生结果摘要，再从交易独立重算业务期望值。两条手工校准公式检验正确结果及“明细全对、汇总有错”这两种情形。模型作答与校准分别归档。[模型原回答](evidence/generations.json) · [Power BI 原生记录](evidence/native.json) · [校准明细](controls.json)
-
-下面的命令将报告、统计和校准明细逐字节与随仓库发布的版本比较。全部一致时打印 `OK`，有差异时打印文件名并返回非零退出码。
+From the repository root, run the following commands with Python 3.11 or later. The replay checks the inputs, recalculates business expectations from the transactions, and writes to a new directory. The last line compares the three output files with the published versions.
 
 ```console
-python -c "from pathlib import Path; published=Path('studies/rollup-transfer'); rebuilt=Path('runs/rollup-transfer-replay'); changed=[n for n in ('REPORT.md','summary.json','controls.json') if (published/n).read_bytes() != (rebuilt/n).read_bytes()]; print(changed or 'OK'); raise SystemExit(bool(changed))"
+python studies/rollup-transfer/run_study.py replay --out runs/rollup-replay
+python -c "from pathlib import Path as P; files=('REPORT.md','summary.json','controls.json'); assert all(P('runs/rollup-replay', n).read_bytes() == P('studies/rollup-transfer', n).read_bytes() for n in files); print('OK')"
 ```
 
-## 在 Windows 重新采集
+## Collect new results on Windows
 
-若要复核现有作答的引擎表现，在安装了冻结版本 Power BI Desktop 的 Windows 电脑上执行第一条命令。若还要从题面重新生成模型作答，先按本地推理说明准备权重及 Vulkan 运行时，再执行后两条。`--generations` 指向新采集目录里的 JSON 文件；每次选择新的结果目录。[本地模型准备](../../docs/本地模型推理复现.md) · [模型版本与校验值](../../inference_manifest.json)
-
-```powershell
-python studies/rollup-transfer/run_study.py record --cache runs/rollup-native-new-cache --out runs/rollup-native
-
-python studies/rollup-transfer/generate.py generate --runtime-dir "../本地推理环境" --out runs/rollup-fresh/generations.json
-python studies/rollup-transfer/run_study.py record --generations runs/rollup-fresh/generations.json --cache runs/rollup-fresh/cache --out runs/rollup-fresh/record
-```
-
-这次新采集也可以带到另一台电脑，用同一对模型回答与原生记录离线复现。
+To evaluate the archived responses again, start with a fresh cache on a machine running the study's Power BI Desktop engine.
 
 ```console
-python studies/rollup-transfer/run_study.py replay --generations runs/rollup-fresh/generations.json --native runs/rollup-fresh/record/native.json --out runs/rollup-fresh/replay
+python studies/rollup-transfer/run_study.py record --cache runs/rollup-new-cache --out runs/rollup-native
 ```
 
-## 方法来源
+To regenerate the responses as well, use the directory containing the pinned local models and runtime. The example assumes `../dax-llm-cache`. Keep the new generations and the corresponding native archive together for offline replay. [Local inference setup](../../docs/local-inference.md) · [Model versions](../../inference_manifest.json)
 
-DAXBench 提供了在 Power BI 上执行多条探针、按整项任务验收生成公式的先例。Zhong、Yu 与 Klein 在 Text-to-SQL 中用多个数据库上的执行结果近似判断语义正确性。本实验借鉴跨数据实例核验的思路，将筛查和裁判放在不同账本，直接比较两种同预算验收方式。[DAXBench 方法](https://www.daxbench.com/methodology) · [Zhong 等，EMNLP 2020](https://aclanthology.org/2020.emnlp-main.29/)
-
-研究设计阶段使用了 Scientific Agent Skills 的实验设计工具辅助梳理对照、计数单位与解释边界。模型作答、引擎观察和业务计算来自本仓库所列文件。[Kassis 等，2026，Scientific Agent Skills](https://arxiv.org/abs/2609.00065)
+```console
+python studies/rollup-transfer/generate.py generate --runtime-dir "../dax-llm-cache" --out runs/rollup-new/generations.json
+python studies/rollup-transfer/run_study.py record --generations runs/rollup-new/generations.json --cache runs/rollup-new/cache --out runs/rollup-new/record
+python studies/rollup-transfer/run_study.py replay --generations runs/rollup-new/generations.json --native runs/rollup-new/record/native.json --out runs/rollup-new/replay
+```

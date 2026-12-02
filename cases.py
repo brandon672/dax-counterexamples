@@ -12,26 +12,26 @@ from math import isfinite
 
 TASKS = {
     "customers": {
-        "title": "跨门店购买客户数",
+        "title": "Distinct buyers across stores",
         "contract": (
-            "Sales(OrderID, Store, CustomerID) 每行一笔订单。订单号唯一，三个字段均非空。"
-            "给定门店筛选（或全公司），统计所选订单中不同客户的个数。"
-            "同一客户即使有多笔订单或在多店购买，在公司合计中也仅计一次。"
-            "本题没有日期筛选，无订单时返回数值 0。"
+            "Sales has one row per order and three nonblank fields: OrderID, Store and CustomerID. "
+            "OrderID is unique. Count distinct customers in the selected store or across the company. "
+            "A customer buying twice or visiting two stores counts once in the company total. "
+            "There is no date filter. An empty selection returns zero."
         ),
     },
     "receipts": {
-        "title": "按实际到账日期统计回款",
+        "title": "Cash receipts by receipt date",
         "contract": (
-            "Payments(PaymentID, OrderDate, ReceiptDate, Amount) 每行一笔实际到账的回款。"
-            "PaymentID 唯一，日期均非空，到账日不早于下单日，Amount 为正整数。"
-            "Calendar[Date] 每个自然日一行，覆盖模型中全部订单与到账日期。"
-            "Calendar[Date] 到 Payments[OrderDate] 为活动关系，到 Payments[ReceiptDate] 为非活动关系，"
-            "两者均由日期表单向筛选交易表。按 Calendar 的所选自然月（或所有日期）汇总到账金额，"
-            "跨月回款归入到账月。无门店字段，无回款时返回数值 0。"
+            "Payments has one row per receipt. PaymentID is unique. Both dates are populated, "
+            "ReceiptDate falls on or after OrderDate, and Amount is a positive integer. Calendar "
+            "contains every day in the data. It filters Payments through an active OrderDate and "
+            "an inactive ReceiptDate relationship. Sum the amounts received during the selected "
+            "calendar month or across all dates. There is no store field. An empty selection returns zero."
         ),
     },
 }
+
 
 _SEEDS = {
     "customers": [

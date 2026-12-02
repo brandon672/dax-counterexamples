@@ -73,7 +73,7 @@ class FrozenMatrixRunnerTest(unittest.TestCase):
             altered = deepcopy(self.raw)
             altered["result"]["version"] = "999"
             write_json(evidence / "weights-qwen.json", altered)
-            with self.assertRaisesRegex(ValueError, "原生摘要或计分状态"):
+            with self.assertRaisesRegex(ValueError, "native hash or score status"):
                 runner.execute(self.root, self.root / "bad", evidence)
             self.assertFalse((self.root / "bad").exists())
 
@@ -96,6 +96,6 @@ class FrozenMatrixRunnerTest(unittest.TestCase):
         changed["history"][-1]["draft"]["title"] = "Edited after the freeze"
         write_json(last, changed)
         with patch.object(runner, "run_engine", side_effect=AssertionError("Invalid plan started a run")):
-            with self.assertRaisesRegex(ValueError, "账本与冻结输入不同"):
+            with self.assertRaisesRegex(ValueError, "differs from the frozen input"):
                 runner.execute(self.root, self.out)
         self.assertFalse(self.out.exists())

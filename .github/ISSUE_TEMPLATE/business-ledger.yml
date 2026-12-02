@@ -1,50 +1,50 @@
-name: 提交一份自己的合成账本
-description: 用几笔虚构交易和手算结果复核一道业务题。无需编写 DAX。
-title: "[账本复核] "
+name: Submit a synthetic ledger
+description: Check a business rule with a few invented transactions and an expected result.
+title: "[Ledger review] "
 body:
   - type: markdown
     attributes:
-      value: 请只填写可以公开的虚构交易。先写下自己认为正确的结果，再查看工作台的答案。公开 Issue 会显示提交账号。
+      value: Use transactions you can share publicly. Write down your expected result before looking at the workbench result. A public issue displays your GitHub account.
   - type: input
     id: task
     attributes:
-      label: 你选择哪道题？想检验什么情况？
-      placeholder: 例如，第 07 题，门店这个月有成本但收入为零
+      label: Which task and situation are you testing?
+      placeholder: Task 07, a store with costs but no revenue this month
     validations:
       required: true
   - type: textarea
     id: ledger
     attributes:
-      label: 虚构的交易明细
-      description: 使用题面中的字段。一张小表或几行文字都可以。
+      label: Synthetic transactions
+      description: Use the fields named in the task. A small table or a few lines of text are enough.
     validations:
       required: true
   - type: textarea
     id: expectation
     attributes:
-      label: 筛选条件、期望结果与理由
-      description: 写明日期或门店。如果期望 0 或空白，说明两者在这张报表上各代表什么。
+      label: Filters, expected result and reason
+      description: Name the month or store. If you expect zero or BLANK, explain what it means in your report.
     validations:
       required: true
   - type: dropdown
     id: prior
     attributes:
-      label: 写出预期时，你已经看过这个例子的系统结果吗？
+      label: Had you seen the workbench result when you wrote down your expectation?
       options:
-        - 还没看过
-        - 已经看过
-        - 记不清了
+        - "No"
+        - "Yes"
+        - "I don't recall"
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: 如果运行过工作台，它给出了什么结果？（可选）
-      description: 可以附上实际值和引擎版本，也可以指出题面里还缺少哪条业务约定。
+      label: What did the workbench return? (optional)
+      description: Include the actual value and engine version, or describe a business rule the task left open.
   - type: checkboxes
     id: reuse
     attributes:
-      label: 公开使用
+      label: Public use
       options:
-        - label: 我同意项目把这份虚构样例及我的预期收录到公开仓库中。
+        - label: The project may include these synthetic rows and my expected result in its public repository.
           required: true

@@ -1,40 +1,41 @@
-# 实验协议与数据说明
+# The twelve-task benchmark protocol
 
-## 研究问题
+The benchmark asks two questions. With at most four cell reads, which test selection rules expose a wrong measure? Given one more model call on the same failed draft, does showing a failing ledger help the revision pass a different ledger?
 
-1. 在最多查看四个“账本 × 筛选”单元格时，不同的测试选择策略能发现多少可执行但数值错误的初稿？
-2. 给定同一个失败的初稿，允许模型再生成一次，只给数值、给随机有效反例、给较短的有效反例，三种条件分别能让多少公式通过另行编写的留出账本？
+A draft is one model's first answer to one task. Each repair condition starts from the same draft. The study reports passes on public checks, on held-out checks and on both. Cells from one formula share an implementation and count as repeated observations.
 
-主要结果以初稿（模型 × 题目）为单位。同一初稿的三种反馈构成配对。公开检查全部通过、留出检查全部通过、两者均通过分别报告。单格通过率可用于排查，不能作为独立样本量。
+## Ledgers and expected results
 
-## 合成账本
+The twelve Chinese tasks span four business families. Each specifies tables, column types, relationship directions and supported filters. The models received the frozen prompts in [prompts.json](../benchdata/prompts.json). Each task has a baseline ledger, a development ledger and two separately written held-out ledgers. The same filters apply to all four. This tests transfer to new transactions under familiar filters.
 
-12 道独立的中文题，每个业务族三题。每题包含表、列类型、关系方向、允许的筛选和空值口径。初稿生成器只读取冻结的 `benchdata/prompts.json`。每题设计一份基准账本、一份开发账本和两份留出账本。开发账本另产生至多三个可重现的删行样本。选取行数最多的叶事实表，按原顺序分别保留最后 n−1、⌊n/2⌋、1 行，相同长度去重。维表、父表、关系与筛选保持有效。
+The development ledger supplies up to three extra probes. In the largest leaf fact table, keep the last n−1 rows, the last floor(n/2) rows or the last row. Duplicate lengths are evaluated once. Parent tables, dimension tables and filters stay in place.
 
-独立 Python 业务计算按交易与筛选直接求答案。原生引擎装载同一账本，执行单独编写的参考 DAX 度量及模型候选；每次评分都先验证参考度量和 Python 结果一致。数据测试还含预先列出的逐案例期望值。BLANK 单独比较，数值相对和绝对容差均为 1e−8。留出账本在采集时不进入生成及修复提示；发布后可供审计，后续使用这些题调参须另设新留出集。
+An independent Python function computes the business result from rows and filters. The Tabular engine evaluates both a separately written reference measure and each candidate on the same input. Scoring first requires the Python and DAX references to agree. The dataset also includes hand-calculated anchors. BLANK is a distinct value. The absolute and relative numeric tolerances are both 1e−8.
 
-各题四份预设账本复用相同的筛选清单。留出集检验的是相同业务口径及筛选下对新交易账本的迁移。
+## Generation and feedback
 
-## 候选与修复
+Two fixed Q4_K_M models each answered all twelve tasks once. The archive preserves the prompts, raw responses, model hashes, settings and stopping reasons. Extraction accepts a single code fence or a measure assignment. Infrastructure failure stops collection. Extraction, DAX and numerical errors remain in the results.
 
-- 两个固定的 Q4_K_M 开放权重模型各回答 12 题，每题一次。系统提示、量化来源、模型哈希、调用设置、原回答和终止原因均保留。标准输出提取接受一个代码块或一个度量赋值。基础设施错误中止研究运行；语法、格式和语义错误保留。
-- 有公开数值差异时，把完整反馈不超过 1100 字符的失败格放入共同候选池。短反例优先选择交易行少、筛选条件少、序列化后较短的格，再以账本和筛选标识打破平局。这个选择只能保证候选池内的顺序。
-- **ordinary** 使用短反例的同一筛选与期望/实际值。**compact** 另附该账本的交易行。**random** 用初稿编号导出的固定种子在候选池中均匀选取一个失败格，也附完整交易行。各组上限相同，实际字符数有差异。相同反馈可能产生等同修复，仍各自计数。
-- 出现公开执行或提取错误、且没有公开数值差异时，单独进行一次 **compiler** 修复，并记录诊断。初稿公开部分全过时保留原稿，即使事后在留出集发现问题，也不追加修复。
-- 反馈不含参考 DAX、Python 答案函数、留出对照、其他模型的回答。在同一模型的新会话里运行一次，并按同样规则对全部场景重新评分。整池执行属于共用成本。
-- 错误筛查使用同一批已采录的开发结果，在每条可执行初稿上模拟最多四次格值读取。固定组从基准及开发账本按预设位置选取；数据组只取各账本默认视图；筛选组只取基准账本；联合组在开发、删行与基准中预设顺序；随机组用种子 0 至 30 重排。平均读取数单独报告。此试验测的是选格发现率，不能据此推算引擎耗时节省。
+For an executable draft with a public discrepancy, the pool consists of failing cells whose full feedback fits in 1,100 characters. The compact case ranks them by transaction-row count, number of filters, serialized length, then ledger and filter IDs.
 
-## 可检验边界
-
-账本、参考公式与业务口径由项目共同设计；两种实现一致并不消除共同理解错误。报告保留小样本描述和成对结果。外部效度需要独立专家复核、更大任务集和更多模型。原生试验覆盖列筛选、关系、空值等语义；矩阵层级导航、RLS、大表性能与企业生产环境另需专门试验。
-
-## 原始记录
-
-| 文件 | 可审计的内容 |
+| Repair arm | What the model sees |
 | --- | --- |
-| `artifacts/generations.json`、`repairs.json` | 逐次实际生成的原文、输入、权重版本和请求指标 |
-| `artifacts/development.json` | 生成修复作业时可访问的原生观察 |
-| `artifacts/final.json` | 初稿、修复稿、参考式在完整数据上的引擎结果或诊断 |
-| `experiment.py`、`study.py` | 从原始记录验证输入、重新评分、选择证据并生成研究表格 |
+| Ordinary | The compact case's filter, expected value and actual value |
+| Compact | The same information plus the chosen ledger's transaction rows |
+| Random | A uniformly sampled eligible failing cell and its rows, using a seed derived from the draft ID |
+| Compiler | One diagnostic when execution or extraction failed and there was no public numerical discrepancy |
 
-代码和数据均在本仓库。原生平台及推理模型由各自发布方提供。[模型配置与复现](本地模型推理复现.md)
+Each revision used a fresh conversation with the same model and one generation attempt. No prompt contained the reference measure, the Python answer function or held-out observations. A draft passing the public checks received no repair. The three numerical arms share a character ceiling and can produce identical prompts or revisions.
+
+The screening comparison reuses recorded development values. Fixed selection uses prescribed baseline and development positions. Data-only selection uses the default view of each ledger. Filter-only selection stays on the baseline ledger. Joint selection walks a fixed order across development, reduced and baseline ledgers. Random selection shuffles with seeds 0 through 30. All have a four-read ceiling. The average reads are reported separately. These are cell-read counts; the experiment did not time an engine speedup.
+
+## Evidence and limits
+
+| Archive | Contents |
+| --- | --- |
+| [Initial responses](../artifacts/generations.json) and [revisions](../artifacts/repairs.json) | Input, raw output, model identity and request measurements |
+| [Development observations](../artifacts/development.json) | Engine values available when building repair jobs |
+| [Final observations](../artifacts/final.json) | Engine results and diagnostics used for final scoring |
+| [Experiment](../experiment.py) and [analysis](../study.py) | Input checks, feedback selection, scoring and report generation |
+
+The ledgers, task definitions and two references were designed within this project. They can share a mistaken business assumption. The held-out files became public at release. A study that tunes against them needs fresh evaluation ledgers. [English paper](../paper/en/benchmark-study.pdf) · [Local inference setup](local-inference.md)

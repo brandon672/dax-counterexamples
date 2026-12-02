@@ -50,7 +50,7 @@ class MatrixViewTests(unittest.TestCase):
         i = next(i for i, c in enumerate(coords) if c["ids"] == ["101", "102"])
         fact = data["views"]["fact"]["matrix"]["cells"][i]
         dimension = data["views"]["dimension"]["matrix"]["cells"][i]
-        self.assertEqual((fact["value"], fact["visible"], fact["scope"]), ("空白（BLANK）", 61, 11))
+        self.assertEqual((fact["value"], fact["visible"], fact["scope"]), ("BLANK", 61, 11))
         self.assertEqual((dimension["value"], dimension["visible"]), ("20%", 1))
         self.assertEqual(data["views"]["dimension"]["scalar"]["cells"][i]["scope"], 0)
         self.assertEqual(coords[i]["expected"], "20%")
@@ -98,7 +98,7 @@ class MatrixViewTests(unittest.TestCase):
         self.assertEqual(result["errors"][0]["batch_number"], 1)
         self.assertEqual(result["errors"][0]["message"], "query failed")
         self.assertNotIn("value", result["cells"][1])
-        self.assertEqual(result["cells"][1]["reference"], "空白（BLANK）")
+        self.assertEqual(result["cells"][1]["reference"], "BLANK")
         self.evaluation["definition_error"] = "candidate definition failed"
         doc = self.report().data
         self.assertTrue(all("value" not in cell for cell in doc["views"]["dimension"]["scalar"]["cells"]))
@@ -111,11 +111,11 @@ class MatrixViewTests(unittest.TestCase):
         raw["errors"] = [{"batch": 0, "message": "fixture query failure"}]
         self.evaluation = evaluate(req, rec)
         view = self.report().data["views"]["fact"]["matrix"]
-        self.assertEqual(view["pass_label"], "无可评分格")
+        self.assertEqual(view["pass_label"], "No scorable cells")
         self.assertEqual(view["cells"][0]["batch_number"], 1)
         self.assertEqual(view["errors"], [{"batch_number": 1, "message": "fixture query failure"}])
-        expected = 'Store=null，Day="2026-11-05"，StoreRolled=true，DayRolled=false'
+        expected = 'Store=null, Day="2026-11-05", StoreRolled=true, DayRolled=false'
         self.assertEqual(view["extra"], [{"coordinate": expected, "row_count": 2}])
         markdown = render_markdown(self.evaluation)
-        self.assertIn("批次 1 执行失败", markdown)
-        self.assertIn("无可评分格", markdown)
+        self.assertIn("Batch 1 failed", markdown)
+        self.assertIn("No scorable cells", markdown)

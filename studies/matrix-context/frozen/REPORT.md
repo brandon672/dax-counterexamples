@@ -1,86 +1,90 @@
-# 更换日期字段与查询方式后，两条毛利率公式的表现
+# Gross margin by date field and query type
 
-第 07 题的四份新合成账本，固定种子 20261202，Tabular 17.0.83.18。计划 32 种配置，取得原生记录 32 种。每份账本的同一条归档初稿执行两种日期布局，每种布局分别计算实际分组矩阵和使用相同字段筛选的单格。
+Each archived measure ran on four synthetic ledgers, grouped by either the sales date or the date dimension. A grouped matrix and a scalar query used the same members in each layout. The archive covers 32 of 32 configurations. The ledgers used seed 20261202 and the measures ran on Tabular 17.0.83.18.
 
-## 输入及评分域
+## Ledger coverage
 
-| 账本 | 交易 | 门店 | 日期表天数 | 有交易门店日 | 域外无交易门店日 | 每配置预期格 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| weights · 不等收入的三个营业日 | 4 | 1 | 31 | 3 | 28 | 5 |
-| zero-cost · 零收入仍有成本的门店 | 5 | 2 | 30 | 4 | 56 | 7 |
-| cross-store · 跨月经营的三家门店 | 7 | 3 | 61 | 6 | 177 | 10 |
-| sparse · 中间整月没有交易的门店日历 | 3 | 2 | 89 | 3 | 175 | 6 |
+| Ledger | Design | Transactions | Stores | Calendar days | Store-days with sales | Store-days outside scoring | Expected cells per configuration |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| weights | Unequal daily revenue | 4 | 1 | 31 | 3 | 28 | 5 |
+| zero-cost | Zero revenue with costs | 5 | 2 | 30 | 4 | 56 | 7 |
+| cross-store | Overlapping stores across months | 7 | 3 | 61 | 6 | 177 | 10 |
+| sparse | An intervening month with no sales | 3 | 2 | 89 | 3 | 175 | 6 |
 
-## RQ1 · 同一查询方式，销售明细日期换成日期表日期
+## Changing the date field
 
-左侧取销售明细日期，右侧取日期表日期。按门店、日期、两层汇总标志及交易编号集合配对。业务参考与原生参考须一致。可定位的候选求值错误计入错误，缺行、重复、查询故障和证据不一致等保留在排除数内。比较输出数值时用原评分容差，空白与零有别，产生求值错误的配对没有可比数值。
+Each row compares `Sales[SaleDate]` (left) with `D[Date]` (right). A pair must match on store, date, both subtotal flags and the set of transaction IDs. Scoring also requires agreement between the business calculation and the native reference measure. A candidate evaluation error is a failed cell with no comparable numeric value. BLANK and zero are distinct.
 
-| 比较条件 | 两侧都对 | 左对右错 | 左错右对 | 两侧都错 | 可配对 / 预期 | 排除 | 数值改变 / 可比值对 | 对错改变的公式 / 可配对的公式 |
+| Comparison | Both passed | Left only passed | Right only passed | Both failed | Paired / expected | Excluded | Different results / comparable values | Measures that changed status / measures compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 单格 | 31 | 0 | 14 | 11 | 56/56 | 0 | 14/56 | 1/2（qwen） |
-| 矩阵 | 31 | 0 | 14 | 11 | 56/56 | 0 | 14/56 | 1/2（qwen） |
+| Scalar | 31 | 0 | 14 | 11 | 56/56 | 0 | 14/56 | 1/2 (qwen) |
+| Grouped matrix | 31 | 0 | 14 | 11 | 56/56 | 0 | 14/56 | 1/2 (qwen) |
 
-## RQ2 · 全部明细正确时，汇总还会错吗？
+## When every store-day passes
 
-每个组合是一份账本和一条公式。全部预定明细都通过且至少一个汇总可评分即纳入分母。部分汇总未评分时，若已有失败就计入确认失败；其余未能确认的组合列为未定。
+The unit here is one measure on one ledger. A pair is eligible when all scheduled store-days pass and at least one subtotal or grand total can be scored. One failing total establishes a failure. A pair with only passing totals and at least one unscored total remains unresolved.
 
-| 布局 | 查询 | 候选组合 | 纳入分母 | 已证实汇总失败 | 全部汇总正确 | 纳入但未定 | 明细已失败 | 明细未确认 | 无可评分汇总 |
+| Date field | Query | Pairs | Eligible | At least one wrong total | All totals passed | Eligible, unresolved | Detail failed | Detail unverified | No scored totals |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 销售明细日期 | 单格 | 8 | 4 | 0 | 4 | 0 | 4 | 0 | 0 |
-| 销售明细日期 | 矩阵 | 8 | 4 | 0 | 4 | 0 | 4 | 0 | 0 |
-| 日期表日期 | 单格 | 8 | 8 | 4 | 4 | 0 | 0 | 0 | 0 |
-| 日期表日期 | 矩阵 | 8 | 8 | 4 | 4 | 0 | 0 | 0 | 0 |
+| Sales[SaleDate] | Scalar | 8 | 4 | 0 | 4 | 0 | 4 | 0 | 0 |
+| Sales[SaleDate] | Grouped matrix | 8 | 4 | 0 | 4 | 0 | 4 | 0 | 0 |
+| D[Date] | Scalar | 8 | 8 | 4 | 4 | 0 | 0 | 0 | 0 |
+| D[Date] | Grouped matrix | 8 | 8 | 4 | 4 | 0 | 0 | 0 | 0 |
 
-## RQ3 · 同一日期字段，单格换成分组矩阵
+## Scalar vs. grouped matrix with the same date field
 
-左侧为单格，右侧为矩阵。左对右错表示该坐标只在矩阵中失败。
+Each row compares scalar queries (left) with the grouped matrix (right). A left-only pass identifies a cell whose scalar result was correct and whose matrix result failed.
 
-| 比较条件 | 两侧都对 | 左对右错 | 左错右对 | 两侧都错 | 可配对 / 预期 | 排除 | 数值改变 / 可比值对 | 对错改变的公式 / 可配对的公式 |
+| Comparison | Both passed | Left only passed | Right only passed | Both failed | Paired / expected | Excluded | Different results / comparable values | Measures that changed status / measures compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 销售明细日期 | 31 | 0 | 0 | 25 | 56/56 | 0 | 0/56 | 0/2（无） |
-| 日期表日期 | 45 | 0 | 0 | 11 | 56/56 | 0 | 0/56 | 0/2（无） |
+| Sales[SaleDate] | 31 | 0 | 0 | 25 | 56/56 | 0 | 0/56 | 0/2 (none) |
+| D[Date] | 45 | 0 | 0 | 11 | 56/56 | 0 | 0/56 | 0/2 (none) |
 
-原套件整条通过 1 条，本次有可配对格 1 条；确认矩阵新增整条失败 0 条，未定 0 条。新增要求全部新账本单格都通过，且至少一格在同字段矩阵中失败。
+The table tracks measures that passed the original benchmark. A new matrix failure requires a pass on every new scalar cell and a failure on at least one matched matrix cell.
 
-phi 归类为“未出现新增整条失败”。
+| Previously passed | With comparable cells | Newly failing in matrix | Unresolved |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 0 | 0 |
 
-## 各账本、公式与层级
+For `phi`, the finding was **no additional failure in the grouped matrix**.
 
-每列报告通过格 / 可评分格；末列汇总未评分原因和额外返回行。完整失配位置见各账本原生归档。
+## Counts by ledger, measure and level
 
-| 账本 | 公式 | 日期字段 | 查询 | 明细 | 门店小计 | 公司总计 | 总通过 / 可评分 | 预期 | 未评分原因或额外行 |
+Fractions give correct cells over scored cells. A store-day with no sales is outside the scoring domain. Missing rows, extra rows, query failures and reference discrepancies are listed separately.
+
+| Ledger | Measure | Date field | Query | Store-day | Store subtotal | Grand total | Correct / scored | Expected | Unscored or extra rows |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| weights | qwen | 销售明细日期 | 单格 | 0/3 | 0/1 | 0/1 | 0/5 | 5 | 无 |
-| weights | qwen | 销售明细日期 | 矩阵 | 0/3 | 0/1 | 0/1 | 0/5 | 5 | 无 |
-| weights | qwen | 日期表日期 | 单格 | 3/3 | 0/1 | 0/1 | 3/5 | 5 | 无 |
-| weights | qwen | 日期表日期 | 矩阵 | 3/3 | 0/1 | 0/1 | 3/5 | 5 | 无 |
-| weights | phi | 销售明细日期 | 单格 | 3/3 | 1/1 | 1/1 | 5/5 | 5 | 无 |
-| weights | phi | 销售明细日期 | 矩阵 | 3/3 | 1/1 | 1/1 | 5/5 | 5 | 无 |
-| weights | phi | 日期表日期 | 单格 | 3/3 | 1/1 | 1/1 | 5/5 | 5 | 无 |
-| weights | phi | 日期表日期 | 矩阵 | 3/3 | 1/1 | 1/1 | 5/5 | 5 | 无 |
-| zero-cost | qwen | 销售明细日期 | 单格 | 2/4 | 1/2 | 0/1 | 3/7 | 7 | 无 |
-| zero-cost | qwen | 销售明细日期 | 矩阵 | 2/4 | 1/2 | 0/1 | 3/7 | 7 | 无 |
-| zero-cost | qwen | 日期表日期 | 单格 | 4/4 | 1/2 | 0/1 | 5/7 | 7 | 无 |
-| zero-cost | qwen | 日期表日期 | 矩阵 | 4/4 | 1/2 | 0/1 | 5/7 | 7 | 无 |
-| zero-cost | phi | 销售明细日期 | 单格 | 4/4 | 2/2 | 1/1 | 7/7 | 7 | 无 |
-| zero-cost | phi | 销售明细日期 | 矩阵 | 4/4 | 2/2 | 1/1 | 7/7 | 7 | 无 |
-| zero-cost | phi | 日期表日期 | 单格 | 4/4 | 2/2 | 1/1 | 7/7 | 7 | 无 |
-| zero-cost | phi | 日期表日期 | 矩阵 | 4/4 | 2/2 | 1/1 | 7/7 | 7 | 无 |
-| cross-store | qwen | 销售明细日期 | 单格 | 0/6 | 0/3 | 0/1 | 0/10 | 10 | 无 |
-| cross-store | qwen | 销售明细日期 | 矩阵 | 0/6 | 0/3 | 0/1 | 0/10 | 10 | 无 |
-| cross-store | qwen | 日期表日期 | 单格 | 6/6 | 0/3 | 0/1 | 6/10 | 10 | 无 |
-| cross-store | qwen | 日期表日期 | 矩阵 | 6/6 | 0/3 | 0/1 | 6/10 | 10 | 无 |
-| cross-store | phi | 销售明细日期 | 单格 | 6/6 | 3/3 | 1/1 | 10/10 | 10 | 无 |
-| cross-store | phi | 销售明细日期 | 矩阵 | 6/6 | 3/3 | 1/1 | 10/10 | 10 | 无 |
-| cross-store | phi | 日期表日期 | 单格 | 6/6 | 3/3 | 1/1 | 10/10 | 10 | 无 |
-| cross-store | phi | 日期表日期 | 矩阵 | 6/6 | 3/3 | 1/1 | 10/10 | 10 | 无 |
-| sparse | qwen | 销售明细日期 | 单格 | 0/3 | 0/2 | 0/1 | 0/6 | 6 | 无 |
-| sparse | qwen | 销售明细日期 | 矩阵 | 0/3 | 0/2 | 0/1 | 0/6 | 6 | 无 |
-| sparse | qwen | 日期表日期 | 单格 | 3/3 | 0/2 | 0/1 | 3/6 | 6 | 无 |
-| sparse | qwen | 日期表日期 | 矩阵 | 3/3 | 0/2 | 0/1 | 3/6 | 6 | 无 |
-| sparse | phi | 销售明细日期 | 单格 | 3/3 | 2/2 | 1/1 | 6/6 | 6 | 无 |
-| sparse | phi | 销售明细日期 | 矩阵 | 3/3 | 2/2 | 1/1 | 6/6 | 6 | 无 |
-| sparse | phi | 日期表日期 | 单格 | 3/3 | 2/2 | 1/1 | 6/6 | 6 | 无 |
-| sparse | phi | 日期表日期 | 矩阵 | 3/3 | 2/2 | 1/1 | 6/6 | 6 | 无 |
+| weights | qwen | Sales[SaleDate] | Scalar | 0/3 | 0/1 | 0/1 | 0/5 | 5 | none |
+| weights | qwen | Sales[SaleDate] | Grouped matrix | 0/3 | 0/1 | 0/1 | 0/5 | 5 | none |
+| weights | qwen | D[Date] | Scalar | 3/3 | 0/1 | 0/1 | 3/5 | 5 | none |
+| weights | qwen | D[Date] | Grouped matrix | 3/3 | 0/1 | 0/1 | 3/5 | 5 | none |
+| weights | phi | Sales[SaleDate] | Scalar | 3/3 | 1/1 | 1/1 | 5/5 | 5 | none |
+| weights | phi | Sales[SaleDate] | Grouped matrix | 3/3 | 1/1 | 1/1 | 5/5 | 5 | none |
+| weights | phi | D[Date] | Scalar | 3/3 | 1/1 | 1/1 | 5/5 | 5 | none |
+| weights | phi | D[Date] | Grouped matrix | 3/3 | 1/1 | 1/1 | 5/5 | 5 | none |
+| zero-cost | qwen | Sales[SaleDate] | Scalar | 2/4 | 1/2 | 0/1 | 3/7 | 7 | none |
+| zero-cost | qwen | Sales[SaleDate] | Grouped matrix | 2/4 | 1/2 | 0/1 | 3/7 | 7 | none |
+| zero-cost | qwen | D[Date] | Scalar | 4/4 | 1/2 | 0/1 | 5/7 | 7 | none |
+| zero-cost | qwen | D[Date] | Grouped matrix | 4/4 | 1/2 | 0/1 | 5/7 | 7 | none |
+| zero-cost | phi | Sales[SaleDate] | Scalar | 4/4 | 2/2 | 1/1 | 7/7 | 7 | none |
+| zero-cost | phi | Sales[SaleDate] | Grouped matrix | 4/4 | 2/2 | 1/1 | 7/7 | 7 | none |
+| zero-cost | phi | D[Date] | Scalar | 4/4 | 2/2 | 1/1 | 7/7 | 7 | none |
+| zero-cost | phi | D[Date] | Grouped matrix | 4/4 | 2/2 | 1/1 | 7/7 | 7 | none |
+| cross-store | qwen | Sales[SaleDate] | Scalar | 0/6 | 0/3 | 0/1 | 0/10 | 10 | none |
+| cross-store | qwen | Sales[SaleDate] | Grouped matrix | 0/6 | 0/3 | 0/1 | 0/10 | 10 | none |
+| cross-store | qwen | D[Date] | Scalar | 6/6 | 0/3 | 0/1 | 6/10 | 10 | none |
+| cross-store | qwen | D[Date] | Grouped matrix | 6/6 | 0/3 | 0/1 | 6/10 | 10 | none |
+| cross-store | phi | Sales[SaleDate] | Scalar | 6/6 | 3/3 | 1/1 | 10/10 | 10 | none |
+| cross-store | phi | Sales[SaleDate] | Grouped matrix | 6/6 | 3/3 | 1/1 | 10/10 | 10 | none |
+| cross-store | phi | D[Date] | Scalar | 6/6 | 3/3 | 1/1 | 10/10 | 10 | none |
+| cross-store | phi | D[Date] | Grouped matrix | 6/6 | 3/3 | 1/1 | 10/10 | 10 | none |
+| sparse | qwen | Sales[SaleDate] | Scalar | 0/3 | 0/2 | 0/1 | 0/6 | 6 | none |
+| sparse | qwen | Sales[SaleDate] | Grouped matrix | 0/3 | 0/2 | 0/1 | 0/6 | 6 | none |
+| sparse | qwen | D[Date] | Scalar | 3/3 | 0/2 | 0/1 | 3/6 | 6 | none |
+| sparse | qwen | D[Date] | Grouped matrix | 3/3 | 0/2 | 0/1 | 3/6 | 6 | none |
+| sparse | phi | Sales[SaleDate] | Scalar | 3/3 | 2/2 | 1/1 | 6/6 | 6 | none |
+| sparse | phi | Sales[SaleDate] | Grouped matrix | 3/3 | 2/2 | 1/1 | 6/6 | 6 | none |
+| sparse | phi | D[Date] | Scalar | 3/3 | 2/2 | 1/1 | 6/6 | 6 | none |
+| sparse | phi | D[Date] | Grouped matrix | 3/3 | 2/2 | 1/1 | 6/6 | 6 | none |
 
-同一公式在多个坐标重复出现。上述分母分别用于解释格、公式和账本组合。两条既有初稿、四个定向构造的账本与一个引擎版本，只能说明这组输入上的表现。
+A measure appears in many cells of these four ledgers. The cell counts describe two archived expressions on one engine version. [Native records and input hashes](evidence/manifest.json)

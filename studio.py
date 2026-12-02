@@ -1,4 +1,4 @@
-"""DAX Counterexample Lab 本地工作台，仅使用 Python 标准库。"""
+"""Local HTTP workbench for DAX Counterexample Lab."""
 
 import argparse
 from functools import partial
@@ -16,7 +16,8 @@ from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from benchdata.catalog import public_specs
+from benchdata.catalog import english_specs
+from blank_policy import suggestion_message
 from ledger import new_json
 from ledger_model import loads, lock as lock_ledger, template, validate_draft, validate_lock
 from matrix import MODELS as MATRIX_MODELS, SOURCES as MATRIX_INPUTS
@@ -59,15 +60,15 @@ def matrix_result(output, job_id, submission):
     files = [f"{name}.json" for name in (*MATRIX_INPUTS, "manifest", "evaluation")]
     files.extend(["report.md", "report.html"])
     if not all((output/name).is_file() for name in files) or loads((output/"lock.json").read_bytes()) != envelope:
-        raise ValueError("矩阵复核结果缺少归档文件，或记录的账本与锁定版本不一致。")
+        raise ValueError("The matrix archive is incomplete or its ledger differs from the locked revision.")
     candidate = loads((output/"candidate.json").read_bytes())
     expected_source = MATRIX_MODELS[source["model"]] if "model" in source else "user"
     if candidate["source"] != expected_source or ("formula" in source and candidate["raw"] != source["formula"].removeprefix("\ufeff")):
-        raise ValueError("矩阵归档中的候选公式与本次提交不一致。")
+        raise ValueError("The archived candidate measure differs from the submission.")
     with ZipFile(output/"matrix-archive.zip", "x", compression=ZIP_DEFLATED) as archive:
         for name in files:
             archive.write(output/name, arcname=name)
-    return {"status":"reviewed", "message":"矩阵复核完成。",
+    return {"status":"reviewed", "message":"Matrix review complete.",
             "digest":envelope["history"][-1]["digest"], "version":len(envelope["history"]),
             "report":f"/results/{job_id}/report.html", "archive":f"/results/{job_id}/matrix-archive.zip"}
 
@@ -91,14 +92,14 @@ def result_message(output):
         return ""
     checks = formulas[0]["checks"]
     passed = sum(cell.get("state") == "pass" for cell in checks)
-    text = f"{passed} / {len(checks)} 项检查通过。"
+    text = f"{passed} / {len(checks)} checks passed."
     first = next((cell for cell in checks if cell.get("state") != "pass"), None)
     if first:
-        text += f" 首个问题出现在 {first['case']} · {first['scope']}。"
+        text += f" First failure at {first['case']} · {first['scope']}."
         if first.get("state") == "mismatch":
             expected = "BLANK" if first.get("expected") is None else first["expected"]
             actual = "BLANK" if first.get("actual") is None else first["actual"]
-            text += f" 期望 {expected}，实际 {actual}。"
+            text += f" Expected {expected}, observed {actual}."
     return text
 
 
@@ -106,9 +107,9 @@ def suggestion_result(output, job_id):
     report = json.loads((output/"suggestion.json").read_text("utf-8"))
     status = report["status"]
     if status not in {"verified", "abstained", "withheld"}:
-        raise ValueError("无法识别空值修正结果。")
+        raise ValueError("Unknown BLANK repair status.")
     development = report["development"]
-    state = {"status":status, "message":report["reason"], "data":f"/results/{job_id}/suggestion.json",
+    state = {"status":status, "message":suggestion_message(report), "data":f"/results/{job_id}/suggestion.json",
              "development":{key:development[key] for key in ("cells", "original_pass")}}
     verification = report["verification"]
     if verification is not None:
@@ -116,7 +117,7 @@ def suggestion_result(output, job_id):
                                  ("cells", "original_pass", "proposed_pass", "improvements", "regressions")}
     if status == "verified":
         if verification is None or not (output/"suggested.dax").is_file():
-            raise ValueError("复核结果缺少完整的修正记录或公式文件。")
+            raise ValueError("The repair record or verified measure is missing.")
         state["formulaDownload"] = f"/results/{job_id}/suggested.dax"
     return state
 
@@ -133,7 +134,7 @@ class Studio:
         self.sessions = {}
         self.jobs = {}
         self.lock = Lock()
-        self.catalog = public_specs()
+        self.catalog = english_specs()
         self.task_ids = {t["id"] for t in self.catalog}
         self.worker = None
 
@@ -157,16 +158,16 @@ class Studio:
             stored = loads(path.read_bytes())
             validate_lock(stored)
             if stored != envelope:
-                raise ValueError("本会话中已经保存不同的锁定内容。")
+                raise ValueError("This session already has different contents for the same locked revision.")
 
     def start(self, owner, task, formula, action="check"):
         with self.lock:
             if not self.enabled:
-                return 409, {"error":"原生执行需要 Windows 和 Power BI Desktop，可查看离线示例报告。"}
+                return 409, {"error":"Native execution requires Power BI Desktop on Windows. The example report opens offline."}
             if self.worker is not None and self.worker.is_alive():
-                return 409, {"error":"本机已有验证在运行，请稍后重试。"}
+                return 409, {"error":"A check is already running. Try again when it finishes."}
             if len(self.jobs) >= 100:
-                return 429, {"error":"本次会话已达 100 次运行。请保存所需结果后重新启动工作台。"}
+                return 429, {"error":"The workbench has reached its limit of 100 runs. Save your results and restart it."}
             job_id = secrets.token_hex(16)
             self.jobs[job_id] = {"owner":owner, "task":task, "status":"running", "action":action}
             self.worker = Thread(target=self._run, args=(job_id,task,formula,action), daemon=False)
@@ -175,7 +176,7 @@ class Studio:
 
     def _run(self, job_id, task, submission, action):
         folder = self.workspace/job_id
-        update = {"status":"error", "message":"本次验证未能生成完整报告。"}
+        update = {"status":"error", "message":"The check did not produce a complete report."}
         try:
             folder.mkdir()
             output = folder/"output"
@@ -197,8 +198,8 @@ class Studio:
             elif action == "ledger" and code == 0:
                 files = {"report":"report.html", "data":"evaluation.json", "record":"native.json", "locked":"lock.json"}
                 if not all((output/file).is_file() for file in files.values()):
-                    raise ValueError("账本复核结果不完整。")
-                update = {"status":"reviewed", "message":"账本复核完成。",
+                    raise ValueError("The ledger review is missing one or more result files.")
+                update = {"status":"reviewed", "message":"Ledger review complete.",
                           **{key:f"/results/{job_id}/{file}" for key,file in files.items()}}
             elif action == "suggest" and code == 0:
                 update = suggestion_result(output, job_id)
@@ -209,14 +210,14 @@ class Studio:
             elif (folder/"engine.log").is_file():
                 tail = (folder/"engine.log").read_bytes()[-1000:].decode("utf-8","replace").strip()
                 if "PBI_DESKTOP_BIN" in tail or "local Power BI Desktop installation" in tail:
-                    update["message"] = ("原生引擎启动失败。请检查 Windows PowerShell、Power BI Desktop 安装和项目目录写权限。"
-                                         "自定义安装可用 PBI_DESKTOP_BIN 指向 Desktop 的 bin 目录。")
+                    update["message"] = ("The native engine could not start. Check Windows PowerShell, the Power BI Desktop installation, and write access to this directory. "
+                                         "For a custom installation, set PBI_DESKTOP_BIN to the Desktop bin directory.")
                 else:
                     update["message"] += "\n" + tail
         except subprocess.TimeoutExpired:
-            update["message"] = "本次验证超时，请检查本机引擎后重试。"
+            update["message"] = "The check timed out. Check the local engine and try again."
         except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
-            update["message"] = "本地执行失败：" + str(exc)
+            update["message"] = "Local execution failed: " + str(exc)
         with self.lock:
             self.jobs[job_id].update(update)
 
@@ -290,14 +291,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self._host():
-            return self._error(403,"仅接受本机工作台地址。")
+            return self._error(403,"Use the workbench's local address.")
         address = urlsplit(self.path)
         path = address.path
         download_report = parse_qs(address.query).get("download") == ["1"]
         if path in {"/", "/ledgers"}:
             owner, token = self.app.session(self._cookie(), create=True)
             if not owner:
-                return self._error(429,"会话数量已达上限，请重启工作台。")
+                return self._error(429,"The session limit has been reached. Restart the workbench.")
             html = (ASSETS/("ledger.html" if path == "/ledgers" else "index.html")).read_text("utf-8").replace("__TOKEN__",token)
             return self._reply(200, html, "text/html; charset=utf-8", cookie=owner)
         assets = {"/studio.css":("studio.css","text/css"), "/studio.js":("studio.js","text/javascript"),
@@ -308,22 +309,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/favicon.ico":
             return self._reply(204,b"","image/x-icon")
         demos = {"/docs/index.html":ROOT/"docs/index.html",
+                 "/docs/huai-street/index.html":ROOT/"docs/huai-street/index.html",
                  "/docs/matrix-example.html":ROOT/"studies/matrix-context/example/report.html"}
         if path in demos:
             demo = demos[path]
             if not demo.is_file():
-                return self._error(404,"当前检出缺少该演示报告。")
+                return self._error(404,"This checkout does not contain the example report.")
             filename = "matrix-example.html" if path == "/docs/matrix-example.html" and download_report else None
             return self._reply(200,demo.read_bytes(),"text/html; charset=utf-8", document=True, download=filename)
         owner, _ = self.app.session(self._cookie())
         if not owner:
-            return self._error(403,"请先打开工作台建立会话。")
+            return self._error(403,"Open the workbench to start a session.")
         if path == "/api/catalog":
             return self._reply(200,{"tasks":self.app.catalog,"enabled":self.app.enabled})
         if path == "/api/ledger/template":
             task = parse_qs(address.query).get("task", [])
             if len(task) != 1 or task[0] not in {"05", "07"}:
-                return self._error(400, "请指定题 05 或 07。")
+                return self._error(400, "Choose task 05 or 07.")
             return self._reply(200, template(task[0]))
         match = JOB_URL.fullmatch(path)
         if match:
@@ -341,23 +343,23 @@ class Handler(BaseHTTPRequestHandler):
                 mime = {"report.html":"text/html", "suggested.dax":"text/plain"}.get(file, "application/json")
                 return self._reply(200,data,mime+"; charset=utf-8",document=file=="report.html",
                                    download=None if file=="report.html" else file)
-        self._error(404,"未找到该资源。")
+        self._error(404,"Resource not found.")
 
     def do_POST(self):
         if not self._host() or self.headers.get("Origin") != "http://"+self.headers.get("Host",""):
-            return self._reject_post(403,"请求来源与本地工作台不匹配。")
+            return self._reject_post(403,"The request origin differs from the local workbench.")
         owner, token = self.app.session(self._cookie())
         if not owner or not secrets.compare_digest(self.headers.get("X-DAX-Token","").encode(),token.encode()):
-            return self._reject_post(403,"会话验证失败，请刷新页面。")
+            return self._reject_post(403,"This session could not be verified. Refresh the page.")
         if self.path != "/api/jobs" and self.path not in LEDGER_POST:
-            return self._reject_post(404,"未找到该接口。")
+            return self._reject_post(404,"Endpoint not found.")
         if self.headers.get_content_type() != "application/json":
-            return self._reject_post(415,"请求须为 JSON。")
+            return self._reject_post(415,"Send the request as JSON.")
         try:
             length = int(self.headers.get("Content-Length","-1"))
             limit = LEDGER_BODY_LIMIT if self.path in LEDGER_POST else BODY_LIMIT
             if not 0 < length <= limit:
-                return self._reject_post(413,f"请求体为空或超过 {limit//1024} KiB。")
+                return self._reject_post(413,f"The request body is empty or exceeds {limit//1024} KiB.")
             body = self.rfile.read(length)
             if self.path in LEDGER_POST:
                 return self._ledger_post(owner, body)
@@ -371,9 +373,9 @@ class Handler(BaseHTTPRequestHandler):
             if task not in self.app.task_ids or not isinstance(formula,str) or not formula.strip():
                 raise ValueError
             if len(formula.encode("utf-8")) > FORMULA_LIMIT:
-                return self._error(413,"公式超过 24 KiB。")
+                return self._error(413,"The measure exceeds 24 KiB.")
         except (KeyError, ValueError, TypeError, UnicodeError, RecursionError):
-            return self._error(400,"请选择有效题目并输入 DAX 公式。")
+            return self._error(400,"Choose a task and enter a DAX measure.")
         code, result = self.app.start(owner,task,formula,action)
         self._reply(code,result)
 
@@ -381,7 +383,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             payload = loads(body)
             if not isinstance(payload, dict):
-                raise ValueError("请求应为 JSON 对象。")
+                raise ValueError("The request must be a JSON object.")
             if self.path == "/api/ledger/lock":
                 envelope = lock_ledger(payload["draft"], payload.get("previous"))
                 self.app.remember_ledger(owner, envelope)
@@ -394,16 +396,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, {"draft":draft})
             if self.path == "/api/ledger/matrix":
                 if draft["task"] != "07":
-                    raise ValueError("矩阵复核需要第 07 题的锁定账本。")
+                    raise ValueError("Matrix review requires a locked ledger for task 07.")
                 model, formula = payload.get("model"), payload.get("formula")
                 if set(payload) == {"envelope", "model"} and isinstance(model, str) and model in MATRIX_MODELS:
                     source = {"model":model}
                 elif set(payload) == {"envelope", "formula"} and isinstance(formula, str) and formula.strip():
                     if len(formula.encode("utf-8")) > FORMULA_LIMIT:
-                        return self._error(413,"公式超过 24 KiB。")
+                        return self._error(413,"The measure exceeds 24 KiB.")
                     source = {"formula":formula}
                 else:
-                    raise ValueError("请选择 Qwen、Phi 其中一份模型初稿，或输入自己的 DAX 公式。")
+                    raise ValueError("Choose the Qwen or Phi draft, or enter your own DAX measure.")
                 self.app.remember_ledger(owner, envelope)
                 code, state = self.app.start(owner, draft["task"], {"envelope":envelope, "source":source}, "matrix")
                 return self._reply(code, state)
@@ -413,14 +415,14 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError, UnicodeError, RecursionError) as exc:
             return self._error(400, str(exc))
         except OSError:
-            return self._error(500, "本机写入失败，请检查工作目录后重试。")
+            return self._error(500, "Could not write to the working directory. Check its permissions and try again.")
 
 
 def serve(port=8765):
     with tempfile.TemporaryDirectory(prefix="dax-studio-") as workspace:
         app = Studio(workspace)
         with ThreadingHTTPServer(("127.0.0.1",port), partial(Handler,app=app)) as server:
-            print(f"本地工作台 http://127.0.0.1:{server.server_port}/", flush=True)
+            print(f"Local workbench at http://127.0.0.1:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
@@ -431,6 +433,6 @@ def serve(port=8765):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="打开 DAX 本地验证工作台")
+    parser = argparse.ArgumentParser(description="Start the local DAX workbench")
     parser.add_argument("--port",type=int,default=8765)
     serve(parser.parse_args().port)

@@ -73,6 +73,9 @@ class LocalStudioTest(unittest.TestCase):
         self.assertEqual(status,200)
         catalog = json.loads(body)["tasks"]
         self.assertEqual(len(catalog),12)
+        self.assertEqual(catalog[6]["title"], "Weighted gross margin")
+        self.assertNotRegex(body.decode("utf-8"), r"[\u3400-\u9fff]")
+        self.assertIn("D[Date] → Sales[SaleDate]", catalog[6]["prompt"])
         self.assertFalse(any("gold" in item or "cases" in item for item in catalog))
         for formula, verdict in (("wrong","findings"),("correct","passed")):
             self.unlock.clear()
@@ -88,7 +91,7 @@ class LocalStudioTest(unittest.TestCase):
             self.app.worker.join(5)
             state = json.loads(self.req(path,headers=alice)[2])
             self.assertEqual(state["status"],verdict)
-            self.assertIn("期望 2，实际 3" if formula=="wrong" else "1 / 1",state["message"])
+            self.assertIn("Expected 2, observed 3" if formula=="wrong" else "1 / 1",state["message"])
             self.assertEqual(self.req(state["report"],headers=alice)[0],200)
             self.assertEqual(self.req(state["data"],headers=alice)[0],200)
             self.assertEqual(self.req(state["report"],headers=bob)[0],404)
@@ -308,8 +311,8 @@ class LocalStudioTest(unittest.TestCase):
             return 0
         self.app.matrix_runner = old_output
         alice = self.session()
-        submissions = [({"envelope":latest, "model":"qwen"}, "锁定版本"),
-                       ({"envelope":original, "model":"phi"}, "候选公式")]
+        submissions = [({"envelope":latest, "model":"qwen"}, "locked revision"),
+                       ({"envelope":original, "model":"phi"}, "candidate measure")]
         for payload, reason in submissions:
             code, _, result = self.req("/api/ledger/matrix", json.dumps(payload).encode(), alice)
             self.assertEqual(code, 202)

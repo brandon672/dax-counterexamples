@@ -1,49 +1,9 @@
-# DAX 反例实验室 · 独立账本试点路线
+# Research questions still open
 
-**v1.6.0 已完成四份冻结账本的原生比较。** 两条既有初稿都经历完整的字段和查询交叉。Qwen 的日期字段效应在四本新账上均出现，固定字段后矩阵额外揭示的失败为零。两种日期布局的工程工作台、六笔交易的 Desktop 画布对照及四本新账的研究归档均可单独复核。下一项可检验的扩展是换业务题，用跨店重复客户检验去重小计与总计，并在看到新结果前固定判定规则。[四账本研究](studies/matrix-context/frozen/README.md) · [真实视觉对象的查询与结果](studies/matrix-context/desktop/README.md)
+**Can a mixed-level check catch failures on ledgers written outside the project?** On a closing-balance ledger, a Qwen response passed six account-day checks and returned BLANK for an expected total of 155. A mixed-level screen caught it. On the preceding study of 36 responses, both six-cell screens caught all five confirmed executable errors. The contrast is worth testing on independently authored tasks and ledgers. [Closing balances](paper/en/closing-balances.pdf) · [Six-cell audit](paper/en/six-cell-audit.pdf)
 
-三笔合成交易的早期原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
+The external-ledger workflow already accepts two tasks. On task 05 a participant chooses an order month and follows the orders' receipts across later months. On task 07 a store breaking even has 0% margin, while a store with zero revenue has undefined margin. Locking the participant's expected result before revealing either reference makes disagreements inspectable. The published calibration uses two internally written ledgers. Independent participant results are still pending. [Participant guide](studies/external-pilot/AUTHOR.md) · [Organizer guide](studies/external-pilot/README.md)
 
-**v1.5.0 已交付批量复核与离线回放。** 组织者能按首次收件和作者的许可选择两题的冻结账本，生成逐格对照。独立复核者拿到获准使用的完整归档后，可在另一台电脑上重算同一份报告。[组织者操作指南](studies/external-pilot/README.md) · [内部校准报告](studies/external-pilot/calibration.html)
+A future evaluation should report its denominators at each step: independent authors, ledgers, distinct executable expressions, scorable cells, original passes lost and original failures corrected. These counts address different questions. The two published closing-balance responses that executed already illustrate how strongly a ledger's reporting dates can affect the outcome.
 
-v1.4 已支持自行编写、锁定和复核单份账本。下文保留基于 v1.3.0 制定的工程目标和最初工时估计。当前外部实收 0 人、0 份。下一项研究工作是按方案邀请报表使用者，在两题揭示前收齐账本，期满后记录实际参与人数和未完成情况。[单份账本使用说明](examples/ledgers/README.md) · [参与者填写手册](studies/external-pilot/AUTHOR.md)
-
-## 为什么先做这个
-
-v1.3 在 24 份内部合成账本上验证了空值修正。按业务约定处理和一律补零都让 3/24 条初稿整题通过，前者改对 3 格、改错 0 格，后者改对 10 格、改错 11 格。规则一共选中 9 条初稿或修订记录，按题号和表达式全文去重只有 4 条。最值得检验的是，换一位出题者、换一种交易组合，这个收益和代价会怎样变化。原始结果可在仓库内的 `studies/blank-policy/REPORT.md` 复核。
-
-DAXBench 已经在准备好的 Power BI 模型上执行多项检查；Text-to-SQL 研究也已使用多组数据库检验生成程序的语义。结合这些工作，本项目适合把研究问题收窄到**业务人员的原始预期、公式修正和原本正确的格子之间的关系**。这是选题判断，优先级高于再扩一轮模型排名。[DAXBench 评测方法](https://www.daxbench.com/methodology) · [Zhong 等，EMNLP 2020](https://aclanthology.org/2020.emnlp-main.29/)
-
-## v1.4 · 让一份外部账本走完复核流程
-
-首版支持两题。第 05 题“订单批次”按下单月份选订单，再累计这些订单截至账本末日的全部回款，空集应为 0。第 07 题“合计加权”按月份和门店计算毛利率；收入为零时留空，收入等于成本且大于零时毛利率为 0%。两题可以同时验收多表关系、筛选和两种空值口径。
-
-| 交付顺序 | 看得见的成果 | 怎样验收 |
-| --- | --- | --- |
-| 1 · 表单与导入，约 1–2 个开发日 | 一张本地网页录入业务行、筛选、预期和理由，可导出同一份 JSON。保存草稿可以留题未答 | 完成一份新账本无需写 DAX。导出后重新导入，数值零、明确期望空白、信息不足、未填四种状态可分别还原。缺少订单外键或选了暂不支持的筛选，显示出错行或字段 |
-| 2 · 锁定与原生复核，约 2–3 个开发日 | 揭示系统结果前保存原始提交和输入摘要，再并排展示手算、Python 参考、参考 DAX，以及本次被检验的模型公式 | 修改预期后生成关联的新修订，初版仍可查。明确填写数值或空白的格子才参与数值比较。Python 与参考 DAX 若不一致，定位为参考实现问题；手算与两份参考不同，进入业务复核 |
-| 3 · 可带走的演示，约 1 个开发日 | 一份不含任何模型答案的空白模板、两份标明项目自编的验收样例、一份离线 HTML，另有从新解压目录复跑的命令 | 账本作者不用装 Power BI 即可填写；执行者在 Windows 上运行原生引擎；第三人只用浏览器就能展开同一格的交易、预期、公式结果和理由。离线回放应复现归档数值 |
-
-**首个开发验收例。** 五月一笔订单在六月收 10 元、七月收 50 元，选择五月订单时应得 60。另一家店五月收入 50 元、成本 50 元，毛利率为 0%；将同一笔记录的收入改为零，毛利率应留空。用三次观察验证日期、数值零与空白。公开的这些样例归入工程测试，独立参与者另编交易。
-
-**实现边界。** 复用 `benchdata/catalog.py` 的表结构、`bench_data.py` 的业务参考及 `experiment.py` 的原生请求与结果索引。第 05 题首批接受日期，第 07 题接受日期与门店。比如 `Sales.Cost` 虽是合法字段，当前第 07 题的 Python 参考没有按成本筛选的语义，导入器须在执行前说明。先做表单与 JSON 的往返，沿用现有 GitHub Issue 作为自愿提交入口。平台支持和研究招募可以并行。
-
-## v1.5 · 用独立编写的账本评估修正
-
-冻结候选清单、填写材料、批量命令和离线对照页均已备好。四条初稿里只有第 05 题的 Qwen 会被规则主动修改，因此主分析按作者、题目和公式保留成对结果。两份项目自编账本在 8 次可计分观察上重现 4/8、4/8、5/8。外部结果将在实际收件截止后计算。[冻结的组织者执行方案](studies/external-pilot/PROTOCOL.md) · [如何复算与正式收件](studies/external-pilot/README.md)
-
-首轮以 **2–3 位熟悉报表的人、每人 2 份虚构账本** 为试点目标，尽量让每个人分别编写第 05 和第 07 题。本轮可验证流程和发现反例。更大范围的效果估计，要等题目类型、贡献者和不同公式的覆盖都扩大后再做。
-
-1. **看答案前留档。** 在参与者提交前固定题面、模型公式清单、去重方式、三种处理策略及计分规则。只向出题者发题面、字段解释与空白模板，记录其是否已看过相关示例，区分项目作者、外部参与者和工具生成的样例。保存公开许可与自愿署名。
-2. **用同一笔账做比较。** 比较保留原式、一律补零、按 v1.3 的业务约定与开发证据处理。规则建议在旧开发数据上作出，三种结果在同一批新账本上计分。即使发现误改，也保留原始决定。
-3. **先查分歧，再谈优劣。** 同时报出参与人数、账本数、不同公式数、可计分格数以及待澄清格数。记录每种策略相对原式改对和改错的格数，另列整题通过与失去通过的公式数。已知题面、参考实现或输入有争议的格子进入分歧表，保留原始预期与后续解释。即使三种策略表现相同，也交付完整对照。
-
-一次复算显示，在 v1.0 的基准、开发、探针及留出检查全部合并后，24 条初稿里仅 `initial-phi4-mini-07` 全过，37 条修订中为零。若分析“旧测试放过的公式，到了新账本上有几条出错”，分母只能取旧套件已全过、且本次覆盖的不同公式。首批适合报告个案；分母为零时标记无法估计。
-
-## 论文稿与 GitHub 的完成条件
-
-- **工程版本**可以先独立发布。仓库首页保留两条最短入口：下载样例即可离线查看，输入三行交易即可生成自己的账本。发布包重跑旧结果和新增回归，保存软件版本、账本摘要及复跑命令。
-- **论文版**围绕一个问题写清楚：在他人独立编写的账本上，依据业务口径的修正会改对哪些结果，又会损坏哪些原先正确的结果？正文只纳入实际完成的参与和观察。附录公开可授权的输入、规则、配对结果与分歧记录。若暂时只有项目内部样例，可交付为工具和内部案例研究。
-- **发起人能实际参与的部分**是判断哪些信息足够写进日报，以及遇到分歧时怎样补充题面。例如“C 店没传交易”缺少上报完成状态，可记录为信息不足。现有第 01 题只有交易表，日报示例另外提供上报状态；两种输入能支持的判断应分别说明。记录每次真实决定的原话、修改前后的规则和受影响的案例。
-
-**第一次迭代就做一个可操作的场景**：打开题 07，在同一张账本里填入一家零收入门店和一家收支相抵的门店，先保存预期，再揭示空白与 0%。走通这一例后，将同一份导入、复核和导出流程用于题 05 的跨月回款。
+Completed studies, including the original use of feedback and blank-handling rules, are catalogued in the [research guide](docs/GUIDE.md) and [release history](CHANGELOG.md).

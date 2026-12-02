@@ -1,62 +1,26 @@
-# 版本记录
+# Changelog
 
-## v1.6.0 · 2026-12-02
+## v1.7.0 — English edition
 
-- 发布先冻结、后执行的四账本研究。19 笔合成交易构成 28 个业务坐标，两份既有初稿共得到 224 次评分。按日期表分组时，Qwen 四本账均出现明细全对而汇总出错。附采集前 Git 提交、完整原生返回、配对统计及可检索的论文附录。[研究复现](studies/matrix-context/frozen/README.md)
+Published the equal-budget audit and the per-account closing balance replication together. The closing balance study includes all six model responses, three synthetic ledgers and the native results for each measure. One response passed all six account-days but returned BLANK for two account subtotals and the grand total. The earlier audit found no difference between the two screens on its five confirmed errors. [Closing balances](studies/account-balance/REPORT.md) · [Six-cell audit](studies/rollup-transfer/REPORT.md)
 
-- 新增第 07 题 `matrix.py run` 与 `replay`，支持自带锁定账本、UTF-8 公式、两条归档初稿和按日期字段选择布局。
-- 原生执行按交易主键核对明细与合计。附六笔合成交易的九格报告、实际查询和可离线重放的观察。[复核指南](studies/matrix-context/README.md)
-- 在“自带账本”中锁定第 07 题后可直接比较两个日期字段。下载单文件 HTML 可离线查看交易、业务核算和公式原文，完整 ZIP 可重算报告。早期命令行归档也能生成交互版。
-- 附同一账本的 Power BI Desktop 双矩阵报表、性能分析器生成的 DAX 和实际返回行。可离线重跑对照，核对门店日、小计、总计的数值与空白。[Desktop 联验](studies/matrix-context/desktop/README.md)
+The default README, Huai Street demo and four research papers are available in English. The archived model inputs and outputs retain the language used in the experiments. [English papers](paper/en/)
 
-## v1.5.0 · 2026-12-02
+## v1.6.0 — Date fields and matrix totals
 
-- 新增 `pilot.py`，支持建立私有工作区、校验锁定文件、按登记批量运行原生复核、从归档离线重算。研究同意、公开原账本许可和最终展示确认分别登记。
-- 对两题的四条模型初稿比较保留原式、一律补零、按冻结规则处理。按作者和题目列出改对、改错、整题全过、无法估计的分母，保留预期分歧与修订摘要。
-- 两份项目自编账本有 4 个可计分筛选，各核对两条初稿。三种处理分别通过 4/8、4/8、5/8。独立参与者实收 0 人。[校准报告](studies/external-pilot/calibration.html) · [复现和收件命令](studies/external-pilot/README.md)
+Added paired matrix and scalar queries, four frozen ledgers, 19 sales and 28 report cells. Two archived measures account for the 224 observations. The Windows workbench accepts a locked margin ledger and can compare the date fields against native Desktop results. [Date-axis study](studies/matrix-context/frozen/README.md)
 
-## v1.4.0 · 2026-12-01
+## Earlier milestones
 
-- 工作台新增「自带账本」，支持订单批次回款和门店毛利率。可录入交易、月份及门店，保存手算理由，导入导出草稿，锁定后再看结果。
-- 复核页在同一格展示原始预期、Python 参考计算、原生参考 DAX，以及 Qwen 与 Phi 的归档初稿。修订保留上一版，报告可以离线分享与重算。
-- 附两份项目自编的原生记录、一组四种预期状态、一次刻意设置的回款口径分歧，以及各题的无答案模板。[复核指南](examples/ledgers/README.md)
-
-## v1.3.0 · 2026-12-01
-
-- 工作台与 `bench.py suggest` 可检查空白能否改为 0。只有原生复核逐格通过才提供修正文件；输入原式独立保存。
-- 新增 24 份合成账本、84 个有手算期望的筛选结果，以及固定在原生运行前的比较方案。比较 24 条模型初稿、37 条既有修订和 12 条正确对照。附原始记录、离线逐格对照、两页研究报告和外部账本提交表单。[研究入口](studies/blank-policy/README.md)
-
-## v1.2.0 · 2026-12-01
-
-- 对 16 条原生执行失败的初稿开展配对反馈实验，归档 23 次模型调用、原生观察和可复现的研究附录。
-- 新增静态定位规则和 12 份新交易账本，展示通用通知、规则定位和受委托起草的两句提示分别带来的结果。[实验入口](studies/feedback/README.md)
-- 修复固定 Windows 推理后端在中文模型目录中加载权重的问题。
-
-## v1.1.0 · 2026-12-01
-
-- 加入空门店案例的交互演示和项目发起人实际参与的口径讨论。
-- 根据“没传过来不能直接写零”的要求，新增日报上报状态的独立原生验收样例及回放。
-- 逐格重放 61 条归档候选，将新显示规则对初稿判分的影响与模型修复分开计算。新增独立命令 `python audit_empty_store.py --out runs/empty-store`。
-- 补充示例公式和错误分析的来源说明。论文主结果仍可用 v1.0.0 的原始回答和记录复算。
-
-## v1.0.0 · 2026-12-01
-
-- 12 个 DAX 任务、四个业务族。引擎支持显式表关系、空白值、多列筛选、编译与执行诊断。
-- 两个固定权重模型的初稿、一次修复和留出评估均可回放。提供原始回答、原生观察、研究报告与离线交互页面。
-- 增加本地浏览器工作台、复现实验命令和持续集成配置。
-
-## v0.3.0
-
-固定两套权重和推理参数，记录 24 次初稿的请求、回答、终止状态和哈希。
-
-## v0.2.0
-
-扩充十二题业务契约、独立参考和手算锚点，引入多表关系及新的原生测试协议。
-
-## v0.1.0
-
-两道业务问题、16 份合成账本与 192 格原生结果。此版本的命令和原始记录仍可通过 `python daxlab.py demo` 重放。
-
-## v0.0.1
-
-跨月回款的最初可运行样例。早期源码保存在该标签。
+| Tag | Change |
+| --- | --- |
+| v1.5.0 | Added private intake and calibration for independent ledgers. The published calibration used two project-authored ledgers. |
+| v1.4.0 | Added ledger entry, expected values and revision locks for receipts and gross margin. |
+| v1.3.0 | Compared three BLANK-handling policies on 24 new ledgers. |
+| v1.2.0 | Tested paired feedback on 16 drafts that failed to execute. |
+| v1.1.0 | Added the Store C reporting-status example and replayed task 01 under an alternative display rule. |
+| v1.0.0 | Released the 12-task benchmark, two-model generation and one-step repair records. |
+| v0.3.0 | Recorded 24 initial responses from two pinned sets of model weights. |
+| v0.2.0 | Added 12 business contracts, Python references, transaction checks and multi-table execution. |
+| v0.1.0 | Paired two tasks with 16 synthetic ledgers and 192 native results. |
+| v0.0.1 | First runnable cross-month receipt example. |

@@ -1,0 +1,28 @@
+{
+  "a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228": {
+    "两家店的五月毛利率": "May gross margin at two stores",
+    "Codex · 项目自编验收样例": "Codex · project test fixture",
+    "东店五月": "East in May",
+    "西店五月": "West in May",
+    "全公司五月": "Company in May",
+    "东店六月": "East in June",
+    "东店": "East store",
+    "西店": "West store",
+    "东店没有收入，毛利率的分母为零。": "East had no revenue, so the denominator is zero.",
+    "西店收入和成本同为 50 元，毛利为零，收入大于零。": "West recorded 50 yuan in revenue and 50 yuan in costs. Gross profit was zero on positive revenue.",
+    "这个示范格模拟填写者想先确认报表是否已收齐所有门店的数据。": "In this example the submitter first wants to check whether every store has sent its figures."
+  },
+  "7bace98fd57c0873599849d0ff9f1d4dc252ec5b968fd02a374779c6fdd5755e": {
+    "五月订单的两笔跨月回款": "Two later payments on a May order",
+    "Codex · 项目自编验收样例": "Codex · project test fixture",
+    "五月订单": "May orders",
+    "六月订单": "June orders",
+    "七月订单": "July orders",
+    "五月这张订单在六月收到 10 元、七月收到 50 元，合计 60 元。": "The May order brought in 10 yuan in June and 50 yuan in July, for a total of 60 yuan.",
+    "刻意设置的口径分歧：这项预期把六月到账的 10 元算给六月订单。": "The fixture deliberately assigns the 10 yuan received in June to the June order cohort.",
+    "七月没有下单，依题面显示 0。": "No orders were placed in July. The task calls for 0."
+  },
+  "a61d423116c4d700b1d9b923826d104a9941f63e7e77f186e5bf537180807685": {
+    "五月订单的两笔跨月回款": "Two later payments on a May order"
+  }
+}

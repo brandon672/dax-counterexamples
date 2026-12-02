@@ -1,19 +1,5 @@
-# 接下来最值得做的两个实验
+# Follow-ups from the benchmark review
 
-## 已完成：给模型可以定位的错误信息
+The first benchmark sent the same diagnostic text to all 16 drafts that failed to execute. Task 02 shows what went missing. Phi referred to `Dates[Date]` in a model with a date table named `D`. A later paired experiment sent the original notification or appended a rule-localized issue. Both arms started from the same draft. The project initiator asked Codex to draft the two task 02 reminders. [Initial errors](../ERROR_ANALYSIS.md) · [Paired feedback study](../../studies/feedback/README.md)
 
-v1 有 16 条初稿出现执行错误。检查实际发送的修复提示，16 条收到的错误正文完全相同。题 02 的一条回答用了 `Dates[Date]`，而题面给的是 `D[Date]`。本轮证据能说明这套“只告知运行失败”的流程没把整题修好；它回答不了“告诉模型错列在哪里会怎样”。[真实错误案例](../ERROR_ANALYSIS.md) · [原始修复请求](../../artifacts/repairs-jobs.json)
-
-v1.2 已对这 16 条初稿进行配对试验。两种策略分别给出原通知、追加规则能定位的具体问题。入组、提示、模型参数和迁移账本摘要在新推理前冻结。报告分别列出各范围能执行和整份新账本算对的候选数，并给出可定位子集的分母。[研究附录](../../studies/feedback/REPORT.md)
-
-第 02 题的两句具体提醒由项目发起人委托 Codex 起草。两条提示均已送回原模型执行，原文和修订结果可以并排查看。[反馈对照页面](../../studies/feedback/compare.html)
-
-## 再做：引入一份独立编写的账本
-
-v1.3 新增的 24 份账本由项目内部编制。现在有了外部复核的提交入口，熟悉报表的人可以先用自己的话写下业务预期，再比较工作台结果。[提交账本所需的字段](../../.github/ISSUE_TEMPLATE/business-ledger.yml)
-
-v1.4 已有可在本地填写和锁定的账本表单。外部试点可先选第 05 题或第 07 题，保留参与者看到引擎结果之前的预期。随版本发布的两份演示由项目内部编写。[填写方式与原生报告](../../examples/ledgers/README.md)
-
-请熟悉报表的人先拿到业务题面，独立写一份小账本并给出期望值。登记其自愿使用的署名和样例使用许可，先保存答案，再展示模型公式与系统参考值。若发生冲突，记下是哪条业务规则导致分歧。贡献者可以只公开经确认的合成样例。
-
-第一份独立样例可以覆盖“营业、数据齐全、零成交”和“营业、数据尚未到齐”。验收时分别检查计算出的客户数、报表显示和数据状态。后两项需要能表达营业与到齐情况的输入。项目已有自己编写的合成验收样例，尚待实际报表使用者独立出题与复核。
+A second question is still open. How well do the project's blank-handling decisions travel to a ledger written by someone outside the project? The pilot supports task 05 (cash receipts for orders selected by month) and task 07 (weighted gross margin). A contributor records transactions, a result and a reason before revealing either engine comparison. The two published calibration ledgers were written within the project. [Participant instructions](../../studies/external-pilot/AUTHOR.md) · [Example ledgers](../../examples/ledgers/README.md)

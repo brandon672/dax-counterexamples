@@ -3,7 +3,7 @@ from collections import defaultdict
 from difflib import SequenceMatcher
 import json
 
-from benchdata.catalog import public_specs
+from benchdata.catalog import english_specs, public_specs
 
 
 ARMS = ("generic", "located", "codex")
@@ -26,6 +26,7 @@ def formula_diff(original, revision):
 
 def render_comparison(rows, parents):
     catalog = {r["id"]: r for r in public_specs()}
+    english = {task["id"]: task for task in english_specs()}
     grouped = defaultdict(dict)
     for r in rows:
         if r["arm"] not in ARMS or r["arm"] in grouped[r["parent"]]:
@@ -64,7 +65,8 @@ def render_comparison(rows, parents):
             cells.append({"split": k[0], "case": k[1], "scope": k[2], "expected": ref,
                           "values": [[by_key[k]["state"], by_key[k]["actual"]] for by_key in observations]})
         focus = next((i for i, c in enumerate(cells) if len({tuple(v) for v in c["values"]}) > 1), 0)
-        items.append({"id": parent, "task": task["id"], "title": task["title"], "prompt": task["prompt"],
+        items.append({"id": parent, "task": task["id"], "title": english[task["id"]]["title"],
+                      "prompt": english[task["id"]]["prompt"], "original_prompt": task["prompt"],
                       "model": group["generic"]["model"], "original": initial, "arms": arms,
                       "cells": cells, "focus": focus})
     if not items:
@@ -78,9 +80,9 @@ def render_comparison(rows, parents):
 
 
 PAGE = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>同一初稿的反馈对照 · DAX 反例实验室</title>
+<title>Compare feedback on one draft · DAX Counterexample Lab</title>
 <style>
 :root{color-scheme:light;--ink:#173532;--muted:#526762;--line:#d0dcd2;--teal:#14574c;--paper:#f5f7f1;--rust:#863f22}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,"Segoe UI","Microsoft YaHei",sans-serif}
@@ -107,28 +109,29 @@ td,th{padding:8px 6px;overflow-wrap:anywhere;vertical-align:top;border-bottom:1p
 #case-note{margin:10px 0 0;color:var(--muted)}#prompt{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0}
 @media(max-width:600px){main{padding-top:22px}.panel,.arm{padding:13px}.pick{gap:5px}.selectors{display:grid;grid-template-columns:minmax(0,1fr)}td,th{padding:7px 4px}}
 </style></head><body>
-<header><div><b>DAX 反例实验室</b><span>修复实验</span></div></header>
-<main><h1>不同反馈怎样改变同一条公式？</h1>
-<p class="lead">选择一条运行失败的初稿，比较修订后的公式，再查看它们在同一组交易和筛选上的结果。</p>
-<noscript>此交互页需要浏览器允许本地 JavaScript。</noscript>
-<div class="pick"><label for="draft">选择初稿</label><select id="draft"></select></div>
-<section class="panel" aria-labelledby="draft-title"><h2 id="draft-title">初稿</h2><pre class="dax" id="original"></pre>
-<details><summary>查看原题业务口径</summary><p id="prompt"></p></details></section>
-<section class="revisions" aria-labelledby="repair-title"><h2 id="repair-title">各组如何修改</h2>
+<header><div><b>DAX Counterexample Lab</b><span>Feedback study</span></div></header>
+<main><h1>How did feedback change the same measure?</h1>
+<p class="lead">Pick a failed draft to see what each model received and how its revision scored on the same ledger cell. Feedback and raw model responses appear in their original language.</p>
+<noscript>Enable JavaScript to use this offline comparison.</noscript>
+<div class="pick"><label for="draft">Choose a draft</label><select id="draft"></select></div>
+<section class="panel" aria-labelledby="draft-title"><h2 id="draft-title">First draft</h2><pre class="dax" id="original"></pre>
+<details><summary>Task description in English</summary><p id="prompt"></p></details>
+<details><summary>Original Chinese task sent to the model</summary><p id="original-prompt" lang="zh-CN"></p></details></section>
+<section class="revisions" aria-labelledby="repair-title"><h2 id="repair-title">Revisions by feedback condition</h2>
 <div id="revisions" class="arms"></div></section>
-<section class="panel" aria-labelledby="scope-title"><h2 id="scope-title">核对同一格引擎结果</h2>
-<div class="selectors"><label>数据划分<select id="split"></select></label><label>账本 / 筛选<select id="cell"></select></label></div>
+<section class="panel" aria-labelledby="scope-title"><h2 id="scope-title">Compare one engine observation</h2>
+<div class="selectors"><label>Dataset split<select id="split"></select></label><label>Ledger / filter<select id="cell"></select></label></div>
 <p id="case-note"></p>
-<table class="comparison"><thead><tr><th scope="col">反馈条件</th><th scope="col">引擎实得</th><th scope="col">与参考对照</th></tr></thead><tbody id="values"></tbody></table>
+<table class="comparison"><thead><tr><th scope="col">Feedback condition</th><th scope="col">Observed result</th><th scope="col">Agreement with reference</th></tr></thead><tbody id="values"></tbody></table>
 </section></main>
 <script type="application/json" id="records"><!--DATA--></script>
 <script>
 "use strict";
 const records=JSON.parse(document.getElementById("records").textContent);
 const el=id=>document.getElementById(id);
-const titles={generic:"通用通知",located:"规则定位",codex:"Codex 代拟"};
-const metrics=["全范围可执行","开发检查全过","公开留出全过","新增账本全过"];
-const splitNames={transfer:"新增账本",heldout:"公开留出",base:"基准",dev:"开发",probe:"删行探针"};
+const titles={generic:"Generic message",located:"Rule-based diagnostic",codex:"Commissioned Codex message"};
+const metrics=["Executed on all cells","Passed every development cell","Passed every published held-out cell","Passed every new ledger cell"];
+const splitNames={transfer:"New ledger",heldout:"Published held-out",base:"Base",dev:"Development",probe:"Row-deletion probe"};
 function node(tag,text,style){
   const element=document.createElement(tag);
   if(text!==undefined)element.textContent=text;
@@ -147,36 +150,36 @@ function card(arm){
   const box=node("article",undefined,"arm");
   box.dataset.arm=arm.arm;
   box.append(node("h3",titles[arm.arm]));
-  if(arm.shared)box.append(node("p","未定位到具体问题，复用通用组同一份回答。","shared"));
-  if(arm.arm==="codex")box.append(node("p","项目发起人委托 Codex 起草。","minor"));
-  box.append(node("p","收到的反馈","field"),node("pre",arm.feedback,"feedback"));
-  box.append(node("p","修订后的 DAX","field"),node("pre",arm.extracted?arm.expression:"未能提取可执行公式","dax"));
+  if(arm.shared)box.append(node("p","No diagnostic rule matched. This condition reused the generic revision.","shared"));
+  if(arm.arm==="codex")box.append(node("p","The project owner asked Codex to write this message.","minor"));
+  box.append(node("p","Feedback sent","field"),node("pre",arm.feedback,"feedback"));
+  box.append(node("p","Revised DAX","field"),node("pre",arm.extracted?arm.expression:"No measure could be extracted.","dax"));
   if(arm.extracted){
-    if(arm.expression===current.original)box.append(node("p","提取后的公式与初稿逐字相同。","minor"));
+    if(arm.expression===current.original)box.append(node("p","The extracted measure matches the draft exactly.","minor"));
     else{
       const diff=node("pre",undefined,"change");
       for(const line of arm.diff){
         const mark=line.slice(0,2);
         diff.append(node("span",line,mark==="+ "?"added":mark==="- "?"removed":undefined));
       }
-      box.append(detail("逐行比较（＋新增 / −删除）",diff));
+      box.append(detail("Line-by-line changes (+ added / − removed)",diff));
     }
   }
-  box.append(detail("模型原回答",node("pre",arm.raw,"raw")));
+  box.append(detail("Raw model response",node("pre",arm.raw,"raw")));
   const flags=node("div",undefined,"outcomes");
-  metrics.forEach((label,i)=>flags.append(node("span",label),node("strong",arm.outcomes[i]?"通过":"未通过",arm.outcomes[i]?"yes":"no")));
+  metrics.forEach((label,i)=>flags.append(node("span",label),node("strong",arm.outcomes[i]?"Pass":"Fail",arm.outcomes[i]?"yes":"no")));
   box.append(flags);
   return box;
 }
 function showCell(){
   const c=current.cells[Number(el("cell").value)];
-  el("case-note").textContent="业务参考值 · "+val(c.expected);
+  el("case-note").textContent="Expected value · "+val(c.expected);
   el("values").replaceChildren();
   current.arms.forEach((arm,i)=>{
     const [state,actual]=c.values[i], tr=node("tr");
     const unavailable=!arm.extracted||state==="error";
-    const judgment=!arm.extracted?"提取失败":state==="error"?"执行失败":state==="pass"?"一致":"数值差异";
-    tr.append(node("td",titles[arm.arm]),node("td",unavailable?"无返回值":val(actual)),node("td",judgment,state==="pass"?"yes":"no"));
+    const judgment=!arm.extracted?"Extraction failed":state==="error"?"Execution failed":state==="pass"?"Match":"Mismatch";
+    tr.append(node("td",titles[arm.arm]),node("td",unavailable?"No result":val(actual)),node("td",judgment,state==="pass"?"yes":"no"));
     el("values").append(tr);
   });
 }
@@ -189,9 +192,10 @@ function setCells(focus){
 }
 function showDraft(){
   current=records.items.find(p=>p.id===el("draft").value);
-  el("draft-title").textContent="题 "+current.task+" · "+current.title+" · "+current.model;
-  el("original").textContent=current.original||"初稿未提取到表达式";
+  el("draft-title").textContent="Task "+current.task+" · "+current.title+" · "+current.model;
+  el("original").textContent=current.original||"No expression was extracted from this draft.";
   el("prompt").textContent=current.prompt;
+  el("original-prompt").textContent=current.original_prompt;
   el("revisions").replaceChildren(...current.arms.map(card));
   el("split").replaceChildren();
   for(const code of new Set(current.cells.map(c=>c.split)))option(el("split"),splitNames[code],code);

@@ -1,34 +1,34 @@
-# 空门店显示口径的敏感性分析
+# What changes if an empty store may return BLANK?
 
-冻结研究 v1.0.0 · 审计格式 1
+Benchmark v1.0.0 · Audit format 1
 
-第 01 题要求计算不同购买客户数，题面未规定没有交易时显示 0 还是 BLANK。此处使用同一批原生引擎观察，比较两种计分规则。原规则要求 0。备选规则额外接受 BLANK，仅限第 01 题成交记录为 0 行且参考值为 0 的筛选范围。每个范围的记录数由 Sales 账本和筛选条件重新计算。如果引擎报错，两种规则均计为错误。
+Task 01 asks how many distinct customers bought something. It leaves open what a report should display when the store has no transactions. The frozen reference expects zero. This audit also accepts BLANK when the filter selects no sales rows and the reference returns zero. It verifies the row count against the sales ledger and applies the same engine observations under both rules. An execution error still fails.
 
-表中箭头表示从原规则改用备选规则后，该分区所有格都通过的公式数。开发区包括 base、dev、probe，留出区为 heldout。
+Each arrow compares the number of formulas passing under the frozen and alternative rules. A formula must pass every cell in the column's partition. Development includes the base, development and probe ledgers.
 
-| 样本 | 公式数 | 开发全过 | 留出全过 | 全部格通过 |
+| Responses | Formulas | Passed development | Passed held-out | Passed all cells |
 | --- | ---: | ---: | ---: | ---: |
-| 全题库初稿 | 24 | 1 → 2 | 1 → 2 | 1 → 2 |
-| 全题库已采集修订 | 37 | 0 → 3 | 0 → 3 | 0 → 3 |
-| 第 01 题 · 初稿 | 2 | 0 → 1 | 0 → 1 | 0 → 1 |
-| 第 01 题 · 数值反馈 | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
-| 第 01 题 · 随机反例 | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
-| 第 01 题 · 短反例 | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
-| 第 01 题 · 执行失败通知 | 1 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Initial responses, all tasks | 24 | 1 → 2 | 1 → 2 | 1 → 2 |
+| Archived revisions, all tasks | 37 | 0 → 3 | 0 → 3 | 0 → 3 |
+| Task 01 · Initial responses | 2 | 0 → 1 | 0 → 1 | 0 → 1 |
+| Task 01 · Ordinary numerical feedback | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
+| Task 01 · Random counterexample | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
+| Task 01 · Compact counterexample | 1 | 0 → 1 | 0 → 1 | 0 → 1 |
+| Task 01 · Execution or format diagnostic | 1 | 0 → 0 | 0 → 0 | 0 → 0 |
 
-## 逐公式核查
+## Results for each task 01 formula
 
-| 公式 | 开发状态 | 留出状态 | 全部状态 |
+| Formula | Development | Held-out | All cells |
 | --- | --- | --- | --- |
-| `initial-qwen-coder-7b-01` | 数值差异 → 通过 | 数值差异 → 通过 | 数值差异 → 通过 |
-| `initial-phi4-mini-01` | 执行或格式错误 | 执行或格式错误 | 执行或格式错误 |
-| `ordinary-qwen-coder-7b-01` | 数值差异 → 通过 | 数值差异 → 通过 | 数值差异 → 通过 |
-| `random-qwen-coder-7b-01` | 数值差异 → 通过 | 数值差异 → 通过 | 数值差异 → 通过 |
-| `compact-qwen-coder-7b-01` | 数值差异 → 通过 | 数值差异 → 通过 | 数值差异 → 通过 |
-| `compiler-phi4-mini-01` | 执行或格式错误 | 执行或格式错误 | 执行或格式错误 |
+| `initial-qwen-coder-7b-01` | Value mismatch → Pass | Value mismatch → Pass | Value mismatch → Pass |
+| `initial-phi4-mini-01` | Execution or format error | Execution or format error | Execution or format error |
+| `ordinary-qwen-coder-7b-01` | Value mismatch → Pass | Value mismatch → Pass | Value mismatch → Pass |
+| `random-qwen-coder-7b-01` | Value mismatch → Pass | Value mismatch → Pass | Value mismatch → Pass |
+| `compact-qwen-coder-7b-01` | Value mismatch → Pass | Value mismatch → Pass | Value mismatch → Pass |
+| `compiler-phi4-mini-01` | Execution or format error | Execution or format error | Execution or format error |
 
-共有 32 个“公式 × 账本 × 筛选”格改变判定，其中开发 28 格、留出 4 格。这些改变涉及 8 个不同的“账本 × 筛选”组合。逐格交易行数、原生值和状态记录在同目录的 audit.json。
+The verdict changed in 32 formula–ledger–filter combinations (28 in development and 4 held out). These changes cover 8 distinct ledger–filter combinations. The cell-level audit gives each transaction count, observed value and verdict. [Cell-level audit](audit.json)
 
-## 修订结果的解释
+## Why the revision count changes
 
-原实验在严格口径下决定是否邀请模型修订。如果一开始采用备选规则，现有修订中有 3 条的初稿已经通过开发检查。表中的修订通过数表示对已采集文本的重新评分。重新执行修复策略会改变入组样本，修复效果需要另行实验。
+Only drafts that failed development under the frozen rule received feedback. Under the alternative rule, 3 archived revision calls would have been skipped because their initial response already passed. The table gives the scores those existing revisions would receive. Estimating the effect of feedback under a different eligibility rule would require new model calls.

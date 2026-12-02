@@ -2,7 +2,7 @@
 from collections import Counter
 
 from experiment import equal
-from matrix_score import AXES, LABELS, SCORED, STATES
+from matrix_score import SCORED, STATES
 
 
 LEVELS = ("detail", "subtotal", "total")
@@ -180,65 +180,87 @@ def summarize(protocol, records):
             "rollup_effect": rollup, "grouping_effect": grouping, "historical": _historical(configurations, grouping)}
 
 
+DATE_FIELDS = {"fact": "Sales[SaleDate]", "dimension": "D[Date]"}
+QUERY_NAMES = {"matrix": "Grouped matrix", "scalar": "Scalar"}
+LEDGER_TITLES = {"weights": "Unequal daily revenue", "zero-cost": "Zero revenue with costs",
+                 "cross-store": "Overlapping stores across months", "sparse": "An intervening month with no sales"}
+
+
 def _pair_table(groups, labels):
-    lines = ["| 比较条件 | 两侧都对 | 左对右错 | 左错右对 | 两侧都错 | 可配对 / 预期 | 排除 | 数值改变 / 可比值对 | 对错改变的公式 / 可配对的公式 |",
+    lines = ["| Comparison | Both passed | Left only passed | Right only passed | Both failed | Paired / expected | Excluded | Different results / comparable values | Measures that changed status / measures compared |",
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
     for key, c in groups.items():
-        changed = "、".join(c["changed_models"]) or "无"
+        changed = ", ".join(c["changed_models"]) or "none"
         lines.append(f"| {labels[key]} | {c['both_pass']} | {c['left_only']} | {c['right_only']} | {c['both_fail']} | "
                      f"{c['comparable']}/{c['expected']} | {c['excluded']} | {c['different_values']}/{c['value_pairs']} | "
-                     f"{len(c['changed_models'])}/{len(c['comparable_models'])}（{changed}） |")
+                     f"{len(c['changed_models'])}/{len(c['comparable_models'])} ({changed}) |")
     return lines
 
 
 def render_markdown(summary):
     rows = summary["configurations"]
-    lines = ["# 更换日期字段与查询方式后，两条毛利率公式的表现", "",
-             f"第 07 题的四份新合成账本，固定种子 {summary['seed']}，Tabular {summary['version']}。"
-             f"计划 {len(rows)} 种配置，取得原生记录 {sum(r['acquired'] for r in rows)} 种。"
-             "每份账本的同一条归档初稿执行两种日期布局，每种布局分别计算实际分组矩阵和使用相同字段筛选的单格。", "",
-             "## 输入及评分域", "", "| 账本 | 交易 | 门店 | 日期表天数 | 有交易门店日 | 域外无交易门店日 | 每配置预期格 |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    lines = [
+        "# Gross margin by date field and query type", "",
+        f"Each archived measure ran on four synthetic ledgers, grouped by either the sales date or the date "
+        f"dimension. A grouped matrix and a scalar query used the same members in each layout. "
+        f"The archive covers {sum(r['acquired'] for r in rows)} of {len(rows)} configurations. "
+        f"The ledgers used seed {summary['seed']} and the measures ran on Tabular {summary['version']}.", "",
+        "## Ledger coverage", "",
+        "| Ledger | Design | Transactions | Stores | Calendar days | Store-days with sales | Store-days outside scoring | Expected cells per configuration |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
     for ledger in summary["ledgers"]:
         d = ledger["domain"]
-        lines.append(f"| {ledger['id']} · {ledger['title']} | {d['transactions']} | {d['stores']} | {d['calendar_days']} | "
-                     f"{d['occupied_store_days']} | {d['no_transaction_store_days']} | {d['expected_cells']} |")
-    lines += ["", "## RQ1 · 同一查询方式，销售明细日期换成日期表日期", "",
-              "左侧取销售明细日期，右侧取日期表日期。按门店、日期、两层汇总标志及交易编号集合配对。"
-              "业务参考与原生参考须一致。可定位的候选求值错误计入错误，缺行、重复、查询故障和证据不一致等保留在排除数内。"
-              "比较输出数值时用原评分容差，空白与零有别，产生求值错误的配对没有可比数值。", "",
-              *_pair_table(summary["axis_effect"], LABELS), "", "## RQ2 · 全部明细正确时，汇总还会错吗？", "",
-              "每个组合是一份账本和一条公式。全部预定明细都通过且至少一个汇总可评分即纳入分母。"
-              "部分汇总未评分时，若已有失败就计入确认失败；其余未能确认的组合列为未定。", "",
-              "| 布局 | 查询 | 候选组合 | 纳入分母 | 已证实汇总失败 | 全部汇总正确 | 纳入但未定 | 明细已失败 | 明细未确认 | 无可评分汇总 |",
-              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        lines.append(f"| {ledger['id']} | {LEDGER_TITLES[ledger['id']]} | {d['transactions']} | {d['stores']} | "
+                     f"{d['calendar_days']} | {d['occupied_store_days']} | {d['no_transaction_store_days']} | "
+                     f"{d['expected_cells']} |")
+    lines += [
+        "", "## Changing the date field", "",
+        "Each row compares `Sales[SaleDate]` (left) with `D[Date]` (right). A pair must match on store, date, "
+        "both subtotal flags and the set of transaction IDs. Scoring also requires agreement between the "
+        "business calculation and the native reference measure. A candidate evaluation error is a failed "
+        "cell with no comparable numeric value. BLANK and zero are distinct.", "",
+        *_pair_table(summary["axis_effect"], QUERY_NAMES), "",
+        "## When every store-day passes", "",
+        "The unit here is one measure on one ledger. A pair is eligible when all scheduled store-days pass "
+        "and at least one subtotal or grand total can be scored. One failing total establishes a failure. "
+        "A pair with only passing totals and at least one unscored total remains unresolved.", "",
+        "| Date field | Query | Pairs | Eligible | At least one wrong total | All totals passed | Eligible, unresolved | Detail failed | Detail unverified | No scored totals |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
     for axis, views in summary["rollup_effect"].items():
         for view, c in views.items():
-            lines.append(f"| {AXES[axis]} | {LABELS[view]} | {c['groups']} | {c['eligible']} | {c['with_rollup_error']} | "
+            lines.append(f"| {DATE_FIELDS[axis]} | {QUERY_NAMES[view]} | {c['groups']} | {c['eligible']} | {c['with_rollup_error']} | "
                          f"{c['all_rollups_passed']} | {c['unresolved_rollups']} | {c['detail_failed']} | "
                          f"{c['detail_unverified']} | {c['no_scored_rollup']} |")
-    lines += ["", "## RQ3 · 同一日期字段，单格换成分组矩阵", "",
-              "左侧为单格，右侧为矩阵。左对右错表示该坐标只在矩阵中失败。", "",
-              *_pair_table(summary["grouping_effect"], AXES), ""]
+    lines += ["", "## Scalar vs. grouped matrix with the same date field", "",
+              "Each row compares scalar queries (left) with the grouped matrix (right). A left-only pass identifies "
+              "a cell whose scalar result was correct and whose matrix result failed.", "",
+              *_pair_table(summary["grouping_effect"], DATE_FIELDS), ""]
     hist = summary["historical"]
-    labels = {"new_matrix_failure": "矩阵新增整条失败", "no_new_failure": "未出现新增整条失败",
-              "already_failed_scalar": "新账本单格已失败", "undetermined": "证据不足，尚未确定"}
-    lines.append(f"原套件整条通过 {hist['baseline_all_pass']} 条，本次有可配对格 {hist['covered']} 条；"
-                 f"确认矩阵新增整条失败 {hist['new_matrix_failure']} 条，未定 {hist['undetermined']} 条。"
-                 "新增要求全部新账本单格都通过，且至少一格在同字段矩阵中失败。")
+    labels = {"new_matrix_failure": "first failure in the grouped matrix",
+              "no_new_failure": "no additional failure in the grouped matrix",
+              "already_failed_scalar": "already failed a scalar query on the new ledgers",
+              "undetermined": "insufficient evidence"}
+    lines.append("The table tracks measures that passed the original benchmark. A new matrix failure requires a pass "
+                 "on every new scalar cell and a failure on at least one matched matrix cell.")
+    lines += ["", "| Previously passed | With comparable cells | Newly failing in matrix | Unresolved |",
+              "| ---: | ---: | ---: | ---: |",
+              f"| {hist['baseline_all_pass']} | {hist['covered']} | {hist['new_matrix_failure']} | {hist['undetermined']} |"]
     for c in hist["formulas"]:
-        lines.append(f"\n{c['model']} 归类为“{labels[c['status']]}”。")
-    lines += ["", "## 各账本、公式与层级", "",
-              "每列报告通过格 / 可评分格；末列汇总未评分原因和额外返回行。完整失配位置见各账本原生归档。", "",
-              "| 账本 | 公式 | 日期字段 | 查询 | 明细 | 门店小计 | 公司总计 | 总通过 / 可评分 | 预期 | 未评分原因或额外行 |",
+        lines.append(f"\nFor `{c['model']}`, the finding was **{labels[c['status']]}**.")
+    lines += ["", "## Counts by ledger, measure and level", "",
+              "Fractions give correct cells over scored cells. A store-day with no sales is outside the scoring "
+              "domain. Missing rows, extra rows, query failures and reference discrepancies are listed separately.", "",
+              "| Ledger | Measure | Date field | Query | Store-day | Store subtotal | Grand total | Correct / scored | Expected | Unscored or extra rows |",
               "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"]
     for r in rows:
         levels = [f"{r['levels'][k]['passed']}/{r['levels'][k]['scored']}" for k in LEVELS]
-        causes = [f"{STATES.get(k, '未取得记录')} {n}" for k, n in r["states"].items() if k not in SCORED and n]
+        causes = [f"{k.replace('_', ' ')}: {n}" for k, n in r["states"].items() if k not in SCORED and n]
         if r["unexpected"]:
-            causes.append(f"域外返回行 {r['unexpected']}")
-        lines.append("| " + " | ".join([r["ledger"], r["model"], AXES[r["axis"]], LABELS[r["view"]], *levels,
-                                        f"{r['passed']}/{r['scored']}", str(r["expected"]), "、".join(causes) or "无"]) + " |")
-    lines += ["", "同一公式在多个坐标重复出现。上述分母分别用于解释格、公式和账本组合。"
-              "两条既有初稿、四个定向构造的账本与一个引擎版本，只能说明这组输入上的表现。", ""]
+            causes.append(f"extra rows: {r['unexpected']}")
+        lines.append("| " + " | ".join([r["ledger"], r["model"], DATE_FIELDS[r["axis"]], QUERY_NAMES[r["view"]], *levels,
+                                        f"{r['passed']}/{r['scored']}", str(r["expected"]), ", ".join(causes) or "none"]) + " |")
+    lines += ["", "A measure appears in many cells of these four ledgers. The cell counts describe two archived "
+              "expressions on one engine version. [Native records and input hashes](evidence/manifest.json)", ""]
     return "\n".join(lines)

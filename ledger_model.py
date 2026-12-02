@@ -30,52 +30,52 @@ def loads(text):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError(f"JSON 字段 {key} 重复。")
+                raise ValueError(f"Duplicate JSON field {key}.")
             result[key] = value
         return result
 
     def invalid_number(token):
-        raise ValueError(f"JSON 数值 {token} 无效。")
+        raise ValueError(f"Invalid JSON number {token}.")
 
     try:
         return json.loads(text, object_pairs_hook=object_from_pairs, parse_constant=invalid_number)
     except json.JSONDecodeError as error:
-        raise ValueError(f"JSON 第 {error.lineno} 行、第 {error.colno} 列格式错误。") from error
+        raise ValueError(f"Invalid JSON at line {error.lineno}, column {error.colno}.") from error
     except RecursionError as error:
-        raise ValueError("JSON 嵌套层数过多。") from error
+        raise ValueError("JSON nesting exceeds the limit.") from error
 
 
 def _fields(item, names, where):
     if not isinstance(item, dict):
-        raise ValueError(f"{where} 应为对象。")
+        raise ValueError(f"{where} must be an object.")
     for key in item:
         if key not in names:
-            raise ValueError(f"{where}.{key} 是不支持的字段。")
+            raise ValueError(f"Unknown field {where}.{key}.")
     for name in names:
         if name not in item:
-            raise ValueError(f"{where} 缺少字段 {name}。")
+            raise ValueError(f"{where} is missing the field {name}.")
 
 
 def _text(value, where, limit, *, allow_empty=False):
     if not isinstance(value, str) or len(value) > limit or (not allow_empty and not value.strip()):
-        raise ValueError(f"{where} 应为{'可留空的' if allow_empty else '非空'}文字，最多 {limit} 个字符。")
+        raise ValueError(f"{where} must be {'text' if allow_empty else 'nonempty text'} of at most {limit} characters.")
     try:
         value.encode("utf-8")
     except UnicodeEncodeError as error:
-        raise ValueError(f"{where} 含无效 Unicode 字符。") from error
+        raise ValueError(f"{where} contains an invalid Unicode character.") from error
     if any(ord(c) < 32 and c not in "\t\n\r" for c in value):
-        raise ValueError(f"{where} 含不支持的控制字符。")
+        raise ValueError(f"{where} contains an unsupported control character.")
 
 
 def _task(value):
     if not isinstance(value, str) or value not in SCHEMAS:
-        raise ValueError("task 目前支持 05（订单回款）和 07（毛利率）。")
+        raise ValueError("Choose task 05 (order cohort receipts) or 07 (weighted gross margin).")
     return value
 
 
 def template(task):
     _task(task)
-    return {"format": DRAFT, "task": task, "title": "我的回款账本" if task == "05" else "我的毛利率账本",
+    return {"format": DRAFT, "task": task, "title": "Order cohort receipts" if task == "05" else "Weighted gross margin",
             "author": {"name": "", "origin": "unspecified", "seen": "unknown", "share": False},
             "tables": {table: [] for table in SCHEMAS[task]},
             "scopes": [{"id": "scope-1", "month": "2025-05", "store": None,
@@ -84,19 +84,19 @@ def template(task):
 
 def _day(value, where):
     if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-        raise ValueError(f"{where} 应使用 YYYY-MM-DD 日期。")
+        raise ValueError(f"Use YYYY-MM-DD for {where}.")
     try:
         result = date.fromisoformat(value)
     except ValueError as error:
-        raise ValueError(f"{where} 不是有效日期。") from error
+        raise ValueError(f"{where} is not a valid date.") from error
     if result < MIN_DATE:
-        raise ValueError(f"{where} 超出日期支持范围，请填写 {MIN_DATE} 及以后的日期。")
+        raise ValueError(f"{where} must be on or after {MIN_DATE}.")
     return result
 
 
 def _month(value, where):
     if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
-        raise ValueError(f"{where} 应使用 YYYY-MM 月份。")
+        raise ValueError(f"Use YYYY-MM for {where}.")
     first = _day(value + "-01", where)
     return first, first.replace(day=monthrange(first.year, first.month)[1])
 
@@ -105,13 +105,13 @@ def _expect(item, where):
     _fields(item, ("kind", "value", "reason"), where)
     kind = item["kind"]
     if kind not in ("number", "blank", "insufficient", "unanswered"):
-        raise ValueError(f"{where}.kind 应明确选择数值、空白、信息不足或未填。")
+        raise ValueError(f"Choose number, blank, insufficient, or unanswered for {where}.kind.")
     value = item["value"]
     if kind == "number":
         if type(value) not in (int, float) or abs(value) > MAX_EXACT_INTEGER or not math.isfinite(value):
-            raise ValueError(f"{where}.value 应为有限数值，绝对值最多 {MAX_EXACT_INTEGER}。")
+            raise ValueError(f"{where}.value must be finite and have an absolute value of at most {MAX_EXACT_INTEGER}.")
     elif value is not None:
-        raise ValueError(f"{where}.value 只有数值预期可以填数，其余状态请填 null。")
+        raise ValueError(f"Set {where}.value to null unless the expected result is numeric.")
     _text(item["reason"], f"{where}.reason", 2000, allow_empty=kind != "insufficient")
 
 
@@ -121,72 +121,72 @@ def _check_tables(task, tables, bounds):
     for table, schema in schemas.items():
         rows = tables[table]
         if not isinstance(rows, list) or len(rows) > MAX_ROWS:
-            raise ValueError(f"tables.{table} 应为数组，每表最多 {MAX_ROWS} 行。")
+            raise ValueError(f"tables.{table} must be an array with at most {MAX_ROWS} rows.")
         ids = set()
         for index, row in enumerate(rows, 1):
-            where = f"tables.{table} 第 {index} 行"
+            where = f"tables.{table} row {index}"
             _fields(row, schema, where)
             for field, column_type in schema.items():
                 location = f"{where}.{field}"
                 value = row[field]
                 if column_type == "int64":
                     if type(value) is not int or abs(value) > MAX_EXACT_INTEGER:
-                        raise ValueError(f"{location} 应为可精确传递的整数，绝对值最多 {MAX_EXACT_INTEGER}。")
+                        raise ValueError(f"{location} must be an exact integer with an absolute value of at most {MAX_EXACT_INTEGER}.")
                 elif column_type == "dateTime":
                     bounds.append(_day(value, location))
                 else:
                     _text(value, location, 100)
             key = KEYS[table]
             if row[key] in ids:
-                raise ValueError(f"{where}.{key} 的编号 {row[key]} 重复。")
+                raise ValueError(f"Duplicate ID {row[key]} at {where}.{key}.")
             ids.add(row[key])
             if table == "P" and row["Amount"] <= 0:
-                raise ValueError(f"{where}.Amount 应为已到账的正额回款。")
+                raise ValueError(f"{where}.Amount must be a positive payment received.")
     if task == "05":
         order_ids = {row["OrderID"] for row in tables["Orders"]}
         for index, payment in enumerate(tables["P"], 1):
             if payment["OrderID"] not in order_ids:
-                raise ValueError(f"tables.P 第 {index} 行.OrderID 未在 Orders 中找到对应订单。")
+                raise ValueError(f"tables.P row {index}.OrderID has no matching order in Orders.")
 
 
 def _validate(draft):
-    _fields(draft, ("format", "task", "title", "author", "tables", "scopes"), "账本")
+    _fields(draft, ("format", "task", "title", "author", "tables", "scopes"), "ledger")
     if draft["format"] != DRAFT:
-        raise ValueError(f"账本 format 应为 {DRAFT}。")
+        raise ValueError(f"Ledger format must be {DRAFT}.")
     task = _task(draft["task"])
     _text(draft["title"], "title", 180)
     author = draft["author"]
     _fields(author, ("name", "origin", "seen", "share"), "author")
     _text(author["name"], "author.name", 100, allow_empty=True)
     if author["origin"] not in ("unspecified", "project", "external", "tool"):
-        raise ValueError("author.origin 的来源类型无效。")
+        raise ValueError("Unknown author.origin.")
     if author["seen"] not in ("unknown", "yes", "no"):
-        raise ValueError("author.seen 应标明是否看过示例或系统答案。")
+        raise ValueError("Set author.seen to indicate whether the author saw an example or system answer.")
     if type(author["share"]) is not bool:
-        raise ValueError("author.share 应为明确的布尔值。")
+        raise ValueError("author.share must be a boolean.")
     bounds = []
     _check_tables(task, draft["tables"], bounds)
     scopes = draft["scopes"]
     if not isinstance(scopes, list) or not 1 <= len(scopes) <= MAX_SCOPES:
-        raise ValueError(f"scopes 应有 1 至 {MAX_SCOPES} 个筛选。")
+        raise ValueError(f"scopes must contain between 1 and {MAX_SCOPES} filter contexts.")
     ids = set()
     for index, scope in enumerate(scopes, 1):
-        where = f"scopes 第 {index} 项"
+        where = f"scopes item {index}"
         _fields(scope, ("id", "month", "store", "expect"), where)
         sid = scope["id"]
         _text(sid, f"{where}.id", 100)
         if sid in ids:
-            raise ValueError(f"{where}.id 与其他筛选重复。")
+            raise ValueError(f"{where}.id duplicates another filter context.")
         ids.add(sid)
         bounds.extend(_month(scope["month"], f"{where}.month"))
         if scope["store"] is not None:
             if task == "05":
-                raise ValueError(f"{where}.store 在题 05 不受支持，须填 null。")
+                raise ValueError(f"Set {where}.store to null for task 05.")
             _text(scope["store"], f"{where}.store", 100)
         _expect(scope["expect"], f"{where}.expect")
     first, last = min(bounds), max(bounds)
     if (last - first).days + 1 > MAX_DAYS:
-        raise ValueError(f"交易和筛选构成的连续日期表最多 {MAX_DAYS} 天，请核对日期范围。")
+        raise ValueError(f"The date table for these transactions and filters may span at most {MAX_DAYS} days.")
     return first, last
 
 
@@ -206,25 +206,25 @@ def _digest(parent, draft):
 
 
 def validate_lock(envelope):
-    _fields(envelope, ("format", "history"), "锁定文件")
+    _fields(envelope, ("format", "history"), "locked ledger")
     if envelope["format"] != LOCK:
-        raise ValueError(f"锁定文件 format 应为 {LOCK}。")
+        raise ValueError(f"Locked ledger format must be {LOCK}.")
     history = envelope["history"]
     if not isinstance(history, list) or not 1 <= len(history) <= MAX_HISTORY:
-        raise ValueError(f"锁定文件 history 应有 1 至 {MAX_HISTORY} 个修订。")
+        raise ValueError(f"Locked history must contain between 1 and {MAX_HISTORY} revisions.")
     parent = None
     task = None
     for index, revision in enumerate(history, 1):
-        where = f"history 第 {index} 版"
+        where = f"history revision {index}"
         _fields(revision, ("digest", "parent", "draft"), where)
         if revision["parent"] != parent:
-            raise ValueError(f"{where}.parent 与上一版摘要不一致。")
+            raise ValueError(f"{where}.parent does not match the preceding digest.")
         draft = validate_draft(revision["draft"])
         if task is not None and draft["task"] != task:
-            raise ValueError(f"{where}.task 与初版题号不一致。")
+            raise ValueError(f"{where}.task differs from the original task ID.")
         parent = _digest(parent, draft)
         if revision["digest"] != parent:
-            raise ValueError(f"{where}.digest 与原始内容不一致。")
+            raise ValueError(f"{where}.digest does not match the original content.")
         task = draft["task"]
     return history[-1]["draft"]
 
@@ -236,12 +236,12 @@ def lock(draft, previous=None):
     else:
         latest = validate_lock(previous)
         if latest["task"] != draft["task"]:
-            raise ValueError("修订须与初版题号一致。")
+            raise ValueError("Revisions must keep the original task ID.")
         if latest == draft:
             return deepcopy(previous)
         history = previous["history"]
         if len(history) >= MAX_HISTORY:
-            raise ValueError(f"同一份账本最多保存 {MAX_HISTORY} 个修订。")
+            raise ValueError(f"A ledger may contain at most {MAX_HISTORY} revisions.")
     parent = history[-1]["digest"] if history else None
     entry = {"digest": _digest(parent, draft), "parent": parent, "draft": deepcopy(draft)}
     return {"format": LOCK, "history": [*deepcopy(history), entry]}

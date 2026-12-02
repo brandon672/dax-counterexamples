@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from benchdata.catalog import public_specs
+from benchdata.catalog import english_specs, public_specs
 from daxlab import read_json, write_json, run_engine
 from experiment import (ROOT, ARTIFACTS, SPLITS, assess, checked_generations, dataset, equal, expression,
                         initial_eval, plan_repairs, public_jobs, replay, request_for)
@@ -121,39 +121,39 @@ def verify_suggestion(task, original, proposed, development):
 def suggestion_markdown(report):
     dev = report["development"]
     lines = [f"# {report['task']} · {report['title']}", "", report["reason"], "",
-             f"空集约定 `{report['policy']}`。处理结果 `{report['status']}`。", "",
-             f"开发检查共 {dev['cells']} 格，原式通过 {dev['original_pass']} 格。"
-             f"应为 0、实得 BLANK 的开发检查有 {report['decision']['evidence_count']} 格。"]
+             f"Empty-result policy `{report['policy']}` · Decision `{report['status']}`.", "",
+             f"The original measure passed {dev['original_pass']} of {dev['cells']} development cells. "
+             f"It returned BLANK where the reference expected zero in {report['decision']['evidence_count']} cells."]
     verification = report["verification"]
     if verification:
-        lines += ["", "## 原生引擎逐格复核", "",
-                  "| 数据分组 | 检查数 | 原式通过 | 候选通过 | 改善 | 退步 | 未满足放行条件 |",
+        lines += ["", "## Native engine verification", "",
+                  "| Split | Cells | Original passes | Revised passes | Improvements | Regressions | Outside policy |",
                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for label, row in verification["partitions"].items():
             lines.append(f"| {label} | {row['cells']} | {row['original_pass']} | {row['proposed_pass']} | "
                          f"{row['improvements']} | {row['regressions']} | {row['outside_policy']} |")
         changes = [c for c in verification["checks"] if c['original']['state'] != 'pass' or not c['within_policy']]
-        lines += ["", "### 差异明细", "", "| 账本 | 筛选 | 应得 | 原式 | 候选 |",
+        lines += ["", "### Cell discrepancies", "", "| Ledger | Filter | Expected | Original | Revised |",
                   "| --- | --- | ---: | ---: | ---: |"]
 
         def displayed(observation):
             if observation["state"] == "error":
-                return "执行错误"
+                return "Execution error"
             return "BLANK" if observation["actual"] is None else str(observation["actual"])
 
         for c in changes:
             lines.append(f"| {c['case']} | {c['scope']} | {c['expected'] if c['expected'] is not None else 'BLANK'} "
                          f"| {displayed(c['original'])} | {displayed(c['proposed'])} |")
     else:
-        lines += ["", "此次决策止于开发检查。完整逐格观察已记录在 `suggestion.json`。"]
+        lines += ["", "The decision used the development checks. See `suggestion.json` for each observation."]
     raw = report["input_text"].replace("\r\n", "\n").replace("\r", "\n")
     fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", raw)), default=0))
-    lines += ["", "## 输入文件原文", "", fence + "dax", raw.rstrip("\n"), fence, ""]
+    lines += ["", "## Submitted expression", "", fence + "dax", raw.rstrip("\n"), fence, ""]
     return "\n".join(lines)
 
 
 def suggest_candidate(args):
-    from blank_policy import DEVELOPMENT, decide, make_patch
+    from blank_policy import DEVELOPMENT, decide, make_patch, suggestion_message
 
     if args.out.exists():
         raise ValueError(f"Choose a new output directory: {args.out}")
@@ -169,7 +169,8 @@ def suggest_candidate(args):
     decision = decide(task, checks)
     development = {"cells": len(checks), "original_pass": sum(c["state"] == "pass" for c in checks),
                    "checks": checks}
-    report = {"task": args.task, "title": task["title"], "input_text": raw, "original_expression": measure,
+    title = next(t["title"] for t in english_specs() if t["id"] == args.task)
+    report = {"task": args.task, "title": title, "input_text": raw, "original_expression": measure,
               "status": "abstained", "reason": decision["reason"], "policy": decision["policy"],
               "decision": decision, "development": development, "verification": None}
     record = None
@@ -179,9 +180,10 @@ def suggest_candidate(args):
         report.update(verification=verified, tested_expression=proposed["expression"])
         if (verified["outside_policy"] == 0 and verified["regressions"] == 0
                 and verified["improvements"] > 0 and verified["proposed_pass"] == verified["cells"]):
-            report.update(status="verified", reason="候选在完整原题、迁移账本与新版挑战账本中逐格通过，所有改动均为将应得 0 的 BLANK 改为 0。")
+            report.update(status="verified")
         else:
-            report.update(status="withheld", reason="候选在完整复核中仍有不符放行条件的检查。请查看差异明细。")
+            report.update(status="withheld")
+    report["reason"] = suggestion_message(report)
     make_dir(args.out.parent)
     with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
         stage = make_dir(Path(tmp) / "suggestion")
@@ -242,6 +244,8 @@ def main():
     sub.add_parser("list", help="List the twelve independent business tasks")
     prm = sub.add_parser("prompt", help="Export one blind task statement")
     prm.add_argument("--out", type=Path)
+    prm.add_argument("--language", choices=("en", "original"), default="en",
+                     help="English reading edition (default) or the original Chinese prompt used in the study")
     check = sub.add_parser("check", help="Check a local measure on Power BI Desktop's engine")
     suggest = sub.add_parser("suggest", help="Test an explicit empty-set-zero repair on native Tabular",
                              description="Exit 0 for verified, abstained or withheld. Exit 2 for invalid input or a failed run.")
@@ -260,11 +264,12 @@ def main():
         cmd.add_argument("--out", type=Path, help="Fresh output directory, defaults to runs/<command>-<time>")
     args = parser.parse_args()
     if args.cmd == "list":
-        for t in public_specs():
+        for t in english_specs():
             print(t["id"], t["family"], t["title"], sep="  ")
         return 0
     if args.cmd == "prompt":
-        prompt = next(t["prompt"] for t in public_specs() if t["id"] == args.task)
+        catalog = english_specs() if args.language == "en" else public_specs()
+        prompt = next(t["prompt"] for t in catalog if t["id"] == args.task)
         if args.out:
             args.out.write_text(prompt+"\n", encoding="utf-8")
         else:

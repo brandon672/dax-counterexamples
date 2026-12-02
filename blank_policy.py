@@ -71,3 +71,20 @@ def decide(task, checks):
     return {"policy": policy, "status": "suggest" if reason == "eligible" else "abstain",
             "reason_code": reason, "reason": REASONS[reason], "evidence_count": len(blanks),
             "nonzero_controls": nonzero}
+
+
+def suggestion_message(report):
+    """English explanation of a recorded empty-result repair decision."""
+    if report["status"] == "verified":
+        return "The revised measure passed all checks on the original, transfer, and challenge ledgers. Every changed value went from BLANK to the required 0."
+    if report["status"] == "withheld":
+        return "The revised measure failed the verification criteria. See the verification counts below."
+    reasons = {
+        "policy_unspecified": "The task leaves the empty-result display unspecified. A reporting decision is required.",
+        "preserve_blank": "This task requires BLANK in the specified cases.",
+        "execution_error": "The development checks found an execution or extraction error. Fix the measure before testing a display change.",
+        "mixed_failure": "Other numeric mismatches remain in the development checks.",
+        "no_blank_mismatch": "No development check returned BLANK where the task requires 0.",
+        "no_nonzero_control": "The development checks contain no correctly computed nonzero control.",
+    }
+    return reasons.get(report.get("decision", {}).get("reason_code"), "No repair qualified on the development checks.")

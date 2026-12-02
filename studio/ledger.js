@@ -3,17 +3,17 @@
 const $ = (id) => document.getElementById(id);
 const token = document.querySelector('meta[name="dax-token"]').content;
 const fields = {
-  Sales: [["LineID","明细编号","id"],["SaleDate","销售日期","date"],["Store","门店","text"],["Revenue","收入","integer"],["Cost","成本","integer"]],
-  Orders: [["OrderID","订单编号","id"],["OrderDate","下单日期","date"],["OrderAmount","订单金额","integer"]],
-  P: [["PaymentID","回款编号","id"],["OrderID","关联订单","id"],["ReceiptDate","到账日期","date"],["Amount","回款金额","integer"]],
+  Sales: [["LineID","Line ID","id"],["SaleDate","Sale date","date"],["Store","Store","text"],["Revenue","Revenue","integer"],["Cost","Cost","integer"]],
+  Orders: [["OrderID","Order ID","id"],["OrderDate","Order date","date"],["OrderAmount","Order amount","integer"]],
+  P: [["PaymentID","Payment ID","id"],["OrderID","Order ID","id"],["ReceiptDate","Receipt date","date"],["Amount","Amount received","integer"]],
 };
-const tableNames = {Sales:"销售明细", Orders:"订单", P:"到账回款"};
-const taskNames = {"07":"合计加权毛利率","05":"订单批次回款"};
+const tableNames = {Sales:"Sales", Orders:"Orders", P:"Receipts"};
+const taskNames = {"07":"Weighted gross margin","05":"Receipts by order cohort"};
 const contracts = {
-  "07":"按所选月份和门店，用总收入减总成本的差额除以总收入。分母为零或没有明细时，业务口径要求留空。",
-  "05":"按下单月份选出一批订单，累计它们截至账本末日的全部回款，包括所选月份之后到账的款项。空集按 0 计。",
+  "07":"For the selected month and store, divide total gross profit by total revenue. Return BLANK when revenue is zero or no sales are visible.",
+  "05":"Select orders by order month. Sum all receipts for those orders through the end of the ledger, including later payments. An empty set is zero.",
 };
-const kinds = {unanswered:"尚未填写",number:"数值",blank:"明确期望空白（BLANK）",insufficient:"信息不足"};
+const kinds = {unanswered:"Unanswered",number:"Number",blank:"BLANK",insufficient:"Insufficient information"};
 const defaults = {kind:"unanswered",value:null,reason:""};
 const state = {task:"07", step:"facts", workspaces:{}, enabled:false, busy:false};
 const storageKey = "dax-ledgers-v1";
@@ -59,9 +59,9 @@ function save() {
   }
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({task:state.task,step:state.step,data}));
-    $("autosave").textContent = "本标签页会暂存填写内容。离开前可导出 JSON。";
+    $("autosave").textContent = "This tab keeps a local draft. Export JSON to keep a copy.";
   } catch (_) {
-    $("autosave").textContent = "当前浏览器无法暂存这份账本，请导出 JSON 留存。";
+    $("autosave").textContent = "Browser storage is unavailable. Export the ledger as JSON to keep a copy.";
   }
 }
 async function api(url, payload, rawBody) {
@@ -73,7 +73,7 @@ async function api(url, payload, rawBody) {
   }
   const response = await fetch(url,init);
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "本机服务无法处理请求。");
+  if (!response.ok) throw new Error(data.error || "The local server could not process the request.");
   return data;
 }
 function emptyWork(value) {
@@ -141,7 +141,7 @@ function fillTable(table) {
   const head = node("div",undefined,"section-head");
   const title = node("h2",tableNames[table],"table-name");
   title.append(node("code",table));
-  const add = button("＋ 添加"+(table==="P"?"回款":table==="Orders"?"订单":"明细"),"secondary",()=>{
+  const add = button(table==="P"?"Add receipt":table==="Orders"?"Add order":"Add sale","secondary",()=>{
     const row = {};
     for (const [col,,type] of fields[table]) row[col] = type === "text" || type === "date" ? "" : null;
     const first = fields[table][0][0];
@@ -155,23 +155,23 @@ function fillTable(table) {
   const grid = node("table",undefined,"fact");
   grid.setAttribute("aria-label",tableNames[table]);
   const header=node("tr");
-  for (const [col,zh] of fields[table]) {
-    const th=node("th",zh);th.scope="col";th.append(node("small",col));header.append(th);
+  for (const [col,columnLabel] of fields[table]) {
+    const th=node("th",columnLabel);th.scope="col";th.append(node("small",col));header.append(th);
   }
-  const last=node("th","操作","delete-col");last.scope="col";header.append(last);
+  const last=node("th","Actions","delete-col");last.scope="col";header.append(last);
   const thead=node("thead");thead.append(header);grid.append(thead);
   const body=node("tbody");
   if (!rows.length) {
-    const line=node("tr"), cell=node("td","还没有"+tableNames[table]+"记录。","empty");
+    const line=node("tr"), cell=node("td","No rows yet.","empty");
     cell.colSpan=fields[table].length+1;line.append(cell);body.append(line);
   }
   rows.forEach((record,index)=>{
     const line=node("tr");
-    for (const [col,zh,type] of fields[table]) {
-      const cell=node("td");cell.dataset.label=zh;
+    for (const [col,columnLabel,type] of fields[table]) {
+      const cell=node("td");cell.dataset.label=columnLabel;
       const input=node("input");
       input.id=table+"-"+index+"-"+col;
-      input.setAttribute("aria-label",tableNames[table]+"第 "+(index+1)+" 行"+zh);
+      input.setAttribute("aria-label",tableNames[table]+" row "+(index+1)+", "+columnLabel);
       input.type=type==="date"?"date":type==="text"?"text":"number";
       if (input.type==="number") {input.step="1";input.min=type==="id"?"1":"";}
       input.value=record[col] ?? "";
@@ -182,12 +182,12 @@ function fillTable(table) {
       cell.append(input);line.append(cell);
     }
     const cell=node("td");
-    const remove=button("删除","remove",()=>{
+    const remove=button("Delete","remove",()=>{
       rows.splice(index,1);changed();renderTables();
       const next=$(table+"-"+Math.min(index,rows.length-1)+"-"+fields[table][0][0]);
       (next || document.querySelector('[data-table="'+table+'"] button')).focus();
     });
-    remove.setAttribute("aria-label","删除"+tableNames[table]+"第 "+(index+1)+" 行");
+    remove.setAttribute("aria-label","Delete "+tableNames[table]+" row "+(index+1));
     cell.append(remove);line.append(cell);body.append(line);
   });
   grid.append(body);section.append(grid);section.dataset.table=table;
@@ -198,7 +198,7 @@ function renderTables() {
 }
 function scopeCard(scope,index) {
   const card=node("article",undefined,"scope"), head=node("div",undefined,"section-head");
-  const title=node("h3","筛选 "+(index+1)), remove=button("删除筛选","remove",()=>{
+  const title=node("h3","Filter context "+(index+1)), remove=button("Remove filter context","remove",()=>{
     draft().scopes.splice(index,1);changed();renderScopes();
     $("add-scope").focus();
   });
@@ -207,11 +207,11 @@ function scopeCard(scope,index) {
   const grid=node("div",undefined,"scope-grid");
   const month=node("input");month.type="month";month.value=scope.month;
   month.addEventListener("input",()=>{scope.month=month.value;changed();});
-  grid.append(labelFor("月份",month));
+  grid.append(labelFor("Month",month));
   if (state.task==="07") {
-    const store=node("input");store.value=scope.store ?? "";store.placeholder="全部门店";
+    const store=node("input");store.value=scope.store ?? "";store.placeholder="All stores";
     store.addEventListener("input",()=>{scope.store=store.value || null;changed();});
-    grid.append(labelFor("门店（可留空）",store));
+    grid.append(labelFor("Store (optional)",store));
   }
   const kind=selectNode(kinds,scope.expect.kind);
   kind.addEventListener("change",()=>{
@@ -221,18 +221,18 @@ function scopeCard(scope,index) {
     const updated=$("scopes").children[index];
     updated.querySelector(kind.value==="number"?"[data-value]":"select").focus();
   });
-  grid.append(labelFor("预期类型",kind));
+  grid.append(labelFor("Expected result",kind));
   if (scope.expect.kind==="number") {
     const value=node("input");value.type="number";value.step="any";value.dataset.value="true";
     value.value=scope.expect.value ?? "";
     value.addEventListener("input",()=>{scope.expect.value=numberOrNull(value);changed();});
-    grid.append(labelFor(state.task==="07"?"毛利率（小数）":"预计回款金额",value));
+    grid.append(labelFor(state.task==="07"?"Gross margin as a decimal":"Expected receipts",value));
   }
   card.append(grid);
-  if(state.task==="07" && scope.expect.kind==="number") card.append(node("p","按小数填写。例如 20% 填 0.2。","hint"));
+  if(state.task==="07" && scope.expect.kind==="number") card.append(node("p","Enter percentages as decimals, for example 0.2 for 20%.","hint"));
   const reason=node("textarea");reason.rows=2;reason.value=scope.expect.reason;
   reason.addEventListener("input",()=>{scope.expect.reason=reason.value;changed();});
-  const reasonLabel=labelFor(scope.expect.kind==="insufficient"?"缺少哪些业务信息？":"手算理由（选填）",reason);
+  const reasonLabel=labelFor(scope.expect.kind==="insufficient"?"What business information is missing?":"Calculation notes (optional)",reason);
   reasonLabel.className="field";
   card.append(reasonLabel);return card;
 }
@@ -256,18 +256,18 @@ function updateMatrix(w, locked, ledgerPending) {
   $("matrix-source").disabled=pending;
   $("matrix-formula").disabled=pending;
   $("matrix-run").disabled=!state.enabled||!locked||pending||ledgerPending||(custom&&!w.matrixFormula.trim());
-  $("matrix-run").textContent=pending?"正在执行矩阵复核…":w.matrixResult?"重新运行矩阵复核":"运行矩阵复核";
-  $("matrix-info").textContent=!state.enabled?"本机可以查看归档示例。运行新复核需要 Windows 和 Power BI Desktop。":
-    !locked?"锁定当前版本后，即可在两种日期轴上运行所选公式。":
-    pending?"正在执行分组查询与独立查询。":
-    w.matrixResult?"已完成锁定版本 v"+w.matrixResult.version+" 的矩阵复核。":
-    "将使用锁定版本 v"+w.lock.history.length+" 的账本。";
+  $("matrix-run").textContent=pending?"Running matrix audit…":w.matrixResult?"Run matrix audit again":"Run matrix audit";
+  $("matrix-info").textContent=!state.enabled?"The archived example opens locally. New native runs require Windows and Power BI Desktop.":
+    !locked?"Lock this revision to check the measure with both date axes.":
+    pending?"Running the grouped matrix and scalar queries.":
+    w.matrixResult?"Matrix audit complete for revision v"+w.matrixResult.version+".":
+    "Using locked revision v"+w.lock.history.length+".";
   const result=$("matrix-results");result.replaceChildren();result.hidden=!locked||!w.matrixResult;
   if(!result.hidden) {
     const v=w.matrixResult;
-    result.append(resultLink(v.report,"打开交互矩阵报告 ↗"),resultLink(v.report+"?download=1","下载离线 HTML","matrix-report.html"),
-      resultLink(v.archive,"下载完整回放归档","matrix-archive.zip"),
-      node("small","回放归档保留每版锁定记录，包括署名、来源和手算预期。","archive-contents"));
+    result.append(resultLink(v.report,"Open matrix report ↗"),resultLink(v.report+"?download=1","Download offline HTML","matrix-report.html"),
+      resultLink(v.archive,"Download replay archive","matrix-archive.zip"),
+      node("small","The archive includes all locked revisions, author details, source and expected values.","archive-contents"));
   }
 }
 function updateStatus() {
@@ -275,38 +275,38 @@ function updateStatus() {
   if (!w) return;
   const saved=currentLock(w), locked=isLocked(w);
   const version=w.lock?.history.length||0;
-  $("stage-label").textContent=locked?"已锁定 · v"+version:saved?"修订草稿":"草稿";
+  $("stage-label").textContent=locked?"Locked · v"+version:saved?"Revised draft":"Draft";
   $("stage-label").dataset.locked=String(locked);
   $("rows-count").textContent=Object.values(w.draft.tables).reduce((sum,rows)=>sum+rows.length,0);
   $("scope-count").textContent=w.draft.scopes.length;
   $("answered-count").textContent=w.draft.scopes.filter(s=>s.expect.kind!=="unanswered").length;
-  $("lock").textContent=locked?"当前版本已锁定":saved?"锁定为 v"+(version+1):"锁定当前版本";
+  $("lock").textContent=locked?"Revision locked":saved?"Lock as v"+(version+1):"Lock revision";
   $("lock").disabled=locked;
   $("download-lock").hidden=!saved;
-  $("download-lock").textContent=locked?"下载锁定记录":"下载上次锁定版本";
+  $("download-lock").textContent=locked?"Download locked ledger":"Download last locked revision";
   $("history").hidden=!saved;
   if(saved) {
     $("history-list").replaceChildren(...w.lock.history.map((item,i)=>node("li","v"+(i+1)+" · "+item.digest)));
   }
   const pending=Boolean(w.job && !w.result);
   $("reveal").disabled=!locked||!state.enabled||pending||Boolean(w.matrixJob&&!w.matrixResult);
-  $("reveal").textContent=pending?"正在执行原生复核…":w.result?"重新运行复核":"运行并揭示结果";
-  $("review-info").textContent=!state.enabled?"当前环境可填写、锁定和下载账本。原生复核需要在安装 Power BI Desktop 的 Windows 上运行。":
-    !locked?"锁定当前账本后，可以执行参考 DAX 和归档的模型公式。":
-    pending?"引擎正在核对当前锁定版本；完成后可打开或下载逐格报告。":
-    w.result?"本次结果属于锁定版本 v"+version+"。":"预期已保存。运行后将显示业务参考和模型结果。";
+  $("reveal").textContent=pending?"Running native checks…":w.result?"Run checks again":"Run and view results";
+  $("review-info").textContent=!state.enabled?"You can create and lock a ledger on this platform. Native checks require Windows and Power BI Desktop.":
+    !locked?"Lock the ledger to run the reference measure and archived model responses.":
+    pending?"The engine is checking this revision. The cell-level report will appear here.":
+    w.result?"Results for locked revision v"+version+".":"Expected values saved. Run the check to compare the business calculation with the model results.";
   const result=$("results");result.replaceChildren();result.hidden=!locked||!w.result;
   if(!result.hidden){
     const v=w.result;
-    result.append(resultLink(v.report,"打开逐格报告 ↗"),resultLink(v.report,"下载离线报告","ledger-report.html"),
-      resultLink(v.data,"下载复核数据","evaluation.json"),resultLink(v.record,"下载原生记录","recording.json"));
+    result.append(resultLink(v.report,"Open cell-level report ↗"),resultLink(v.report,"Download offline report","ledger-report.html"),
+      resultLink(v.data,"Download evaluation JSON","evaluation.json"),resultLink(v.record,"Download native results","recording.json"));
   }
   updateMatrix(w,locked,pending);
 }
 function render() {
   const value=draft();
   $("heading").textContent=taskNames[state.task];
-  $("crumb").textContent="自带账本复核　/　题 "+state.task;
+  $("crumb").textContent="Ledger workbench / Task "+state.task;
   $("contract").textContent=contracts[state.task];
   $("title").value=value.title;
   $("author-name").value=value.author.name;
@@ -334,12 +334,12 @@ async function poll(w, job, matrix=false) {
       if(result.status==="running"){
         await new Promise(r=>setTimeout(r,850));continue;
       }
-      if(result.status!=="reviewed") throw new Error(result.message||"复核未能生成报告。");
+      if(result.status!=="reviewed") throw new Error(result.message||"The check did not produce a report.");
       if(matrix && (result.action!=="matrix" || result.digest!==currentLock(w)?.digest || result.digest!==job.digest)){
-        throw new Error("结果与当前锁定版本不一致，请重新运行矩阵复核。");
+        throw new Error("These results belong to another revision. Run the matrix audit again.");
       }
       w[resultKey]=result;
-      if(workspace()===w){updateStatus();notice(matrix?"矩阵复核完成，可打开报告查看单元格与总计。":"复核完成。可以查看每个筛选的交易和判断依据。");}
+      if(workspace()===w){updateStatus();notice(matrix?"Matrix audit complete. Open the report for individual rows and totals.":"Check complete. Open the report to inspect the transactions in each filter context.");}
       return;
     }
   }catch(err){
@@ -350,10 +350,10 @@ async function poll(w, job, matrix=false) {
 }
 async function importLedger(file) {
   if(!file) return;
-  if(file.size>32*1024*1024) throw new Error("账本文件超过 32 MiB，请检查选择的文件。");
+  if(file.size>32*1024*1024) throw new Error("The ledger exceeds the 32 MiB file limit.");
   const source=await file.text();
   let value;
-  try {value=JSON.parse(source);} catch(_){throw new Error("文件不是有效的 JSON。");}
+  try {value=JSON.parse(source);} catch(_){throw new Error("The file is not valid JSON.");}
   // Drop indentation without reparsing keys; duplicate fields must still reach the validator.
   const compact=source.replace(/("(?:[^"\\]|\\.)*")|[ \t\r\n]+/g, (match,quoted)=>quoted ?? "");
   let incoming;
@@ -363,11 +363,11 @@ async function importLedger(file) {
   } else if(value?.format==="dax-ledger/1") {
     const {draft:verified}=await api("/api/ledger/validate",undefined,'{"draft":'+compact+'}');
     incoming=emptyWork(verified);incoming.dirty=true;
-  } else throw new Error("请选择本工具导出的草稿或锁定记录。");
+  } else throw new Error("Select an exported ledger draft or a locked ledger.");
   const target=state.workspaces[incoming.draft.task];
-  if((target?.dirty||target?.lock) && !confirm("导入将替换标签页内这道题的账本。继续吗？")) return;
+  if((target?.dirty||target?.lock) && !confirm("Replace this task's ledger in the current tab with the imported file?")) return;
   state.task=incoming.draft.task;state.step=incoming.lock?"review":"facts";state.workspaces[state.task]=incoming;
-  render();notice(incoming.lock?"已核对全部修订摘要，可以复核这份锁定账本。":"已导入草稿。");
+  render();notice(incoming.lock?"Revision digests verified. The locked ledger is ready to check.":"Draft imported.");
 }
 
 for(const b of document.querySelectorAll(".task")) b.addEventListener("click",()=>action(()=>loadTask(b.dataset.task,"facts")));
@@ -386,13 +386,13 @@ $("import").addEventListener("click",()=>$("file").click());
 $("file").addEventListener("change",()=>{const [file]=$("file").files;$("file").value="";action(()=>importLedger(file));});
 $("new").addEventListener("click",()=>action(async()=>{
   const w=workspace();
-  if((w.dirty||w.lock)&&!confirm("新建会清空标签页内这道题的账本。继续吗？")) return;
+  if((w.dirty||w.lock)&&!confirm("Replace this task's ledger in the current tab with an empty ledger?")) return;
   const template=await api("/api/ledger/template?task="+state.task);
-  state.workspaces[state.task]=emptyWork(template);state.step="facts";render();notice("已新建空白账本。");
+  state.workspaces[state.task]=emptyWork(template);state.step="facts";render();notice("New ledger created.");
 }));
 $("export").addEventListener("click",()=>action(async()=>{
   const {draft:value}=await api("/api/ledger/validate",{draft:draft()});
-  download("ledger-"+state.task+"-draft.json",value);notice("已导出草稿。");
+  download("ledger-"+state.task+"-draft.json",value);notice("Draft exported.");
 }));
 $("download-lock").addEventListener("click",downloadLock);
 $("lock").addEventListener("click",()=>action(async()=>{
@@ -400,7 +400,7 @@ $("lock").addEventListener("click",()=>action(async()=>{
   const envelope=await api("/api/ledger/lock",{draft:w.draft,previous:w.lock});
   w.lock=envelope;w.draft=copy(currentLock(w).draft);w.dirty=false;w.job=null;w.result=null;
   w.matrixJob=null;w.matrixResult=null;
-  render();notice("已锁定 v"+envelope.history.length+"。可下载保存，或运行原生复核。");
+  render();notice("Revision v"+envelope.history.length+" is locked. Download it or run native checks.");
 }));
 $("reveal").addEventListener("click",()=>action(async()=>{
   const w=workspace();if(!isLocked(w)) return;

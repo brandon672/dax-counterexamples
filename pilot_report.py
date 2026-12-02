@@ -1,18 +1,20 @@
 """Offline paired-comparison report for the independent-ledger pilot."""
 from collections import Counter
+from copy import deepcopy
+import json
 from pathlib import Path
 
 from bench_report import h, matrix
-from blank_study import STRATEGIES
 from ledger_model import loads, validate_lock
 from ledger_report import KEYS, STATES, STYLE, TABLES, expectation, number, observation
 from pilot_score import aggregate
 
 
-GROUPS = {"main": "外部主分析", "supplement": "补充个案", "internal": "工程对照"}
-INTAKE_GROUPS = {**GROUPS, "duplicate": "重复收件", "excluded": "未纳入"}
+TREATMENTS = {"original": "Original formula", "all_zero": "Always replace BLANK with zero", "guarded": "Apply the frozen rule"}
+GROUPS = {"main": "Independent authors", "supplement": "Supplementary cases", "internal": "Internal controls"}
+INTAKE_GROUPS = {**GROUPS, "duplicate": "Repeat submission", "excluded": "Excluded"}
 CELL_STATES = {
-    "eligible": STATES["eligible"], "duplicate": "重复筛选", "duplicate_conflict": "重复筛选的预期冲突",
+    "eligible": STATES["eligible"], "duplicate": "Repeated filter", "duplicate_conflict": "Repeated filter with conflicting expectations",
     **{key: STATES[key] for key in (
         "reference_error", "reference_disagreement", "human_disagreement", "insufficient", "unanswered"
     )},
@@ -31,7 +33,7 @@ section{scroll-margin-top:1rem}.reason{min-width:12em}.skip:focus{outline-offset
 """
 
 
-def fraction(n, d, empty="无法估计"):
+def fraction(n, d, empty="Undefined"):
     if not d:
         return empty
     return f'<span class="fraction">{n} / {d}</span>'
@@ -39,20 +41,20 @@ def fraction(n, d, empty="无法估计"):
 
 def metric_table(stats, label):
     rows = []
-    for arm, name in STRATEGIES.items():
+    for arm, name in TREATMENTS.items():
         s = stats[arm]
         pairs = s["evaluable_pairs"]
         rows.append([
             h(name), fraction(s["pass"], s["eligible"]),
-            str(s["error"]) if s["eligible"] else "无法评估",
+            str(s["error"]) if s["eligible"] else "Not evaluated",
             fraction(s["newly_pass"], s["original_fail"]),
             fraction(s["newly_fail"], s["original_pass"]),
-            fraction(s["all_pass"], pairs, "无法评估"),
-            str(s["gained_all"]) if pairs else "无法评估",
-            str(s["lost_all"]) if pairs else "无法评估",
+            fraction(s["all_pass"], pairs, "Not evaluated"),
+            str(s["gained_all"]) if pairs else "Not evaluated",
+            str(s["lost_all"]) if pairs else "Not evaluated",
         ])
-    return matrix(["处理策略", "通过 / 观察", "执行错误", "改对 / 原错", "改错 / 原对",
-                   "全过 / 可评估组合", "获得全过", "失去全过"], rows, label)
+    return matrix(["Treatment", "Correct / eligible cells", "Execution errors", "Fixed / originally wrong", "Broken / originally correct",
+                   "Complete passes / evaluable pairs", "Complete passes gained", "Complete passes lost"], rows, label)
 
 
 def stratum(group, authors):
@@ -61,25 +63,25 @@ def stratum(group, authors):
     ledgers = [ledger for author in members for ledger in author["ledgers"]]
     heading = f'<article id="group-{group}"><h3>{name}</h3>'
     if not ledgers:
-        return heading + '<p class="empty">本组没有已复核账本，无法评估策略表现。</p></article>'
+        return heading + '<p class="empty">No reviewed ledgers in this group.</p></article>'
     cells = [cell for ledger in ledgers for cell in ledger["cells"]]
     flow = Counter(cell["state"] for cell in cells)
     samples = {sample for ledger in ledgers for sample in ledger["samples"]}
     people = len({author["participant"] for author in members})
     stats = aggregate(ledgers)
-    counts = f'{people} 位作者' if group == "main" else f'{people} 个来源代号'
-    return (heading + f'<p>{counts} · {len(ledgers)} 份账本 · {len(samples)} 条不同初稿 · '
-            f'{len(cells)} 个收到的筛选 · {stats["original"]["eligible"]} 个初稿 × 可计分筛选</p>'
-            + metric_table(stats, name + "策略对照")
-            + '<details><summary>查看筛选计数</summary>'
-            + matrix(["最终判定", "筛选格数"], [[text, str(flow[key])] for key, text in CELL_STATES.items()],
-                     name + "筛选计数") + '</details></article>')
+    counts = f'Authors {people}' if group == "main" else f'Sources {people}'
+    return (heading + f'<p>{counts} · Ledgers {len(ledgers)} · Distinct drafts {len(samples)} · '
+            f'Submitted filters {len(cells)} · Eligible draft–filter pairs {stats["original"]["eligible"]}</p>'
+            + metric_table(stats, name + " by treatment")
+            + '<details><summary>Filter counts</summary>'
+            + matrix(["Final state", "Filters"], [[text, str(flow[key])] for key, text in CELL_STATES.items()],
+                     name + " filter counts") + '</details></article>')
 
 
 def scope_label(cell, task):
     parts = [cell["id"], cell["month"]]
     if task == "07":
-        parts.append(cell["store"] or "全部门店")
+        parts.append(cell["store"] or "All stores")
     return " · ".join(parts)
 
 
@@ -87,15 +89,15 @@ def state_text(cell):
     final = CELL_STATES[cell["state"]]
     detail = ""
     if cell["initial_state"] != cell["state"]:
-        detail += '<span class="subline">去重前　' + h(CELL_STATES[cell["initial_state"]]) + '</span>'
+        detail += '<span class="subline">Before deduplication · ' + h(CELL_STATES[cell["initial_state"]]) + '</span>'
     if cell.get("duplicate_of") is not None:
-        detail += '<span class="subline">首次筛选　' + h(cell["duplicate_of"]) + '</span>'
+        detail += '<span class="subline">First matching filter · ' + h(cell["duplicate_of"]) + '</span>'
     color = "eligible" if cell["state"] == "eligible" else "exception"
     return f'<span class="state {color}">{h(final)}</span>' + detail
 
 
 def reason(cell):
-    return '<span class="reason">' + (h(cell["expect"]["reason"]) or "未填写理由") + '</span>'
+    return '<span class="reason">' + (h(cell["expect"]["reason"]) or "No reason supplied") + '</span>'
 
 
 def read_followups(row, locks_dir):
@@ -139,7 +141,7 @@ def read_followups(row, locks_dir):
                     }
             notes.append({"revision": index + 1, "digest": ids[index], "scopes": changes, "tables": tables})
         return notes
-    raise ValueError("无法从收件快照还原与登记摘要逐版一致的后续修订。")
+    raise ValueError("The submitted snapshots do not match the registered revision digests.")
 
 
 def later_scope_view(ledger, sid):
@@ -152,14 +154,14 @@ def later_scope_view(ledger, sid):
             pair = []
             for scope in (change["before"], change["after"]):
                 if scope is None:
-                    pair.append("该版本无此筛选")
+                    pair.append("Filter absent from this revision")
                 else:
                     pair.append(h(scope_label(scope, task)) + "<br>" + expectation(scope["expect"], task)
                                 + "<br>" + reason(scope))
-            rows.append([f'修订 {h(revision["revision"])}<span class="subline">{h(revision["digest"])}</span>', *pair])
+            rows.append([f'Revision {h(revision["revision"])}<span class="subline">{h(revision["digest"])}</span>', *pair])
     if not rows:
         return ""
-    return matrix(["冻结后修订", "上版筛选、预期与理由", "新版筛选、预期与理由"], rows, "该筛选的后续修订")
+    return matrix(["Post-freeze revisions", "Previous filter, expectation and reason", "Revised filter, expectation and reason"], rows, "Changes to this filter")
 
 
 def revision_view(ledger, anchor):
@@ -171,19 +173,19 @@ def revision_view(ledger, anchor):
         tables = []
         for table, change in rev["tables"].items():
             actions = []
-            for key, text in (("added", "新增"), ("removed", "移除"), ("modified", "更改")):
+            for key, text in (("added", "Added"), ("removed", "Removed"), ("modified", "Changed")):
                 if change[key]:
-                    actions.append(text + " " + "、".join(map(str, change[key])))
-            tables.append(f'{TABLES[table]}（{KEYS[table]}）　' + h("，".join(actions)))
-        rows.append([f'修订 {h(rev["revision"])}<span class="subline">{h(rev["digest"])}</span>',
-                     h("、".join(change["id"] for change in rev["scopes"])) or "无", "<br>".join(tables) or "无"])
-    content = matrix(["版本与摘要", "发生变更的筛选编号", "交易变更与主键"], rows, "冻结后修订索引")
+                    actions.append(text + " " + ", ".join(map(str, change[key])))
+            tables.append(f'{TABLES[table]} ({KEYS[table]}) · ' + h(", ".join(actions)))
+        rows.append([f'Revision {h(rev["revision"])}<span class="subline">{h(rev["digest"])}</span>',
+                     h(", ".join(change["id"] for change in rev["scopes"])) or "None", "<br>".join(tables) or "None"])
+    content = matrix(["Revision and digest", "Changed filter IDs", "Transaction edits and primary keys"], rows, "Post-freeze revision index")
     frozen = {c["id"] for c in ledger["cells"]}
     new = dict.fromkeys(c["id"] for rev in revisions for c in rev["scopes"] if c["id"] not in frozen)
     for sid in new:
-        content += f'<p>冻结后新增筛选　{h(sid)}</p>' + later_scope_view(ledger, sid)
-    return (f'<details id="{anchor}"><summary>后续修订 · {len(revisions)} 个版本</summary>'
-            '<p>本次评分使用冻结时的账本。下列变更按版本顺序保留。</p>' + content + '</details>')
+        content += f'<p>Filter added after freeze · {h(sid)}</p>' + later_scope_view(ledger, sid)
+    return (f'<details id="{anchor}"><summary>Later revisions · {len(revisions)}</summary>'
+            '<p>Scoring uses the frozen ledger. The changes below follow revision order.</p>' + content + '</details>')
 
 
 def transaction_view(ledger, cell):
@@ -196,23 +198,23 @@ def transaction_view(ledger, cell):
         wanted = set(ids)
         records = [r for r in tables[table] if r[pk] in wanted]
         totals[table] = records
-        label = f'{TABLES[table]} · {table}（{pk}）'
-        sections.append(f'<p>{h(label)}　' + (h("、".join(map(str, ids))) if ids else "无") + '</p>')
+        label = f'{TABLES[table]} · {table} ({pk})'
+        sections.append(f'<p>{h(label)} · ' + (h(", ".join(map(str, ids))) if ids else "None") + '</p>')
         if records:
             columns = list(records[0])
             sections.append(matrix(columns, [[h(r[c]) for c in columns] for r in records], label))
     if task == "05":
         payments = totals["P"]
-        calc = (f'按下单月选中 {len(totals["Orders"])} 张订单，按订单编号关联到 {len(payments)} 笔回款。'
-                f'回款金额合计 {sum(row["Amount"] for row in payments)}。')
+        calc = (f'Selected orders ({len(totals["Orders"])}) have {len(payments)} matching receipts. '
+                f'These receipts total {sum(row["Amount"] for row in payments)}.')
     else:
         sales = totals["Sales"]
         revenue = sum(row["Revenue"] for row in sales)
         cost = sum(row["Cost"] for row in sales)
-        calc = (f'选中 {len(sales)} 行销售明细。收入合计 {revenue}，成本合计 {cost}，'
-                f'毛利合计 {revenue - cost}。'
-                + ("总收入为零，毛利率取空白。" if not revenue else "毛利率为毛利合计除以收入合计。"))
-    return '<p>' + h(calc) + '</p><details><summary>核对交易行和主键</summary>' + "".join(sections) + '</details>'
+        calc = (f'Selected sales lines ({len(sales)}) give revenue {revenue}, cost {cost}, '
+                f'gross profit {revenue - cost}. '
+                + ("Zero revenue leaves the margin undefined." if not revenue else "Divide gross profit by revenue to obtain the margin."))
+    return '<p>' + h(calc) + '</p><details><summary>Inspect transactions and primary keys</summary>' + "".join(sections) + '</details>'
 
 
 def cell_view(ledger, cell, anchor):
@@ -220,15 +222,15 @@ def cell_view(ledger, cell, anchor):
     rows = []
     for sample, arms in cell["candidates"].items():
         for arm, item in arms.items():
-            rows.append([h(sample), h(STRATEGIES[arm]), observation(item, task), h(STATES[item["score"]])])
+            rows.append([h(sample), h(TREATMENTS[arm]), observation(item, task), h(STATES[item["score"]])])
     later = later_scope_view(ledger, cell["id"])
-    return (f'<details id="{anchor}"><summary>{h(scope_label(cell, task))}　{state_text(cell)}</summary>'
-            + matrix(["填写者预期", "填写时的理由", "Python 业务计算", "原生参考 DAX"],
+    return (f'<details id="{anchor}"><summary>{h(scope_label(cell, task))} · {state_text(cell)}</summary>'
+            + matrix(["Author expectation", "Original reason", "Python reference", "Native reference DAX"],
                      [[expectation(cell["expect"], task), reason(cell), number(cell["python"], task),
-                       observation(cell["gold"], task)]], "填写与双参考")
+                       observation(cell["gold"], task)]], "Expectation and reference results")
             + (f'<div id="{anchor}-later">{later}</div>' if later else "")
             + transaction_view(ledger, cell)
-            + matrix(["初稿编号", "处理策略", "原生实际结果", "计分"], rows, "逐式实际结果") + '</details>')
+            + matrix(["Draft ID", "Treatment", "Engine result", "Score"], rows, "Results by formula") + '</details>')
 
 
 def disputes(authors):
@@ -245,69 +247,89 @@ def disputes(authors):
                              h(task), f'<a href="#cell-{i}-{j}-{k}">{h(scope_label(cell, task))}</a>',
                              state_text(cell), expectation(cell["expect"], task), reason(cell),
                              number(cell["python"], task), observation(cell["gold"], task),
-                             f'<a href="#cell-{i}-{j}-{k}-later">查看修订前后原文</a>' if followup else "暂无该格修订"])
+                             f'<a href="#cell-{i}-{j}-{k}-later">Compare the recorded revisions</a>' if followup else "No later revision"])
     if not rows:
-        return '<p class="empty">当前没有可列出的未计分筛选。</p>'
-    return matrix(["作者或来源", "题号", "筛选", "分歧或排除类别", "填写者原预期", "填写时的完整理由",
-                   "Python 业务计算", "原生参考 DAX", "后续说明"], rows, "争议与未计分筛选")
+        return '<p class="empty">There are no unscored filters.</p>'
+    return matrix(["Author or source", "Task", "Filter", "Reason for exclusion", "Original expectation", "Original explanation",
+                   "Python reference", "Native reference DAX", "Follow-up"], rows, "Disputed and unscored filters")
 
 
 def author_detail(author, i):
     parts = [f'<article><h3>{h(author["participant"])} · {GROUPS[author["group"]]}</h3>']
     for j, ledger in enumerate(author["ledgers"]):
-        title = f'题 {ledger["task"]} · {ledger["title"]}'
-        parts.append(f'<h4>{h(title)}</h4><p class="meta digest">锁定版本 SHA-256　{h(ledger["digest"])}</p>')
+        title = f'Task {ledger["task"]} · {ledger["title"]}'
+        parts.append(f'<h4>{h(title)}</h4><p class="meta digest">Locked revision SHA-256 · {h(ledger["digest"])}</p>')
         for sample in ledger["samples"]:
             parts.append(f'<p class="scope"><strong>{h(sample)}</strong></p>')
             parts.append(metric_table(aggregate([ledger], sample), title + " " + sample))
-        parts.append('<details><summary>追溯三种策略的表达式编号</summary>')
-        parts.append(matrix(["初稿", "处理策略", "冻结表达式编号"],
-                            [[h(sample), h(STRATEGIES[arm]), h(ident)] for sample, arms in ledger["formulas"].items()
-                             for arm, ident in arms.items()], "冻结表达式编号"))
+        parts.append('<details><summary>Inspect expression IDs for each treatment</summary>')
+        parts.append(matrix(["Draft", "Treatment", "Frozen expression ID"],
+                            [[h(sample), h(TREATMENTS[arm]), h(ident)] for sample, arms in ledger["formulas"].items()
+                             for arm, ident in arms.items()], "Frozen expression ID"))
         parts.append('</details>')
         parts.append(revision_view(ledger, f"revisions-{i}-{j}"))
         parts.extend(cell_view(ledger, cell, f"cell-{i}-{j}-{k}") for k, cell in enumerate(ledger["cells"]))
-    parts.append('<p class="meta digest">原生引擎　' + h(author["engine"]) + ' ' + h(author.get("engine_version", ""))
-                 + '　原生请求 SHA-256　' + h(author.get("input_sha256", "未提供")) + '</p></article>')
+    parts.append('<p class="meta digest">Native engine · ' + h(author["engine"]) + ' ' + h(author.get("engine_version", ""))
+                 + ' · Native request SHA-256 · ' + h(author.get("input_sha256", "Unavailable")) + '</p></article>')
     return "".join(parts)
 
 
 def intake_view(rows, calibration):
     if not rows:
         if calibration:
-            return '<p>本页使用项目随附的内部示例。</p>'
-        return '<p class="empty">登记表有 0 条收件记录。外部参与人数和策略表现尚无观察。</p>'
-    return matrix(["作者或来源代号", "题号", "收件分类", "判定原因"],
+            return '<p>Calibration uses the two project-generated example ledgers.</p>'
+        return '<p class="empty">Intake contains 0 submissions. No external outcomes have been observed.</p>'
+    return matrix(["Author or source ID", "Task", "Intake group", "Recorded reason"],
                   [[h(row["participant"]), h(row["task"]), h(INTAKE_GROUPS[row["group"]]),
-                    h(row["reason"])] for row in rows], "收件登记")
+                    h(row["reason"])] for row in rows], "Intake")
+
+
+def calibration_display(authors):
+    """Translate the two public fixtures for display, after native scoring."""
+    catalog = Path(__file__).resolve().parent / "examples" / "ledgers" / "display.en.json"
+    translations = json.loads(catalog.read_text(encoding="utf-8"))
+    authors = deepcopy(authors)
+    for author in authors:
+        author["participant"] = "Project calibration fixtures"
+        for ledger in author["ledgers"]:
+            labels = translations[ledger["digest"]]
+            ledger["title"] = labels.get(ledger["title"], ledger["title"])
+            for cell in ledger["cells"]:
+                for key in ("id", "store", "duplicate_of"):
+                    cell[key] = labels.get(cell[key], cell[key])
+                reason = cell["expect"]["reason"]
+                cell["expect"]["reason"] = labels.get(reason, reason)
+            for row in ledger["tables"].get("Sales", []):
+                row["Store"] = labels.get(row["Store"], row["Store"])
+    return authors
 
 
 def render(data):
     """Return a self-contained, keyboard-readable HTML report from verified pilot output."""
     calibration = data["mode"] == "calibration"
-    title = "内部校准报告" if calibration else "独立账本试点报告"
-    authors = data["authors"]
-    intro = ("这次校准重放两份项目自编账本。下表展示工程对照，外部作者的结果需从实际收件单独计算。"
-             if calibration else "本页是实际收件的本机工作副本。每位作者的锁定账本分别与两份参考核对。")
-    parts = [f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+    title = "Internal calibration report" if calibration else "Independent ledger pilot"
+    authors = calibration_display(data["authors"]) if calibration else data["authors"]
+    intro = ("Two project-generated ledgers test the scoring pipeline. Names and notes in these fixtures are translated from Chinese. The locked files retain the original entries."
+             if calibration else "This local report compares each received ledger with the Python and native DAX references. Author entries retain their recorded language.")
+    parts = [f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
              '<meta name="viewport" content="width=device-width, initial-scale=1">'
-             f'<title>{title} · DAX 反例实验室</title><style>{STYLE}{EXTRA_STYLE}</style>'
-             '</head><body><a class="skip" href="#summary">跳到分组结果</a><main>'
-             '<header><p class="eyebrow">DAX 反例实验室 · 独立账本试点</p>'
+             f'<title>{title} · DAX Counterexample Lab</title><style>{STYLE}{EXTRA_STYLE}</style>'
+             '</head><body><a class="skip" href="#summary">Skip to results</a><main>'
+             '<header><p class="eyebrow">DAX Counterexample Lab · Independent ledger pilot</p>'
              f'<h1>{title}</h1><p class="lead">{intro}</p></header>'
-             '<nav aria-label="报告章节"><a href="#summary">分组结果</a><a href="#intake">收件登记</a>'
-             '<a href="#exceptions">争议与未计分筛选</a><a href="#evidence">逐人逐题复核</a></nav>'
-             '<section id="summary"><h2>分组结果</h2>'
-             '<p>“观察”指一条初稿在一个可计分筛选上的结果。改对与改错分别以原式算错和算对的格数为分母。'
-             '同一作者、同一题、同一条初稿的可计分筛选全部通过，记为一个全过组合。执行错误计为失败。</p>']
+             '<nav aria-label="Report sections"><a href="#summary">Results by group</a><a href="#intake">Intake</a>'
+             '<a href="#exceptions">Disputed and unscored filters</a><a href="#evidence">Evidence by author and task</a></nav>'
+             '<section id="summary"><h2>Results by group</h2>'
+             '<p>One observation pairs a draft with an eligible filter. The fix rate uses originally wrong cells as its denominator. The break rate uses originally correct cells. '
+             'A complete pass requires every eligible filter for an author, task and draft to pass. Execution errors count as failures.</p>']
     order = ("internal", "main", "supplement") if calibration else tuple(GROUPS)
     parts.extend(stratum(group, authors) for group in order)
-    parts.extend(['</section><section id="intake"><h2>收件登记</h2>', intake_view(data["intake"]["rows"], calibration),
-                  '</section><section id="exceptions"><h2>争议与未计分筛选</h2>', disputes(authors),
-                  '</section><section id="evidence"><h2>逐人逐题复核</h2>'])
+    parts.extend(['</section><section id="intake"><h2>Intake</h2>', intake_view(data["intake"]["rows"], calibration),
+                  '</section><section id="exceptions"><h2>Disputed and unscored filters</h2>', disputes(authors),
+                  '</section><section id="evidence"><h2>Evidence by author and task</h2>'])
     if authors:
         parts.extend(author_detail(author, i) for i, author in enumerate(authors))
     else:
-        parts.append('<p class="empty">尚无已复核账本。</p>')
+        parts.append('<p class="empty">No ledgers have been reviewed.</p>')
     parts.append('</section></main></body></html>')
     return "".join(parts)

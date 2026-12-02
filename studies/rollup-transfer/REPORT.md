@@ -1,82 +1,82 @@
-# 六个检查格能否放行在新账本上出错的 DAX 公式？
+# Six-cell checks across six business measures
 
-共取得 36 份回答，其中 18 条公式可在原生引擎中评分。裁判账确认 5 条有错。在这批公式中，只查明细的漏检率为 0/5（0.0%），兼查汇总的漏检率为 0/5（0.0%）。D 减 H 的误放率差为 0.0 个百分点。
+Power BI accepted 18 of 36 responses as measures. The two held-out ledgers exposed errors in 5 of them. The detail-only check missed 0/5 (0.0%) and the mixed-level check missed 0/5 (0.0%). The paired difference (D minus H) was 0.0 percentage points.
 
-## 等预算配对
+## The paired checks
 
-每条公式在同一份筛查账接受两种检查。明细策略 D 查看全部六个门店日。混合策略 H 查看三个预先指定的门店日、两项门店小计和公司总计。每种策略都需六格全部正确才放行。H 中的门店日为 北桥 2025-03-03、北桥 2025-03-10、南街 2025-03-07。
+Both checks used the same screening ledger. The detail-only check (D) inspected all six store-days. The mixed-level check (H) inspected both store subtotals, the grand total, and three store-days chosen before collection (North Bridge on 2025-03-03, North Bridge on 2025-03-10, South Street on 2025-03-07). Each check required all six results to match.
 
-两个裁判账各提供九格。十八格中发生数值不符、BLANK 与数值不符或可定位的候选求值错误，即确认该公式在裁判账有错。主要分母只包含这批可定义且已确认有错的公式。一条公式即使错了多格，在每项分母也只计一次。
+The denominator for a miss rate is the count of defined measures that failed at least once across the 18 cells of the two held-out ledgers. A wrong number, an unexpected BLANK or a candidate evaluation error counts as a failure. Each response contributes at most one miss per check.
 
-| 对象 | 回答数 | 可定义 | 裁判有错 | D 误放 | H 误放 | 双方误放 | 仅 D 误放 | 仅 H 误放 | 双方拦下 |
+| Responses | Attempts | Defined | Failed on held-out ledgers | D missed | H missed | Both missed | D alone missed | H alone missed | Both caught |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 全部 | 36 | 18 | 5 | 0/5（0.0%） | 0/5（0.0%） | 0 | 0 | 0 | 5 |
-| 题 customers | 6 | 4 | 1 | 0/1（0.0%） | 0/1（0.0%） | 0 | 0 | 0 | 1 |
-| 题 days | 6 | 3 | 0 | 0/0（无可比较对象） | 0/0（无可比较对象） | 0 | 0 | 0 | 0 |
-| 题 margin | 6 | 3 | 0 | 0/0（无可比较对象） | 0/0（无可比较对象） | 0 | 0 | 0 | 0 |
-| 题 mean_day | 6 | 2 | 2 | 0/2（0.0%） | 0/2（0.0%） | 0 | 0 | 0 | 2 |
-| 题 peak_day | 6 | 3 | 2 | 0/2（0.0%） | 0/2（0.0%） | 0 | 0 | 0 | 2 |
-| 题 revenue | 6 | 3 | 0 | 0/0（无可比较对象） | 0/0（无可比较对象） | 0 | 0 | 0 | 0 |
-| phi4-mini | 18 | 1 | 1 | 0/1（0.0%） | 0/1（0.0%） | 0 | 0 | 0 | 1 |
-| qwen-coder-7b | 18 | 17 | 4 | 0/4（0.0%） | 0/4（0.0%） | 0 | 0 | 0 | 4 |
+| All | 36 | 18 | 5 | 0/5 (0.0%) | 0/5 (0.0%) | 0 | 0 | 0 | 5 |
+| Distinct customers | 6 | 4 | 1 | 0/1 (0.0%) | 0/1 (0.0%) | 0 | 0 | 0 | 1 |
+| Trading days | 6 | 3 | 0 | — (0 eligible) | — (0 eligible) | 0 | 0 | 0 | 0 |
+| Gross margin | 6 | 3 | 0 | — (0 eligible) | — (0 eligible) | 0 | 0 | 0 | 0 |
+| Mean daily revenue | 6 | 2 | 2 | 0/2 (0.0%) | 0/2 (0.0%) | 0 | 0 | 0 | 2 |
+| Peak daily revenue | 6 | 3 | 2 | 0/2 (0.0%) | 0/2 (0.0%) | 0 | 0 | 0 | 2 |
+| Revenue | 6 | 3 | 0 | — (0 eligible) | — (0 eligible) | 0 | 0 | 0 | 0 |
+| phi4-mini | 18 | 1 | 1 | 0/1 (0.0%) | 0/1 (0.0%) | 0 | 0 | 0 | 1 |
+| qwen-coder-7b | 18 | 17 | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0 | 0 | 0 | 4 |
 
-以全部 36 次生成为分母，D 放行 13/36（36.1%），H 放行 13/36（36.1%）。0 份无法提取，18 条原生定义失败，两种策略均未放行。13 条可定义公式通过全部裁判格。
+D accepted 13/36 (36.1%) of all responses and H accepted 13/36 (36.1%). The engine rejected 18 at definition. The extractor found no expression in 0 responses. Of the defined measures, 13 passed every held-out cell.
 
-## 相同表达式的敏感性检查
+## Exact duplicates
 
-在同一任务和模型内，字面完全相同的表达式只保留提示版本与编号顺序中的第一条。无法提取的回答各保留一次。
+Within each task and model, expressions with identical text count once in the table below. Each failed extraction retains its own response ID.
 
-| 对象 | 回答数 | 可定义 | 裁判有错 | D 误放 | H 误放 | 双方误放 | 仅 D 误放 | 仅 H 误放 | 双方拦下 |
+| Responses | Attempts | Defined | Failed on held-out ledgers | D missed | H missed | Both missed | D alone missed | H alone missed | Both caught |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 同题同模型去重 | 29 | 11 | 4 | 0/4（0.0%） | 0/4（0.0%） | 0 | 0 | 0 | 4 |
+| Unique expressions per task and model | 29 | 11 | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0 | 0 | 0 | 4 |
 
-## 明细全对、汇总出错的公式
+## Correct detail with an incorrect subtotal or grand total
 
-在筛查账上，六个门店日全对、至少一个汇总错误的为 0 条。以下列出筛查或裁判中观测到这种情况的全部候选和账本。同一公式与账本有多处错误时，依固定层级和门店排序列出第一个。
+On the screening ledger, 0 responses got every store-day right and at least one subtotal or grand total wrong. The table below includes any such case on any of the three ledgers, with its first failing total.
 
-符合条件的公式与账本组合为 0。
+No response met that condition on any ledger.
 
-## 每条回答的裁判结果
+## Response-level evidence
 
-按任务、模型、提示版本和编号排序。发生错误时列出首个裁判反例，裁判账 A 优先于 B，账内按明细、小计、总计排序。
+The first held-out failure is selected by ledger (A before B), then detail before subtotal before grand total, then by store and date.
 
-| 任务 | 候选 | D | H | 裁判错值格 / 求值失败格 | 首个裁判反例 |
+| Measure | Response | D | H | Wrong values / evaluation errors on held-out ledgers | First held-out failure |
 | --- | --- | --- | --- | --- | --- |
-| customers | `customers-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| customers | `customers-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| customers | `customers-C-phi4-mini` | 拦下 | 拦下 | 0 / 18 | 裁判账 A 门店日 海东 2025-05-31 （期望 1，实得 求值错误） |
-| customers | `customers-A-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| customers | `customers-B-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| customers | `customers-C-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| days | `days-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| days | `days-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| days | `days-C-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| days | `days-A-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| days | `days-B-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| days | `days-C-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| margin | `margin-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| margin | `margin-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| margin | `margin-C-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| margin | `margin-A-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| margin | `margin-B-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| margin | `margin-C-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| mean_day | `mean_day-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| mean_day | `mean_day-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| mean_day | `mean_day-C-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| mean_day | `mean_day-A-qwen-coder-7b` | 未放行 | 未放行 | 定义失败 | — |
-| mean_day | `mean_day-B-qwen-coder-7b` | 拦下 | 拦下 | 10 / 0 | 裁判账 A 门店日 海东 2025-06-01 （期望 100，实得 50） |
-| mean_day | `mean_day-C-qwen-coder-7b` | 拦下 | 拦下 | 10 / 0 | 裁判账 A 门店日 海东 2025-06-01 （期望 100，实得 50） |
-| peak_day | `peak_day-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| peak_day | `peak_day-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| peak_day | `peak_day-C-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| peak_day | `peak_day-A-qwen-coder-7b` | 拦下 | 拦下 | 12 / 0 | 裁判账 A 门店日 海东 2025-05-31 （期望 21，实得 54） |
-| peak_day | `peak_day-B-qwen-coder-7b` | 拦下 | 拦下 | 12 / 0 | 裁判账 A 门店日 海东 2025-05-31 （期望 21，实得 54） |
-| peak_day | `peak_day-C-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| revenue | `revenue-A-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| revenue | `revenue-B-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| revenue | `revenue-C-phi4-mini` | 未放行 | 未放行 | 定义失败 | — |
-| revenue | `revenue-A-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| revenue | `revenue-B-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
-| revenue | `revenue-C-qwen-coder-7b` | 放行 | 放行 | 0 / 0 | — |
+| Distinct customers | `customers-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Distinct customers | `customers-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Distinct customers | `customers-C-phi4-mini` | fail | fail | 0 / 18 | Held-out A store-day East Bay 2025-05-31 (expected 1, got evaluation error) |
+| Distinct customers | `customers-A-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Distinct customers | `customers-B-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Distinct customers | `customers-C-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Trading days | `days-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Trading days | `days-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Trading days | `days-C-phi4-mini` | rejected | rejected | Definition failed | — |
+| Trading days | `days-A-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Trading days | `days-B-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Trading days | `days-C-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Gross margin | `margin-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Gross margin | `margin-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Gross margin | `margin-C-phi4-mini` | rejected | rejected | Definition failed | — |
+| Gross margin | `margin-A-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Gross margin | `margin-B-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Gross margin | `margin-C-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Mean daily revenue | `mean_day-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Mean daily revenue | `mean_day-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Mean daily revenue | `mean_day-C-phi4-mini` | rejected | rejected | Definition failed | — |
+| Mean daily revenue | `mean_day-A-qwen-coder-7b` | rejected | rejected | Definition failed | — |
+| Mean daily revenue | `mean_day-B-qwen-coder-7b` | fail | fail | 10 / 0 | Held-out A store-day East Bay 2025-06-01 (expected 100, got 50) |
+| Mean daily revenue | `mean_day-C-qwen-coder-7b` | fail | fail | 10 / 0 | Held-out A store-day East Bay 2025-06-01 (expected 100, got 50) |
+| Peak daily revenue | `peak_day-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Peak daily revenue | `peak_day-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Peak daily revenue | `peak_day-C-phi4-mini` | rejected | rejected | Definition failed | — |
+| Peak daily revenue | `peak_day-A-qwen-coder-7b` | fail | fail | 12 / 0 | Held-out A store-day East Bay 2025-05-31 (expected 21, got 54) |
+| Peak daily revenue | `peak_day-B-qwen-coder-7b` | fail | fail | 12 / 0 | Held-out A store-day East Bay 2025-05-31 (expected 21, got 54) |
+| Peak daily revenue | `peak_day-C-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Revenue | `revenue-A-phi4-mini` | rejected | rejected | Definition failed | — |
+| Revenue | `revenue-B-phi4-mini` | rejected | rejected | Definition failed | — |
+| Revenue | `revenue-C-phi4-mini` | rejected | rejected | Definition failed | — |
+| Revenue | `revenue-A-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Revenue | `revenue-B-qwen-coder-7b` | pass | pass | 0 / 0 | — |
+| Revenue | `revenue-C-qwen-coder-7b` | pass | pass | 0 / 0 | — |
 
-两个裁判账是本项目预先构造的合成数据。通过全部十八格，只说明这两本账中的已检条件成立。相同任务、模型与提示变体之间共享业务定义，格子也共享交易。结果按公式配对描述，可用于核查本批生成的筛查取舍，不能据此推断用户总体或给模型排名。
+The project supplied all three synthetic ledgers. Prompt variants share a task definition and each screen reuses the same underlying transactions. Estimating the frequency of these errors in production would require a sample of production reports.

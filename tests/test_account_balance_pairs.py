@@ -37,7 +37,7 @@ class BalancePairTests(unittest.TestCase):
                          {"0":["none"],"1-3":["detail","rollup"],"4-9":["shared"]})
         self.assertEqual(sum(data["six_cell_distributions"]["attempts"].values()),84)
         self.assertEqual(data["overall"]["detail_admitted"],3)
-        self.assertIn("4 份有错", panel.markdown(data))
+        self.assertIn("4 defined measures failed", panel.markdown(data))
 
     def test_enumeration_uses_same_mask_and_exact_text_sensitivity(self):
         rows = [record("1", [8], formula="same"), record("2", [8], formula="same"),
@@ -59,7 +59,7 @@ class BalancePairTests(unittest.TestCase):
         self.assertEqual((data["overall"]["attempts"],data["overall"]["defined"],data["overall"]["audit_fails"]),
                          (3,1,0))
         self.assertIsNone(data["overall"]["false_admission_difference_pp"])
-        self.assertIn("无可用分母",panel.markdown(data))
+        self.assertIn("no denominator",panel.markdown(data))
         broken["results"]["screen"]["boundary"]["state"] = "pass"
         with self.assertRaises(ValueError):
             panel.summarize([broken],SELECTED)

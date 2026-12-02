@@ -3,6 +3,7 @@ import json
 from html.parser import HTMLParser
 import unittest
 
+from benchdata.catalog import english_specs, public_specs
 from feedback_view import formula_diff, render_comparison
 
 
@@ -53,6 +54,9 @@ class ComparisonViewTests(unittest.TestCase):
         data = json.loads("".join(reader.raw))
         item = data["items"][0]
         self.assertEqual(item["original"], parents[data["default"]])
+        task_id = item["task"]
+        self.assertEqual(item["prompt"], next(t["prompt"] for t in english_specs() if t["id"] == task_id))
+        self.assertEqual(item["original_prompt"], next(t["prompt"] for t in public_specs() if t["id"] == task_id))
         self.assertEqual(item["arms"][0]["raw"], rows[0]["raw"])
         self.assertIn("- COUNTROWS(X)", item["arms"][1]["diff"])
         self.assertEqual(item["cells"][0]["values"], [["error", None], ["mismatch", None]])

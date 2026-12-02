@@ -1,8 +1,8 @@
-"""Self-contained Chinese matrix report for a scored, locked task-07 evaluation."""
+"""Self-contained English matrix report for a scored, locked task-07 evaluation."""
 import json
 from pathlib import Path
 
-from matrix_score import AXES, COORDINATE, STATES, _number
+from matrix_score import AXES, COORDINATE, EXAMPLE_DIGEST, EXAMPLE_STORES, STATES, _number
 
 
 ASSETS = Path(__file__).resolve().parent / "web_assets"
@@ -45,10 +45,10 @@ def render(evaluation, envelope, candidate):
             views[axis][layout] = {
                 "cells": [_observed(c, evaluation["definition_error"]) for c in view["cells"]],
                 "summary": summary,
-                "pass_label": f"{summary['passed']}/{summary['scored']} 通过" if summary["scored"] else "无可评分格",
+                "pass_label": f"{summary['passed']}/{summary['scored']} passed" if summary["scored"] else "No scorable cells",
                 "errors": [{"batch_number": err["batch"] + 1, "message": err["message"]}
                            for err in view["query_errors"]],
-                "extra": [{"coordinate": "，".join(f"{key}={json.dumps(row[key], ensure_ascii=False)}"
+                "extra": [{"coordinate": ", ".join(f"{key}={json.dumps(row[key], ensure_ascii=False)}"
                                                  for key in COORDINATE), "row_count": row["row_count"]}
                           for row in view["unexpected_rows"]],
             }
@@ -59,6 +59,10 @@ def render(evaluation, envelope, candidate):
             "coordinates": coordinates, "views": views,
             "sales": {str(s["LineID"]): [s["Store"], s["SaleDate"], str(s["Revenue"]), str(s["Cost"])]
                       for s in draft["tables"]["Sales"]}}
+    # Display names for the published example. Imported ledgers retain their submitted names.
+    if envelope["history"][-1]["digest"] == EXAMPLE_DIGEST:
+        data["title"] = "Autumn sales at three stores"
+        data["store_labels"] = EXAMPLE_STORES
     if candidate["raw"] != candidate["expression"]:
         data["raw"] = candidate["raw"]
     # Keep user input inside the JSON script's text node even in a file opened without CSP.

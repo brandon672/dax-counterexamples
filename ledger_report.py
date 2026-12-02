@@ -1,19 +1,21 @@
 """Print- and keyboard-friendly, self-contained report for a submitted ledger."""
 from decimal import Decimal
 import json
+from pathlib import Path
 
 from bench_report import h, matrix, model_label
+from benchdata.catalog import english_specs
 
 
 STATES = {
-    "eligible": "可计分", "human_disagreement": "手算与参考有分歧", "reference_error": "参考 DAX 执行错误",
-    "reference_disagreement": "两份参考不一致", "insufficient": "信息不足", "unanswered": "未填写",
-    "pass": "通过", "mismatch": "数值不符", "error": "执行错误", "excluded": "未计分",
+    "eligible": "Eligible", "human_disagreement": "Author and references disagree", "reference_error": "Reference DAX error",
+    "reference_disagreement": "References disagree", "insufficient": "Insufficient information", "unanswered": "Unanswered",
+    "pass": "Pass", "mismatch": "Mismatch", "error": "Execution error", "excluded": "Excluded",
 }
-ORIGINS = {"unspecified": "来源未填写", "project": "项目自编", "external": "外部填写者自报", "tool": "工具生成"}
-SEEN = {"yes": "已看过", "no": "未看过", "unknown": "未确认"}
+ORIGINS = {"unspecified": "Unspecified origin", "project": "Project-authored", "external": "External contributor (self-reported)", "tool": "Tool-generated"}
+SEEN = {"yes": "Yes", "no": "No", "unknown": "Unknown"}
 KEYS = {"Orders": "OrderID", "P": "PaymentID", "Sales": "LineID"}
-TABLES = {"Orders": "订单", "P": "回款", "Sales": "销售明细"}
+TABLES = {"Orders": "Orders", "P": "Receipts", "Sales": "Sales lines"}
 
 STYLE = """
 :root{color-scheme:light;--ink:#162c30;--muted:#506568;--green:#07594d;--line:#cbd9d4}
@@ -38,7 +40,7 @@ footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padd
 
 def number(value, task):
     if value is None:
-        return '<span class="blank">BLANK（空白）</span>'
+        return '<span class="blank">BLANK</span>'
     if task == "07":
         pct = format(Decimal(str(value)) * 100, "f")
         if "." in pct:
@@ -55,43 +57,43 @@ def expectation(expected, task):
 
 def observation(item, task):
     if item["state"] == "error":
-        return f'<span class="error">执行错误</span><div class="diagnostic">{h(item["error"])}</div>'
+        return f'<span class="error">Execution error</span><div class="diagnostic">{h(item["error"])}</div>'
     return number(item["value"], task)
 
 
-def history_view(report):
+def history_view(report, translations):
     revisions = []
     for idx, item in enumerate(report["history"], 1):
         draft = item["draft"]
         payload = json.dumps(draft, indent=2, ensure_ascii=False, allow_nan=False)
-        revisions.append(f'<details><summary>修订 {idx} · {h(draft["title"])} · {h(item["digest"][:12])}</summary>'
-                         f'<p class="meta digest">当前 SHA-256　{h(item["digest"])}<br>上一版　{h(item["parent"] or "初版")}</p>'
+        revisions.append(f'<details><summary>Revision {idx} · {h(translations.get(item["digest"], {}).get(draft["title"], draft["title"]))} · {h(item["digest"][:12])}</summary>'
+                         f'<p class="meta digest">Revision SHA-256 · {h(item["digest"])}<br>Parent · {h(item["parent"] or "First revision")}</p>'
                          f'<pre>{h(payload)}</pre></details>')
-    return '<section id="revisions"><h2>锁定的原始填写记录</h2>' + "".join(revisions) + '</section>'
+    return '<section id="revisions"><h2>Locked revisions</h2>' + "".join(revisions) + '</section>'
 
 
-def rows_view(draft):
+def rows_view(draft, labels):
     sections = []
     for table, records in draft["tables"].items():
-        name = f"{TABLES[table]} · {table} · {len(records)} 行"
+        name = f"{TABLES[table]} · {table} · {len(records)} rows"
         if records:
             cols = list(records[0])
-            body = matrix(cols, [[h(r[c]) for c in cols] for r in records], name)
+            body = matrix(cols, [[h(labels.get(r[c], r[c])) for c in cols] for r in records], name)
         else:
-            body = "<p>本表没有交易。</p>"
+            body = "<p>This table contains no transactions.</p>"
         sections.append(f'<details><summary>{h(name)}</summary>{body}</details>')
-    return '<section id="transactions"><h2>原始交易</h2>' + "".join(sections) + '</section>'
+    return '<section id="transactions"><h2>Transactions</h2>' + "".join(sections) + '</section>'
 
 
-def cell_view(cell, report, expanded):
+def cell_view(cell, report, expanded, labels):
     task = report["task"]
     scope, expected = cell["scope"], cell["expect"]
-    place = f' · {scope["store"] or "全部门店"}' if task == "07" else ""
+    place = f' · {labels.get(scope["store"], scope["store"]) or "All stores"}' if task == "07" else ""
     key = cell["state"]
-    title = f'{scope["id"]} · {scope["month"]}{place}'
-    entries = [["填写者预期", expectation(expected, task), h(expected["reason"]) or "—"],
-               ["Python 业务计算", number(cell["python"], task), "按题面从交易行计算"],
-               ["原生参考 DAX", observation(cell["native"], task), "Power BI 引擎"]]
+    title = f'{labels.get(scope["id"], scope["id"])} · {scope["month"]}{place}'
+    entries = [["Author’s expectation", expectation(expected, task), h(labels.get(expected["reason"], expected["reason"])) or "—"],
+               ["Python reference", number(cell["python"], task), "Calculated directly from the transactions"],
+               ["Native DAX reference", observation(cell["native"], task), "Power BI engine"]]
     for source in report["formulas"]:
         item = cell["candidates"][source["id"]]
         score = item["score"]
@@ -100,60 +102,66 @@ def cell_view(cell, report, expanded):
     # Keys link the scope to rows even when the selected order has several later receipts.
     ids = []
     for table, values in cell["rows"].items():
-        joined = "、".join(map(str, values)) if values else "无"
-        ids.append(f'{TABLES[table]}（{KEYS[table]}）　{h(joined)}')
+        joined = ", ".join(map(str, values)) if values else "None"
+        ids.append(f'{TABLES[table]} ({KEYS[table]}) · {h(joined)}')
     marker = " open" if expanded else ""
-    return (f'<details{marker}><summary>{h(title)}　<span class="{key}">{h(STATES[key])}</span></summary>'
-            + matrix(["来源", "结果", "理由或判定"], entries, title)
-            + '<p class="context">纳入 Python 业务计算的交易编号<br>' + "<br>".join(ids) + '</p></details>')
+    return (f'<details{marker}><summary>{h(title)} <span class="{key}">{h(STATES[key])}</span></summary>'
+            + matrix(["Source", "Result", "Reason or score"], entries, title)
+            + '<p class="context">Transaction IDs used by the Python reference<br>' + "<br>".join(ids) + '</p></details>')
 
 
 def render_report(evaluation):
     report = evaluation
+    examples = Path(__file__).resolve().parent / "examples" / "ledgers" / "display.en.json"
+    translations = json.loads(examples.read_text(encoding="utf-8"))
+    labels = translations.get(report["lock_sha256"], {})
     draft = report["history"][-1]["draft"]
     author = draft["author"]
     info = report["summary"]
     task = report["task"]
     latest = len(report["history"])
     origin = ORIGINS[author["origin"]]
-    attribution = author["name"] or "未署名"
-    share = "同意公开收录" if author["share"] else "未授权公开收录"
-    task_name = "订单批次" if task == "05" else "合计加权毛利率"
-    comparison_rule = ("回款按整数金额精确比较。" if task == "05" else
-                       "毛利率以原始比例比较，绝对及相对容差均为 1e-8；表中按百分比显示。")
+    attribution = labels.get(author["name"], author["name"]) or "Unnamed author"
+    share = "Sharing permitted" if author["share"] else "Sharing permission not granted"
+    task_name = "Order cohort receipts" if task == "05" else "Weighted gross margin"
+    comparison_rule = ("Receipt amounts are compared as exact integers." if task == "05" else
+                       "Margins are compared as ratios with absolute and relative tolerances of 1e-8. The table displays percentages.")
     summary_rows = []
     for src in report["formulas"]:
         counts = info["candidates"][src["id"]]
         summary_rows.append([h(model_label(src["model"])), *(h(counts[k]) for k in ("pass", "mismatch", "error", "excluded"))])
-    formulas = [f'<details><summary>原生参考 DAX</summary><pre>{h(report["reference_formula"])}</pre></details>']
+    formulas = [f'<details><summary>Native DAX reference</summary><pre>{h(report["reference_formula"])}</pre></details>']
     for src in report["formulas"]:
-        formulas.append(f'<details><summary>{h(model_label(src["model"]))} · 归档初稿</summary>'
-                        f'<pre>{h(src["expression"])}</pre><p class="meta digest">原始文件　{h(src["source"])}<br>'
-                        f'候选编号　{h(src["id"])}<br>模型版本　{h(src["model_revision"])}<br>'
-                        f'模型回答 SHA-256　{h(src["raw_sha256"])}</p></details>')
-    totals = "　".join(f'{h(STATES[k])} {v}' for k, v in info["states"].items())
+        formulas.append(f'<details><summary>{h(model_label(src["model"]))} · Archived initial draft</summary>'
+                        f'<pre>{h(src["expression"])}</pre><p class="meta digest">Source file · {h(src["source"])}<br>'
+                        f'Candidate ID · {h(src["id"])}<br>Model revision · {h(src["model_revision"])}<br>'
+                        f'Response SHA-256 · {h(src["raw_sha256"])}</p></details>')
+    totals = " ".join(f'{h(STATES[k])} {v}' for k, v in info["states"].items())
     first_finding = next((i for i, c in enumerate(report["cells"]) if c["state"] != "eligible"
                           or any(v["score"] != "pass" for v in c["candidates"].values())), 0)
-    title = h(report["title"])
+    title = h(labels.get(report["title"], report["title"]))
+    prompt = next(s["prompt"] for s in english_specs() if s["id"] == task)
+    translation_note = '<p class="meta">Names and notes in this example are translated. The locked revisions contain the original submission.</p>' if labels else ''
     body = [
-        f'<header><p class="meta">DAX 反例实验室　/　自带账本复核　/　第 {task} 题 · {task_name}</p><h1>{title}</h1>',
-        f'<p class="meta">{h(attribution)} · {origin} · 填写时是否看过相关示例：{SEEN[author["seen"]]} · {share} · 修订 {latest}</p>',
-        '<nav aria-label="报告章节"><a href="#cells">逐格复核</a><a href="#transactions">原始交易</a>'
-        '<a href="#formulas">执行的公式</a><a href="#revisions">填写历史</a></nav></header>',
-        f'<section><h2>复核结果</h2><p class="lead">共 {info["scopes"]} 个筛选，有 {info["eligible"]} 格可计分，'
-        f'{info["excluded"]} 格暂不计分。</p><p>{totals}</p>',
-        matrix(["归档模型", "通过", "数值不符", "执行错误", "未计分"], summary_rows, "每个模型按筛选格的复核结果"),
-        '<p class="hint">两份参考与已填写的数值或明确空白一致时，该格进入两个模型共同的计分范围。'
-        f'模型执行错误单列。{comparison_rule}</p></section>',
-        '<section id="cells"><h2>逐格复核</h2>',
-        *[cell_view(cell, report, i == first_finding) for i, cell in enumerate(report["cells"])],
-        '</section>', rows_view(draft),
-        '<section id="formulas"><h2>执行的公式与业务口径</h2>',
-        f'<p class="context">{h(report["contract"])}</p>', *formulas, '</section>', history_view(report),
-        f'<footer><p>{h(report["engine"])} {h(report["engine_version"])}　·　原生记录 {h(report["recorded_utc"])}</p>'
-        f'<p class="digest">本次锁定 SHA-256　{h(report["lock_sha256"])}<br>执行请求 SHA-256　{h(report["input_sha256"])}</p></footer>',
+        f'<header><p class="meta">DAX Counterexample Lab / Ledger review / Task {task} · {task_name}</p><h1>{title}</h1>',
+        f'<p class="meta">{h(attribution)} · {origin} · Saw a relevant example before submission: {SEEN[author["seen"]]} · {share} · Revision {latest}</p>',
+        '<nav aria-label="Report sections"><a href="#cells">Individual checks</a><a href="#transactions">Transactions</a>'
+        '<a href="#formulas">Measures</a><a href="#revisions">Revision history</a></nav></header>', translation_note,
+        f'<section><h2>Review summary</h2><p class="lead">{info["scopes"]} filter contexts · {info["eligible"]} eligible · '
+        f'{info["excluded"]} excluded.</p><p>{totals}</p>',
+        matrix(["Model", "Pass", "Mismatch", "Execution error", "Excluded"], summary_rows, "Results by model and filter context"),
+        '<p class="hint">Both models are scored on a cell when the two references and the author’s stated expectation agree on a number or BLANK. '
+        f'Evaluation errors are counted separately. {comparison_rule}</p></section>',
+        '<section id="cells"><h2>Individual checks</h2>',
+        *[cell_view(cell, report, i == first_finding, labels) for i, cell in enumerate(report["cells"])],
+        '</section>', rows_view(draft, labels),
+        '<section id="formulas"><h2>Measures and business definition</h2>',
+        f'<p class="context">{h(prompt)}</p><details><summary>Original task sent to the model</summary>'
+        f'<p class="context">{h(report["contract"])}</p></details>', *formulas, '</section>', history_view(report, translations),
+        f'<footer><p>{h(report["engine"])} {h(report["engine_version"])} · Recorded {h(report["recorded_utc"])}</p>'
+        f'<p class="digest">Lock SHA-256 · {h(report["lock_sha256"])}<br>Request SHA-256 · {h(report["input_sha256"])}</p></footer>',
     ]
-    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{title} · 账本复核</title><style>{STYLE}</style></head><body><main>'
+            f'<title>{title} · Ledger review</title><style>{STYLE}</style></head><body><main>'
             + "".join(body) + '</main></body></html>\n')

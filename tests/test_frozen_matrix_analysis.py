@@ -49,7 +49,7 @@ class FrozenMatrixAnalysisTests(unittest.TestCase):
         rollup = summary["rollup_effect"]["dimension"]["matrix"]
         self.assertEqual((rollup["eligible"], rollup["with_rollup_error"], rollup["all_rollups_passed"]), (8, 4, 4))
         self.assertEqual(summary["historical"]["formulas"][0]["status"], "no_new_failure")
-        self.assertIn("两侧都错", analysis.render_markdown(summary))
+        self.assertIn("Both failed", analysis.render_markdown(summary))
 
     def test_missing_archive_and_transaction_mismatch_are_excluded_and_reported(self):
         protocol, records = fixture()

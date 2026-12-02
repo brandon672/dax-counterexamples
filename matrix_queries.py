@@ -105,14 +105,14 @@ def build_request(envelope, expression, axes):
     """Build protocol 3 over all ledger transactions. Only the measure receives user DAX."""
     draft = validate_lock(envelope)
     if draft["task"] != "07":
-        raise ValueError("矩阵复核仅支持第 07 题的锁定账本。")
+        raise ValueError("Matrix review requires a locked ledger for task 07.")
     if (not isinstance(axes, (list, tuple)) or not axes
             or any(not isinstance(axis, str) or axis not in DATE_COLUMNS for axis in axes)
             or len(set(axes)) != len(axes)):
-        raise ValueError("请指定不重复的日期轴 fact 或 dimension。")
+        raise ValueError("Choose fact, dimension, or both date axes without duplicates.")
     if (not isinstance(expression, str) or not expression.strip()
             or len(expression.encode("utf-16-le")) > 2 * 65536):
-        raise ValueError("候选表达式须非空，最多 65536 个 UTF-16 单元。")
+        raise ValueError("Enter a candidate expression of 1 to 65536 UTF-16 code units.")
     spec = next(item for item in public_specs() if item["id"] == "07")
     case = make_case(draft)
     batches = coordinate_batches(case["tables"]["Sales"])

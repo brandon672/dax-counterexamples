@@ -1,44 +1,44 @@
-# 失败初稿的一次反馈修复
+# Can a diagnostic rescue a failed DAX draft?
 
-本实验复用 v1 的 16 条真实失败初稿，重新执行通用通知和规则定位两种策略。第 02 题还有两句由项目发起人委托 Codex 起草的提示。每条初稿仍由原模型修订一次。
+Sixteen archived first drafts had failed extraction or execution in the original benchmark. Each model got one more attempt after a generic engine message. For drafts that matched a diagnostic rule, the same model also got a separate attempt with a more specific message. On Task 02, the project owner asked Codex to write a third message for each model. [Compare the formulas and engine results](compare.html)
 
-[研究附录](REPORT.md) · [逐条公式对照（下载后离线打开）](compare.html) · [协议](PROTOCOL.md) · [完整计划及请求](recordings/plan.json) · [原始模型响应](recordings/responses.json) · [原生观察](recordings/native.json)
+| Feedback condition | Drafts | Executed on every cell | Passed every development cell | Passed every published held-out cell | Passed every new ledger cell |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generic engine message | 16 | 1 | 0 | 0 | 0 |
+| Rule-based diagnostic | 16 | 0 | 0 | 0 | 0 |
 
-## 先看一条公式
+The rules matched five drafts. The other eleven reused the generic revision and its engine observations in both conditions. Together with the two Codex messages, this produced **23 model generations and 34 strategy outcomes**. The drafts cover eleven tasks. Task 07 had no eligible failed draft. The rules were written after the initial errors were available. These counts therefore describe their coverage on a known set of errors. [Frozen requests](recordings/plan.json) · [Raw responses](recordings/responses.json) · [Engine observations](recordings/native.json)
 
-打开对照页面，选择题 02 的 Qwen 或 Phi。查看同一条初稿分别收到了什么、模型改了哪几行，然后切换到一个相同的账本和筛选。合法 BLANK 和引擎执行错误会分别显示。两条委托提示的文字可以逐字核对。[委托提示](reviewer_notes.json)
+## A revision that ran but returned the wrong blank
 
-对题 02 而言，先按业务条件筛记录，再统计不同客户，是业务目标。DAX 的 DISTINCTCOUNT 接收一列；CALCULATE 可以在指定筛选上下文中计算表达式。公式能运行后，还要检查空集、重复购买及日期筛选是否遵守原题。[DISTINCTCOUNT 文档](https://learn.microsoft.com/en-us/dax/distinctcount-function-dax) · [CALCULATE 文档](https://learn.microsoft.com/en-us/dax/calculate-function-dax)
+Task 02 asks for the distinct customers with a paid order, a recorded customer ID and an order date inside the selection. A customer who buys twice counts once. An empty selection should show 0. The comparison opens on Qwen's draft. Select a ledger and a filter to follow the three revisions on the same transactions. The original Chinese task and the messages sent to the models are available alongside the English task description. [Open the comparison](compare.html) · [Commissioned feedback in the source language](reviewer_notes.json)
 
-## 第 02 题的 19 个空白格
+After the Codex message, Qwen's revision ran on every cell. All 19 disagreements had the same shape. The expected count was zero and the engine returned BLANK. After seeing those results, Codex wrapped the extracted expression in `COALESCE((...), 0)` and reran the same 40 checks.
 
-Qwen 收到委托提示后，40 个筛选中算对 21 个。其余 19 个格子都应依题意显示 0，引擎返回 BLANK。看到该结果后，Codex 在已生成的表达式最外层加上 `COALESCE((原式), 0)`，保留内部表达式、交易和筛选，再次执行同一批 40 格。
-
-| 通过格数 | 原模型修订 | Codex 事后编辑 |
+| Cells passing | Qwen revision | Post hoc Codex edit |
 | --- | ---: | ---: |
-| 开发 | 13/25 | 25/25 |
-| 已公开的历史留出 | 4/10 | 10/10 |
-| 本轮新增账本 | 4/5 | 5/5 |
-| 合计 | 21/40 | 40/40 |
+| Development | 13/25 | 25/25 |
+| Previously published held-out ledgers | 4/10 | 10/10 |
+| New transfer ledger | 4/5 | 5/5 |
+| Total | **21/40** | **40/40** |
 
-这次核查把该公式的全部已观测差异定位到了空集输出。**40/40 属于事后编辑**，主实验对模型的得分仍按原文计算。第 01 题的空门店显示口径有歧义，而第 02 题在采集之前就要求空集显示 0。可运行 `python studies/feedback/blank_probe.py` 回放，加 `--live` 重新调用 Power BI。[机制核查](blank_probe.py) · [原生记录](blank-probe-record.json)
+The model keeps its recorded score of 21/40. The edited formula isolates the source of the observed discrepancies on these ledgers. Phi's three revisions all failed to execute. [Post hoc edit and replay](blank_probe.py) · [Recorded comparison](blank-probe-record.json)
 
-## 重建与重跑
+## Reproduce the comparison
 
-在仓库根目录使用 Python 3.11 或更新的标准库即可从归档重新生成附录、可打开的 HTML 和逐格 JSON。
+From the repository root, use Python 3.11 or later. Offline replay reads the frozen inputs and recorded native outputs. Supply a new output directory for each run.
 
 ```console
 python feedback_study.py replay --out runs/feedback-rebuilt
+python studies/feedback/blank_probe.py
 ```
 
-归档记录 23 次实际生成。5 条初稿命中规则，11 条使用通用回答作为定位策略的回退，因此 34 个策略结果中有 11 项共享生成和执行结果。两句委托代拟提示各单独生成了一次。初稿覆盖 11 道题；预定义的 12 份新账本中，题 07 没有符合入组条件的初稿。
-
-端到端复现需要 Windows、Power BI Desktop、Vulkan GPU 和仓库清单指定的本地权重。已有缓存时可在 PowerShell 执行：
+A fresh inference run uses Windows, Power BI Desktop, a Vulkan GPU and the weights specified in the manifest. Replace the runtime path below with the directory containing the prepared inference binaries and models. [Local inference setup](../../docs/local-inference.md) · [Runtime manifest](../../inference_manifest.json)
 
 ```powershell
 python feedback_study.py freeze --work-dir runs/feedback-new
-python feedback_study.py run --work-dir runs/feedback-new --runtime-dir "../本地推理环境"
+python feedback_study.py run --work-dir runs/feedback-new --runtime-dir ../local-inference
 python feedback_study.py replay --work-dir runs/feedback-new --out runs/feedback-new-report
 ```
 
-实际缓存可替换成自己的目录。`run` 以冻结计划检查配置，按已成功写入的回答续跑；`replay --out` 写入新目录。引擎复核使用原始输出、输入摘要和逐格覆盖清单。[模型配置](../../inference_manifest.json) · [模型准备说明](../../docs/本地模型推理复现.md)
+The archived Chinese supplement includes the paired transitions, feedback lengths and verbatim messages. [Original report](REPORT.md) · [Original PDF](REPORT.pdf) · [Original protocol](PROTOCOL.md)

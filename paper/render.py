@@ -39,6 +39,19 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media screen { html{background:#eef2ed}body{width:min(850px,96vw);margin:1em auto;padding:2em 3em;background:#fff}}
 """
 
+ENGLISH_STYLE = """
+@page { @top-left {content:"DAX Counterexample Lab";font:8pt Arial,sans-serif} }
+html[lang="en"] body {font:11pt/1.46 Georgia,"Times New Roman",serif}
+html[lang="en"] :is(h1,h2,h3,h4,h5,h6,th,.subtitle) {font-family:"Segoe UI",Arial,sans-serif}
+html[lang="en"] h1 {font-size:23pt;letter-spacing:-.025em}
+html[lang="en"] p {text-align:left}
+html[lang="en"] :is(td,th) {overflow-wrap:normal}
+@media print {
+  html[lang="en"] hr {height:0;border:0;margin:0;break-after:page}
+  html[lang="en"] hr+h2 {margin-top:0}
+}
+"""
+
 
 def inline(text):
     pieces = []
@@ -62,7 +75,7 @@ def cells(line):
     return [s.strip().replace(r"\|", "|") for s in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
-def to_html(markdown):
+def to_html(markdown, language="zh-Hans"):
     """Render the headings, paragraphs, links, code, lists and pipe tables used here."""
     lines = markdown.replace("\r\n", "\n").splitlines()
     title = next((m.group(2) for line in lines if (m := HEADING.match(line)) and len(m.group(1)) == 1), "研究报告")
@@ -124,8 +137,9 @@ def to_html(markdown):
             output.append(f"<p{style}>" + inline(" ".join(paragraph)) + "</p>")
         if not heading:
             after_title = False
-    return ('<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><title>' +
-            escape(title) + '</title><style>' + STYLE + '</style></head><body>' + "\n".join(output) + '</body></html>')
+    style = STYLE + ENGLISH_STYLE if language == "en" else STYLE
+    return (f'<!doctype html><html lang="{escape(language, quote=True)}"><head><meta charset="utf-8"><title>' +
+            escape(title) + '</title><style>' + style + '</style></head><body>' + "\n".join(output) + '</body></html>')
 
 
 def find_browser(explicit=None):
@@ -153,7 +167,8 @@ def render(source, target, browser=None, html=None):
     if source == target or (html and Path(html).resolve() in {source, target}):
         raise ValueError("Markdown, HTML and PDF paths must be different.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    document = to_html(source.read_text(encoding="utf-8-sig"))
+    language = "en" if source.parent.name == "en" else "zh-Hans"
+    document = to_html(source.read_text(encoding="utf-8-sig"), language)
     if html:
         Path(html).write_text(document, encoding="utf-8")
     exe = find_browser(browser)

@@ -35,7 +35,7 @@ def review_to_directory(envelope, output, recording=None):
     from ledger_review import review
 
     if output.exists():
-        raise ValueError(f"请指定新的输出目录，已有目录为 {output}")
+        raise ValueError(f"Choose a new output directory. This directory already exists: {output}")
     evaluation, native = review(envelope, recording)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
@@ -68,12 +68,12 @@ def main(argv=None):
     elif args.command == "lock":
         previous = read_file(args.previous) if args.previous else None
         if args.previous is not None and not isinstance(previous, dict):
-            raise ValueError("--previous 应指向有效的锁定版本。")
+            raise ValueError("--previous must point to a valid locked revision.")
         new_json(args.out, lock(read_file(args.draft), previous))
     else:
         recording = read_file(args.recording) if args.command == "replay" else None
         if args.command == "replay" and not isinstance(recording, dict):
-            raise ValueError("回放需要有效的原生记录对象。")
+            raise ValueError("Replay requires a valid native recording.")
         review_to_directory(read_file(args.envelope), args.out, recording)
     print(args.out.resolve())
 
@@ -84,5 +84,5 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyError, ValueError, OSError, subprocess.SubprocessError, RecursionError) as exc:
-        print(f"账本复核失败：{exc}", file=sys.stderr)
+        print(f"Ledger review failed: {exc}", file=sys.stderr)
         sys.exit(2)

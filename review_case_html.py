@@ -23,18 +23,18 @@ def render():
     rows = ledger["tables"]["Sales"]
     inventory = context_inventory(task)
     result_rows = []
-    labels = {"pass": "通过", "mismatch": "有差异", "error": "执行错误"}
+    labels = {"pass": "Pass", "mismatch": "Mismatch", "error": "Execution error"}
     for scope in ledger["scopes"]:
         check = checks[scope["id"]]
         store = scope["filters"][0]["values"][0] if scope["filters"] else None
-        heading = "公司合计" if store is None else "门店 " + str(store)
+        heading = "Grand total" if store is None else "Store " + str(store)
         strict = check["state"]
         transactions = inventory[ledger["id"], scope["id"]]["transactions"]
         flexible = alternate_state(task["id"], check, transactions)
         value = "BLANK" if check["actual"] is None else str(check["actual"])
         result_rows.append(
             f'<tr data-strict="{strict}" data-flexible="{flexible}"><th scope="row">{escape(heading)}</th>'
-            f'<td><strong class="actual">{escape(value)}</strong><small>参考 {check["expected"]} 人</small></td>'
+            f'<td><strong class="actual">{escape(value)}</strong><small>Expected {check["expected"]}</small></td>'
             f'<td><span data-verdict="{strict}">{labels[strict]}</span></td></tr>'
         )
     ledger_rows = [
@@ -48,12 +48,12 @@ def render():
 
 
 PAGE = Template("""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>空门店应该显示几人？ · DAX 反例实验室</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can Store C report zero customers? · DAX Counterexample Lab</title>
 <style>
 :root { color-scheme:light; --paper:#f7f9f3; --white:#fff; --ink:#193b36; --muted:#526964; --line:#d2dfd5; --teal:#175b50; }
 * {box-sizing:border-box}
-body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,"Segoe UI",sans-serif}
 .bar {border-bottom:1px solid var(--line);background:var(--white)}
 .bar div,main {max-width:1000px;margin:auto;padding:0 clamp(18px,4vw,48px)}
 .bar div {min-height:56px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
@@ -99,41 +99,41 @@ footer {padding:20px 0 32px;color:var(--muted);font-size:12px;overflow-wrap:anyw
 @media(max-width:600px){.daily-controls{grid-template-columns:1fr}.reading{min-height:60px}}
 @media print {body,.bar,.panel{background:#fff}.panels{display:block}.panel{break-inside:avoid;margin-bottom:12px}}
 </style></head><body>
-<div class="bar"><div><b>DAX 反例实验室</b><span aria-hidden="true">/</span><span>题 01 · 业务口径复核</span></div></div>
-<main><header><h1>空门店应该显示几人？</h1>
-<p>同一位客户在 A、B 两店都买过东西。C 店在账本中没有交易。查看模型如何计算各店的购买客户数，再比较两种评分口径。</p></header>
-<div class="panels"><section class="panel" aria-label="规则与计算结果">
-<fieldset><legend>选择空门店的评分规则</legend><div class="choices">
-<label><input type="radio" name="rule" value="strict" checked>严格计零</label>
-<label><input type="radio" name="rule" value="flexible">允许留空</label>
+<div class="bar"><div><b>DAX Counterexample Lab</b><span aria-hidden="true">/</span><span>Task 01 · Customer counts</span></div></div>
+<main><header><h1>Can Store C report zero customers?</h1>
+<p>Customer X bought from stores A and B. Store C has no rows in the ledger. Qwen returned BLANK for C. Would you accept that value on a report of distinct customers?</p></header>
+<div class="panels"><section class="panel" aria-label="Scoring rule and results">
+<fieldset><legend>How should an empty store be scored?</legend><div class="choices">
+<label><input type="radio" name="rule" value="strict" checked>Require zero</label>
+<label><input type="radio" name="rule" value="flexible">Accept zero or BLANK</label>
 </div></fieldset>
-<p id="explanation" class="rule">原研究要求空门店返回数值 0。返回 BLANK 的格会记为有差异。</p>
-<noscript><p>本页当前显示严格计零的结果。启用 JavaScript 后可切换评分规则。</p></noscript>
-<table id="results" aria-label="四个筛选范围的购买客户数"><thead><tr><th scope="col">筛选范围</th><th scope="col">引擎返回</th><th scope="col">判定</th></tr></thead>
+<p id="explanation" class="rule">The frozen reference expects 0 for an empty store. A BLANK counts as a mismatch.</p>
+<noscript><p>The table shows the frozen rule. Enable JavaScript to change the rule or explore the daily report.</p></noscript>
+<table id="results" aria-label="Distinct customer counts for four filter contexts"><thead><tr><th scope="col">Filter context</th><th scope="col">Engine result</th><th scope="col">Verdict</th></tr></thead>
 <tbody>$result_rows</tbody></table>
-<p class="summary" id="summary" aria-live="polite">基准账本通过 $passed / $n 格。</p>
+<p class="summary" id="summary" aria-live="polite">$passed of $n baseline cells passed.</p>
 </section>
-<section class="panel" aria-labelledby="ledger-head"><h2 id="ledger-head">回查交易与公式</h2>
+<section class="panel" aria-labelledby="ledger-head"><h2 id="ledger-head">The measure and its transactions</h2>
 <code class="formula">$expression</code>
-<table class="ledger" aria-label="基准账本原始交易"><thead><tr><th scope="col">订单</th><th scope="col">门店</th><th scope="col">客户</th></tr></thead><tbody>$ledger_rows</tbody></table>
-<p class="note">客户 X 同时出现在 A 和 B，公司合计时只算一人。账本仅记录订单、门店和客户，缺少日期、营业状态和数据上传状态。</p>
+<table class="ledger" aria-label="Transactions in the baseline ledger"><thead><tr><th scope="col">Order</th><th scope="col">Store</th><th scope="col">Customer</th></tr></thead><tbody>$ledger_rows</tbody></table>
+<p class="note">X counts once in the grand total. The ledger records the order, store and customer. It has no date, opening status or confirmation that all transactions arrived.</p>
 </section></div>
-<section class="panel daily" aria-labelledby="daily-head"><h2 id="daily-head">店长日报（模拟）</h2>
-<p class="note">假设 C 店今天已营业，系统还没看到交易。营业状态和上报完整性都是本次模拟给出的条件。这里单独设置日报显示方式，上方的引擎记录和评分保持原值。</p>
-<div class="daily-controls"><label for="completeness">今天是否已确认上报完整
-<select id="completeness"><option value="pending">待确认</option><option value="confirmed">已确认上报完整</option></select></label>
-<label for="display">确认零交易后的显示
-<select id="display"><option value="zero">显示 0 人</option><option value="blank">留空</option></select></label>
-<div class="reading"><small>C 店 · 购买客户数</small><strong id="dailyValue">待核实</strong></div></div>
-<p id="dailyStatus" class="note" role="status">尚未确认数据到齐，需要核对上报情况。</p>
+<section class="panel daily" aria-labelledby="daily-head"><h2 id="daily-head">Store C’s daily report</h2>
+<p class="note">Suppose the store was open today and no transactions have arrived. Choose whether its submission is complete and see what the manager would put in the daily report.</p>
+<div class="daily-controls"><label for="completeness">Submission status
+<select id="completeness"><option value="pending">Still unconfirmed</option><option value="confirmed">Confirmed complete</option></select></label>
+<label for="display">Display after confirming no sales
+<select id="display"><option value="zero">Show 0</option><option value="blank">Leave blank</option></select></label>
+<div class="reading"><small>Store C · Distinct customers</small><strong id="dailyValue">Pending confirmation</strong></div></div>
+<p id="dailyStatus" class="note" role="status">Ask the store whether it has finished reporting today’s transactions.</p>
 </section>
-<footer>原始记录来自 v1.0.0 · 01-base · Qwen2.5-Coder-7B-Instruct 初稿</footer></main>
+<footer>Archived Qwen2.5-Coder-7B-Instruct first draft · v1.0.0 · 01-base. <a href="https://github.com/brandon672/dax-counterexamples/blob/main/docs/reviews/01-empty-store.md">Read the original review remarks</a>.</footer></main>
 <script>
 const rows = [...document.querySelectorAll('#results tbody tr')];
-const text = {pass:'通过', mismatch:'有差异', error:'执行错误'};
+const text = {pass:'Pass', mismatch:'Mismatch', error:'Execution error'};
 const definition = {
-  strict:'原研究要求空门店返回数值 0。返回 BLANK 的格会记为有差异。',
-  flexible:'事后比较允许无交易的筛选返回 0 或 BLANK。有交易时仍按去重人数判分。'
+  strict:'The frozen reference expects 0 for an empty store. A BLANK counts as a mismatch.',
+  flexible:'The alternative rule accepts 0 or BLANK when the filter selects no transactions. Where sales exist, the distinct count must still match.'
 };
 function showRule(rule) {
   let passed = 0;
@@ -145,7 +145,7 @@ function showRule(rule) {
     if (state === 'pass') passed += 1;
   }
   document.getElementById('explanation').textContent = definition[rule];
-  document.getElementById('summary').textContent = '基准账本通过 ' + passed + ' / ' + rows.length + ' 格。';
+  document.getElementById('summary').textContent = passed + ' of ' + rows.length + ' baseline cells passed.';
 }
 for (const radio of document.querySelectorAll('input[name="rule"]')) {
   radio.addEventListener('change', () => showRule(radio.value));
@@ -156,10 +156,10 @@ const display = document.getElementById('display');
 function showDaily() {
   const confirmed = complete.value === 'confirmed';
   const empty = display.value === 'blank';
-  document.getElementById('dailyValue').textContent = confirmed ? (empty ? '' : '0 人') : '待核实';
+  document.getElementById('dailyValue').textContent = confirmed ? (empty ? '' : '0') : 'Pending confirmation';
   document.getElementById('dailyStatus').textContent = confirmed
-    ? (empty ? '已确认当天没有交易。本张日报将该格留空。' : '已确认当天没有交易。本张日报显示 0 人。')
-    : '尚未确认数据到齐，需要核对上报情况。';
+    ? (empty ? 'Store C confirmed no sales today. This report leaves the cell blank.' : 'Store C confirmed no sales today. This report records zero customers.')
+    : 'Ask the store whether it has finished reporting today’s transactions.';
 }
 for (const setting of [complete, display]) setting.addEventListener('change', showDaily);
 showDaily();

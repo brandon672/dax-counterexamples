@@ -43,6 +43,8 @@ class BlankViewTest(unittest.TestCase):
         for key, originals in challenge_cases().items():
             for actual, original in zip(self.payload["tasks"][key]["cases"], originals, strict=True):
                 self.assertEqual(actual["note"], original["change"])
+                self.assertTrue(actual["note_en"])
+                self.assertNotEqual(actual["note_en"], actual["note"])
                 self.assertEqual(set(actual["tables"]), set(original["tables"]))
                 for name, packed in actual["tables"].items():
                     if name == "D":

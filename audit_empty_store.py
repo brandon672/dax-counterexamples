@@ -10,10 +10,11 @@ from study import VERSION as STUDY_VERSION
 
 
 PARTITIONS = ("development", "heldout", "all")
-ARM_NAMES = {"initial": "初稿", "ordinary": "数值反馈", "random": "随机反例",
-             "compact": "短反例", "compiler": "执行失败通知"}
-STATE_NAMES = {"pass": "通过", "mismatch": "数值差异", "error": "执行或格式错误",
-               "unobserved": "未观察"}
+ARM_NAMES = {"initial": "Initial responses", "ordinary": "Ordinary numerical feedback",
+             "random": "Random counterexample", "compact": "Compact counterexample",
+             "compiler": "Execution or format diagnostic"}
+STATE_NAMES = {"pass": "Pass", "mismatch": "Value mismatch", "error": "Execution or format error",
+               "unobserved": "Unobserved"}
 
 
 def context_inventory(task):
@@ -94,43 +95,53 @@ def audit(artifacts=ARTIFACTS):
 
 
 def markdown(data):
-    scopes = {"development": "开发", "heldout": "留出", "all": "全部"}
     def counts_line(label, counts):
         cells = [f"{counts[k]['strict']} → {counts[k]['alternate']}" for k in PARTITIONS]
         return "| " + " | ".join([label, str(counts["n"]), *cells]) + " |"
 
-    lines = ["# 空门店显示口径的敏感性分析", "",
-             f"冻结研究 v{data['study_version']} · 审计格式 {data['audit_schema_version']}", "",
-             "第 01 题要求计算不同购买客户数，题面未规定没有交易时显示 0 还是 BLANK。"
-             "此处使用同一批原生引擎观察，比较两种计分规则。原规则要求 0。备选规则额外接受 BLANK，"
-             "仅限第 01 题成交记录为 0 行且参考值为 0 的筛选范围。每个范围的记录数由 Sales 账本和筛选条件重新计算。"
-             "如果引擎报错，两种规则均计为错误。", "",
-             "表中箭头表示从原规则改用备选规则后，该分区所有格都通过的公式数。开发区包括 base、dev、probe，留出区为 heldout。", "",
-             "| 样本 | 公式数 | 开发全过 | 留出全过 | 全部格通过 |", "| --- | ---: | ---: | ---: | ---: |"]
-    for stage, title in (("initial", "全题库初稿"), ("repairs", "全题库已采集修订")):
+    lines = [
+        "# What changes if an empty store may return BLANK?", "",
+        f"Benchmark v{data['study_version']} · Audit format {data['audit_schema_version']}", "",
+        "Task 01 asks how many distinct customers bought something. It leaves open what a report should "
+        "display when the store has no transactions. The frozen reference expects zero. This audit also "
+        "accepts BLANK when the filter selects no sales rows and the reference returns zero. It verifies "
+        "the row count against the sales ledger and applies the same engine observations under both rules. "
+        "An execution error still fails.", "",
+        "Each arrow compares the number of formulas passing under the frozen and alternative rules. "
+        "A formula must pass every cell in the column's partition. Development includes the base, "
+        "development and probe ledgers.", "",
+        "| Responses | Formulas | Passed development | Passed held-out | Passed all cells |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for stage, title in (("initial", "Initial responses, all tasks"), ("repairs", "Archived revisions, all tasks")):
         lines.append(counts_line(title, data["whole_study"][stage]))
     for arm, counts in data["task01_by_arm"].items():
-        lines.append(counts_line("第 01 题 · " + ARM_NAMES[arm], counts))
+        lines.append(counts_line("Task 01 · " + ARM_NAMES[arm], counts))
 
-    lines += ["", "## 逐公式核查", "",
-              "| 公式 | 开发状态 | 留出状态 | 全部状态 |", "| --- | --- | --- | --- |"]
+    lines += ["", "## Results for each task 01 formula", "",
+              "| Formula | Development | Held-out | All cells |", "| --- | --- | --- | --- |"]
     for row in data["task01_formulas"]:
         cells = []
-        for key in scopes:
+        for key in PARTITIONS:
             old = STATE_NAMES[row["strict"][key]]
             new = STATE_NAMES[row["alternate"][key]]
             cells.append(old if old == new else f"{old} → {new}")
         lines.append("| " + " | ".join([f"`{row['id']}`", *cells]) + " |")
 
     changes = data["changed_cells"]
-    visible = sum(c["split"] != "heldout" for c in changes)
-    unique = len({(c["case"], c["scope"]) for c in changes})
-    lines += ["", f"共有 {len(changes)} 个“公式 × 账本 × 筛选”格改变判定，其中开发 {visible} 格、留出 {len(changes)-visible} 格。"
-              f"这些改变涉及 {unique} 个不同的“账本 × 筛选”组合。逐格交易行数、原生值和状态记录在同目录的 audit.json。", "",
-              "## 修订结果的解释", "",
-              f"原实验在严格口径下决定是否邀请模型修订。如果一开始采用备选规则，"
-              f"现有修订中有 {len(data['repairs_with_already_passing_parent'])} 条的初稿已经通过开发检查。"
-              "表中的修订通过数表示对已采集文本的重新评分。重新执行修复策略会改变入组样本，修复效果需要另行实验。", ""]
+    development = sum(c["split"] != "heldout" for c in changes)
+    distinct = len({(c["case"], c["scope"]) for c in changes})
+    lines += [
+        "", f"The verdict changed in {len(changes)} formula–ledger–filter combinations "
+        f"({development} in development and {len(changes) - development} held out). "
+        f"These changes cover {distinct} distinct ledger–filter combinations. The cell-level audit gives "
+        "each transaction count, observed value and verdict. [Cell-level audit](audit.json)", "",
+        "## Why the revision count changes", "",
+        "Only drafts that failed development under the frozen rule received feedback. Under the alternative rule, "
+        f"{len(data['repairs_with_already_passing_parent'])} archived revision calls would have been skipped because "
+        "their initial response already passed. The table gives the scores those existing revisions would receive. "
+        "Estimating the effect of feedback under a different eligibility rule would require new model calls.", "",
+    ]
     return "\n".join(lines)
 
 

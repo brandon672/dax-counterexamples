@@ -115,7 +115,7 @@ def main():
     if args.check:
         for name, data in files.items():
             if (HERE / name).read_text(encoding="utf-8") != json_text(data):
-                raise ValueError(f"冻结文件与生成器不符：{name}")
+                raise ValueError(f"Generated content differs from the frozen file {name}")
         print("Verified four locked ledgers and protocol.json.")
     else:
         with new_directory(args.out) as stage:

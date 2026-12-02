@@ -1,29 +1,29 @@
-# 同一条公式，换四本新账
+# How the date field changes a gross-margin measure
 
-本研究复用第 07 题两条既有模型初稿，验证日期字段、查询方式和汇总层级如何影响毛利率。研究方案与输入先提交到本地 Git（`b39d71d`），运行器、计分程序和故障处理随后提交（`476e418`），之后才启动第一次原生执行。保留这两个提交就可以检查采集前已有的材料。下载的源码 ZIP 也含相同的冻结文件、分析代码和实测记录。[冻结方案](PROTOCOL.md) · [逐条件统计](REPORT.md) · [论文附录](../../../paper/MATRIX-STUDY.md)
+One Qwen draft passed **3 of 28** matrix cells when the report grouped by the sales table's transaction date. With the same transactions grouped by the date dimension, it passed **17 of 28**. The four ledgers still each had an incorrect subtotal or grand total. The Phi draft passed all 28 cells under either grouping. These counts describe one archived response per model. [Paper (PDF)](../../../paper/en/date-axis-study.pdf) · [Results by ledger, field and level](REPORT.md)
 
-## 用 Python 从原始观察重做分析
+![Correct matrix cells for each of four ledgers. Switching from the transaction date to the date dimension adds three, two, six and three correct Qwen cells.](matrix-results.png)
 
-![四本账依次为不等权重、零收入有成本、跨店、稀疏。Qwen 换日期字段后分别多通过 3、2、6、3 格，Phi 在两种布局均全对。](matrix-results.png)
+Before the first native run, the project froze the four ledgers and two archived responses in one commit and the scoring and missing-observation rules in a second. [Study design](METHODS.md) · [Input freeze](https://github.com/brandon672/dax-counterexamples/commit/b39d71de37705b29e7b66da0a10f8b55bda0ab99) · [Scoring freeze](https://github.com/brandon672/dax-counterexamples/commit/476e4184433d6b6d735f0d7d0fbffec016fcb80b)
 
-图中只展示矩阵查询，每格标出通过数和预期数。图由公开的 `summary.json` 生成。若已安装 Matplotlib，可用 `python studies/matrix-context/frozen/plot.py` 重画。
+## Replay with Python
 
-在仓库根目录运行以下两条命令，需要 Python 3.11 或更新版本。第一条检查四份账本和协议能从固定种子重建。第二条取归档中的模型初稿，按冻结输入重建全部查询，校验它们和原生响应的摘要，再逐格重新计算。
+Run from the repository root with Python 3.11 or later. First check the ledger generator against the committed fixtures. Then rebuild the 32 configurations from eight native recordings. The destination must be a new directory.
 
 ```console
 python studies/matrix-context/frozen/generate.py --check
-python studies/matrix-context/frozen/study.py replay --out runs/matrix-frozen-replay
+python studies/matrix-context/frozen/study.py replay --out runs/date-axis-replay
 ```
 
-打开新目录的 `REPORT.md` 或 `summary.json` 查看三个研究问题的配对分母与结果。`evaluations/weights-qwen.json` 可用于核对论文案例，每格含交易编号、收入、成本、Python 业务参考、引擎参考、候选输出、可见日期数及汇总标记。其余七组也各有自己的文件。打包的 `evidence/` 只保存原生响应和清单。回放读取这些观察即可重新评分。[首轮原生记录清单](evidence/manifest.json)
+Open `runs/date-axis-replay/REPORT.md` for the paired counts. Inspect `evaluations/weights-qwen.json` inside that directory for Huai Street's individual cells. Each cell includes transaction IDs, revenue, cost, business and DAX reference values, the model's result, the visible date count and subtotal flags. The plot above can be regenerated from `summary.json` with `python studies/matrix-context/frozen/plot.py` if Matplotlib is installed. [Native recording manifest](evidence/manifest.json) · [Huai Street, transaction by transaction](../../../docs/huai-street/README.md)
 
-## 换到装有 Power BI Desktop 的 Windows 电脑
+## Capture a new run on Windows
 
-要重新采集，在仓库根目录运行下列命令。使用新的输出目录可保留本轮原始记录。正式分析的引擎版本为 17.0.83.18；若本机版本不同，运行器保留返回值和版本不符的原因供检查。
+The original engine was Power BI Desktop Tabular 17.0.83.18. A version mismatch is recorded as an invalid observation. These commands capture new observations and replay them.
 
 ```console
-python studies/matrix-context/frozen/study.py run --out runs/matrix-frozen-live
-python studies/matrix-context/frozen/study.py replay --evidence runs/matrix-frozen-live/evidence --out runs/matrix-frozen-live-replay
+python studies/matrix-context/frozen/study.py run --out runs/date-axis-live
+python studies/matrix-context/frozen/study.py replay --evidence runs/date-axis-live/evidence --out runs/date-axis-live-replay
 ```
 
-要在工作台里自己点开这些交易，可导入 `inputs/weights.json` 等锁定账本，再选 Qwen 或 Phi 运行矩阵复核。六笔交易的原生 Desktop 画布案例有单独的报表、查询和截图；本研究四本新账的证据来自冻结查询的 Tabular 执行。[工作台操作](../README.md) · [六笔交易的 Desktop 对照](../desktop/README.md)
+The frozen study uses native grouped queries. The separate six-transaction desktop example also includes the Power BI report canvas and its Performance Analyzer queries. [Desktop example](../desktop/README.md)

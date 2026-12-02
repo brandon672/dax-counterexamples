@@ -1,43 +1,43 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="dax-token" content="__TOKEN__"><title>DAX Lab · 公式工作台</title>
+  <meta name="dax-token" content="__TOKEN__"><title>Measure Workbench | DAX Counterexample Lab</title>
   <link rel="stylesheet" href="/studio.css"><script src="/studio.js" defer></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/" aria-label="DAX Lab 首页"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
-    <span class="workspace-name">公式工作台</span>
-    <div class="top-right"><span class="local"><i></i> 本地会话</span><a class="demo" href="/ledgers">自带账本</a><a class="demo" href="/docs/index.html" target="_blank" rel="noopener">示例报告 <span aria-hidden="true">↗</span></a></div>
+    <a class="brand" href="/" aria-label="DAX Lab home"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
+    <span class="workspace-name">Measure workbench</span>
+    <div class="top-right"><span class="local"><i></i> Local session</span><a class="demo" href="/ledgers">Ledger workbench</a><a class="demo" href="/docs/index.html" target="_blank" rel="noopener">Benchmark report <span aria-hidden="true">↗</span></a></div>
   </header>
   <div class="layout">
     <aside class="sidebar">
-      <div class="nav-title"><h2>业务题库</h2><span id="taskCount"></span></div>
-      <nav id="taskNav" aria-label="选择业务题目"></nav>
-      <label for="mobileSelect" class="mobile-label">切换题目</label><select id="mobileSelect" aria-label="切换题目"></select>
+      <div class="nav-title"><h2>Tasks</h2><span id="taskCount"></span></div>
+      <nav id="taskNav" aria-label="Choose a task"></nav>
+      <label for="mobileSelect" class="mobile-label">Switch task</label><select id="mobileSelect" aria-label="Switch task"></select>
     </aside>
     <main>
-      <div class="breadcrumb" id="crumb">业务题库</div>
-      <h1 id="taskTitle">载入工作台…</h1>
+      <div class="breadcrumb" id="crumb">Tasks</div>
+      <h1 id="taskTitle">Loading tasks…</h1>
       <article class="brief">
-        <div class="brief-head"><h2>业务口径</h2></div>
+        <div class="brief-head"><h2>Business rule</h2></div>
         <p id="prompt"></p>
-        <details id="schema"><summary>表结构与关系</summary><div id="schemaBody"></div></details>
+        <details id="schema"><summary>Tables and relationships</summary><div id="schemaBody"></div></details>
       </article>
       <section class="editor-card" aria-labelledby="editorTitle">
-        <div class="editor-head"><h2 id="editorTitle">公式编辑器</h2><span class="language">DAX</span></div>
-        <div class="editor"><pre id="lines" aria-hidden="true">1</pre><textarea id="formula" aria-label="DAX 表达式" maxlength="24576" autocapitalize="off" spellcheck="false" placeholder="在此粘贴度量值表达式…" wrap="off"></textarea></div>
+        <div class="editor-head"><h2 id="editorTitle">Measure editor</h2><span class="language">DAX</span></div>
+        <div class="editor"><pre id="lines" aria-hidden="true">1</pre><textarea id="formula" aria-label="DAX expression" maxlength="24576" autocapitalize="off" spellcheck="false" placeholder="Paste a DAX measure expression…" wrap="off"></textarea></div>
         <div class="actions">
-          <button id="suggest" type="button" disabled title="检查业务口径与空值差异（Ctrl + Shift + Enter）" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter">检查空值修正</button>
-          <button id="run" type="button" disabled title="运行验证（Ctrl + Enter）" aria-keyshortcuts="Control+Enter Meta+Enter"><span aria-hidden="true">▶</span> 运行验证</button>
+          <button id="suggest" type="button" disabled title="Check whether BLANK should be zero (Ctrl + Shift + Enter)" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter">Check BLANK policy</button>
+          <button id="run" type="button" disabled title="Run checks (Ctrl + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter"><span aria-hidden="true">▶</span> Run checks</button>
         </div>
       </section>
       <section id="result" class="result" aria-live="polite">
         <div class="result-symbol" id="resultIcon" aria-hidden="true">·</div>
-        <div class="result-content"><h2 id="resultTitle">等待验证</h2><p id="resultText">粘贴公式后可检查基准、开发和留出账本。</p><dl id="metrics" hidden></dl><div id="resultLinks"></div></div>
+        <div class="result-content"><h2 id="resultTitle">Ready to run</h2><p id="resultText">Paste a measure to check it on the baseline, development and held-out ledgers.</p><dl id="metrics" hidden></dl><div id="resultLinks"></div></div>
       </section>
-      <p class="footnote">公式与报告保存在本次本地会话中。关闭服务前可下载结果。</p>
+      <p class="footnote"><a href="/docs/huai-street/index.html" target="_blank" rel="noopener">Explore the Huai Street example ↗</a>. Download reports you want to keep before closing the local server.</p>
     </main>
   </div>
 </body>

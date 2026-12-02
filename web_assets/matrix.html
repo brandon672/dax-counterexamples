@@ -1,31 +1,31 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>毛利率矩阵复核 · DAX Counterexamples</title>
+<title>Gross margin matrix audit · DAX Counterexamples</title>
 <style>/* MATRIX_CSS */</style>
 </head>
 <body>
-<a href="#matrix-panel" class="skip">跳到矩阵</a>
-<header><div class="mast"><span class="mark" aria-hidden="true">▦</span><strong>DAX Counterexamples</strong><span class="head-rule"></span><span>财务指标复核</span></div></header>
+<a href="#matrix-panel" class="skip">Skip to matrix</a>
+<header><div class="mast"><span class="mark" aria-hidden="true">▦</span><strong>DAX Counterexamples</strong><span class="head-rule"></span><span>Financial measure audit</span></div></header>
 <main>
-<div class="intro"><div><p id="case-title"></p><h1>毛利率矩阵复核</h1></div><p id="facts"></p></div>
+<div class="intro"><div><p id="case-title"></p><h1>Gross margin matrix audit</h1></div><p id="facts"></p></div>
 <div class="layout">
 <section id="matrix-panel" class="panel" aria-labelledby="matrix-heading" tabindex="-1">
-<div class="panel-head"><h2 id="matrix-heading">坐标对照</h2><div class="switch" role="group" aria-label="查询方式"><button type="button" id="mode-matrix" aria-pressed="true">矩阵查询</button><button type="button" id="mode-scalar" aria-pressed="false">单格查询</button></div></div>
-<div class="filters"><label><input id="issues-only" type="checkbox"> 仅看异常</label><span id="count" aria-live="polite"></span></div>
-<div class="table-scroll"><table id="matrix-table"><caption class="sr">每个坐标的业务预期和各日期轴的候选公式结果。选中结果可查看交易明细。</caption><thead id="columns"></thead><tbody id="cells"></tbody></table></div>
-<p id="empty" class="empty" hidden></p><p class="hint">选择结果查看交易明细。空白表示 DAX BLANK，0% 表示毛利率为零。</p>
+<div class="panel-head"><h2 id="matrix-heading">Results by cell</h2><div class="switch" role="group" aria-label="Query layout"><button type="button" id="mode-matrix" aria-pressed="true">Matrix query</button><button type="button" id="mode-scalar" aria-pressed="false">Single-cell query</button></div></div>
+<div class="filters"><label><input id="issues-only" type="checkbox"> Show issues only</label><span id="count" aria-live="polite"></span></div>
+<div class="table-scroll"><table id="matrix-table"><caption class="sr">Expected margin and candidate result on each date axis. Select a result to inspect the transactions.</caption><thead id="columns"></thead><tbody id="cells"></tbody></table></div>
+<p id="empty" class="empty" hidden></p><p class="hint">Select a result to inspect the transactions. BLANK marks an empty DAX result. A 0% margin means the store broke even.</p>
 </section>
 <section id="evidence" class="panel" aria-labelledby="detail-title" tabindex="-1">
-<div class="panel-head evidence-head"><div><p class="kicker">交易证据</p><h2 id="detail-title">选择坐标</h2></div><button id="back" class="back" type="button">返回所选格</button></div>
+<div class="panel-head evidence-head"><div><p class="kicker">Transactions</p><h2 id="detail-title">Select a cell</h2></div><button id="back" class="back" type="button">Back to selected cell</button></div>
 <div id="detail"></div>
 </section>
 </div>
-<section id="diagnostics" class="panel secondary" hidden><h2>查询诊断</h2><div id="diagnostic-body"></div></section>
-<details class="panel secondary"><summary>候选公式与执行环境</summary><p id="source"></p><h3>执行的 DAX 表达式</h3><pre id="expression"></pre><p id="digest"></p><details id="raw-details" hidden><summary>查看原始输入</summary><pre id="raw"></pre></details></details>
-<noscript><p>请启用 JavaScript 以查看离线矩阵和交易明细。</p></noscript>
+<section id="diagnostics" class="panel secondary" hidden><h2>Query diagnostics</h2><div id="diagnostic-body"></div></section>
+<details class="panel secondary"><summary>Candidate measure and engine</summary><p id="source"></p><h3>Executed DAX expression</h3><pre id="expression"></pre><p id="digest"></p><details id="raw-details" hidden><summary>Original input</summary><pre id="raw"></pre></details></details>
+<noscript><p>Enable JavaScript to inspect the offline matrix and its sales lines.</p></noscript>
 </main>
 <script type="application/json" id="matrix-data">__MATRIX_PAYLOAD__</script>
 <script>/* MATRIX_JS */</script>

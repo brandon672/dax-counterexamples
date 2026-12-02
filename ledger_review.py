@@ -73,17 +73,17 @@ def review(envelope, recording=None):
     if recording is None:
         recording = {**run_engine(request), "lock_sha256": digest}
     if not isinstance(recording, dict) or recording.get("lock_sha256") != digest:
-        raise ValueError("原生记录与当前账本修订摘要不一致。")
+        raise ValueError("The native record digest does not match this ledger revision.")
     result = recording.get("result")
     if (not isinstance(result, dict) or not isinstance(result.get("cells"), list)
             or not isinstance(result.get("errors", []), list)
             or not all(isinstance(v, str) and v.strip() for v in
                        (recording.get("recorded_utc"), result.get("engine"), result.get("version")))):
-        raise ValueError("原生记录缺少引擎版本、记录时间或观察清单。")
+        raise ValueError("The native record must include the engine version, recording time, and observations.")
     try:
         values, errors = index_recording(request, recording)
     except (KeyError, TypeError, OverflowError) as error:
-        raise ValueError("原生观察清单中的字段或数值无效。") from error
+        raise ValueError("The native record contains an invalid field or observation.") from error
     scores = {g["id"]: dict.fromkeys(("pass", "mismatch", "error", "excluded"), 0) for g in sources}
     cells = []
     scopes = {s["id"]: s for s in case["scopes"]}

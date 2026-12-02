@@ -20,7 +20,9 @@ class HuaiStreetCaseTests(unittest.TestCase):
     def test_case_keeps_zero_blank_and_weighted_total_distinct(self):
         page = (ROOT / "docs/huai-street/index.html").read_text(encoding="utf-8")
         preview, answer = page.split('<details id="reveal">', 1)
+        self.assertIn('<html lang="en">', preview)
+        self.assertNotRegex(page, r"[\u3400-\u9fff]")
         self.assertNotIn("50.41%", preview)
-        self.assertIn('<th scope="row">3 月 8 日</th><td>0%</td><td>空白</td><td>0%</td>', answer)
-        self.assertIn('<th scope="row">公司总计</th><td>50.41%</td><td>空白</td><td>空白</td>', answer)
-        self.assertIn('<th scope="row">合计</th><td>4 笔</td><td>242</td><td>120</td>', answer)
+        self.assertIn('<th scope="row">Mar 8</th><td>0%</td><td>BLANK</td><td>0%</td>', answer)
+        self.assertIn('<th scope="row">Grand total</th><td>50.41%</td><td>BLANK</td><td>BLANK</td>', answer)
+        self.assertIn('<th scope="row">Total</th><td>4 sales</td><td>242</td><td>120</td>', answer)

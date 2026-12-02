@@ -16,7 +16,7 @@ class DailyCloseTests(unittest.TestCase):
         rows = {r["store"]: r for r in daily_close.compare(self.req, self.record)}
         self.assertEqual([rows[k]["transactions_only"] for k in "ABCD"], [2, 0, 0, 1])
         self.assertEqual([rows[k]["status_first"] for k in "ABCD"], [2, 0, None, None])
-        self.assertEqual([rows[k]["report_display"] for k in "ABCD"], ["2", "0", "待核实", "待核实"])
+        self.assertEqual([rows[k]["report_display"] for k in "ABCD"], ["2", "0", "Pending confirmation", "Pending confirmation"])
         self.assertEqual([rows[k]["transactions"] for k in "ABCD"], [3, 0, 0, 1])
         self.assertEqual([rows[k]["complete"] for k in "ABCD"], [True, True, False, False])
 

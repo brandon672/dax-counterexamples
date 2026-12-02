@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>毛利率矩阵复核 · DAX Counterexamples</title>
+<title>Gross margin matrix audit · DAX Counterexamples</title>
 <style>:root {
   color-scheme: light;
   --ink: #1a332e; --muted: #52675e; --line: #d2dfd6; --green: #17654e;
@@ -119,36 +119,35 @@ th, td { text-align: left; }
 </style>
 </head>
 <body>
-<a href="#matrix-panel" class="skip">跳到矩阵</a>
-<header><div class="mast"><span class="mark" aria-hidden="true">▦</span><strong>DAX Counterexamples</strong><span class="head-rule"></span><span>财务指标复核</span></div></header>
+<a href="#matrix-panel" class="skip">Skip to matrix</a>
+<header><div class="mast"><span class="mark" aria-hidden="true">▦</span><strong>DAX Counterexamples</strong><span class="head-rule"></span><span>Financial measure audit</span></div></header>
 <main>
-<div class="intro"><div><p id="case-title"></p><h1>毛利率矩阵复核</h1></div><p id="facts"></p></div>
+<div class="intro"><div><p id="case-title"></p><h1>Gross margin matrix audit</h1></div><p id="facts"></p></div>
 <div class="layout">
 <section id="matrix-panel" class="panel" aria-labelledby="matrix-heading" tabindex="-1">
-<div class="panel-head"><h2 id="matrix-heading">坐标对照</h2><div class="switch" role="group" aria-label="查询方式"><button type="button" id="mode-matrix" aria-pressed="true">矩阵查询</button><button type="button" id="mode-scalar" aria-pressed="false">单格查询</button></div></div>
-<div class="filters"><label><input id="issues-only" type="checkbox"> 仅看异常</label><span id="count" aria-live="polite"></span></div>
-<div class="table-scroll"><table id="matrix-table"><caption class="sr">每个坐标的业务预期和各日期轴的候选公式结果。选中结果可查看交易明细。</caption><thead id="columns"></thead><tbody id="cells"></tbody></table></div>
-<p id="empty" class="empty" hidden></p><p class="hint">选择结果查看交易明细。空白表示 DAX BLANK，0% 表示毛利率为零。</p>
+<div class="panel-head"><h2 id="matrix-heading">Results by cell</h2><div class="switch" role="group" aria-label="Query layout"><button type="button" id="mode-matrix" aria-pressed="true">Matrix query</button><button type="button" id="mode-scalar" aria-pressed="false">Single-cell query</button></div></div>
+<div class="filters"><label><input id="issues-only" type="checkbox"> Show issues only</label><span id="count" aria-live="polite"></span></div>
+<div class="table-scroll"><table id="matrix-table"><caption class="sr">Expected margin and candidate result on each date axis. Select a result to inspect the transactions.</caption><thead id="columns"></thead><tbody id="cells"></tbody></table></div>
+<p id="empty" class="empty" hidden></p><p class="hint">Select a result to inspect the transactions. BLANK marks an empty DAX result. A 0% margin means the store broke even.</p>
 </section>
 <section id="evidence" class="panel" aria-labelledby="detail-title" tabindex="-1">
-<div class="panel-head evidence-head"><div><p class="kicker">交易证据</p><h2 id="detail-title">选择坐标</h2></div><button id="back" class="back" type="button">返回所选格</button></div>
+<div class="panel-head evidence-head"><div><p class="kicker">Transactions</p><h2 id="detail-title">Select a cell</h2></div><button id="back" class="back" type="button">Back to selected cell</button></div>
 <div id="detail"></div>
 </section>
 </div>
-<section id="diagnostics" class="panel secondary" hidden><h2>查询诊断</h2><div id="diagnostic-body"></div></section>
-<details class="panel secondary"><summary>候选公式与执行环境</summary><p id="source"></p><h3>执行的 DAX 表达式</h3><pre id="expression"></pre><p id="digest"></p><details id="raw-details" hidden><summary>查看原始输入</summary><pre id="raw"></pre></details></details>
-<noscript><p>请启用 JavaScript 以查看离线矩阵和交易明细。</p></noscript>
+<section id="diagnostics" class="panel secondary" hidden><h2>Query diagnostics</h2><div id="diagnostic-body"></div></section>
+<details class="panel secondary"><summary>Candidate measure and engine</summary><p id="source"></p><h3>Executed DAX expression</h3><pre id="expression"></pre><p id="digest"></p><details id="raw-details" hidden><summary>Original input</summary><pre id="raw"></pre></details></details>
+<noscript><p>Enable JavaScript to inspect the offline matrix and its sales lines.</p></noscript>
 </main>
-<script type="application/json" id="matrix-data">{"title":"三家店的秋季销售（命令行工程验收）","expression":"VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)","source":"initial-qwen-coder-7b-07","expression_sha256":"3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6","engine":"Microsoft Power BI Desktop Tabular (msmdsrv)","version":"17.0.83.18","domain":{"transactions":6,"stores":3,"calendar_days":61,"occupied_store_days":5,"no_transaction_store_days":178,"expected_cells":9},"definition_error":null,"axis_names":{"fact":"销售明细日期","dimension":"日期表日期"},"states":{"passed":"通过","mismatch":"数值不符","candidate_error":"公式求值失败","missing":"缺行","duplicate":"坐标重复","query_error":"整批查询失败","definition_error":"公式定义失败","reference_disagreement":"双参考分歧","evidence_disagreement":"交易或上下文不符"},"coordinates":[{"store":"北站店","day":"2026-11-05","level":"detail","ids":["310"],"expected":"空白（BLANK）","revenue":"0","cost":"18"},{"store":"北站店","day":null,"level":"subtotal","ids":["310"],"expected":"空白（BLANK）","revenue":"0","cost":"18"},{"store":"南岸\"二店\"","day":"2026-10-30","level":"detail","ids":["222"],"expected":"0%","revenue":"60","cost":"60"},{"store":"南岸\"二店\"","day":"2026-11-05","level":"detail","ids":["242"],"expected":"50%","revenue":"40","cost":"20"},{"store":"南岸\"二店\"","day":null,"level":"subtotal","ids":["222","242"],"expected":"20%","revenue":"100","cost":"80"},{"store":"江湾店","day":"2026-10-30","level":"detail","ids":["101","102"],"expected":"20%","revenue":"200","cost":"160"},{"store":"江湾店","day":"2026-11-02","level":"detail","ids":["113"],"expected":"60%","revenue":"300","cost":"120"},{"store":"江湾店","day":null,"level":"subtotal","ids":["101","102","113"],"expected":"44%","revenue":"500","cost":"280"},{"store":null,"day":null,"level":"total","ids":["101","102","113","222","242","310"],"expected":"37%","revenue":"600","cost":"378"}],"views":{"fact":{"scalar":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"0%","visible":61,"scope":0,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"50%","visible":61,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"60%","visible":61,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 通过","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":10,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"0%","visible":61,"scope":11,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"50%","visible":61,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":11,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"60%","visible":61,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 通过","errors":[],"extra":[]}},"dimension":{"scalar":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":1,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"0%","reference":"0%","visible":1,"scope":0,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"50%","reference":"50%","visible":1,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"20%","reference":"20%","visible":1,"scope":0,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"60%","reference":"60%","visible":1,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 通过","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":11,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":1,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":10,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"0%","reference":"0%","visible":1,"scope":11,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"50%","reference":"50%","visible":1,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"20%","reference":"20%","visible":1,"scope":11,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"60%","reference":"60%","visible":1,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 通过","errors":[],"extra":[]}}},"sales":{"101":["江湾店","2026-10-30","120","90"],"102":["江湾店","2026-10-30","80","70"],"113":["江湾店","2026-11-02","300","120"],"222":["南岸\"二店\"","2026-10-30","60","60"],"310":["北站店","2026-11-05","0","18"],"242":["南岸\"二店\"","2026-11-05","40","20"]},"raw":"```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"}</script>
+<script type="application/json" id="matrix-data">{"title":"Autumn sales at three stores","expression":"VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)","source":"initial-qwen-coder-7b-07","expression_sha256":"3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6","engine":"Microsoft Power BI Desktop Tabular (msmdsrv)","version":"17.0.83.18","domain":{"transactions":6,"stores":3,"calendar_days":61,"occupied_store_days":5,"no_transaction_store_days":178,"expected_cells":9},"definition_error":null,"axis_names":{"fact":"Fact date","dimension":"Date dimension"},"states":{"passed":"Pass","mismatch":"Mismatch","candidate_error":"Evaluation error","missing":"Missing row","duplicate":"Duplicate cell","query_error":"Batch query failed","definition_error":"Definition error","reference_disagreement":"Reference disagreement","evidence_disagreement":"Transaction or context mismatch"},"coordinates":[{"store":"北站店","day":"2026-11-05","level":"detail","ids":["310"],"expected":"BLANK","revenue":"0","cost":"18"},{"store":"北站店","day":null,"level":"subtotal","ids":["310"],"expected":"BLANK","revenue":"0","cost":"18"},{"store":"南岸\"二店\"","day":"2026-10-30","level":"detail","ids":["222"],"expected":"0%","revenue":"60","cost":"60"},{"store":"南岸\"二店\"","day":"2026-11-05","level":"detail","ids":["242"],"expected":"50%","revenue":"40","cost":"20"},{"store":"南岸\"二店\"","day":null,"level":"subtotal","ids":["222","242"],"expected":"20%","revenue":"100","cost":"80"},{"store":"江湾店","day":"2026-10-30","level":"detail","ids":["101","102"],"expected":"20%","revenue":"200","cost":"160"},{"store":"江湾店","day":"2026-11-02","level":"detail","ids":["113"],"expected":"60%","revenue":"300","cost":"120"},{"store":"江湾店","day":null,"level":"subtotal","ids":["101","102","113"],"expected":"44%","revenue":"500","cost":"280"},{"store":null,"day":null,"level":"total","ids":["101","102","113","222","242","310"],"expected":"37%","revenue":"600","cost":"378"}],"views":{"fact":{"scalar":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"BLANK","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"BLANK","visible":61,"scope":0,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"0%","visible":61,"scope":0,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"50%","visible":61,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"20%","visible":61,"scope":0,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"60%","visible":61,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 passed","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":11,"value":"BLANK","reference":"BLANK","visible":61,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"BLANK","visible":61,"scope":10,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"BLANK","reference":"0%","visible":61,"scope":11,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"BLANK","reference":"50%","visible":61,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"BLANK","reference":"20%","visible":61,"scope":11,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"BLANK","reference":"60%","visible":61,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 passed","errors":[],"extra":[]}},"dimension":{"scalar":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":0,"value":"BLANK","reference":"BLANK","visible":1,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"BLANK","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"0%","reference":"0%","visible":1,"scope":0,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"50%","reference":"50%","visible":1,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"20%","reference":"20%","visible":1,"scope":0,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"60%","reference":"60%","visible":1,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 passed","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":11,"value":"BLANK","reference":"BLANK","visible":1,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"BLANK","visible":61,"scope":10,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"0%","reference":"0%","visible":1,"scope":11,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"50%","reference":"50%","visible":1,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"20%","reference":"20%","visible":1,"scope":11,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"60%","reference":"60%","visible":1,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"BLANK","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"BLANK","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 passed","errors":[],"extra":[]}}},"sales":{"101":["江湾店","2026-10-30","120","90"],"102":["江湾店","2026-10-30","80","70"],"113":["江湾店","2026-11-02","300","120"],"222":["南岸\"二店\"","2026-10-30","60","60"],"310":["北站店","2026-11-05","0","18"],"242":["南岸\"二店\"","2026-11-05","40","20"]},"store_labels":{"江湾店":"Jiangwan","北站店":"North Station","南岸\"二店\"":"South Bank (Store 2)"},"raw":"```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"}</script>
 <script>(() => {
   'use strict';
   const byId = id => document.getElementById(id);
   const data = JSON.parse(byId('matrix-data').textContent);
   const axes = ['fact', 'dimension'].filter(axis => axis in data.views);
   const cells = data.coordinates;
-  const blank = '空白（BLANK）';
   const fields = {fact: 'Sales[SaleDate]', dimension: 'D[Date]'};
-  const short = value => value === blank ? '空白' : value;
+
   const node = (tag, value, className) => {
     const el = document.createElement(tag);
     if (value !== undefined && value !== null) el.textContent = value;
@@ -156,9 +155,10 @@ th, td { text-align: left; }
     return el;
   };
   const axisName = axis => data.axis_names[axis];
+  const storeLabel = name => data.store_labels?.[name] ?? name;
   function coordName(cell) {
-    if (cell.level === 'total') return '公司总计';
-    return cell.store + ' · ' + (cell.level === 'subtotal' ? '小计' : cell.day);
+    if (cell.level === 'total') return 'Grand total';
+    return storeLabel(cell.store) + ' · ' + (cell.level === 'subtotal' ? 'Subtotal' : cell.day);
   }
   let mode = 'matrix';
   let axis = axes[0];
@@ -176,16 +176,16 @@ th, td { text-align: left; }
     return node('span', data.states[cell.state], 'state' + (cell.state === 'passed' ? '' : ' issue'));
   }
   function resultText(cell) {
-    return cell.value !== undefined ? short(cell.value) : '—';
+    return cell.value !== undefined ? cell.value : '—';
   }
   const visibleIndices = () => cells.map((_, i) => i).filter(i => !byId('issues-only').checked || hasIssue(i));
   byId('case-title').textContent = data.title;
-  byId('facts').textContent = data.domain.stores + ' 家门店 · ' + data.domain.transactions +
-    ' 笔交易 · ' + data.domain.calendar_days + ' 天日历';
-  const sources = {'initial-qwen-coder-7b-07': 'Qwen Coder 7B 初稿', 'initial-phi4-mini-07': 'Phi-4 Mini 初稿', user: '自定义公式'};
+  byId('facts').textContent = data.domain.stores + ' stores · ' + data.domain.transactions +
+    ' transactions · ' + data.domain.calendar_days + ' calendar days';
+  const sources = {'initial-qwen-coder-7b-07': 'Qwen Coder 7B draft', 'initial-phi4-mini-07': 'Phi-4 Mini draft', user: 'Submitted measure'};
   byId('source').textContent = (sources[data.source] || data.source) + ' · ' + data.engine + ' ' + data.version;
   byId('expression').textContent = data.expression;
-  byId('digest').textContent = '表达式 SHA-256 · ' + data.expression_sha256;
+  byId('digest').textContent = 'Expression SHA-256 · ' + data.expression_sha256;
   if (data.raw !== undefined) {
     byId('raw-details').hidden = false;
     byId('raw').textContent = data.raw;
@@ -193,13 +193,13 @@ th, td { text-align: left; }
 
   function tableHeader() {
     const row = node('tr');
-    row.append(node('th', '门店 / 日期'), node('th', '业务预期'));
+    row.append(node('th', 'Store / date'), node('th', 'Expected margin'));
     for (const a of axes) {
       const summary = view(a).summary;
       const h = node('th', axisName(a));
       h.append(node('small', fields[a]), node('small', view(a).pass_label));
       const excluded = summary.expected_cells - summary.scored;
-      if (excluded) h.append(node('small', excluded + ' 格未计分'));
+      if (excluded) h.append(node('small', excluded + ' cells excluded'));
       row.append(h);
     }
     Array.from(row.children).forEach(th => th.scope = 'col');
@@ -226,27 +226,27 @@ th, td { text-align: left; }
     }
     byId('mode-matrix').setAttribute('aria-pressed', String(mode === 'matrix'));
     byId('mode-scalar').setAttribute('aria-pressed', String(mode === 'scalar'));
-    byId('count').textContent = indices.length + ' / ' + cells.length + ' 个坐标';
+    byId('count').textContent = indices.length + ' / ' + cells.length + ' cells';
     const empty = byId('empty');
     empty.hidden = Boolean(indices.length);
-    empty.textContent = cells.length ? '当前查询的所有预期坐标均已通过。' : '账本中没有可比较的交易坐标。';
+    empty.textContent = cells.length ? 'All expected cells passed for this query.' : 'This ledger contains no transaction cells to compare.';
     tableHeader();
     const rows = document.createDocumentFragment();
     for (const i of indices) {
       const cell = cells[i], row = node('tr');
       if (cell.level !== 'detail') row.classList.add('rollup');
       if (i === selected) row.classList.add('active');
-      const name = node('th', cell.level === 'total' ? '公司总计' : cell.store);
+      const name = node('th', cell.level === 'total' ? 'Grand total' : storeLabel(cell.store));
       name.scope = 'row';
-      if (cell.level !== 'total') name.append(node('small', cell.level === 'subtotal' ? '门店小计' : cell.day));
-      row.append(name, node('td', short(cell.expected)));
+      if (cell.level !== 'total') name.append(node('small', cell.level === 'subtotal' ? 'Store subtotal' : cell.day));
+      row.append(name, node('td', cell.expected));
       for (const a of axes) {
         const actual = at(a,i);
         const button = node('button', null, 'cell');
         button.type = 'button';
         button.id = 'cell-' + a + '-' + i;
         button.setAttribute('aria-pressed', String(i === selected && a === axis));
-        button.setAttribute('aria-label', coordName(cell) + '，' + axisName(a) + '，' + resultText(actual) + '，' + data.states[actual.state]);
+        button.setAttribute('aria-label', coordName(cell) + ', ' + axisName(a) + ', ' + resultText(actual) + ', ' + data.states[actual.state]);
         button.append(node('span', resultText(actual), 'value'), status(actual));
         button.addEventListener('click', () => select(i, a));
         const td = node('td');
@@ -261,17 +261,17 @@ th, td { text-align: left; }
   }
   function comparison(i) {
     const table = node('table', null, 'comparison');
-    table.setAttribute('aria-label','所选坐标的日期轴证据');
+    table.setAttribute('aria-label','Date axes for the selected cell');
     const top = table.createTHead().insertRow();
-    const headers = ['执行结果', ...axes.map(axisName)];
+    const headers = ['Observation', ...axes.map(axisName)];
     headers.forEach((text, j) => {
       const th = node('th', text, j > 0 && axes[j-1] === axis ? 'selected' : undefined);
       th.scope = 'col';
       top.append(th);
     });
     const body = table.createTBody();
-    for (const [label, field] of [['候选公式','value'], ['原生参考','reference'], ['可见日期数','visible'],
-                                 ['当前分组列','scope'], ['判定','state']]) {
+    for (const [label, field] of [['Candidate measure','value'], ['Native reference','reference'], ['Visible dates','visible'],
+                                 ['Grouped columns','scope'], ['Result','state']]) {
       const row = body.insertRow();
       const th = node('th',label);
       th.scope = 'row';
@@ -280,9 +280,9 @@ th, td { text-align: left; }
         const cell = at(a,i), td = row.insertCell();
         if (field === 'state') td.append(status(cell));
         else if (field === 'scope' && cell.scope !== undefined) {
-          const scopeLabel = {0:'无', 1:'日期', 10:'门店', 11:'门店、日期'};
+          const scopeLabel = {0:'None', 1:'Date', 10:'Store', 11:'Store and date'};
           td.textContent = scopeLabel[cell.scope] || String(cell.scope);
-        } else td.textContent = cell[field] === undefined ? '—' : short(cell[field]);
+        } else td.textContent = cell[field] === undefined ? '—' : cell[field];
       }
     }
     return table;
@@ -292,33 +292,33 @@ th, td { text-align: left; }
     out.replaceChildren();
     byId('back').hidden = selected < 0;
     if (selected < 0) {
-      byId('detail-title').textContent = '没有可选坐标';
+      byId('detail-title').textContent = 'No cell selected';
       return;
     }
     const c = cells[selected], observed = at(axis, selected);
     byId('detail-title').textContent = coordName(c);
     const calc = node('div', null, 'formula');
-    const result = c.revenue === '0' ? '收入为 0 → ' + short(c.expected) :
-      '(' + c.revenue + ' − ' + c.cost + ') ÷ ' + c.revenue + ' = ' + short(c.expected);
-    calc.append(node('b',result), node('small', '收入 ' + c.revenue + '　成本 ' + c.cost + '　·　' +
-      (c.level === 'detail' ? '按本格交易汇总' : '汇总交易后重新计算毛利率')));
-    out.append(node('h3','业务预期'), calc, node('h3', '日期轴对照'), comparison(selected));
-    const note = fields[axis] + ' · ' + (mode === 'matrix' ? '矩阵查询' : '单格查询') + ' · 预期可见 ' + observed.visible_expected + ' 个日期';
+    const result = c.revenue === '0' ? 'Revenue is 0 → ' + c.expected :
+      '(' + c.revenue + ' − ' + c.cost + ') ÷ ' + c.revenue + ' = ' + c.expected;
+    calc.append(node('b',result), node('small', 'Revenue ' + c.revenue + ' · Cost ' + c.cost + ' · ' +
+      (c.level === 'detail' ? 'sum of the selected transactions' : 'margin recalculated from the underlying transactions')));
+    out.append(node('h3','Expected margin'), calc, node('h3', 'Date axes'), comparison(selected));
+    const note = fields[axis] + ' · ' + (mode === 'matrix' ? 'matrix query' : 'single-cell query') + ' · Expected visible dates: ' + observed.visible_expected;
     out.append(node('p',note,'evidence-note'));
     if (observed.state === 'evidence_disagreement') {
-      const names = {LineIDs:'交易编号',RowsPresent:'交易笔数',VisibleDimensionDates:'可见日期数',ScopeValue:'层级范围编码'};
-      const fail = (observed.evidence_mismatches || []).map(k => names[k] || k).join('、');
-      out.append(node('p','核对失败项为' + fail + '。原生结果返回 ' + observed.rows + ' 笔交易（' + observed.ids +
-        '），层级范围编码 ' + observed.scope + '，预期 ' + observed.scope_expected + '。','evidence-note'));
+      const names = {LineIDs:'Transaction IDs',RowsPresent:'Transaction count',VisibleDimensionDates:'Visible dates',ScopeValue:'Grouping code'};
+      const fail = (observed.evidence_mismatches || []).map(k => names[k] || k).join(', ');
+      out.append(node('p','Evidence mismatch: ' + fail + '. The engine returned ' + observed.rows + ' transactions (' + observed.ids +
+        '), grouping code ' + observed.scope + '; expected ' + observed.scope_expected + '.','evidence-note'));
     }
-    if (observed.row_count !== undefined) out.append(node('p','原生查询为该坐标返回 ' + observed.row_count + ' 行。','evidence-note'));
-    if (observed.batch_number !== undefined) out.append(node('p','该坐标所在批次 ' + observed.batch_number + ' 的失败原因见查询诊断。','evidence-note'));
-    out.append(node('h3','账本交易 · ' + c.ids.length + ' 笔'));
+    if (observed.row_count !== undefined) out.append(node('p','The query returned ' + observed.row_count + ' rows.','evidence-note'));
+    if (observed.batch_number !== undefined) out.append(node('p','See query diagnostics for batch ' + observed.batch_number + '.','evidence-note'));
+    out.append(node('h3','Ledger transactions · ' + c.ids.length));
     const wrapper = node('div',null,'lines-wrap');
     const lines = node('table',null,'lines');
-    lines.setAttribute('aria-label','参与业务预期计算的交易');
+    lines.setAttribute('aria-label','Transactions used in the expected margin');
     const tr = lines.createTHead().insertRow();
-    for (const label of ['编号','日期','门店','收入','成本']) {
+    for (const label of ['ID','Date','Store','Revenue','Cost']) {
       const h = node('th',label);
       h.scope = 'col';
       tr.append(h);
@@ -327,7 +327,7 @@ th, td { text-align: left; }
     for (const id of c.ids) {
       const sale = data.sales[id];
       const row = body.insertRow();
-      for (const v of [id, sale[1], sale[0], sale[2], sale[3]]) row.insertCell().textContent = v;
+      for (const v of [id, sale[1], storeLabel(sale[0]), sale[2], sale[3]]) row.insertCell().textContent = v;
     }
     wrapper.append(lines);
     out.append(wrapper);
@@ -335,11 +335,11 @@ th, td { text-align: left; }
   function diagnostics() {
     const body = byId('diagnostic-body');
     body.replaceChildren();
-    if (data.definition_error) body.append(node('p','公式定义失败 · ' + data.definition_error));
+    if (data.definition_error) body.append(node('p','Measure definition error · ' + data.definition_error));
     for (const a of axes) {
-      for (const err of view(a).errors) body.append(node('p',axisName(a) + ' · 批次 ' + err.batch_number + ' · ' + err.message));
+      for (const err of view(a).errors) body.append(node('p',axisName(a) + ' · Batch ' + err.batch_number + ' · ' + err.message));
       for (const extra of view(a).extra) {
-        body.append(node('p',axisName(a) + ' · 域外坐标 ' + extra.coordinate + '，返回 ' + extra.row_count + ' 行。'));
+        body.append(node('p',axisName(a) + ' · Unexpected cell ' + extra.coordinate + ' returned ' + extra.row_count + ' rows.'));
       }
     }
     byId('diagnostics').hidden = !body.childElementCount;

@@ -15,7 +15,7 @@
       });
       if (!item.hidden) shown++;
     }
-    document.getElementById("shown").textContent = "显示 " + shown + " / " + items.length + " 条公式";
+    document.getElementById("shown").textContent = "Showing " + shown + " of " + items.length + " measures";
     document.getElementById("empty").hidden = shown !== 0;
   }
   choices.forEach((select) => select.addEventListener("change", refresh));

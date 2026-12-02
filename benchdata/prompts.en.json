@@ -1,0 +1,74 @@
+[
+  {
+    "id": "01",
+    "family": "Unique customers",
+    "title": "Buyers by store and company",
+    "prompt": "Each row of `Sales` is one order. All three fields are populated and `OrderID` is unique. Count distinct buyers for an individual store. At the company total, count each customer once across all stores. The report has no date field."
+  },
+  {
+    "id": "02",
+    "family": "Unique customers",
+    "title": "Customers with paid orders",
+    "prompt": "Count distinct customers with at least one order in the selected dates where `Status=\"Paid\"` and `CustomerID` is present. A cancellation leaves the customer's other paid orders eligible. Return 0 when no orders qualify."
+  },
+  {
+    "id": "03",
+    "family": "Unique customers",
+    "title": "First-time buyers",
+    "prompt": "Find each customer's first order date across the company's entire history. Count customers whose first date falls in the selected complete month or months. If a store is selected, require a purchase there on that first date. Someone who first buys at two stores on the same day counts at both stores and once in the company total. Every order is valid and has a customer ID. Return 0 when none qualify."
+  },
+  {
+    "id": "04",
+    "family": "Cash receipts",
+    "title": "Cash received in the period",
+    "prompt": "Sum positive payments by `ReceiptDate` for the selected complete month or months. An order can have several payments. The date table has an active relationship to `OrderDate` and an inactive relationship to `ReceiptDate`. Return 0 when no payments qualify."
+  },
+  {
+    "id": "05",
+    "family": "Cash receipts",
+    "title": "Receipts for an order cohort",
+    "prompt": "Use the selected dates to choose orders by `OrderDate`. Sum every positive payment for those orders through the end of the dataset, including payments received after the selection ends. Each order appears once in `Orders`, and each payment appears once in `P`. Return 0 when no payments qualify."
+  },
+  {
+    "id": "06",
+    "family": "Cash receipts",
+    "title": "Cash received through the cutoff",
+    "prompt": "Use the latest selected date as the cutoff. Sum receipts from the beginning of the dataset through that day, including intervening dates omitted from the selection. Keep the store filter. At least one date is selected. Return 0 when no payments qualify."
+  },
+  {
+    "id": "07",
+    "family": "Gross margin",
+    "title": "Weighted gross margin",
+    "prompt": "Each row of `Sales` contains the revenue and cost of one sales line. Within the current dates and stores, divide total revenue minus total cost by total revenue. Use the same calculation for each store and the company total. Return `BLANK()` if total revenue is zero or there are no sales lines."
+  },
+  {
+    "id": "08",
+    "family": "Gross margin",
+    "title": "Gross margin after returns",
+    "prompt": "Use `PostedDate` to select ledger lines. `RevenueAbs` and `CostAbs` store nonnegative amounts. Add both for a `Sale` and subtract both for a `Return`. Divide net revenue minus net cost by net revenue, including when net revenue is negative. Return `BLANK()` when net revenue is zero or there are no lines."
+  },
+  {
+    "id": "09",
+    "family": "Gross margin",
+    "title": "Monthly change in gross margin",
+    "prompt": "One complete calendar month is selected. Within the same store selection, divide total gross profit by total revenue for that month and its preceding calendar month. Subtract the previous margin from the current margin and multiply by 100. A rise from 20% to 25% returns 5. Return `BLANK()` if either month has zero revenue or no sales lines."
+  },
+  {
+    "id": "10",
+    "family": "Refunds",
+    "title": "Completed refund amount",
+    "prompt": "Sum positive refund amounts by `RefundDate` where `Status=\"Completed\"`. Each row is a separate request, and an order may have multiple refunds. Approved and cancelled requests do not count. Return 0 when no refunds qualify."
+  },
+  {
+    "id": "11",
+    "family": "Refunds",
+    "title": "Refund rate for an order cohort",
+    "prompt": "Count distinct orders placed on the selected dates. Among those orders, count the ones with a positive `Completed` refund by the end of the dataset, including partial refunds. Count each order once. Divide the refunded order count by the cohort count and return `BLANK()` for an empty cohort."
+  },
+  {
+    "id": "12",
+    "family": "Refunds",
+    "title": "30-day refund rate",
+    "prompt": "Select order dates using `D` and a single observation date using the disconnected `Cutoff[Date]`. Include an order in the denominator only if its order date plus 30 days falls on or before the cutoff. Count it once in the numerator if a positive `Completed` refund falls between the order date and day 30, inclusive. Return `BLANK()` for an empty denominator."
+  }
+]

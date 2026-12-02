@@ -43,22 +43,24 @@ class PilotReportTests(unittest.TestCase):
     def test_calibration_shows_native_pairs_and_transaction_evidence(self):
         page = render({"mode": "calibration", "authors": [self.author], "intake": {"rows": []}})
         bucket = page.split('id="group-internal"')[1].split("</article>")[0]
-        self.assertIn("1 个来源代号 · 2 份账本 · 4 条不同初稿 · 7 个收到的筛选 · 8 个", bucket)
+        self.assertIn("Sources 1 · Ledgers 2 · Distinct drafts 4 · Submitted filters 7 · Eligible draft–filter pairs 8", bucket)
         self.assertEqual(bucket.count(">4 / 8<"), 2)
-        for text in ("5 / 8", "2 / 4", "1 / 4", "获得全过", "失去全过"):
+        for text in ("5 / 8", "2 / 4", "1 / 4", "Complete passes gained", "Complete passes lost"):
             self.assertIn(text, bucket)
-        for text in ("BLANK（空白）", "0%", "收入合计 50，成本合计 50", "关联到 2 笔回款", "PaymentID", "expr-",
-                     self.author["ledgers"][0]["digest"], "手算与参考有分歧", "未填写理由"):
+        for text in (">BLANK<", "0%", "revenue 50, cost 50", "have 2 matching receipts", "PaymentID", "expr-",
+                     self.author["ledgers"][0]["digest"], "Author and references disagree", "No reason supplied"):
             self.assertIn(text, page)
         doc = Document(page)
+        self.assertIn("The May order brought in 10", page)
+        self.assertNotRegex(page, r"[\u4e00-\u9fff]")
         self.assertFalse(doc.scripts)
         self.assertEqual(len(doc.ids), len(set(doc.ids)))
         self.assertTrue(all(href.startswith("#") and href[1:] in doc.ids for href in doc.hrefs))
 
     def test_empty_intake_has_no_performance_scores(self):
         page = render({"mode": "pilot", "authors": [], "intake": {"rows": []}})
-        self.assertIn("登记表有 0 条收件记录", page)
-        self.assertEqual(page.count("本组没有已复核账本"), 3)
+        self.assertIn("Intake contains 0 submissions", page)
+        self.assertEqual(page.count("No reviewed ledgers in this group"), 3)
         self.assertNotIn("0 / 0", page)
         self.assertNotIn("0%", page.split("<body>")[1])
         self.assertNotIn('class="fraction"', page)
@@ -74,11 +76,11 @@ class PilotReportTests(unittest.TestCase):
                "organizer_note": "不要列出未选字段"}
         page = render({"mode": "pilot", "authors": [author], "intake": {"rows": [row]}})
         self.assertNotIn("不要列出未选字段", page)
-        self.assertIn("重复收件", page)
+        self.assertIn("Repeat submission", page)
         self.assertIn("&lt;img&gt;", page)
         self.assertIn("&lt;script&gt;", page)
         self.assertFalse(Document(page).scripts)
-        self.assertIn("去重前　可计分", page)
+        self.assertIn("Before deduplication · Eligible", page)
         self.assertIn("&lt;b&gt;最初的理由 &amp; 更多&lt;/b&gt;", page.split('id="exceptions"')[1])
 
     def test_received_ledger_without_eligible_scopes_has_no_vacuous_pass(self):
@@ -89,14 +91,14 @@ class PilotReportTests(unittest.TestCase):
         ledger["cells"] = [cell for cell in ledger["cells"] if cell["state"] in ("unanswered", "insufficient")]
         page = render({"mode": "pilot", "authors": [author], "intake": {"rows": []}})
         group = page.split('id="group-supplement"')[1].split("</article>")[0]
-        self.assertIn("<h3>补充个案</h3>", group)
-        self.assertIn("1 个来源代号 · 1 份账本 · 2 条不同初稿 · 2 个收到的筛选 · 0 个", group)
-        self.assertIn("无法估计", group)
-        self.assertIn("无法评估", group)
+        self.assertIn("<h3>Supplementary cases</h3>", group)
+        self.assertIn("Sources 1 · Ledgers 1 · Distinct drafts 2 · Submitted filters 2 · Eligible draft–filter pairs 0", group)
+        self.assertIn("Undefined", group)
+        self.assertIn("Not evaluated", group)
         self.assertNotIn('class="fraction"', group)
         author["group"] = "main"
         main = render({"mode": "pilot", "authors": [author], "intake": {"rows": []}})
-        self.assertIn("<h3>外部主分析</h3><p>1 位作者", main)
+        self.assertIn("<h3>Independent authors</h3><p>Authors 1", main)
 
     def test_later_snapshots_show_scope_edits_and_keys_but_preserve_frozen_scores(self):
         original = read_json(ROOT / "examples/ledgers/margin/lock.json")
@@ -119,7 +121,7 @@ class PilotReportTests(unittest.TestCase):
             (directory / (ids[0] + ".json")).write_text(json.dumps(original), encoding="utf-8")
             (directory / (ids[-1] + ".json")).write_text(json.dumps(third), encoding="utf-8")
             notes = read_followups(row, directory)
-            with self.assertRaisesRegex(ValueError, "摘要"):
+            with self.assertRaisesRegex(ValueError, "digests"):
                 read_followups({**row, "later_digests": ["a" * 64]}, directory)
         self.assertEqual([item["digest"] for item in notes], ids[-2:])
         self.assertEqual(notes[0]["tables"]["Sales"]["modified"], [1])
@@ -132,8 +134,8 @@ class PilotReportTests(unittest.TestCase):
         self.assertEqual(before.split('<section id="intake">')[0], after.split('<section id="intake">')[0])
         section = after.split('id="cell-0-1-0"')[1].split('id="cell-0-1-1"')[0]
         self.assertIn("&lt;核对后的理由&gt;", section)
-        self.assertIn("该版本无此筛选", section)
-        self.assertIn("BLANK（空白）", section)
+        self.assertIn("Filter absent from this revision", section)
+        self.assertIn(">BLANK<", section)
         self.assertIn("0%", section)
-        self.assertIn("冻结后新增筛选　追加筛选", after)
-        self.assertIn("销售明细（LineID）　更改 1", after)
+        self.assertIn("Filter added after freeze · 追加筛选", after)
+        self.assertIn("Sales lines (LineID) · Changed 1", after)

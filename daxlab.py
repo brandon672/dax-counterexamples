@@ -100,9 +100,9 @@ def build_witness(failed, cells, scenarios, base):
     no_filter = by_key[(failure["case_id"], "total")]
     checks = []
     if not failure["baseline"]:
-        checks.append({"action": "还原交易，保留筛选", "expected": before["expected"], "actual": before["actual"]})
+        checks.append({"action": "Restore the baseline rows and keep the filter", "expected": before["expected"], "actual": before["actual"]})
     if not failure["default_scope"]:
-        checks.append({"action": "保留交易，撤去筛选", "expected": no_filter["expected"], "actual": no_filter["actual"]})
+        checks.append({"action": "Keep the rows and clear the filter", "expected": no_filter["expected"], "actual": no_filter["actual"]})
     return {
         **failure,
         "base_expected": before["expected"], "base_actual": before["actual"],
@@ -179,10 +179,10 @@ def publish_run(out, report, recording):
 
 def task_prompt(task):
     schema = {
-        "customers": "Sales 的 OrderID 是唯一订单号，Store 与 CustomerID 是文本。客户编号跨门店通用。",
+        "customers": "Sales[OrderID] is unique. Store and CustomerID are text. Customer identifiers are shared across stores.",
         "receipts": "Payments(PaymentID, OrderDate, ReceiptDate, Amount); Calendar[Date] is a contiguous daily calendar. Both relationships are one-to-many, from Calendar to Payments. Calendar[Date] -> Payments[OrderDate] is active; Calendar[Date] -> Payments[ReceiptDate] is inactive. Amount is an integer in a single currency.",
     }
-    return f"{TASKS[task]['contract']}\n\n{schema[task]}\n\n仅输出一个可放在度量值等号右侧的 DAX 表达式。"
+    return f"{TASKS[task]['contract']}\n\n{schema[task]}\n\nReturn a single DAX expression for the right-hand side of a measure assignment."
 
 
 def main():
@@ -197,7 +197,7 @@ def main():
     for command in (candidate, prompt):
         command.add_argument("--task", choices=tuple(TASKS), required=True)
     candidate.add_argument("--formula", type=Path, required=True)
-    candidate.add_argument("--source", default="用户提供，来源未标注", help="User-supplied provenance label")
+    candidate.add_argument("--source", default="User-supplied measure, source unspecified", help="User-supplied provenance label")
     prompt.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.command == "prompt":

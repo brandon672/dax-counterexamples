@@ -20,14 +20,15 @@ TEMPLATE = ROOT / "web_assets/huai-street.html"
 
 def percent(value):
     if value is None:
-        return "空白"
+        return "BLANK"
     number = f"{value * 100:.2f}".rstrip("0").rstrip(".")
     return number.replace("-", "−") + "%"
 
 
 def day_label(value):
     day = date.fromisoformat(value)
-    return f"{day.month} 月 {day.day} 日"
+    months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    return f"{months[day.month - 1]} {day.day}"
 
 
 def table_row(label, *values):
@@ -69,7 +70,7 @@ def build():
     axis_rows = []
     for day in dimension:
         label = day_label(day["day"]) if day["level"] == "detail" else (
-            "门店小计" if day["level"] == "subtotal" else "公司总计")
+            "Store subtotal" if day["level"] == "subtotal" else "Grand total")
         axis_rows.append(table_row(label, percent(day["expected"]),
                                    percent(fact[key(day)]["native"]["CandidateValue"]),
                                    percent(day["native"]["CandidateValue"])))

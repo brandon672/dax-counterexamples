@@ -51,7 +51,7 @@ class MatrixScoreTests(unittest.TestCase):
         self.assertIn("2/6", render_markdown(result))
         result.update(source="user", expression_sha256="1234abcdef")
         report = render_markdown(result)
-        for token in ("40%", "35%", "空白（BLANK）", "自带公式", "1234abcdef", "手算预期"):
+        for token in ("40%", "35%", "BLANK", "Submitted measure", "1234abcdef", "hand-calculated expectations"):
             self.assertIn(token, report)
 
     def test_unpaired_row_reference_disagreement_and_zero_are_distinct(self):
@@ -90,7 +90,7 @@ class MatrixScoreTests(unittest.TestCase):
         self.assertEqual(matrix["summary"]["query_error"], 6)
         self.assertEqual(result["axes"]["fact"]["scalar"]["summary"]["definition_error"], 6)
         self.assertEqual(result["comparisons"]["fact_vs_dimension"]["scalar"]["comparable"], 0)
-        self.assertIn("无可评分格", render_markdown(result))
+        self.assertIn("No scorable cells", render_markdown(result))
 
     def test_batch_error_leaves_other_batches_diagnosable(self):
         draft = template("07")
@@ -112,9 +112,9 @@ class MatrixScoreTests(unittest.TestCase):
              "definition_error": None, "axes": {"dimension": {v: {"rows": [], "errors": []} for v in ("scalar", "matrix")}}}}
         result = evaluate(q, r)
         self.assertEqual(result["axes"]["dimension"]["scalar"]["summary"]["scored"], 0)
-        self.assertIn("无可评分格", render_markdown(result))
+        self.assertIn("No scorable cells", render_markdown(result))
         r["input_sha256"] = "different"
-        with self.assertRaisesRegex(ValueError, "摘要"):
+        with self.assertRaisesRegex(ValueError, "digest"):
             evaluate(q, r)
         q, r = demo()
         row = r["result"]["axes"]["dimension"]["scalar"]["rows"][0]
@@ -133,8 +133,8 @@ class MatrixScoreTests(unittest.TestCase):
         view = r["result"]["axes"]["dimension"]["scalar"]
         issue = {"batch": 0, "message": "failed"}
         view["errors"].append(issue)
-        with self.assertRaisesRegex(ValueError, "同时"):
+        with self.assertRaisesRegex(ValueError, "both"):
             evaluate(q, r)
         view["errors"].append(issue)
-        with self.assertRaisesRegex(ValueError, "唯一"):
+        with self.assertRaisesRegex(ValueError, "unique"):
             evaluate(q, r)

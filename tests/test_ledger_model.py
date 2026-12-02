@@ -57,7 +57,7 @@ class LedgerInputTests(unittest.TestCase):
     def test_errors_identify_rows_and_unsupported_filters(self):
         doc = template("05")
         doc["tables"]["P"] = [{"PaymentID": 1, "OrderID": 7, "ReceiptDate": "2025-05-03", "Amount": 10}]
-        with self.assertRaisesRegex(ValueError, "P 第 1 行.OrderID"):
+        with self.assertRaisesRegex(ValueError, "P row 1.OrderID"):
             validate_draft(doc)
         doc["tables"]["Orders"] = [{"OrderID": 7, "OrderDate": "2025-05-02", "OrderAmount": 25}]
         for field, value in (("Amount", 0), ("ReceiptDate", "2025-02-30"),
@@ -65,10 +65,10 @@ class LedgerInputTests(unittest.TestCase):
             with self.subTest(field=field):
                 invalid = copy.deepcopy(doc)
                 invalid["tables"]["P"][0][field] = value
-                with self.assertRaisesRegex(ValueError, f"P 第 1 行.{field}"):
+                with self.assertRaisesRegex(ValueError, f"P row 1.{field}"):
                     validate_draft(invalid)
         doc["tables"]["Orders"].append(doc["tables"]["Orders"][0])
-        with self.assertRaisesRegex(ValueError, "Orders 第 2 行.OrderID"):
+        with self.assertRaisesRegex(ValueError, "Orders row 2.OrderID"):
             make_case(doc)
         for task, field in (("05", "store"), ("07", "Sales.Cost")):
             invalid = template(task)
@@ -91,7 +91,7 @@ class LedgerInputTests(unittest.TestCase):
                 validate_draft(doc)
         doc = template("07")
         doc["scopes"].append(dict(doc["scopes"][0], id="other", month="2050-12"))
-        with self.assertRaisesRegex(ValueError, "日期表"):
+        with self.assertRaisesRegex(ValueError, "date table"):
             make_case(doc)
 
     def test_content_and_revision_hashes_survive_numeric_json_roundtrip(self):
@@ -118,7 +118,7 @@ class LedgerInputTests(unittest.TestCase):
                 bad["history"][1][field] = "different"
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_lock(bad)
-        with self.assertRaisesRegex(ValueError, "题号"):
+        with self.assertRaisesRegex(ValueError, "task ID"):
             lock(template("05"), previous=first)
 
     def test_json_import_rejects_duplicate_keys_and_nonstandard_numbers(self):

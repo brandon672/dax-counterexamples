@@ -1,80 +1,80 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="dax-token" content="__TOKEN__"><title>自带账本复核 · DAX Lab</title>
+  <meta name="dax-token" content="__TOKEN__"><title>Ledger Workbench | DAX Counterexample Lab</title>
   <link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/ledger.css"><script defer src="/ledger.js"></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/" aria-label="返回 DAX Lab 首页"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
-    <span class="workspace-name">自带账本复核</span>
-    <div class="top-right"><span class="local"><i></i> 本地会话</span><a class="demo" href="/">公式工作台 ↗</a></div>
+    <a class="brand" href="/" aria-label="Back to DAX Lab home"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
+    <span class="workspace-name">Ledger workbench</span>
+    <div class="top-right"><span class="local"><i></i> Local session</span><a class="demo" href="/">Measure workbench ↗</a></div>
   </header>
   <div class="ledger-layout">
-    <aside class="ledger-rail" aria-label="账本操作">
-      <h2>业务题目</h2>
-      <div class="task-buttons"><button type="button" class="task" data-task="07"><small>07</small> 合计加权毛利率</button><button type="button" class="task" data-task="05"><small>05</small> 订单批次回款</button></div>
-      <section class="files"><h2>账本文件</h2>
-        <button type="button" id="import">导入 JSON</button>
-        <button type="button" id="export">导出草稿</button>
-        <button type="button" id="new">新建空白账本</button>
+    <aside class="ledger-rail" aria-label="Ledger actions">
+      <h2>Business task</h2>
+      <div class="task-buttons"><button type="button" class="task" data-task="07"><small>07</small> Weighted gross margin</button><button type="button" class="task" data-task="05"><small>05</small> Receipts by order cohort</button></div>
+      <section class="files"><h2>Ledger files</h2>
+        <button type="button" id="import">Import JSON</button>
+        <button type="button" id="export">Export draft</button>
+        <button type="button" id="new">New ledger</button>
         <input hidden type="file" id="file" accept=".json,application/json">
       </section>
-      <section id="matrix-shortcut" class="files" hidden><button type="button" id="matrix-go">矩阵上下文复核 →</button></section>
+      <section id="matrix-shortcut" class="files" hidden><button type="button" id="matrix-go">Matrix audit →</button></section>
     </aside>
     <main class="ledger-main">
-      <div class="breadcrumb" id="crumb">自带账本复核</div>
-      <div class="page-title"><h1 id="heading">正在载入账本…</h1><span id="stage-label">草稿</span></div>
+      <div class="breadcrumb" id="crumb">Ledger workbench</div>
+      <div class="page-title"><h1 id="heading">Loading ledger…</h1><span id="stage-label">Draft</span></div>
       <p id="contract" class="contract"></p>
-      <nav class="steps" aria-label="填写进度">
-        <button type="button" data-step="facts" aria-current="step">交易明细</button>
-        <button type="button" data-step="expect">手算预期</button>
-        <button type="button" data-step="review">锁定与复核</button>
+      <nav class="steps" aria-label="Ledger steps">
+        <button type="button" data-step="facts" aria-current="step">Transactions</button>
+        <button type="button" data-step="expect">Expected values</button>
+        <button type="button" data-step="review">Lock and check</button>
       </nav>
       <div id="notice" role="status" aria-live="polite" hidden></div>
       <div id="editor" inert>
         <section id="facts" class="panel">
-          <div class="field wide"><label for="title">账本名称</label><input id="title" maxlength="180" autocomplete="off"></div>
+          <div class="field wide"><label for="title">Ledger title</label><input id="title" maxlength="180" autocomplete="off"></div>
           <div id="tables"></div>
-          <details class="contributor"><summary>填写者与使用许可</summary>
+          <details class="contributor"><summary>Author and sharing permission</summary>
             <div class="author-grid">
-              <label>署名（选填）<input id="author-name" autocomplete="off"></label>
-              <label>账本来源<select id="origin"><option value="unspecified">尚未说明</option><option value="external">独立参与者编写</option><option value="project">项目内部编写</option><option value="tool">工具生成</option></select></label>
-              <label>填写前看过相关示例吗？<select id="seen"><option value="unknown">未说明或记不清</option><option value="no">没有看过</option><option value="yes">看过</option></select></label>
+              <label>Author name (optional)<input id="author-name" autocomplete="off"></label>
+              <label>Ledger source<select id="origin"><option value="unspecified">Unspecified</option><option value="external">External participant</option><option value="project">Project team</option><option value="tool">Tool-generated</option></select></label>
+              <label>Had you seen the examples before writing this ledger?<select id="seen"><option value="unknown">Unknown</option><option value="no">No</option><option value="yes">Yes</option></select></label>
             </div>
-            <label class="check"><input type="checkbox" id="share">同意公开这份虚构账本和我填写的预期</label>
-            <p class="hint">选项只记录授权。账本保存在本机，你可以自行决定是否分享。</p>
+            <label class="check"><input type="checkbox" id="share">I agree to publish this synthetic ledger and my expected values.</label>
+            <p class="hint">The ledger stays on this computer. This checkbox records permission if you later share it.</p>
           </details>
-          <footer class="panel-actions"><button type="button" class="primary" data-go="expect">填写手算预期 →</button></footer>
+          <footer class="panel-actions"><button type="button" class="primary" data-go="expect">Enter expected values →</button></footer>
         </section>
         <section id="expect" class="panel" hidden>
-          <div class="section-intro"><h2>筛选与手算</h2><p>每个筛选范围单独填写。选“信息不足”时，请记下还缺哪条业务信息。</p></div>
+          <div class="section-intro"><h2>Filter contexts and expected values</h2><p>Enter an expected value for each filter context. If the information is insufficient, describe what is missing.</p></div>
           <div id="scopes"></div>
-          <button type="button" class="secondary" id="add-scope">＋ 添加筛选</button>
-          <footer class="panel-actions"><button type="button" class="plain" data-go="facts">← 返回明细</button><button type="button" class="primary" data-go="review">检查并锁定 →</button></footer>
+          <button type="button" class="secondary" id="add-scope">+ Add filter context</button>
+          <footer class="panel-actions"><button type="button" class="plain" data-go="facts">← Back to transactions</button><button type="button" class="primary" data-go="review">Review and lock →</button></footer>
         </section>
         <section id="review" class="panel" hidden>
-          <div class="section-intro"><h2>保存原始预期</h2><p>锁定后可下载带摘要的记录，再运行 Power BI。后续修改会另存一个修订版本。</p></div>
-          <dl class="counts"><div><dt>交易行</dt><dd id="rows-count"></dd></div><div><dt>筛选范围</dt><dd id="scope-count"></dd></div><div><dt>已填预期</dt><dd id="answered-count"></dd></div></dl>
-          <div class="review-actions"><button type="button" id="lock" class="primary">锁定当前版本</button><button type="button" id="download-lock" class="secondary" hidden>下载锁定记录</button></div>
-          <details id="history" hidden><summary>修订记录</summary><ol id="history-list"></ol></details>
-          <div class="review-native"><h2>原生复核</h2><p id="review-info">锁定账本后，可以执行参考 DAX 和归档的模型公式。</p>
-            <button type="button" class="primary" id="reveal" disabled>运行并揭示结果</button>
+          <div class="section-intro"><h2>Lock your expected values</h2><p>Lock the ledger before running Power BI. The download includes a digest, and later edits create a new revision.</p></div>
+          <dl class="counts"><div><dt>Transaction rows</dt><dd id="rows-count"></dd></div><div><dt>Filter contexts</dt><dd id="scope-count"></dd></div><div><dt>Expected values entered</dt><dd id="answered-count"></dd></div></dl>
+          <div class="review-actions"><button type="button" id="lock" class="primary">Lock revision</button><button type="button" id="download-lock" class="secondary" hidden>Download locked ledger</button></div>
+          <details id="history" hidden><summary>Revision history</summary><ol id="history-list"></ol></details>
+          <div class="review-native"><h2>Native engine check</h2><p id="review-info">Lock the ledger to run the reference measure and archived model responses.</p>
+            <button type="button" class="primary" id="reveal" disabled>Run and view results</button>
             <div id="results" hidden></div>
           </div>
           <section id="matrix-panel" class="review-native" aria-labelledby="matrix-title" hidden>
-            <h2 id="matrix-title" tabindex="-1">矩阵上下文复核</h2>
-            <p>按整本交易逐日重算毛利率，再比较独立查询和矩阵中的明细、小计与总计。你填写的月度预期保存在锁定记录里。</p>
+            <h2 id="matrix-title" tabindex="-1">Matrix audit</h2>
+            <p>Compare daily margins, store subtotals and the grand total under two date groupings. Your monthly expectations stay in the locked ledger.</p>
             <div class="matrix-fields">
-              <label for="matrix-source">待检查的公式</label>
-              <select id="matrix-source"><option value="qwen">Qwen Coder 7B 初稿</option><option value="phi">Phi-4 Mini 初稿</option><option value="custom">我自己的 DAX 公式</option></select>
-              <div id="matrix-custom" hidden><label for="matrix-formula">DAX 度量值（最多 24 KiB）</label><textarea id="matrix-formula" rows="4" spellcheck="false"></textarea></div>
+              <label for="matrix-source">Measure to check</label>
+              <select id="matrix-source"><option value="qwen">Qwen Coder 7B first draft</option><option value="phi">Phi-4-mini first draft</option><option value="custom">Custom DAX measure</option></select>
+              <div id="matrix-custom" hidden><label for="matrix-formula">DAX measure (24 KiB maximum)</label><textarea id="matrix-formula" rows="4" spellcheck="false"></textarea></div>
             </div>
             <p id="matrix-info" role="status"></p>
-            <button type="button" class="primary" id="matrix-run" disabled>运行矩阵复核</button>
+            <button type="button" class="primary" id="matrix-run" disabled>Run matrix audit</button>
             <div id="matrix-results" hidden></div>
-            <p class="matrix-example"><a id="matrix-example" href="/docs/matrix-example.html" target="_blank" rel="noopener">查看已归档示例及答案 ↗</a> · <a href="/docs/matrix-example.html?download=1" download="matrix-example.html">下载示例 HTML</a></p>
+            <p class="matrix-example"><a id="matrix-example" href="/docs/matrix-example.html" target="_blank" rel="noopener">Open the archived matrix case ↗</a> · <a href="/docs/matrix-example.html?download=1" download="matrix-example.html">Download case HTML</a></p>
           </section>
         </section>
       </div>

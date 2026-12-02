@@ -1,31 +1,29 @@
-# 贡献指南
+# Contributing a ledger or a failing measure
 
-参加第 05、07 题的独立账本试点时，请按组织者约定的私下渠道交回两份锁定文件。两份都交齐前保留自己的判断，待确认后再揭示任一题的结果。项目可用一份账本做试点分析、可公开原账本、可公开拟展示的具体内容，分别由填写者确认。[参与者填写手册](studies/external-pilot/AUTHOR.md) · [组织者收件指南](studies/external-pilot/README.md)
+A few rows are usually enough. For a measure that gives the wrong answer, include the task ID, expression, ledger and filter IDs, engine version, expected value and observed value. If the expected result is BLANK or zero, say what that means in the report.
 
-想独立编一道第 05 或第 07 题的账本，可以先运行 `python studio.py`，从「自带账本」开始。先写自己的交易、预期与理由并下载锁定 JSON，再揭示引擎结果。账本默认仅供本地使用。自愿公开时，请只提供可以公开的虚构数据，核对全部修订中的署名和内容，并说明是否已经看过样例。[空白模板与操作](examples/ledgers/README.md)
+## Write a ledger before revealing the answer
 
-如果你会看报表，可以从一道业务题和几笔虚构交易开始。发布到 GitHub 后，打开 Issues → New issue →「提交一份自己的合成账本」，写下筛选条件、期望结果和理由。表单会记录提交预期时是否已经看过系统结果。通过离线方式参与也可以先填写相同字段，交给项目维护者复核。[账本表单](.github/ISSUE_TEMPLATE/business-ledger.yml)
+Run `python studio.py` and open the ledger editor. Task 05 follows cash receipts for a cohort of orders. Task 07 calculates a weighted gross margin. Enter synthetic transactions, select the month or store, and write down your expectation and reason. Download the locked JSON before revealing the engine comparison. Drafts and revisions preserve what you knew at each step. [Ledger examples](examples/ledgers/README.md)
 
-项目发起人提出了研究与发布目标，并在 v1.1 的空门店案例中给出了自己的报表判断。Codex 协助开发软件、采集实验、起草文稿并执行复核。早期文稿的“人工指定”“人工对照”描述的是项目预设的样例或对照条件。项目发起人的原话、对原话的解释和代码计算出的结果可以分别查阅。[空门店讨论](docs/reviews/01-empty-store.md)
+If you are taking part in the external pilot, return both locked files privately as arranged with the organizer before looking at either result. Permission to analyze a ledger, publish its rows and show a specific excerpt are separate decisions. To share a public example outside the pilot, use the GitHub issue form. Public issues display your account name. [Participant guide](studies/external-pilot/AUTHOR.md) · [Issue form](.github/ISSUE_TEMPLATE/business-ledger.yml)
 
-参与复核时，最有价值的记录往往很短：附一笔交易、自己的预期、实际的运行结果，以及看到差异后愿意改哪条业务约定。有不同意见时可以一起保留。公开署名由参与者选择。
+## Extend or verify the benchmark
 
-反馈问题时请给出任务编号、公式、账本/筛选编号、期望与实际值，以及引擎版本。候选检查会将这些信息写入本机输出目录。对外交付只使用有权限公开的数据。
-
-扩展研究任务时，先写一份对业务人员也清楚的题面，明确粒度、筛选和空值。随后在 `benchdata` 加入表结构、关系、独立 Python 计算、参考 DAX、手算锚点和有区分力的样例。保留现有归档与版本号。新增任务集以新版本维护，并同步更新验证器的任务清单与研究协议。
-
-运行测试及离线回放：
+For a new task, specify aggregation grain, relationship direction, filter behavior and the meaning of an empty selection. Supply a schema, an independent Python calculation, a reference DAX measure and a ledger small enough to check by hand. Give a new evaluation set its own version. A change to scoring should come with a regression case and the counts that changed.
 
 ```console
 python -m unittest discover -s tests -v
 python bench.py reproduce --out runs/contribution
 ```
 
-Windows 原生适配器有单独的集成测试。在已安装 Power BI Desktop 的 64 位 Windows PowerShell 环境中运行：
+For native adapter tests on a Windows x64 installation with Power BI Desktop:
 
 ```powershell
 $env:DAXLAB_TEST_NATIVE = '1'
 python -m unittest discover -s tests -p test_native_engine.py -v
 ```
 
-发布版的表格与示例页面由同一条回放命令生成。涉及评分逻辑的变更请说明哪些结论随之变化，提供新的原生记录或可执行的回归样例。
+## Who contributed what
+
+The project initiator set the research and publication goals and challenged the assumption that a missing store submission means zero buyers. Codex assisted with implementation, experiment collection, analysis and writing. The original review remarks are published alongside the scoring decision. For task 02 the initiator delegated the wording of both model reminders to Codex. The two example ledgers in the external pilot were written within the project. [Store C decision](docs/reviews/01-empty-store.md) · [Feedback study](studies/feedback/README.md)

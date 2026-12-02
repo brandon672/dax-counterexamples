@@ -1,92 +1,92 @@
-# 第 07 题毛利率矩阵复核
+# Gross margin by date axis
 
-引擎 Microsoft Power BI Desktop Tabular (msmdsrv) 17.0.83.18。账本含 6 笔交易、3 家有交易的门店。每个布局预期 9 个坐标。
-日期表覆盖 61 天。有交易的门店日 5 个；这些门店在日期范围内另有 178 个无交易门店日，排除在评分域外。
-本报告按整本交易生成门店日、小计和总计。作者锁定的月度筛选与手算预期单独保存在 lock.json，本次评分以逐笔业务计算和原生参考公式为依据。
+Microsoft Power BI Desktop Tabular (msmdsrv) 17.0.83.18. The ledger contains 6 transactions across 3 stores. Each layout has 9 expected cells.
+The calendar spans 61 days. Sales occurred on 5 store-days. The scoring domain excludes the other 178 store-days without transactions.
+Store-day rows, store subtotals, and the grand total use the full ledger. Scores compare a transaction-based calculation with a native reference measure. The author's monthly filters and hand-calculated expectations are archived separately in lock.json.
 
-候选来源为 initial-qwen-coder-7b-07。[公式原文](candidate.json) · [生成的查询](request.json) · [原生观察](native.json)
-候选表达式 SHA-256 为 3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6。
+Candidate: initial-qwen-coder-7b-07. [Original measure](candidate.json) · [Queries](request.json) · [Native response](native.json)
+Candidate expression SHA-256: 3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6.
 
-## 评分
+## Scores
 
-交易、上下文和双参考均可核对的格子进入数值比较。其中公式求值失败计为一次失败。无法定位到具体格子的定义或查询故障单列。
+A cell enters the numeric comparison when the transactions, context, and both references agree. A candidate evaluation error counts as a failure. Definition and batch errors are recorded separately.
 
-| 日期字段 | 查询 | 通过 / 可评分 | 数值不符 | 公式求值失败 | 未评分 | 域外返回行 |
+| Date field | Layout | Passed / scorable | Mismatch | Evaluation error | Excluded | Unexpected rows |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 销售明细日期 | 单格 | 2/9 | 7 | 0 | 0 | 0 |
-| 销售明细日期 | 矩阵 | 2/9 | 7 | 0 | 0 | 0 |
-| 日期表日期 | 单格 | 6/9 | 3 | 0 | 0 | 0 |
-| 日期表日期 | 矩阵 | 6/9 | 3 | 0 | 0 | 0 |
+| Fact date | Single cell | 2/9 | 7 | 0 | 0 | 0 |
+| Fact date | Matrix | 2/9 | 7 | 0 | 0 | 0 |
+| Date dimension | Single cell | 6/9 | 3 | 0 | 0 | 0 |
+| Date dimension | Matrix | 6/9 | 3 | 0 | 0 | 0 |
 
-## 同格比较
+## Paired cell comparisons
 
-| 左侧 → 右侧 | 两侧可比较 | 仅左侧正确 | 仅右侧正确 | 两侧正确 | 两侧失败 | 排除 |
+| Left → right | Comparable | Left only | Right only | Both correct | Both failed | Excluded |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 销售明细日期 · 单格 → 矩阵 | 9 | 0 | 0 | 2 | 7 | 0 |
-| 日期表日期 · 单格 → 矩阵 | 9 | 0 | 0 | 6 | 3 | 0 |
-| 单格 · 明细日期 → 日期表日期 | 9 | 0 | 4 | 2 | 3 | 0 |
-| 矩阵 · 明细日期 → 日期表日期 | 9 | 0 | 4 | 2 | 3 | 0 |
+| Fact date · Single cell → Matrix | 9 | 0 | 0 | 2 | 7 | 0 |
+| Date dimension · Single cell → Matrix | 9 | 0 | 0 | 6 | 3 | 0 |
+| Single cell · Fact date → Date dimension | 9 | 0 | 4 | 2 | 3 | 0 |
+| Matrix · Fact date → Date dimension | 9 | 0 | 4 | 2 | 3 | 0 |
 
-## 逐格核账
+## Cell results
 
-毛利率以百分比显示，evaluation.json 保留原始小数。空白（BLANK）与 0% 分别计分，破折号表示缺少可用的数值观察。
+Gross margins are displayed as percentages. The raw ratios are in evaluation.json. BLANK and 0% are distinct results. A dash marks a missing observation.
 
-### 销售明细日期 · 单格
+### Fact date · Single cell
 
 
-| 门店 | 日期或层级 | 交易编号 | 收入 | 成本 | Python 参考 | 原生参考 | 模型值 | 可见日期数 | 结果 |
+| Store | Date or level | Transaction IDs | Revenue | Cost | Python reference | Native reference | Candidate value | Visible dates | Result |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 北站店 | 2026-11-05 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 北站店 | 门店小计 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 南岸"二店" | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 空白（BLANK） | 61 | 数值不符 |
-| 南岸"二店" | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 空白（BLANK） | 61 | 数值不符 |
-| 南岸"二店" | 门店小计 | 222, 242 | 100 | 80 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 门店小计 | 101, 102, 113 | 500 | 280 | 44% | 44% | 空白（BLANK） | 61 | 数值不符 |
-| 全公司 | 公司总计 | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | 空白（BLANK） | 61 | 数值不符 |
+| North Station | 2026-11-05 | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| North Station | Store subtotal | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| South Bank (Store 2) | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | BLANK | 61 | Mismatch |
+| South Bank (Store 2) | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | BLANK | 61 | Mismatch |
+| South Bank (Store 2) | Store subtotal | 222, 242 | 100 | 80 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | BLANK | 61 | Mismatch |
+| Jiangwan | Store subtotal | 101, 102, 113 | 500 | 280 | 44% | 44% | BLANK | 61 | Mismatch |
+| Company | Grand total | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | BLANK | 61 | Mismatch |
 
-### 销售明细日期 · 矩阵
+### Fact date · Matrix
 
 
-| 门店 | 日期或层级 | 交易编号 | 收入 | 成本 | Python 参考 | 原生参考 | 模型值 | 可见日期数 | 结果 |
+| Store | Date or level | Transaction IDs | Revenue | Cost | Python reference | Native reference | Candidate value | Visible dates | Result |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 北站店 | 2026-11-05 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 北站店 | 门店小计 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 南岸"二店" | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 空白（BLANK） | 61 | 数值不符 |
-| 南岸"二店" | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 空白（BLANK） | 61 | 数值不符 |
-| 南岸"二店" | 门店小计 | 222, 242 | 100 | 80 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 门店小计 | 101, 102, 113 | 500 | 280 | 44% | 44% | 空白（BLANK） | 61 | 数值不符 |
-| 全公司 | 公司总计 | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | 空白（BLANK） | 61 | 数值不符 |
+| North Station | 2026-11-05 | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| North Station | Store subtotal | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| South Bank (Store 2) | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | BLANK | 61 | Mismatch |
+| South Bank (Store 2) | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | BLANK | 61 | Mismatch |
+| South Bank (Store 2) | Store subtotal | 222, 242 | 100 | 80 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | BLANK | 61 | Mismatch |
+| Jiangwan | Store subtotal | 101, 102, 113 | 500 | 280 | 44% | 44% | BLANK | 61 | Mismatch |
+| Company | Grand total | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | BLANK | 61 | Mismatch |
 
-### 日期表日期 · 单格
+### Date dimension · Single cell
 
 
-| 门店 | 日期或层级 | 交易编号 | 收入 | 成本 | Python 参考 | 原生参考 | 模型值 | 可见日期数 | 结果 |
+| Store | Date or level | Transaction IDs | Revenue | Cost | Python reference | Native reference | Candidate value | Visible dates | Result |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 北站店 | 2026-11-05 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 1 | 通过 |
-| 北站店 | 门店小计 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 南岸"二店" | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 0% | 1 | 通过 |
-| 南岸"二店" | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 50% | 1 | 通过 |
-| 南岸"二店" | 门店小计 | 222, 242 | 100 | 80 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 20% | 1 | 通过 |
-| 江湾店 | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 60% | 1 | 通过 |
-| 江湾店 | 门店小计 | 101, 102, 113 | 500 | 280 | 44% | 44% | 空白（BLANK） | 61 | 数值不符 |
-| 全公司 | 公司总计 | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | 空白（BLANK） | 61 | 数值不符 |
+| North Station | 2026-11-05 | 310 | 0 | 18 | BLANK | BLANK | BLANK | 1 | Pass |
+| North Station | Store subtotal | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| South Bank (Store 2) | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 0% | 1 | Pass |
+| South Bank (Store 2) | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 50% | 1 | Pass |
+| South Bank (Store 2) | Store subtotal | 222, 242 | 100 | 80 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 20% | 1 | Pass |
+| Jiangwan | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 60% | 1 | Pass |
+| Jiangwan | Store subtotal | 101, 102, 113 | 500 | 280 | 44% | 44% | BLANK | 61 | Mismatch |
+| Company | Grand total | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | BLANK | 61 | Mismatch |
 
-### 日期表日期 · 矩阵
+### Date dimension · Matrix
 
 
-| 门店 | 日期或层级 | 交易编号 | 收入 | 成本 | Python 参考 | 原生参考 | 模型值 | 可见日期数 | 结果 |
+| Store | Date or level | Transaction IDs | Revenue | Cost | Python reference | Native reference | Candidate value | Visible dates | Result |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 北站店 | 2026-11-05 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 1 | 通过 |
-| 北站店 | 门店小计 | 310 | 0 | 18 | 空白（BLANK） | 空白（BLANK） | 空白（BLANK） | 61 | 通过 |
-| 南岸"二店" | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 0% | 1 | 通过 |
-| 南岸"二店" | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 50% | 1 | 通过 |
-| 南岸"二店" | 门店小计 | 222, 242 | 100 | 80 | 20% | 20% | 空白（BLANK） | 61 | 数值不符 |
-| 江湾店 | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 20% | 1 | 通过 |
-| 江湾店 | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 60% | 1 | 通过 |
-| 江湾店 | 门店小计 | 101, 102, 113 | 500 | 280 | 44% | 44% | 空白（BLANK） | 61 | 数值不符 |
-| 全公司 | 公司总计 | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | 空白（BLANK） | 61 | 数值不符 |
+| North Station | 2026-11-05 | 310 | 0 | 18 | BLANK | BLANK | BLANK | 1 | Pass |
+| North Station | Store subtotal | 310 | 0 | 18 | BLANK | BLANK | BLANK | 61 | Pass |
+| South Bank (Store 2) | 2026-10-30 | 222 | 60 | 60 | 0% | 0% | 0% | 1 | Pass |
+| South Bank (Store 2) | 2026-11-05 | 242 | 40 | 20 | 50% | 50% | 50% | 1 | Pass |
+| South Bank (Store 2) | Store subtotal | 222, 242 | 100 | 80 | 20% | 20% | BLANK | 61 | Mismatch |
+| Jiangwan | 2026-10-30 | 101, 102 | 200 | 160 | 20% | 20% | 20% | 1 | Pass |
+| Jiangwan | 2026-11-02 | 113 | 300 | 120 | 60% | 60% | 60% | 1 | Pass |
+| Jiangwan | Store subtotal | 101, 102, 113 | 500 | 280 | 44% | 44% | BLANK | 61 | Mismatch |
+| Company | Grand total | 101, 102, 113, 222, 242, 310 | 600 | 378 | 37% | 37% | BLANK | 61 | Mismatch |

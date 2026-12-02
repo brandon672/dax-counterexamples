@@ -47,8 +47,8 @@ class RollupTransferAnalysisTests(unittest.TestCase):
         self.assertEqual((item["audit_wrong_cells"], item["audit_error_cells"]), (1, 1))
         self.assertEqual(item["audit_first_failure"]["state"], "candidate_error")
         self.assertEqual(item["detail_pass_rollup_fails"]["audit_b"]["actual"], None)
-        self.assertIn("2/4（50.0%）", analysis.markdown(result))
-        self.assertIn("求值错误", analysis.markdown(result))
+        self.assertIn("2/4 (50.0%)", analysis.markdown(result))
+        self.assertIn("evaluation error", analysis.markdown(result))
 
     def test_sensitivity_deduplicates_within_task_and_model_only(self):
         rows = [example("b", expression="SUM(X)"), example("a", expression="SUM(X)"),
@@ -76,5 +76,5 @@ class RollupTransferAnalysisTests(unittest.TestCase):
         summary = analysis.analyze([example("ok", audit_wrong=False)], SELECTED)
         self.assertIsNone(summary["overall"]["false_admission_difference_pp"])
         report = analysis.markdown(summary)
-        self.assertIn("0/0（无可比较对象）", report)
-        self.assertIn("组合为 0", report)
+        self.assertIn("— (0 eligible)", report)
+        self.assertIn("No response met that condition", report)

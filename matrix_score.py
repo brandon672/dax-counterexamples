@@ -14,14 +14,18 @@ from matrix_queries import coordinate_batches
 COORDINATE = ("Store", "Day", "StoreRolled", "DayRolled")
 VIEWS = ("scalar", "matrix")
 STATES = {
-    "passed": "通过", "mismatch": "数值不符", "candidate_error": "公式求值失败",
-    "missing": "缺行", "duplicate": "坐标重复", "query_error": "整批查询失败",
-    "definition_error": "公式定义失败", "reference_disagreement": "双参考分歧",
-    "evidence_disagreement": "交易或上下文不符",
+    "passed": "Pass", "mismatch": "Mismatch", "candidate_error": "Evaluation error",
+    "missing": "Missing row", "duplicate": "Duplicate cell", "query_error": "Batch query failed",
+    "definition_error": "Definition error", "reference_disagreement": "Reference disagreement",
+    "evidence_disagreement": "Transaction or context mismatch",
 }
-AXES = {"fact": "销售明细日期", "dimension": "日期表日期"}
-LABELS = {"matrix": "矩阵", "scalar": "单格"}
+AXES = {"fact": "Fact date", "dimension": "Date dimension"}
+LABELS = {"matrix": "Matrix", "scalar": "Single cell"}
 SCORED = {"passed", "mismatch", "candidate_error"}
+
+# Display names are keyed to the shipped locked ledger. Other ledgers keep their submitted labels.
+EXAMPLE_DIGEST = "5ed0cab8fdb0018e363f73e4a0b3e0039228bb1dbc6a4eb993a21a424fe28c1b"
+EXAMPLE_STORES = {"江湾店": "Jiangwan", "北站店": "North Station", '南岸"二店"': "South Bank (Store 2)"}
 
 
 def _text(value):
@@ -65,11 +69,11 @@ def _expected(case):
 
 def _key(row):
     if not isinstance(row, dict) or not all(k in row for k in COORDINATE):
-        raise ValueError("矩阵原生记录缺少坐标。")
+        raise ValueError("The native matrix record is missing a coordinate.")
     store, day, store_rolled, day_rolled = (row[k] for k in COORDINATE)
     if (store is not None and not isinstance(store, str) or day is not None and not isinstance(day, str)
             or type(store_rolled) is not bool or type(day_rolled) is not bool):
-        raise ValueError("矩阵坐标的成员或小计标志类型无效。")
+        raise ValueError("A matrix member or subtotal flag has an invalid type.")
     return store, day, store_rolled, day_rolled
 
 
@@ -78,7 +82,7 @@ def _validate_row(row):
             or not isinstance(row.get("LineIDs"), str) or type(row.get("CandidateError")) is not bool
             or any(k not in row or not _numeric(row[k]) for k in ("MarginValue", "CandidateValue"))
             or row["CandidateError"] and row["CandidateValue"] is not None):
-        raise ValueError("矩阵原生记录的计数、数值、交易标识或公式错误标志无效。")
+        raise ValueError("The native matrix row contains an invalid count, numeric value, transaction ID, or evaluation error flag.")
 
 
 def _score_cell(cell, row, definition_error):
@@ -100,20 +104,20 @@ def _score_cell(cell, row, definition_error):
 
 def _view(raw, batches, expected, axis, view, days, definition_error):
     if not isinstance(raw, dict) or not all(isinstance(raw.get(k), list) for k in ("rows", "errors")):
-        raise ValueError("矩阵原生结果须包含行与整批错误清单。")
+        raise ValueError("The native matrix response must include rows and batch errors.")
     grouped = defaultdict(list)
     for row in raw["rows"]:
         key = _key(row)
         _validate_row(row)
         if definition_error is not None and (row["CandidateValue"] is not None or row["CandidateError"]):
-            raise ValueError("公式定义失败的原生记录仍含实际候选输出。")
+            raise ValueError("The native record reports a definition error but contains candidate values.")
         grouped[key].append(row)
     failures = {}
     for issue in raw["errors"]:
         if (not isinstance(issue, dict) or type(issue.get("batch")) is not int
                 or not 0 <= issue["batch"] < len(batches) or issue["batch"] in failures
                 or not _text(issue.get("message"))):
-            raise ValueError("查询批次错误清单的编号、消息或唯一性无效。")
+            raise ValueError("Each batch error must have a unique batch ID and a message.")
         failures[issue["batch"]] = issue["message"]
 
     cells = []
@@ -127,7 +131,7 @@ def _view(raw, batches, expected, axis, view, days, definition_error):
             rows = grouped.pop(key, [])
             if batch_id in failures:
                 if rows:
-                    raise ValueError("同一批次同时报告执行失败和结果行。")
+                    raise ValueError("The same batch reports both a failure and result rows.")
                 state = "query_error"
                 cell["batch"] = batch_id
             elif not rows:
@@ -179,20 +183,20 @@ def _compare(left, right):
 def evaluate(request, recording):
     """Score a verified request without running Power BI or using an author's monthly expectations."""
     if not isinstance(recording, dict) or recording.get("input_sha256") != input_hash(request):
-        raise ValueError("矩阵原生记录与本次账本、公式、查询或日期轴的摘要不同。")
+        raise ValueError("The native record digest does not match the ledger, measure, queries, and date axes.")
     raw = recording.get("result")
     if (not isinstance(raw, dict) or not _text(recording.get("recorded_utc"))
             or not _text(raw.get("engine")) or not _text(raw.get("version"))
             or "definition_error" not in raw or raw["definition_error"] is not None and not _text(raw["definition_error"])
             or not isinstance(raw.get("axes"), dict) or raw["axes"].keys() != request["queries"].keys()):
-        raise ValueError("原生记录缺少日期轴、引擎信息、记录时间或公式定义状态。")
+        raise ValueError("The native record is missing date axes, engine metadata, the recording time, or the definition status.")
     case = request["case"]
     sales, dates = case["tables"]["Sales"], case["tables"]["D"]
     batches = coordinate_batches(sales)
     keys = [k for batch in batches for k in batch]
     expected = _expected(case)
     if len(keys) != len(expected) or set(keys) != expected.keys():
-        raise ValueError("矩阵查询坐标与独立交易核账范围不同。")
+        raise ValueError("The query coordinates differ from the independent transaction-based coordinates.")
     detail = sum(c["level"] == "detail" for c in expected.values())
     stores = len({r["Store"] for r in sales})
     domain = {"transactions": len(sales), "stores": stores, "calendar_days": len(dates),
@@ -202,12 +206,12 @@ def evaluate(request, recording):
     for axis, queries in request["queries"].items():
         views = raw["axes"][axis]
         if axis not in AXES or not isinstance(views, dict) or set(views) != set(VIEWS):
-            raise ValueError("矩阵原生记录缺少配对视图或包含未知视图。")
+            raise ValueError("The native record has a missing or unknown query layout.")
         axes[axis] = {}
         for view in VIEWS:
             chunks = batches if view == "scalar" else [keys] if keys else []
             if len(queries[view]) != len(chunks):
-                raise ValueError("查询批数与预期矩阵坐标不匹配。")
+                raise ValueError("The query batch count does not match the expected matrix coordinates.")
             axes[axis][view] = _view(views[view], chunks, expected, axis, view, len(dates), raw["definition_error"])
     comparisons = {"matrix_vs_scalar": {axis: _compare(views["scalar"], views["matrix"])
                                         for axis, views in axes.items()}, "fact_vs_dimension": {}}
@@ -226,7 +230,7 @@ def _label(value):
 
 def _number(value):
     if value is None:
-        return "空白（BLANK）"
+        return "BLANK"
     # Decimal avoids overflowing a finite measure when scaling it for display.
     if value == 0:
         return "0%"
@@ -236,50 +240,51 @@ def _number(value):
 
 def render_markdown(evaluation):
     d = evaluation["domain"]
-    lines = ["# 第 07 题毛利率矩阵复核", "",
-             f"引擎 {_label(evaluation['engine'])} {_label(evaluation['version'])}。"
-             f"账本含 {d['transactions']} 笔交易、{d['stores']} 家有交易的门店。每个布局预期 {d['expected_cells']} 个坐标。",
-             f"日期表覆盖 {d['calendar_days']} 天。有交易的门店日 {d['occupied_store_days']} 个；"
-             f"这些门店在日期范围内另有 {d['no_transaction_store_days']} 个无交易门店日，排除在评分域外。",
-             "本报告按整本交易生成门店日、小计和总计。作者锁定的月度筛选与手算预期单独保存在 lock.json，本次评分以逐笔业务计算和原生参考公式为依据。"]
+    stores = EXAMPLE_STORES if evaluation.get("ledger_lock_sha256") == EXAMPLE_DIGEST else {}
+    lines = ["# Gross margin by date axis", "",
+             f"{_label(evaluation['engine'])} {_label(evaluation['version'])}. "
+             f"The ledger contains {d['transactions']} transactions across {d['stores']} stores. Each layout has {d['expected_cells']} expected cells.",
+             f"The calendar spans {d['calendar_days']} days. Sales occurred on {d['occupied_store_days']} store-days. "
+             f"The scoring domain excludes the other {d['no_transaction_store_days']} store-days without transactions.",
+             "Store-day rows, store subtotals, and the grand total use the full ledger. Scores compare a transaction-based calculation with a native reference measure. The author's monthly filters and hand-calculated expectations are archived separately in lock.json."]
     if "source" in evaluation:
-        label = "自带公式" if evaluation["source"] == "user" else _label(evaluation["source"])
-        lines.extend(["", f"候选来源为 {label}。[公式原文](candidate.json) · [生成的查询](request.json) · [原生观察](native.json)"])
+        label = "Submitted measure" if evaluation["source"] == "user" else _label(evaluation["source"])
+        lines.extend(["", f"Candidate: {label}. [Original measure](candidate.json) · [Queries](request.json) · [Native response](native.json)"])
     if "expression_sha256" in evaluation:
-        lines.append("候选表达式 SHA-256 为 " + _label(evaluation["expression_sha256"]) + "。")
-    lines.extend(["", "## 评分", "", "交易、上下文和双参考均可核对的格子进入数值比较。"
-                  "其中公式求值失败计为一次失败。无法定位到具体格子的定义或查询故障单列。",
-                  "", "| 日期字段 | 查询 | 通过 / 可评分 | 数值不符 | 公式求值失败 | 未评分 | 域外返回行 |",
+        lines.append("Candidate expression SHA-256: " + _label(evaluation["expression_sha256"]) + ".")
+    lines.extend(["", "## Scores", "", "A cell enters the numeric comparison when the transactions, context, and both references agree. "
+                  "A candidate evaluation error counts as a failure. Definition and batch errors are recorded separately.",
+                  "", "| Date field | Layout | Passed / scorable | Mismatch | Evaluation error | Excluded | Unexpected rows |",
                   "| --- | --- | ---: | ---: | ---: | ---: | ---: |"])
     for axis, views in evaluation["axes"].items():
         for view, info in views.items():
             s = info["summary"]
-            ratio = f"{s['passed']}/{s['scored']}" if s["scored"] else "无可评分格"
+            ratio = f"{s['passed']}/{s['scored']}" if s["scored"] else "No scorable cells"
             lines.append(f"| {AXES[axis]} | {LABELS[view]} | {ratio} | {s['mismatch']} | {s['candidate_error']} | "
                          f"{s['expected_cells'] - s['scored']} | {s['unexpected']} |")
     if evaluation["definition_error"] is not None:
-        lines.extend(["", "公式定义失败。" + _label(evaluation["definition_error"])])
-    lines.extend(["", "## 同格比较", "", "| 左侧 → 右侧 | 两侧可比较 | 仅左侧正确 | 仅右侧正确 | 两侧正确 | 两侧失败 | 排除 |",
+        lines.extend(["", "Measure definition failed. " + _label(evaluation["definition_error"])])
+    lines.extend(["", "## Paired cell comparisons", "", "| Left → right | Comparable | Left only | Right only | Both correct | Both failed | Excluded |",
                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"])
-    pairings = [(AXES[a] + " · 单格 → 矩阵", c) for a, c in evaluation["comparisons"]["matrix_vs_scalar"].items()]
-    pairings.extend((LABELS[v] + " · 明细日期 → 日期表日期", c)
+    pairings = [(AXES[a] + " · Single cell → Matrix", c) for a, c in evaluation["comparisons"]["matrix_vs_scalar"].items()]
+    pairings.extend((LABELS[v] + " · Fact date → Date dimension", c)
                     for v, c in evaluation["comparisons"]["fact_vs_dimension"].items())
     for title, c in pairings:
         lines.append(f"| {title} | {c['comparable']} | {c['left_correct_only']} | {c['right_correct_only']} | "
                      f"{c['both_correct']} | {c['both_failed']} | {c['excluded']} |")
-    lines.extend(["", "## 逐格核账", "", "毛利率以百分比显示，evaluation.json 保留原始小数。空白（BLANK）与 0% 分别计分，破折号表示缺少可用的数值观察。"])
+    lines.extend(["", "## Cell results", "", "Gross margins are displayed as percentages. The raw ratios are in evaluation.json. BLANK and 0% are distinct results. A dash marks a missing observation."])
     for axis, views in evaluation["axes"].items():
         for view, info in views.items():
             lines.extend(["", f"### {AXES[axis]} · {LABELS[view]}", ""])
             for e in info["query_errors"]:
-                lines.append(f"批次 {e['batch'] + 1} 执行失败。{_label(e['message'])}")
+                lines.append(f"Batch {e['batch'] + 1} failed. {_label(e['message'])}")
             for extra in info["unexpected_rows"]:
                 parts = [extra[k] for k in COORDINATE]
-                lines.append(f"域外坐标 {_label(parts)}，返回 {extra['row_count']} 行。")
+                lines.append(f"Unexpected coordinate {_label(parts)} returned {extra['row_count']} rows.")
             if not info["cells"]:
-                lines.append("该账本没有有交易的报表坐标。")
+                lines.append("The ledger has no coordinates with transactions.")
                 continue
-            lines.extend(["", "| 门店 | 日期或层级 | 交易编号 | 收入 | 成本 | Python 参考 | 原生参考 | 模型值 | 可见日期数 | 结果 |",
+            lines.extend(["", "| Store | Date or level | Transaction IDs | Revenue | Cost | Python reference | Native reference | Candidate value | Visible dates | Result |",
                           "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"])
             for cell in info["cells"]:
                 native = cell.get("native")
@@ -287,11 +292,11 @@ def render_markdown(evaluation):
                 candidate = "—"
                 if native and not native["CandidateError"] and evaluation["definition_error"] is None:
                     candidate = _number(native["CandidateValue"])
-                day = cell["day"] or ("公司总计" if cell["store_rolled"] else "门店小计")
+                day = cell["day"] or ("Grand total" if cell["store_rolled"] else "Store subtotal")
                 state = STATES[cell["state"]]
                 if cell["state"] == "evidence_disagreement":
-                    state += "（" + ", ".join(cell["evidence_mismatches"]) + "）"
-                lines.append(f"| {_label(cell['store'] or '全公司')} | {_label(day)} | {ids} | {cell['revenue']} | "
+                    state += " (" + ", ".join(cell["evidence_mismatches"]) + ")"
+                lines.append(f"| {_label(stores.get(cell['store'], cell['store']) or 'Company')} | {_label(day)} | {ids} | {cell['revenue']} | "
                              f"{cell['cost']} | {_number(cell['expected'])} | {_number(native['MarginValue']) if native else '—'} | "
                              f"{candidate} | {native['VisibleDimensionDates'] if native else '—'} | {state} |")
     return "\n".join(lines) + "\n"
