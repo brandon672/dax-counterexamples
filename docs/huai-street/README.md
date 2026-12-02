@@ -1,8 +1,8 @@
 # 槐街店的四笔交易 · Huai Street ledger
 
-**[交互演示 · Interactive HTML](index.html)**
+**[在线核账 · Open the live case](https://brandon672.github.io/dax-counterexamples/)** · [离线 HTML · Downloadable HTML](index.html)
 
-在 GitHub 上打开这个 HTML 文件，点文件工具栏的下载图标 **Download raw file**，再用浏览器打开保存的文件。下载整个仓库后，也可直接双击 `docs/huai-street/index.html`。
+要断网查看，可在 GitHub 上打开上面的离线 HTML，点文件工具栏的下载图标 **Download raw file**，再用浏览器打开保存的文件。下载主分支源码后，也可直接双击 `docs/huai-street/index.html`。
 
 On GitHub, select **Download raw file** on the HTML file page. Open the saved file in your browser to explore the case offline.
 
@@ -34,4 +34,4 @@ On GitHub, select **Download raw file** on the HTML file page. Open the saved fi
 python studies/matrix-context/frozen/study.py replay --out runs/huai-street-replay
 ```
 
-[四本冻结账的复算说明](../../studies/matrix-context/frozen/README.md) · [两页论文附录](../../paper/MATRIX-STUDY.pdf) · [English overview](../../README.en.md)
+[四本冻结账的复算说明](../../studies/matrix-context/frozen/README.md) · [v1.6.0 研究源码与附件](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.6.0) · [两页论文附录](../../paper/MATRIX-STUDY.pdf) · [English overview](../../README.en.md)

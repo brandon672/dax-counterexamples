@@ -20,13 +20,13 @@
 
 </details>
 
-**[看四笔交易](docs/huai-street/README.md) · [复现四本冻结账](studies/matrix-context/frozen/README.md) · [读两页论文附录](paper/MATRIX-STUDY.pdf)**
+**[在线核对四笔交易](https://brandon672.github.io/dax-counterexamples/) · [复现四本冻结账](studies/matrix-context/frozen/README.md) · [读两页论文附录](paper/MATRIX-STUDY.pdf)**
 
 这家店是执行前就选定的讲解案例。四份新账共有 28 个业务坐标。把矩阵的日期字段从销售明细换到日期表，Qwen 的同一条初稿从 **3/28** 格正确变为 **17/28**，四本账各有至少一个汇总仍然出错。Phi 的一条初稿在两种布局均为 **28/28**。每种布局下，按相同字段逐格查询都复现了矩阵的数值和空白。[逐配置结果与分母](studies/matrix-context/frozen/REPORT.md)
 
 ## 在本地复核
 
-在仓库根目录运行以下命令。Python 3.11 或以上版本即可从归档的原生结果离线重算，输出写入新目录，汇总见其中的 `REPORT.md`。
+从正式版下载源码，在仓库根目录运行以下命令。Python 3.11 或以上版本即可从归档的原生结果离线重算，输出写入新目录，汇总见其中的 `REPORT.md`。[v1.6.0 正式发布](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.6.0) · [槐街交互案例的离线版](docs/huai-street/README.md)
 
 ```console
 python studies/matrix-context/frozen/study.py replay --out runs/matrix-study-replay

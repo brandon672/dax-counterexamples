@@ -1,6 +1,6 @@
 """Build the offline, per-draft comparison view of the paired-feedback experiment."""
 from collections import defaultdict
-from difflib import ndiff
+from difflib import SequenceMatcher
 import json
 
 from benchdata.catalog import public_specs
@@ -9,6 +9,19 @@ from benchdata.catalog import public_specs
 ARMS = ("generic", "located", "codex")
 SPLITS = ("transfer", "heldout", "base", "dev", "probe")
 DEFAULT = "initial-qwen-coder-7b-02"
+
+
+def formula_diff(original, revision):
+    """Show whole-line changes, with deletions before insertions in each replaced block."""
+    before, after = original.splitlines(), revision.splitlines()
+    diff = []
+    for op, start, end, new_start, new_end in SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if op == "equal":
+            diff.extend("  " + line for line in before[start:end])
+        else:
+            diff.extend("- " + line for line in before[start:end])
+            diff.extend("+ " + line for line in after[new_start:new_end])
+    return diff
 
 
 def render_comparison(rows, parents):
@@ -30,8 +43,7 @@ def render_comparison(rows, parents):
             if arm not in group:
                 continue
             row = group[arm]
-            diff = [line for line in ndiff(initial.splitlines(), row["expression"].splitlines())
-                    if not line.startswith("? ")]
+            diff = formula_diff(initial, row["expression"])
             arms.append({"arm": arm, "feedback": row["feedback"], "expression": row["expression"],
                          "raw": row["raw"], "extracted": row["extracted"], "diff": diff,
                          "shared": row["shared_control"],

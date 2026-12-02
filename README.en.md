@@ -20,13 +20,13 @@ March 12 accounted for 210 of the 242 in revenue. Gross profit was 122, giving a
 
 </details>
 
-**[Inspect the four sales](docs/huai-street/README.md) · [Replay the four frozen ledgers](studies/matrix-context/frozen/README.md) · [Read the two-page paper appendix (Chinese)](paper/MATRIX-STUDY.pdf)**
+**[Explore the four sales online](https://brandon672.github.io/dax-counterexamples/) · [Replay the four frozen ledgers](studies/matrix-context/frozen/README.md) · [Read the two-page paper appendix (Chinese)](paper/MATRIX-STUDY.pdf)**
 
 This example was selected before the engine run. Across 28 business coordinates in four new ledgers, switching the matrix from the sales date to the date dimension took the same Qwen draft from **3/28** correct to **17/28**. Every ledger still had a failing subtotal or grand total. The Phi draft passed **28/28** under either grouping. Matched scalar queries reproduced the matrix values and blanks for each date field. [Results for every configuration](studies/matrix-context/frozen/REPORT.md)
 
 ## Reproduce the result
 
-From the repository root, run the following command with Python 3.11 or later. It scores the archived engine records offline using the standard library and writes `REPORT.md` to a new output directory.
+Download the source from the release and run the following command from the repository root with Python 3.11 or later. It scores the archived engine records offline using the standard library and writes `REPORT.md` to a new output directory. [v1.6.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.6.0) · [Offline Huai Street case](docs/huai-street/README.md)
 
 ```console
 python studies/matrix-context/frozen/study.py replay --out runs/matrix-study-replay

@@ -3,7 +3,7 @@ import json
 from html.parser import HTMLParser
 import unittest
 
-from feedback_view import render_comparison
+from feedback_view import formula_diff, render_comparison
 
 
 class RecordsReader(HTMLParser):
@@ -37,6 +37,13 @@ def example_rows():
 
 
 class ComparisonViewTests(unittest.TestCase):
+    def test_changed_block_has_stable_line_order(self):
+        before = "VAR x = 1\nVAR y = 2\nRETURN x + y"
+        after = "VAR x = 3\nVAR y = 4\nRETURN x + y"
+        self.assertEqual(formula_diff(before, after), [
+            "- VAR x = 1", "- VAR y = 2", "+ VAR x = 3", "+ VAR y = 4", "  RETURN x + y",
+        ])
+
     def test_embedded_text_stays_data_and_preserves_blank_versus_error(self):
         rows, parents = example_rows()
         html = render_comparison(rows, parents)
