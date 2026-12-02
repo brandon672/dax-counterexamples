@@ -1,0 +1,950 @@
+{
+  "selected_detail": [
+    [
+      "A01",
+      "2025-03-02"
+    ],
+    [
+      "A01",
+      "2025-03-25"
+    ],
+    [
+      "B02",
+      "2025-03-12"
+    ]
+  ],
+  "overall": {
+    "attempts": 6,
+    "defined": 2,
+    "audit_fails": 2,
+    "audit_passes": 0,
+    "unextractable": 0,
+    "definition_error": 4,
+    "detail_admitted": 1,
+    "hierarchy_admitted": 0,
+    "detail_false_admitted": 1,
+    "hierarchy_false_admitted": 0,
+    "false_admission_difference_pp": 50.0,
+    "paired_false_admissions": {
+      "both": 0,
+      "detail_only": 1,
+      "hierarchy_only": 0,
+      "neither": 1
+    },
+    "sparsity_bins": {
+      "0": [],
+      "1-3": [
+        "balance-A-qwen-coder-7b"
+      ],
+      "4-9": [
+        "balance-B-qwen-coder-7b"
+      ]
+    }
+  },
+  "by_model": {
+    "phi4-mini": {
+      "attempts": 3,
+      "defined": 0,
+      "audit_fails": 0,
+      "audit_passes": 0,
+      "unextractable": 0,
+      "definition_error": 3,
+      "detail_admitted": 0,
+      "hierarchy_admitted": 0,
+      "detail_false_admitted": 0,
+      "hierarchy_false_admitted": 0,
+      "false_admission_difference_pp": null,
+      "paired_false_admissions": {
+        "both": 0,
+        "detail_only": 0,
+        "hierarchy_only": 0,
+        "neither": 0
+      },
+      "sparsity_bins": {
+        "0": [],
+        "1-3": [],
+        "4-9": []
+      }
+    },
+    "qwen-coder-7b": {
+      "attempts": 3,
+      "defined": 2,
+      "audit_fails": 2,
+      "audit_passes": 0,
+      "unextractable": 0,
+      "definition_error": 1,
+      "detail_admitted": 1,
+      "hierarchy_admitted": 0,
+      "detail_false_admitted": 1,
+      "hierarchy_false_admitted": 0,
+      "false_admission_difference_pp": 50.0,
+      "paired_false_admissions": {
+        "both": 0,
+        "detail_only": 1,
+        "hierarchy_only": 0,
+        "neither": 1
+      },
+      "sparsity_bins": {
+        "0": [],
+        "1-3": [
+          "balance-A-qwen-coder-7b"
+        ],
+        "4-9": [
+          "balance-B-qwen-coder-7b"
+        ]
+      }
+    }
+  },
+  "unique_expression": {
+    "attempts": 6,
+    "defined": 2,
+    "audit_fails": 2,
+    "audit_passes": 0,
+    "unextractable": 0,
+    "definition_error": 4,
+    "detail_admitted": 1,
+    "hierarchy_admitted": 0,
+    "detail_false_admitted": 1,
+    "hierarchy_false_admitted": 0,
+    "false_admission_difference_pp": 50.0,
+    "paired_false_admissions": {
+      "both": 0,
+      "detail_only": 1,
+      "hierarchy_only": 0,
+      "neither": 1
+    },
+    "sparsity_bins": {
+      "0": [],
+      "1-3": [
+        "balance-A-qwen-coder-7b"
+      ],
+      "4-9": [
+        "balance-B-qwen-coder-7b"
+      ]
+    }
+  },
+  "representative_ids": [
+    "balance-A-phi4-mini",
+    "balance-B-phi4-mini",
+    "balance-C-phi4-mini",
+    "balance-A-qwen-coder-7b",
+    "balance-B-qwen-coder-7b",
+    "balance-C-qwen-coder-7b"
+  ],
+  "six_cell_distributions": {
+    "attempts": {
+      "0": 83,
+      "1": 1
+    },
+    "unique_expression": {
+      "0": 83,
+      "1": 1
+    }
+  },
+  "candidates": [
+    {
+      "id": "balance-A-phi4-mini",
+      "model": "phi4-mini",
+      "variant": "A",
+      "status": "definition_error",
+      "detail_pass": null,
+      "hierarchy_pass": null,
+      "audit_fails": null,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "definition_error"
+        }
+      ],
+      "screen_errors": [],
+      "audit_counts": {},
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        }
+      },
+      "first_audit_failure": null
+    },
+    {
+      "id": "balance-B-phi4-mini",
+      "model": "phi4-mini",
+      "variant": "B",
+      "status": "definition_error",
+      "detail_pass": null,
+      "hierarchy_pass": null,
+      "audit_fails": null,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "definition_error"
+        }
+      ],
+      "screen_errors": [],
+      "audit_counts": {},
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        }
+      },
+      "first_audit_failure": null
+    },
+    {
+      "id": "balance-C-phi4-mini",
+      "model": "phi4-mini",
+      "variant": "C",
+      "status": "definition_error",
+      "detail_pass": null,
+      "hierarchy_pass": null,
+      "audit_fails": null,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "definition_error"
+        }
+      ],
+      "screen_errors": [],
+      "audit_counts": {},
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        }
+      },
+      "first_audit_failure": null
+    },
+    {
+      "id": "balance-A-qwen-coder-7b",
+      "model": "qwen-coder-7b",
+      "variant": "A",
+      "status": "defined",
+      "detail_pass": true,
+      "hierarchy_pass": false,
+      "audit_fails": true,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": 120,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": 94,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": -8,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": 33,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": 61,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "wrong"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "wrong"
+        }
+      ],
+      "screen_errors": [
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "wrong"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "wrong"
+        }
+      ],
+      "audit_counts": {
+        "audit_a": {
+          "wrong": 3,
+          "candidate_error": 0
+        },
+        "audit_b": {
+          "wrong": 0,
+          "candidate_error": 0
+        }
+      },
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "pass"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "pass"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "pass"
+        }
+      },
+      "first_audit_failure": {
+        "ledger": "audit_a",
+        "account": "A11",
+        "day": null,
+        "level": "subtotal",
+        "expected": -27,
+        "actual": null,
+        "state": "wrong"
+      }
+    },
+    {
+      "id": "balance-B-qwen-coder-7b",
+      "model": "qwen-coder-7b",
+      "variant": "B",
+      "status": "defined",
+      "detail_pass": false,
+      "hierarchy_pass": false,
+      "audit_fails": true,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": 1820,
+          "state": "wrong"
+        }
+      ],
+      "screen_errors": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": 634,
+          "state": "wrong"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": 956,
+          "state": "wrong"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": 1820,
+          "state": "wrong"
+        }
+      ],
+      "audit_counts": {
+        "audit_a": {
+          "wrong": 9,
+          "candidate_error": 0
+        },
+        "audit_b": {
+          "wrong": 9,
+          "candidate_error": 0
+        }
+      },
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": 230,
+          "state": "wrong"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": -400,
+          "state": "wrong"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": 1105,
+          "state": "wrong"
+        }
+      },
+      "first_audit_failure": {
+        "ledger": "audit_a",
+        "account": "A11",
+        "day": "2025-04-29",
+        "level": "detail",
+        "expected": 55,
+        "actual": 971,
+        "state": "wrong"
+      }
+    },
+    {
+      "id": "balance-C-qwen-coder-7b",
+      "model": "qwen-coder-7b",
+      "variant": "C",
+      "status": "definition_error",
+      "detail_pass": null,
+      "hierarchy_pass": null,
+      "audit_fails": null,
+      "screen_cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": null,
+          "state": "definition_error"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": null,
+          "state": "definition_error"
+        }
+      ],
+      "screen_errors": [],
+      "audit_counts": {},
+      "boundary": {
+        "screen": {
+          "account": "Z90",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_a": {
+          "account": "Z91",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        },
+        "audit_b": {
+          "account": "Z92",
+          "day": null,
+          "level": "boundary",
+          "expected": null,
+          "actual": null,
+          "state": "definition_error"
+        }
+      },
+      "first_audit_failure": null
+    }
+  ]
+}

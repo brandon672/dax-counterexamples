@@ -1,0 +1,510 @@
+{
+  "control-account-last": {
+    "screen": {
+      "cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": 120,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": 94,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": 94,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": -8,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": 33,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": 61,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": 61,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": 155,
+          "state": "pass"
+        }
+      ],
+      "boundary": {
+        "account": "Z90",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    },
+    "audit_a": {
+      "cells": [
+        {
+          "account": "A11",
+          "day": "2025-04-29",
+          "level": "detail",
+          "expected": 55,
+          "actual": 55,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": "2025-05-01",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": "2025-05-07",
+          "level": "detail",
+          "expected": -27,
+          "actual": -27,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": null,
+          "level": "subtotal",
+          "expected": -27,
+          "actual": -27,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-04-28",
+          "level": "detail",
+          "expected": -42,
+          "actual": -42,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-04-30",
+          "level": "detail",
+          "expected": 18,
+          "actual": 18,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-05-03",
+          "level": "detail",
+          "expected": 84,
+          "actual": 84,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": null,
+          "level": "subtotal",
+          "expected": 84,
+          "actual": 84,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 57,
+          "actual": 57,
+          "state": "pass"
+        }
+      ],
+      "boundary": {
+        "account": "Z91",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    },
+    "audit_b": {
+      "cells": [
+        {
+          "account": "A21",
+          "day": "2025-09-01",
+          "level": "detail",
+          "expected": 68,
+          "actual": 68,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": "2025-09-08",
+          "level": "detail",
+          "expected": -6,
+          "actual": -6,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": "2025-09-22",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": null,
+          "level": "subtotal",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-02",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-08",
+          "level": "detail",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-22",
+          "level": "detail",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": null,
+          "level": "subtotal",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        }
+      ],
+      "boundary": {
+        "account": "Z92",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    }
+  },
+  "control-global-last": {
+    "screen": {
+      "cells": [
+        {
+          "account": "A01",
+          "day": "2025-03-02",
+          "level": "detail",
+          "expected": 120,
+          "actual": 120,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": "2025-03-25",
+          "level": "detail",
+          "expected": 94,
+          "actual": 94,
+          "state": "pass"
+        },
+        {
+          "account": "A01",
+          "day": null,
+          "level": "subtotal",
+          "expected": 94,
+          "actual": 94,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-04",
+          "level": "detail",
+          "expected": -8,
+          "actual": -8,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-12",
+          "level": "detail",
+          "expected": 33,
+          "actual": 33,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": "2025-03-29",
+          "level": "detail",
+          "expected": 61,
+          "actual": 61,
+          "state": "pass"
+        },
+        {
+          "account": "B02",
+          "day": null,
+          "level": "subtotal",
+          "expected": 61,
+          "actual": 61,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 155,
+          "actual": 61,
+          "state": "wrong"
+        }
+      ],
+      "boundary": {
+        "account": "Z90",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    },
+    "audit_a": {
+      "cells": [
+        {
+          "account": "A11",
+          "day": "2025-04-29",
+          "level": "detail",
+          "expected": 55,
+          "actual": 55,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": "2025-05-01",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": "2025-05-07",
+          "level": "detail",
+          "expected": -27,
+          "actual": -27,
+          "state": "pass"
+        },
+        {
+          "account": "A11",
+          "day": null,
+          "level": "subtotal",
+          "expected": -27,
+          "actual": -27,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-04-28",
+          "level": "detail",
+          "expected": -42,
+          "actual": -42,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-04-30",
+          "level": "detail",
+          "expected": 18,
+          "actual": 18,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": "2025-05-03",
+          "level": "detail",
+          "expected": 84,
+          "actual": 84,
+          "state": "pass"
+        },
+        {
+          "account": "B12",
+          "day": null,
+          "level": "subtotal",
+          "expected": 84,
+          "actual": 84,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 57,
+          "actual": -27,
+          "state": "wrong"
+        }
+      ],
+      "boundary": {
+        "account": "Z91",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    },
+    "audit_b": {
+      "cells": [
+        {
+          "account": "A21",
+          "day": "2025-09-01",
+          "level": "detail",
+          "expected": 68,
+          "actual": 68,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": "2025-09-08",
+          "level": "detail",
+          "expected": -6,
+          "actual": -6,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": "2025-09-22",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "A21",
+          "day": null,
+          "level": "subtotal",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-02",
+          "level": "detail",
+          "expected": 0,
+          "actual": 0,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-08",
+          "level": "detail",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": "2025-09-22",
+          "level": "detail",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": "B22",
+          "day": null,
+          "level": "subtotal",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        },
+        {
+          "account": null,
+          "day": null,
+          "level": "total",
+          "expected": 35,
+          "actual": 35,
+          "state": "pass"
+        }
+      ],
+      "boundary": {
+        "account": "Z92",
+        "day": null,
+        "level": "boundary",
+        "expected": null,
+        "actual": null,
+        "state": "pass"
+      }
+    }
+  }
+}

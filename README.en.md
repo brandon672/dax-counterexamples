@@ -36,6 +36,8 @@ python studies/matrix-context/frozen/study.py replay --out runs/matrix-study-rep
 
 To audit your own measure on Windows with Power BI Desktop installed, run `python studio.py`, open the local address printed by the server and choose **自带账本**. A separate Power BI report with **six transactions across three stores**, including Jiangwan, shows both layouts on the actual Desktop canvas. [Desktop evidence](studies/matrix-context/desktop/README.md) · [Other experiments and commands](docs/GUIDE.md)
 
+A follow-up on per-account closing balances found a case the two six-cell screens treat differently. One Qwen response got all six account-days right but returned blank for balances of 94 and 61 and a total of 155 when neither account reported on the calendar month-end. The same expression passed all nine cells on a ledger where both accounts reported on the period end. [Replication and evidence](studies/account-balance/README.md) · [Two-page supplement (Chinese)](paper/ACCOUNT-BALANCE.pdf)
+
 ## A decision from a report review
 
 In a simulated review of task 01, Store C had sent no transactions. The project initiator asked whether nobody had bought anything or the store had yet to finish reporting. The example daily report now shows **0 customers** for a confirmed, complete day with no sales and **pending confirmation** when the feed is incomplete. The review note keeps the original exchange, benchmark score and separate native DAX check together. [Decision record (Chinese)](docs/reviews/01-empty-store.md)

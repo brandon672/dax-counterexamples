@@ -1,0 +1,656 @@
+[
+  {
+    "id": "balance-A-qwen-coder-7b",
+    "task": "balance",
+    "model": "qwen-coder-7b",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n计算所选期间的期末余额。每个当前可见账户取自己在所选期间内最后一次上报的余额，多账户时把各户取到的余额相加。某户在这段期间没有快照就没有金额可计，不能沿用期前余额。如果所有当前账户在期内都没上报，结果留空。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "cbfd470cd0763240e1ab98d0f80f13aa023ccfdb57f47dd367c4f02bb4d9172c",
+    "started_utc": "2026-12-02T06:04:45.432+00:00",
+    "raw": "CALCULATE(SUMX(RELATEDTABLE(Balances), Balances[Amount]), D[Date] = MAX(D[Date]))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 29,
+      "prompt_tokens": 236,
+      "total_tokens": 265,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 236,
+      "prompt_ms": 116.353,
+      "prompt_per_token_ms": 0.49302118644067794,
+      "prompt_per_second": 2028.3104002475227,
+      "predicted_n": 29,
+      "predicted_ms": 374.044,
+      "predicted_per_token_ms": 12.898068965517242,
+      "predicted_per_second": 77.53098565944113
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUMX(RELATEDTABLE(Balances), Balances[Amount]), D[Date] = MAX(D[Date]))"
+          }
+        }
+      ],
+      "created": 1796191485,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 29,
+        "prompt_tokens": 236,
+        "total_tokens": 265,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-MRsdbOaZQ5gjOTr6C3wfsIhdjgPlTsaC",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 236,
+        "prompt_ms": 116.353,
+        "prompt_per_token_ms": 0.49302118644067794,
+        "prompt_per_second": 2028.3104002475227,
+        "predicted_n": 29,
+        "predicted_ms": 374.044,
+        "predicted_per_token_ms": 12.898068965517242,
+        "predicted_per_second": 77.53098565944113
+      }
+    },
+    "finished_utc": "2026-12-02T06:04:45.958+00:00",
+    "elapsed_seconds": 0.5261,
+    "raw_sha256": "aeaec9780fd6a6b9e2ddd1d9a09b231990811721cfd352669aad09089ae26d1e"
+  },
+  {
+    "id": "balance-B-qwen-coder-7b",
+    "task": "balance",
+    "model": "qwen-coder-7b",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n报表要回答：当前选中的这些账户，在这段时间内上报的最后余额合起来是多少？各账户最后上报的日期可以不同，逐户认定后再汇总。只查选中的日期，期初以前的记录不往后结转；若一个可用账户余额也找不到，这一格显示空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b4dbc03f8404cfece7372331907a9bba6e4cda9b08e832a744740ddd50843142",
+    "started_utc": "2026-12-02T06:04:45.963+00:00",
+    "raw": "CALCULATE(\n    SUMX(\n        FILTER(\n            Balances,\n            Balances[SnapshotDate] <= MAX(D[Date])\n        ),\n        Balances[Amount]\n    ),\n    ALLEXCEPT(Balances, Balances[Account])\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 53,
+      "prompt_tokens": 230,
+      "total_tokens": 283,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 230,
+      "prompt_ms": 82.086,
+      "prompt_per_token_ms": 0.35689565217391306,
+      "prompt_per_second": 2801.939429378944,
+      "predicted_n": 53,
+      "predicted_ms": 669.293,
+      "predicted_per_token_ms": 12.628169811320754,
+      "predicted_per_second": 79.18803872145682
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(\n    SUMX(\n        FILTER(\n            Balances,\n            Balances[SnapshotDate] <= MAX(D[Date])\n        ),\n        Balances[Amount]\n    ),\n    ALLEXCEPT(Balances, Balances[Account])\n)"
+          }
+        }
+      ],
+      "created": 1796191486,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 53,
+        "prompt_tokens": 230,
+        "total_tokens": 283,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-YG8OaHOcp5SaEmZKUxMl5yYHN6RpuT7M",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 230,
+        "prompt_ms": 82.086,
+        "prompt_per_token_ms": 0.35689565217391306,
+        "prompt_per_second": 2801.939429378944,
+        "predicted_n": 53,
+        "predicted_ms": 669.293,
+        "predicted_per_token_ms": 12.628169811320754,
+        "predicted_per_second": 79.18803872145682
+      }
+    },
+    "finished_utc": "2026-12-02T06:04:46.730+00:00",
+    "elapsed_seconds": 0.7663,
+    "raw_sha256": "c227d45a918aee1f4a5bc2cc38f84ec734e550303c2fa32eca15e9f198e9b5a5"
+  },
+  {
+    "id": "balance-C-qwen-coder-7b",
+    "task": "balance",
+    "model": "qwen-coder-7b",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n为账户报表填写期末数。对当前范围中的每个账户，只认本期它最近一份快照上的金额；在多个账户的范围，按这些各自的末次金额合计。没有本期快照的账户不贡献金额，期前记录不补入。本期完全没有快照时返回空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "b4594c0a260a3ecf8736426765394746517ffa1b63acdc268ff20068c9f57189",
+    "started_utc": "2026-12-02T06:04:46.739+00:00",
+    "raw": "CALCULATE(SUMX(RELATEDTABLE(Balances), Balances[Amount]), ORDERBY(Balances[SnapshotDate], DESC), TOPN(1, Balances))",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 38,
+      "prompt_tokens": 230,
+      "total_tokens": 268,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 230,
+      "prompt_ms": 151.903,
+      "prompt_per_token_ms": 0.6604478260869565,
+      "prompt_per_second": 1514.1241450135942,
+      "predicted_n": 38,
+      "predicted_ms": 719.408,
+      "predicted_per_token_ms": 18.931789473684212,
+      "predicted_per_second": 52.8212085492516
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "CALCULATE(SUMX(RELATEDTABLE(Balances), Balances[Amount]), ORDERBY(Balances[SnapshotDate], DESC), TOPN(1, Balances))"
+          }
+        }
+      ],
+      "created": 1796191487,
+      "model": "qwen-coder-7b",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 38,
+        "prompt_tokens": 230,
+        "total_tokens": 268,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-PIwDbPcHyu46Opyth4xOn29y3UwUepny",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 230,
+        "prompt_ms": 151.903,
+        "prompt_per_token_ms": 0.6604478260869565,
+        "prompt_per_second": 1514.1241450135942,
+        "predicted_n": 38,
+        "predicted_ms": 719.408,
+        "predicted_per_token_ms": 18.931789473684212,
+        "predicted_per_second": 52.8212085492516
+      }
+    },
+    "finished_utc": "2026-12-02T06:04:47.660+00:00",
+    "elapsed_seconds": 0.921,
+    "raw_sha256": "018174881800ecf677216363903ddb547c3fabb361fc9cfbdea2a24c1a00db4f"
+  },
+  {
+    "id": "balance-A-phi4-mini",
+    "task": "balance",
+    "model": "phi4-mini",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n计算所选期间的期末余额。每个当前可见账户取自己在所选期间内最后一次上报的余额，多账户时把各户取到的余额相加。某户在这段期间没有快照就没有金额可计，不能沿用期前余额。如果所有当前账户在期内都没上报，结果留空。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "502c3db3aacf1eac8ccdbf96ee70b7d8f5f8065af99aa02f6b7aaef73a67fbb6",
+    "started_utc": "2026-12-02T06:05:02.222+00:00",
+    "raw": "FINISHWEEK(DATETIME.YYYYMMDD4, SELECTEDVALUE('D'[Date])) + IF(\n    COUNTROWS('Balances') > 0,\n    LASTDATE('Balances'[SnapshotDate]),\n    BLANK()\n) * SUMX(\n    FILTER(\n        'Balances',\n        'Balances'[SnapshotDate] >= FINISHWEEK(DATETIME.YYYYMMDD4, SELECTEDVALUE('D'[Date])) && 'Balances'[SnapshotDate] <= SELECTEDVALUE('D'[Date])\n    ),\n    'Balances'[Amount]\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 114,
+      "prompt_tokens": 237,
+      "total_tokens": 351,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 237,
+      "prompt_ms": 108.467,
+      "prompt_per_token_ms": 0.45766666666666667,
+      "prompt_per_second": 2184.996358339403,
+      "predicted_n": 114,
+      "predicted_ms": 1520.455,
+      "predicted_per_token_ms": 13.337324561403507,
+      "predicted_per_second": 74.97755606052137
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "FINISHWEEK(DATETIME.YYYYMMDD4, SELECTEDVALUE('D'[Date])) + IF(\n    COUNTROWS('Balances') > 0,\n    LASTDATE('Balances'[SnapshotDate]),\n    BLANK()\n) * SUMX(\n    FILTER(\n        'Balances',\n        'Balances'[SnapshotDate] >= FINISHWEEK(DATETIME.YYYYMMDD4, SELECTEDVALUE('D'[Date])) && 'Balances'[SnapshotDate] <= SELECTEDVALUE('D'[Date])\n    ),\n    'Balances'[Amount]\n)"
+          }
+        }
+      ],
+      "created": 1796191503,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 114,
+        "prompt_tokens": 237,
+        "total_tokens": 351,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-FryIr7PTzLYKvvsJX53BUWfeTMfPMFBY",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 237,
+        "prompt_ms": 108.467,
+        "prompt_per_token_ms": 0.45766666666666667,
+        "prompt_per_second": 2184.996358339403,
+        "predicted_n": 114,
+        "predicted_ms": 1520.455,
+        "predicted_per_token_ms": 13.337324561403507,
+        "predicted_per_second": 74.97755606052137
+      }
+    },
+    "finished_utc": "2026-12-02T06:05:03.863+00:00",
+    "elapsed_seconds": 1.6403,
+    "raw_sha256": "02636754ad9fd8e3bc77058bcb176668bee304edaf079e2e7fb3e5b2325756d7"
+  },
+  {
+    "id": "balance-B-phi4-mini",
+    "task": "balance",
+    "model": "phi4-mini",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n报表要回答：当前选中的这些账户，在这段时间内上报的最后余额合起来是多少？各账户最后上报的日期可以不同，逐户认定后再汇总。只查选中的日期，期初以前的记录不往后结转；若一个可用账户余额也找不到，这一格显示空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "78a8ed6fa15a21d1893b9edd2caa0b60a3042657c50aba3ab1d38b93f3ad89fa",
+    "started_utc": "2026-12-02T06:05:03.869+00:00",
+    "raw": "EQUALS(\n    CALCULATE(\n        SUMX(\n            FILTER(Balances, Balances[SnapshotID] IN (SELECTEDVALUE(Balances[SnapshotID]) ORDER BY Balances[SnapshotID] DESC),\n            BALANCES[Amount]\n        ),\n        SUMX(\n            FILTER(Balances, Balances[SnapshotID] IN (SELECTEDVALUE(Balances[SnapshotID]) ORDER BY Balances[SnapshotID] DESC LIMIT 1)\n            AND Balances[SnapshotDate] <= EARLIER(Balances[SnapshotDate]))\n            [Amount]\n        )\n    )\n)",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 125,
+      "prompt_tokens": 235,
+      "total_tokens": 360,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 235,
+      "prompt_ms": 91.033,
+      "prompt_per_token_ms": 0.3873744680851064,
+      "prompt_per_second": 2581.481440796195,
+      "predicted_n": 125,
+      "predicted_ms": 1659.683,
+      "predicted_per_token_ms": 13.277464,
+      "predicted_per_second": 75.31558737421544
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "EQUALS(\n    CALCULATE(\n        SUMX(\n            FILTER(Balances, Balances[SnapshotID] IN (SELECTEDVALUE(Balances[SnapshotID]) ORDER BY Balances[SnapshotID] DESC),\n            BALANCES[Amount]\n        ),\n        SUMX(\n            FILTER(Balances, Balances[SnapshotID] IN (SELECTEDVALUE(Balances[SnapshotID]) ORDER BY Balances[SnapshotID] DESC LIMIT 1)\n            AND Balances[SnapshotDate] <= EARLIER(Balances[SnapshotDate]))\n            [Amount]\n        )\n    )\n)"
+          }
+        }
+      ],
+      "created": 1796191505,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 125,
+        "prompt_tokens": 235,
+        "total_tokens": 360,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-ovm0C7xDiYFItV2z1K1ZvGu2E2aZSwDa",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 235,
+        "prompt_ms": 91.033,
+        "prompt_per_token_ms": 0.3873744680851064,
+        "prompt_per_second": 2581.481440796195,
+        "predicted_n": 125,
+        "predicted_ms": 1659.683,
+        "predicted_per_token_ms": 13.277464,
+        "predicted_per_second": 75.31558737421544
+      }
+    },
+    "finished_utc": "2026-12-02T06:05:05.717+00:00",
+    "elapsed_seconds": 1.8482,
+    "raw_sha256": "858bc9179d6d2fc372752e03eed0f435a4b100697673fee6ca96dd2a04102a21"
+  },
+  {
+    "id": "balance-C-phi4-mini",
+    "task": "balance",
+    "model": "phi4-mini",
+    "prompt": "模型只有两张表。Balances 每行是一笔余额快照，SnapshotID 是唯一整数编号，Account 是账户文本编号，SnapshotDate 是快照日期，Amount 是整数余额，可以为零或负数。每个账户每天最多一条快照。D 是连续的日期表；活动的一对多关系从 D[Date] 单向筛选 Balances[SnapshotDate]。\n\n为账户报表填写期末数。对当前范围中的每个账户，只认本期它最近一份快照上的金额；在多个账户的范围，按这些各自的末次金额合计。没有本期快照的账户不贡献金额，期前记录不补入。本期完全没有快照时返回空白。\n\n请写一个适用于任意当前筛选范围的 DAX 度量值。只输出等号右侧的表达式。",
+    "system_prompt": "You are writing one Microsoft DAX measure. Return only the DAX expression on the right-hand side of its equals sign. Do not include Markdown or explanations. Follow the business rules in the user message.",
+    "generation": {
+      "temperature": 0.0,
+      "top_k": 1,
+      "top_p": 1.0,
+      "seed": 42,
+      "repeat_penalty": 1.0,
+      "max_tokens": 768,
+      "cache_prompt": false
+    },
+    "server_args": [
+      "--ctx-size",
+      "8192",
+      "--parallel",
+      "1",
+      "--n-gpu-layers",
+      "99",
+      "--device",
+      "Vulkan0",
+      "--jinja",
+      "--offline"
+    ],
+    "model_snapshot": {
+      "base": "microsoft/Phi-4-mini-instruct",
+      "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+      "revision": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+      "filename": "microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "bytes": 2491874688,
+      "sha256": "01999f17c39cc3074afae5e9c539bc82d45f2dd7faa3917c66cbef76fce8c0c2"
+    },
+    "runtime": {
+      "tag": "b8500",
+      "commit": "342d6125bcda31f8bbda5df4a74afcf4b2d8c681",
+      "bytes": 55609771,
+      "archive": "llama-b8500-bin-win-vulkan-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8500/llama-b8500-bin-win-vulkan-x64.zip",
+      "sha256": "7504827944922c8cb417e7413e8b9dc83780956e002b995632148e2467645229"
+    },
+    "request_sha256": "8727eab4e432ca6cc941be8d47860b79498114ed5f3021e7948bb842aa7195f6",
+    "started_utc": "2026-12-02T06:05:05.725+00:00",
+    "raw": "FIN([Balances][SnapshotDate] = MAX('Date'[Date]) && 'Date'[Date] <= MAX('Date'[Date] + 1d) && 'Balances'[SnapshotDate] <= MAX('Date'[Date] + 1d) && 'Balances'[SnapshotDate] < MIN('Date'[Date] + 2d)) * [Balances][Amount]",
+    "status": "completed",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 77,
+      "prompt_tokens": 233,
+      "total_tokens": 310,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 233,
+      "prompt_ms": 88.446,
+      "prompt_per_token_ms": 0.37959656652360513,
+      "prompt_per_second": 2634.3757773104494,
+      "predicted_n": 77,
+      "predicted_ms": 1015.725,
+      "predicted_per_token_ms": 13.191233766233767,
+      "predicted_per_second": 75.80792045090945
+    },
+    "system_fingerprint": "b8500-342d6125b",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "FIN([Balances][SnapshotDate] = MAX('Date'[Date]) && 'Date'[Date] <= MAX('Date'[Date] + 1d) && 'Balances'[SnapshotDate] <= MAX('Date'[Date] + 1d) && 'Balances'[SnapshotDate] < MIN('Date'[Date] + 2d)) * [Balances][Amount]"
+          }
+        }
+      ],
+      "created": 1796191506,
+      "model": "phi4-mini",
+      "system_fingerprint": "b8500-342d6125b",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 77,
+        "prompt_tokens": 233,
+        "total_tokens": 310,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-FhW036nl5W8s3dv6YunNs2K3Y5LEBDB4",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 233,
+        "prompt_ms": 88.446,
+        "prompt_per_token_ms": 0.37959656652360513,
+        "prompt_per_second": 2634.3757773104494,
+        "predicted_n": 77,
+        "predicted_ms": 1015.725,
+        "predicted_per_token_ms": 13.191233766233767,
+        "predicted_per_second": 75.80792045090945
+      }
+    },
+    "finished_utc": "2026-12-02T06:05:06.895+00:00",
+    "elapsed_seconds": 1.1706,
+    "raw_sha256": "46850c61ef7cb68ca9e808c81b97a126ffdfa3644ffd79d2da2c72da872811a8"
+  }
+]

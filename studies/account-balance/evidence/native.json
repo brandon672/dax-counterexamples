@@ -1,0 +1,4130 @@
+{
+  "format": "dax-account-balance-native/1",
+  "protocol_sha256": "5c8e01956094063e788773ef3c7c66b26351558b29c7bdb7301d51980fc3ee59",
+  "generations_sha256": "0fa1f4f789512fc7c08476238b9a3cccbb1512e232e189cacf1bbd3c2c554a44",
+  "assignments": {
+    "balance-A-qwen-coder-7b": {
+      "screen": "3413da64c2308b92ee448c983d251d04d60f472b565c1e3fa12871d6fabafd3f",
+      "audit_a": "29368cc5dc5c1d03e358e5e0fc4510478ee550a37116d8992afe1c8095f4e9a1",
+      "audit_b": "76baa7e14fb04169ff6cca240e266fb5499e2cbf166000c9dc1adbb06f5f3c36"
+    },
+    "balance-A-phi4-mini": {
+      "screen": "1fe35bd83e85317b119c032be9f7d20dc7c06de84736cf2295c9e286357e41ee",
+      "audit_a": "f9c6204914a6d09a7038169164321827c656aebe3b68d72c740caad6ec16dea9",
+      "audit_b": "0e12dd3fda590e872f63f4f8fa5d00f0e03009ea9b29d09080d2ed9a34c6b841"
+    },
+    "balance-B-qwen-coder-7b": {
+      "screen": "e1a38d611e7deae16f299fd8185367a0408b667f524db1ae7fe09b02ca47ab17",
+      "audit_a": "a7f7d3d681837038d267e208330759c6ccf77080c6371a6f9132761eb188bb54",
+      "audit_b": "93e1ecc28e957ce935bca42123d405d456d8e98853e25d8866b08dae25c26cfe"
+    },
+    "balance-B-phi4-mini": {
+      "screen": "bf0fb64651f26458943c15f5d6b5782b399ce5fec52cf635f18d2b698350bad2",
+      "audit_a": "c5d21f90a3350e52dbbe1f9f131c63d3529122724296b72e7d3f812a91694253",
+      "audit_b": "48320ad1d2e8ccb65913bcffec556f90b4c0bc7e91bd65911bc42317c09d0467"
+    },
+    "balance-C-qwen-coder-7b": {
+      "screen": "5f2904fec67fcb6cfb74aad6ce94bd4f6230c1f8e7a3656dc72f07e8b488cba5",
+      "audit_a": "76f7b88d76d370d846a4824214d6610a9fc8a3c0a2b7dfb85ca83a85da2ffa99",
+      "audit_b": "4610cb73a91d333d6292753d03445e63b6f79080ed2819597b369725dd00d8ea"
+    },
+    "balance-C-phi4-mini": {
+      "screen": "1210f0a94edec27f820c224072d123509924e0fb2aead450edee2722db8d71cb",
+      "audit_a": "d704c98a6b2dba766d937569bc99a95d5d06a4202e8bc001187f79a91364017a",
+      "audit_b": "ec9dfed71dc7de074dd7c6b6cd2d20d0bb0c512350e4e7388b96d79f0075b6dc"
+    },
+    "control-account-last": {
+      "screen": "59bb5bb082220362d7717626874e22b51acce6d934bf14c7a4aa1716768f34ec",
+      "audit_a": "0f8bdf584c891dea448808997e320bccb66b1bee825840ccb0fc03dd31cc6fa9",
+      "audit_b": "65c72190c972f66a3b3aed5789e0fe06b17e10d428fc3f20af5fa17562c98fa3"
+    },
+    "control-global-last": {
+      "screen": "ab69c1cf199bbdd6ab139548b2930c318cd70e82be5f0ca50c2c6292926ad4da",
+      "audit_a": "a1e70d80cfd3e8721d8ecac661b0bff0d713c80f046b4fc6ef37087f3c922ad7",
+      "audit_b": "214f2ee420eac2a69d11fb4bbbabd15e185f570ad145e0844f8af37212709e1e"
+    }
+  },
+  "observations_sha256": "e849b9e6a7f954a7dc71d04bdcce1d6af0af58b80924f3d37aff3136e70c2e76",
+  "observations": {
+    "3413da64c2308b92ee448c983d251d04d60f472b565c1e3fa12871d6fabafd3f": {
+      "input_sha256": "3413da64c2308b92ee448c983d251d04d60f472b565c1e3fa12871d6fabafd3f",
+      "recorded_utc": "2026-12-02T06:06:18+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": 120,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 94,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": -8,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": 33,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "29368cc5dc5c1d03e358e5e0fc4510478ee550a37116d8992afe1c8095f4e9a1": {
+      "input_sha256": "29368cc5dc5c1d03e358e5e0fc4510478ee550a37116d8992afe1c8095f4e9a1",
+      "recorded_utc": "2026-12-02T06:06:18+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": 55,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": -42,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": 18,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 84,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "76baa7e14fb04169ff6cca240e266fb5499e2cbf166000c9dc1adbb06f5f3c36": {
+      "input_sha256": "76baa7e14fb04169ff6cca240e266fb5499e2cbf166000c9dc1adbb06f5f3c36",
+      "recorded_utc": "2026-12-02T06:06:24+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": 68,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": -6,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "1fe35bd83e85317b119c032be9f7d20dc7c06de84736cf2295c9e286357e41ee": {
+      "input_sha256": "1fe35bd83e85317b119c032be9f7d20dc7c06de84736cf2295c9e286357e41ee",
+      "recorded_utc": "2026-12-02T06:06:24+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "f9c6204914a6d09a7038169164321827c656aebe3b68d72c740caad6ec16dea9": {
+      "input_sha256": "f9c6204914a6d09a7038169164321827c656aebe3b68d72c740caad6ec16dea9",
+      "recorded_utc": "2026-12-02T06:06:29+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "0e12dd3fda590e872f63f4f8fa5d00f0e03009ea9b29d09080d2ed9a34c6b841": {
+      "input_sha256": "0e12dd3fda590e872f63f4f8fa5d00f0e03009ea9b29d09080d2ed9a34c6b841",
+      "recorded_utc": "2026-12-02T06:06:29+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "e1a38d611e7deae16f299fd8185367a0408b667f524db1ae7fe09b02ca47ab17": {
+      "input_sha256": "e1a38d611e7deae16f299fd8185367a0408b667f524db1ae7fe09b02ca47ab17",
+      "recorded_utc": "2026-12-02T06:06:35+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": 634,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 634,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 634,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 634,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": 956,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": 956,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 956,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 956,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": 1820,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": 230,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "a7f7d3d681837038d267e208330759c6ccf77080c6371a6f9132761eb188bb54": {
+      "input_sha256": "a7f7d3d681837038d267e208330759c6ccf77080c6371a6f9132761eb188bb54",
+      "recorded_utc": "2026-12-02T06:06:35+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": 971,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 971,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": 971,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": 971,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": 440,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": 440,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 440,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 440,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": 1011,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": -400,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "93e1ecc28e957ce935bca42123d405d456d8e98853e25d8866b08dae25c26cfe": {
+      "input_sha256": "93e1ecc28e957ce935bca42123d405d456d8e98853e25d8866b08dae25c26cfe",
+      "recorded_utc": "2026-12-02T06:06:40+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": 833,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": 833,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 833,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 833,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 965,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 965,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 965,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 965,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 2903,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": 1105,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "bf0fb64651f26458943c15f5d6b5782b399ce5fec52cf635f18d2b698350bad2": {
+      "input_sha256": "bf0fb64651f26458943c15f5d6b5782b399ce5fec52cf635f18d2b698350bad2",
+      "recorded_utc": "2026-12-02T06:06:40+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "c5d21f90a3350e52dbbe1f9f131c63d3529122724296b72e7d3f812a91694253": {
+      "input_sha256": "c5d21f90a3350e52dbbe1f9f131c63d3529122724296b72e7d3f812a91694253",
+      "recorded_utc": "2026-12-02T06:06:46+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "48320ad1d2e8ccb65913bcffec556f90b4c0bc7e91bd65911bc42317c09d0467": {
+      "input_sha256": "48320ad1d2e8ccb65913bcffec556f90b4c0bc7e91bd65911bc42317c09d0467",
+      "recorded_utc": "2026-12-02T06:06:46+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "5f2904fec67fcb6cfb74aad6ce94bd4f6230c1f8e7a3656dc72f07e8b488cba5": {
+      "input_sha256": "5f2904fec67fcb6cfb74aad6ce94bd4f6230c1f8e7a3656dc72f07e8b488cba5",
+      "recorded_utc": "2026-12-02T06:06:52+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "76f7b88d76d370d846a4824214d6610a9fc8a3c0a2b7dfb85ca83a85da2ffa99": {
+      "input_sha256": "76f7b88d76d370d846a4824214d6610a9fc8a3c0a2b7dfb85ca83a85da2ffa99",
+      "recorded_utc": "2026-12-02T06:06:52+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "4610cb73a91d333d6292753d03445e63b6f79080ed2819597b369725dd00d8ea": {
+      "input_sha256": "4610cb73a91d333d6292753d03445e63b6f79080ed2819597b369725dd00d8ea",
+      "recorded_utc": "2026-12-02T06:06:57+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "1210f0a94edec27f820c224072d123509924e0fb2aead450edee2722db8d71cb": {
+      "input_sha256": "1210f0a94edec27f820c224072d123509924e0fb2aead450edee2722db8d71cb",
+      "recorded_utc": "2026-12-02T06:06:57+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "d704c98a6b2dba766d937569bc99a95d5d06a4202e8bc001187f79a91364017a": {
+      "input_sha256": "d704c98a6b2dba766d937569bc99a95d5d06a4202e8bc001187f79a91364017a",
+      "recorded_utc": "2026-12-02T06:07:03+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "ec9dfed71dc7de074dd7c6b6cd2d20d0bb0c512350e4e7388b96d79f0075b6dc": {
+      "input_sha256": "ec9dfed71dc7de074dd7c6b6cd2d20d0bb0c512350e4e7388b96d79f0075b6dc",
+      "recorded_utc": "2026-12-02T06:07:03+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": "The Tabular engine could not compile the supplied DAX measure.",
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "59bb5bb082220362d7717626874e22b51acce6d934bf14c7a4aa1716768f34ec": {
+      "input_sha256": "59bb5bb082220362d7717626874e22b51acce6d934bf14c7a4aa1716768f34ec",
+      "recorded_utc": "2026-12-02T06:07:09+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": 120,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 94,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 94,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": -8,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": 33,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": 155,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "0f8bdf584c891dea448808997e320bccb66b1bee825840ccb0fc03dd31cc6fa9": {
+      "input_sha256": "0f8bdf584c891dea448808997e320bccb66b1bee825840ccb0fc03dd31cc6fa9",
+      "recorded_utc": "2026-12-02T06:07:08+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": 55,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": -42,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": 18,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 84,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 84,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": 57,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "65c72190c972f66a3b3aed5789e0fe06b17e10d428fc3f20af5fa17562c98fa3": {
+      "input_sha256": "65c72190c972f66a3b3aed5789e0fe06b17e10d428fc3f20af5fa17562c98fa3",
+      "recorded_utc": "2026-12-02T06:07:14+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": 68,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": -6,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "ab69c1cf199bbdd6ab139548b2930c318cd70e82be5f0ca50c2c6292926ad4da": {
+      "input_sha256": "ab69c1cf199bbdd6ab139548b2930c318cd70e82be5f0ca50c2c6292926ad4da",
+      "recorded_utc": "2026-12-02T06:07:14+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "101",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-02",
+                  "LastVisible": "2025-03-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 120,
+                  "CandidateValue": 120,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "102",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": "2025-03-25",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "103",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-25",
+                  "LastVisible": "2025-03-25",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 94,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A01",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "101,102,103",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 94,
+                  "CandidateValue": 94,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-04",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "104",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-04",
+                  "LastVisible": "2025-03-04",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -8,
+                  "CandidateValue": -8,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-12",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "105",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-12",
+                  "LastVisible": "2025-03-12",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 33,
+                  "CandidateValue": 33,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": "2025-03-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "106",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-03-29",
+                  "LastVisible": "2025-03-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B02",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 61,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "101,102,103,104,105,106",
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 155,
+                  "CandidateValue": 61,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z90",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 31,
+                  "FirstVisible": "2025-03-01",
+                  "LastVisible": "2025-03-31",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "a1e70d80cfd3e8721d8ecac661b0bff0d713c80f046b4fc6ef37087f3c922ad7": {
+      "input_sha256": "a1e70d80cfd3e8721d8ecac661b0bff0d713c80f046b4fc6ef37087f3c922ad7",
+      "recorded_utc": "2026-12-02T06:07:20+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A11",
+                  "Day": "2025-04-29",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "201",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-29",
+                  "LastVisible": "2025-04-29",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 55,
+                  "CandidateValue": 55,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "202",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-01",
+                  "LastVisible": "2025-05-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": "2025-05-07",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "203",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-07",
+                  "LastVisible": "2025-05-07",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -27,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A11",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "201,202,203",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": -27,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-28",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "204",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-04-28",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -42,
+                  "CandidateValue": -42,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-04-30",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "205",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-04-30",
+                  "LastVisible": "2025-04-30",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 18,
+                  "CandidateValue": 18,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": "2025-05-03",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "206",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-05-03",
+                  "LastVisible": "2025-05-03",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 84,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B12",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 84,
+                  "CandidateValue": 84,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "201,202,203,204,205,206",
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 57,
+                  "CandidateValue": -27,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z91",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 11,
+                  "FirstVisible": "2025-04-28",
+                  "LastVisible": "2025-05-08",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "214f2ee420eac2a69d11fb4bbbabd15e185f570ad145e0844f8af37212709e1e": {
+      "input_sha256": "214f2ee420eac2a69d11fb4bbbabd15e185f570ad145e0844f8af37212709e1e",
+      "recorded_utc": "2026-12-02T06:07:20+00:00",
+      "result": {
+        "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+        "version": "17.0.83.18",
+        "definition_error": null,
+        "axes": {
+          "dimension": {
+            "matrix": {
+              "rows": [
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-01",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "301",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-01",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 68,
+                  "CandidateValue": 68,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "302",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": -6,
+                  "CandidateValue": -6,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "303",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "A21",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "301,302,303",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-02",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "304",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-02",
+                  "LastVisible": "2025-09-02",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 0,
+                  "CandidateValue": 0,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-08",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "305",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-08",
+                  "LastVisible": "2025-09-08",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": "2025-09-22",
+                  "AccountRolled": false,
+                  "DayRolled": false,
+                  "RowsPresent": 1,
+                  "SnapshotIDs": "306",
+                  "VisibleDays": 1,
+                  "FirstVisible": "2025-09-22",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 11,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": "B22",
+                  "Day": null,
+                  "AccountRolled": false,
+                  "DayRolled": true,
+                  "RowsPresent": 3,
+                  "SnapshotIDs": "304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 10,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                },
+                {
+                  "Account": null,
+                  "Day": null,
+                  "AccountRolled": true,
+                  "DayRolled": true,
+                  "RowsPresent": 6,
+                  "SnapshotIDs": "301,302,303,304,305,306",
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": 35,
+                  "CandidateValue": 35,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            },
+            "scalar": {
+              "rows": [
+                {
+                  "Account": "Z92",
+                  "RowsPresent": null,
+                  "SnapshotIDs": null,
+                  "VisibleDays": 22,
+                  "FirstVisible": "2025-09-01",
+                  "LastVisible": "2025-09-22",
+                  "ScopeValue": 0,
+                  "ReferenceValue": null,
+                  "CandidateValue": null,
+                  "CandidateError": false
+                }
+              ],
+              "errors": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

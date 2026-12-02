@@ -36,6 +36,8 @@ python studies/matrix-context/frozen/study.py replay --out runs/matrix-study-rep
 
 要用自己的账本和公式，在装有 Power BI Desktop 的 Windows 上运行 `python studio.py`，打开终端给出的网址，选择“自带账本”。另有一份**江湾店等三家店、六笔交易**的 Desktop 报表，可直接在 Power BI 画布上查看两种布局。[打开 Desktop 对照](studies/matrix-context/desktop/README.md) · [其他实验和完整命令](docs/GUIDE.md)
 
+逐账户期末余额提供了一个两种六格查法得出不同结论的例子。Qwen 的一份真实作答算对筛查账的六个账户日，却在月末无人上报时，把余额 94、61 和公司总计 155 都显示为空白。换到两户都在期末上报的账上，同一公式的九格全部正确。[外部业务口径复验与原始证据](studies/account-balance/README.md) · [两页附录](paper/ACCOUNT-BALANCE.pdf)
+
 ## 一次改变日报设计的追问
 
 在第 01 题的模拟评审里，C 店当天一条交易都没传来。项目发起人追问，店里究竟没有成交，还是数据没传齐？据此设计的购买客户数日报先检查上报状态。已确认报齐且没有交易的门店显示 **0 人**，仍待确认的门店显示**待核实**。评审记录保留了提问原话、原题评分，以及用独立日报样例验证这个决定的结果。[设计决定与原话](docs/reviews/01-empty-store.md)

@@ -36,6 +36,10 @@ jobs:
         run: python studies/rollup-transfer/run_study.py replay --out runs/rollup-transfer-ci
       - name: Compare transfer results, calibration controls and paired report
         run: python -c "from pathlib import Path as P; assert all(P('runs/rollup-transfer-ci', n).read_bytes() == P('studies/rollup-transfer', n).read_bytes() for n in ('summary.json','controls.json','REPORT.md'))"
+      - name: Replay per-account closing balances and check all frozen answers
+        run: python studies/account-balance/run_balance.py replay --out runs/account-balance-ci
+      - name: Compare account balance results, controls and report
+        run: python -c "from pathlib import Path as P; assert all(P('runs/account-balance-ci', n).read_bytes() == P('studies/account-balance', n).read_bytes() for n in ('summary.json','controls.json','REPORT.md'))"
       - run: python feedback_study.py replay --out runs/paired
       - run: python blank_study.py replay --out runs/blank-policy
       - name: Calibrate the external pilot on archived internal ledgers
