@@ -200,7 +200,7 @@ def report(data):
 
 def emit(directory, data):
     from blank_view import render
-    from paper.render import to_html
+    from paper_render import to_html
     if directory.exists():
         raise ValueError("Choose a fresh output directory.")
     directory.parent.mkdir(parents=True, exist_ok=True)

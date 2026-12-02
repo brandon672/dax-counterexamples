@@ -138,7 +138,7 @@ def scored(work):
 def export(rows, destination):
     from feedback_report import build_report
     from feedback_view import render_comparison
-    from paper.render import to_html
+    from paper_render import to_html
     if destination.exists():
         raise ValueError("Choose a new output directory for the report.")
     destination.parent.mkdir(parents=True, exist_ok=True)

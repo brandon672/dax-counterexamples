@@ -11,7 +11,9 @@ import tempfile
 from urllib.parse import urlsplit
 
 
-PAPER_DIR = Path(__file__).resolve().parent
+from lab_paths import ROOT
+
+PAPER_DIR = ROOT / "studies" / "papers"
 INLINE = re.compile(r"(`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*]+\*\*)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 LIST = re.compile(r"^(?:([-*+])|(\d+)\.)\s+(.*)$")
