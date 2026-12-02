@@ -7,7 +7,7 @@ import tempfile
 
 from bench import save
 from blank_challenge import challenge_cases
-from blank_policy import DEVELOPMENT, decide, make_patch
+from blank_policy import DEVELOPMENT, apply_contract, development_evidence, make_patch
 from daxlab import input_hash, read_json, run_engine
 from experiment import ROOT, SPLITS, assess, replay, request_for, split_state
 
@@ -18,7 +18,7 @@ COHORTS = {"draft": "模型初稿", "repair": "归档修订", "control": "正确
 STRATEGIES = {"original": "保留原式", "all_zero": "全部补零", "guarded": "按契约和开发证据"}
 
 
-def prepare():
+def _prepare_with_evidence():
     tasks, drafts, _, repairs, reports, _, archive = replay()
     by_task = {t["id"]: t for t in tasks}
     candidates = drafts + repairs
@@ -40,6 +40,7 @@ def prepare():
         return by_text[key]
 
     entries = []
+    evidence = {}
     for group, members in (("draft", drafts), ("repair", repairs), ("control", golds)):
         for g in members:
             task = by_task[g["task"]]
@@ -47,7 +48,8 @@ def prepare():
             development["cases"] = [{"id": c["id"], "split": c["split"],
                                      "scopes": [{"id": s["id"]} for s in c["scopes"]]}
                                     for c in task["cases"] if c["split"] in DEVELOPMENT]
-            decision = decide(development, dev_by_id[g["id"]])
+            evidence[g["id"]] = development_evidence(development, dev_by_id[g["id"]])
+            decision = apply_contract(task["prompt"], evidence[g["id"]])
             raw = register(g["task"], g["expression"])
             wrapped = register(g["task"], make_patch(g["expression"])) if g["expression"] else raw
             entries.append({"sample": g["id"], "parent": g.get("parent", g["id"]), "task": g["task"],
@@ -64,7 +66,11 @@ def prepare():
     plan = {"study": "1.3.0", "source_input_sha256": archive["input_sha256"],
             "challenge_sha256": input_hash(challenge), "native_input_sha256": input_hash(req),
             "strategies": STRATEGIES, "entries": entries}
-    return plan, req, formulas
+    return plan, req, formulas, evidence
+
+
+def prepare():
+    return _prepare_with_evidence()[:3]
 
 
 def freeze(directory):
@@ -81,10 +87,14 @@ def freeze(directory):
     return plan
 
 
-def checked_plan(directory):
-    plan, req, formulas = prepare()
+def _verify_plan(directory, plan):
     if read_json(directory / "plan.json") != plan:
         raise ValueError("The native request or decision plan no longer matches its archive.")
+
+
+def checked_plan(directory):
+    plan, req, formulas = prepare()
+    _verify_plan(directory, plan)
     return plan, req, formulas
 
 
@@ -118,8 +128,46 @@ def compare_cells(before, after):
             "regressed": lost, "blank_to_zero_regressions": blank_lost}
 
 
+def component_ablation(rows, observations, evidence):
+    """Apply alternative gates to the same two archived expressions per candidate."""
+    records = []
+    summary = {group: {} for group in COHORTS}
+    for row in rows:
+        observed_evidence = evidence[row["sample"]]
+        contract = row["decision"]["policy"] == "explicit_zero"
+        development = observed_evidence["reason_code"] == "eligible"
+        selected = {"original": False, "all_zero": True, "contract_only": contract,
+                    "evidence_only": development, "guarded": contract and development}
+        if selected["guarded"] != (row["decision"]["status"] == "suggest"):
+            raise ValueError("The two gates disagree with the frozen decision.")
+        variants = {}
+        original_pass = row["scores"]["original"]["pass"]
+        for variant in ("original", "all_zero"):
+            score = row["scores"][variant]
+            variants[variant] = {
+                "expression_id": row[variant], "paired_cells": score["n"],
+                "correct_cells": sum(c["state"] == "pass" for c in observations[row[variant]]),
+                "all_pass": score["pass"], "gained_all_pass": score["pass"] and not original_pass,
+                "lost_all_pass": original_pass and not score["pass"],
+                "fixed_cells": score["improved"], "broken_cells": score["regressed"],
+            }
+        for arm, select_wrap in selected.items():
+            variant = variants["all_zero" if select_wrap else "original"]
+            metrics = {"records": 1, "selected": select_wrap,
+                       "wrapped": variant["expression_id"] != row["original"],
+                       **{k: v for k, v in variant.items() if k != "expression_id"}}
+            totals = summary[row["group"]].setdefault(arm, {})
+            for metric, count in metrics.items():
+                totals[metric] = totals.get(metric, 0) + count
+        records.append({**{k: row[k] for k in ("sample", "group", "model", "parent", "task")},
+                        "policy": row["decision"]["policy"], "development": observed_evidence,
+                        "selected": selected, "variants": variants})
+    return {"analysis": "post hoc component ablation", "summary": summary, "records": records}
+
+
 def evaluate(directory=RECORDS):
-    plan, req, formulas = checked_plan(directory)
+    plan, req, formulas, evidence = _prepare_with_evidence()
+    _verify_plan(directory, plan)
     rec = read_json(directory / "native.json")
     observations = {r["id"]: r["checks"] for r in assess(req, rec, formulas)}
     rows = []
@@ -129,7 +177,10 @@ def evaluate(directory=RECORDS):
         rows.append({**entry, "scores": scores})
     return {"source": plan["source_input_sha256"], "native_request": rec["input_sha256"],
             "challenge": plan["challenge_sha256"], "engine": rec["result"]["version"],
-            "recorded_utc": rec["recorded_utc"], "rows": rows, "observations": observations}
+            "recorded_utc": rec["recorded_utc"], "rows": rows, "observations": observations,
+            "ablation": {**component_ablation(rows, observations, evidence),
+                         "challenge_sha256": plan["challenge_sha256"], "source_input_sha256": plan["source_input_sha256"],
+                         "native_input_sha256": rec["input_sha256"], "engine_version": rec["result"]["version"]}}
 
 
 def report(data):
@@ -211,7 +262,8 @@ def emit(directory, data):
         (stage / "REPORT.md").write_text(md, encoding="utf-8", newline="\n")
         (stage / "report.html").write_text(to_html(md), encoding="utf-8", newline="\n")
         (stage / "explore.html").write_text(render(data), encoding="utf-8", newline="\n")
-        save(stage / "evaluation.json", data)
+        save(stage / "evaluation.json", {key: value for key, value in data.items() if key != "ablation"})
+        save(stage / "ablation.json", data["ablation"])
         stage.rename(directory)
 
 

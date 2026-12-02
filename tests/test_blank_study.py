@@ -36,6 +36,45 @@ class BlankStudyTests(unittest.TestCase):
         self.assertEqual(by_scope["07-v13-mixed", "may-east"]["state"], "pass")
         self.assertGreater(margin["scores"]["all_zero"]["blank_to_zero_regressions"], 0)
 
+    def test_ablation_recovers_evidence_hidden_by_the_contract_gate(self):
+        study = self.data["ablation"]
+        drafts = [row for row in study["records"] if row["group"] == "draft"]
+        evidence = {row["sample"] for row in drafts if row["selected"]["evidence_only"]}
+        guarded = {row["sample"] for row in drafts if row["selected"]["guarded"]}
+        self.assertEqual(guarded, {"initial-qwen-coder-7b-05", "initial-phi4-mini-10"})
+        self.assertEqual(evidence, guarded | {"initial-qwen-coder-7b-01"})
+        summary = study["summary"]["draft"]
+        fields = ("selected", "paired_cells", "all_pass", "fixed_cells", "broken_cells")
+        expected = {
+            "original": (0, 168, 2, 0, 0), "all_zero": (24, 168, 3, 10, 11),
+            "contract_only": (12, 168, 3, 7, 0), "evidence_only": (3, 168, 4, 4, 0),
+            "guarded": (2, 168, 3, 3, 0),
+        }
+        self.assertEqual({arm: tuple(stats[k] for k in fields) for arm, stats in summary.items()}, expected)
+
+    def test_ablation_totals_follow_paired_native_observations(self):
+        study = self.data["ablation"]
+        original_rows = {row["sample"]: row for row in self.data["rows"]}
+        self.assertCountEqual((r["sample"] for r in study["records"]), original_rows.keys())
+        counts = {}
+        for row in study["records"]:
+            entry = original_rows[row["sample"]]
+            before = self.data["observations"][entry["original"]]
+            before_pass = {(c["case"], c["scope"]) for c in before if c["state"] == "pass"}
+            for arm, selected in row["selected"].items():
+                variant = "all_zero" if selected else "original"
+                self.assertEqual(row["variants"][variant]["expression_id"], entry[variant])
+                cells = self.data["observations"][entry[variant]]
+                after_pass = {(c["case"], c["scope"]) for c in cells if c["state"] == "pass"}
+                base_full, revised_full = len(before_pass) == len(before), len(after_pass) == len(cells)
+                totals = counts.setdefault((entry["group"], arm), Counter())
+                totals.update(records=1, selected=selected, wrapped=entry[variant] != entry["original"],
+                              paired_cells=len(cells), correct_cells=len(after_pass), all_pass=revised_full,
+                              gained_all_pass=revised_full and not base_full, lost_all_pass=base_full and not revised_full,
+                              fixed_cells=len(after_pass - before_pass), broken_cells=len(before_pass - after_pass))
+        summary = {(cohort, arm): metrics for cohort, arms in study["summary"].items() for arm, metrics in arms.items()}
+        self.assertEqual(summary, {key: dict(totals) for key, totals in counts.items()})
+
     def test_rejects_missing_duplicate_and_nonpaired_references(self):
         cell = {"case": "ledger", "scope": "may", "expected": 0, "actual": 0, "state": "pass"}
         for revised in ([], [cell, cell], [{**cell, "scope": "june"}], [{**cell, "expected": None}]):

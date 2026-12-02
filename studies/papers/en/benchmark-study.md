@@ -1,6 +1,6 @@
 # Can transaction counterexamples help repair a DAX measure?
 
-DAX Counterexample Lab · Benchmark study · Software and data release v1.0.0
+DAX Counterexample Lab · Benchmark data v1.0.0 · Follow-up analysis of the v1.3.0 challenge
 
 A Qwen measure for the share of January orders that received a refund returned 1. The ledger contained three orders, only one of which qualified. A model trying to repair this measure could be given the expected and observed results alone, or it could also be shown the transactions that produced them. This study compares those forms of feedback on fresh ledgers.
 
@@ -83,4 +83,30 @@ Codex prepared this English edition from the archived Chinese study. Replay the 
 
 ```console
 python lab.py bench reproduce --out runs/rebuilt
+```
+
+---
+
+## Which part of the zero-replacement rule matters?
+
+**Retrospective analysis, 2 December 2026.** A later study tested whether replacing a BLANK result with 0 could repair a model's DAX expression. Its frozen rule required both an explicit instruction to display zero and supporting development results. We removed each requirement in turn to see which repairs it admitted. The two simpler rules were evaluated after the challenge results were known. [Archived study design](https://github.com/brandon672/dax-counterexamples/tree/v1.3.0/studies/blank-policy)
+
+All five rules used the same 24 first drafts, two per task. The wording rule looked for an explicit empty-set zero clause. The development rule required all checks to execute, at least one discrepancy and at least one correct nonzero result. Every discrepancy had to be a BLANK where zero was expected. For each draft we selected the archived native result for its original or wrapped expression, then scored it on the same two project-written challenge ledgers. Each edit was compared with its own original. [DAX COALESCE semantics](https://learn.microsoft.com/en-us/dax/coalesce-function-dax)
+
+| When to replace BLANK with zero | Drafts selected | All cells correct (of 24 drafts) | Correct cells (of 168) | Cells fixed | Cells broken |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Keep the original | 0 | 2 | 31 | 0 | 0 |
+| Always | 24 | 3 | 30 | 10 | 11 |
+| Wording alone | 12 | 3 | 38 | 7 | 0 |
+| Development checks alone | 3 | 4 | 35 | 4 | 0 |
+| Both requirements | 2 | 3 | 34 | 3 | 0 |
+
+The wording rule fixed four more cells than the combined rule. All four came from one Qwen cumulative-receipts draft on one ledger, where every payment arrived after the selected cutoff. On the other ledger the same edit still gave 23 for a two-date selection that required 45. The development checks had detected errors beyond the display of zero and vetoed the edit. Both rules therefore ended with three completely correct drafts.
+
+Development checks alone also admitted Qwen's distinct-customer count for Task 01. For a store with no sales rows, changing BLANK to 0 earned the extra complete pass under the frozen reference. The prompt had left that display decision open. All three selective rules recorded zero broken cells here. These ledgers show what the stricter rule gave up. They provide no observed reduction in breakage over either simpler rule.
+
+The 168 cells reuse 84 reference values across two drafts per task. Execution errors counted as failures (112 cells in each arm). The replay reports 37 related revisions and 12 reference controls separately. It writes each selection and its paired outcome to `ablation.json`. Transfer to ledgers written by independent authors remains unmeasured.
+
+```console
+python lab.py blank_study replay --out runs/blank-ablation
 ```

@@ -38,8 +38,8 @@ REASONS = {
 }
 
 
-def decide(task, checks):
-    """Decide using all and only the declared development cells, before viewing validation."""
+def development_evidence(task, checks):
+    """Evaluate the frozen development criteria without consulting the task wording."""
     grid = {(c["id"], s["id"], c["split"]) for c in task["cases"] if c["split"] in DEVELOPMENT for s in c["scopes"]}
     inventory = [(c["case"], c["scope"], c["split"]) for c in checks]
     if not grid or len(inventory) != len(grid) or set(inventory) != grid:
@@ -49,16 +49,11 @@ def decide(task, checks):
             raise ValueError("Unknown observation state.")
         if cell["state"] != "error" and (cell["state"] == "pass") != equal(cell["expected"], cell["actual"]):
             raise ValueError("Observation state conflicts with its values.")
-    policy = classify_policy(task["prompt"])
     failures = [c for c in checks if c["state"] == "mismatch"]
     blanks = [c for c in failures if type(c["expected"]) in (int, float) and c["expected"] == 0 and c["actual"] is None]
     nonzero = sum(c["state"] == "pass" and type(c["expected"]) in (int, float) and c["expected"] != 0
                   for c in checks)
-    if policy == "unspecified":
-        reason = "policy_unspecified"
-    elif policy == "preserve_blank":
-        reason = "preserve_blank"
-    elif any(c["state"] == "error" for c in checks):
+    if any(c["state"] == "error" for c in checks):
         reason = "execution_error"
     elif len(failures) != len(blanks):
         reason = "mixed_failure"
@@ -68,9 +63,21 @@ def decide(task, checks):
         reason = "no_nonzero_control"
     else:
         reason = "eligible"
+    return {"reason_code": reason, "evidence_count": len(blanks), "nonzero_controls": nonzero}
+
+
+def apply_contract(prompt, evidence):
+    policy = classify_policy(prompt)
+    reasons = {"unspecified": "policy_unspecified", "preserve_blank": "preserve_blank"}
+    reason = reasons.get(policy, evidence["reason_code"])
     return {"policy": policy, "status": "suggest" if reason == "eligible" else "abstain",
-            "reason_code": reason, "reason": REASONS[reason], "evidence_count": len(blanks),
-            "nonzero_controls": nonzero}
+            "reason_code": reason, "reason": REASONS[reason], "evidence_count": evidence["evidence_count"],
+            "nonzero_controls": evidence["nonzero_controls"]}
+
+
+def decide(task, checks):
+    """Decide using the task wording and all and only the declared development cells."""
+    return apply_contract(task["prompt"], development_evidence(task, checks))
 
 
 def suggestion_message(report):
