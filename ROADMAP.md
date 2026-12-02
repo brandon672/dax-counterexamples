@@ -1,6 +1,6 @@
 # DAX 反例实验室 · 独立账本试点路线
 
-**v1.6 已完成工作台和 Desktop 矩阵对照。** 第 07 题可以用自己的锁定账本比较两种日期字段，追到交易，再离线复算。公开工程账本在两张 Desktop 矩阵中各返回九个坐标。下一阶段先冻结新账本生成规则、公式、分母与比较条件，再观察新结果。[工作台与九格验收账本](studies/matrix-context/README.md) · [真实视觉对象的查询与结果](studies/matrix-context/desktop/README.md)
+**v1.6.0 已完成四份冻结账本的原生比较。** 两条既有初稿都经历完整的字段和查询交叉。Qwen 的日期字段效应在四本新账上均出现，固定字段后矩阵额外揭示的失败为零。两种日期布局的工程工作台、六笔交易的 Desktop 画布对照及四本新账的研究归档均可单独复核。下一项可检验的扩展是换业务题，用跨店重复客户检验去重小计与总计，并在看到新结果前固定判定规则。[四账本研究](studies/matrix-context/frozen/README.md) · [真实视觉对象的查询与结果](studies/matrix-context/desktop/README.md)
 
 三笔合成交易的早期原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
 

@@ -1,0 +1,1767 @@
+{
+  "format": "dax-matrix-frozen-analysis/1",
+  "seed": 20261202,
+  "version": "17.0.83.18",
+  "ledgers": [
+    {
+      "id": "weights",
+      "title": "不等收入的三个营业日",
+      "domain": {
+        "transactions": 4,
+        "stores": 1,
+        "calendar_days": 31,
+        "occupied_store_days": 3,
+        "no_transaction_store_days": 28,
+        "expected_cells": 5
+      }
+    },
+    {
+      "id": "zero-cost",
+      "title": "零收入仍有成本的门店",
+      "domain": {
+        "transactions": 5,
+        "stores": 2,
+        "calendar_days": 30,
+        "occupied_store_days": 4,
+        "no_transaction_store_days": 56,
+        "expected_cells": 7
+      }
+    },
+    {
+      "id": "cross-store",
+      "title": "跨月经营的三家门店",
+      "domain": {
+        "transactions": 7,
+        "stores": 3,
+        "calendar_days": 61,
+        "occupied_store_days": 6,
+        "no_transaction_store_days": 177,
+        "expected_cells": 10
+      }
+    },
+    {
+      "id": "sparse",
+      "title": "中间整月没有交易的门店日历",
+      "domain": {
+        "transactions": 3,
+        "stores": 2,
+        "calendar_days": 89,
+        "occupied_store_days": 3,
+        "no_transaction_store_days": 175,
+        "expected_cells": 6
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "ledger": "weights",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 5,
+      "passed": 0,
+      "scored": 5,
+      "states": {
+        "mismatch": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 5,
+      "passed": 0,
+      "scored": 5,
+      "states": {
+        "mismatch": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 5,
+      "passed": 3,
+      "scored": 5,
+      "states": {
+        "passed": 3,
+        "mismatch": 2
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 5,
+      "passed": 3,
+      "scored": 5,
+      "states": {
+        "passed": 3,
+        "mismatch": 2
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "phi",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 5,
+      "passed": 5,
+      "scored": 5,
+      "states": {
+        "passed": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "phi",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 5,
+      "passed": 5,
+      "scored": 5,
+      "states": {
+        "passed": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 5,
+      "passed": 5,
+      "scored": 5,
+      "states": {
+        "passed": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "weights",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 5,
+      "passed": 5,
+      "scored": 5,
+      "states": {
+        "passed": 5
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 7,
+      "passed": 3,
+      "scored": 7,
+      "states": {
+        "passed": 3,
+        "mismatch": 4
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 2
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 7,
+      "passed": 3,
+      "scored": 7,
+      "states": {
+        "passed": 3,
+        "mismatch": 4
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 2
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 7,
+      "passed": 5,
+      "scored": 7,
+      "states": {
+        "passed": 5,
+        "mismatch": 2
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 7,
+      "passed": 5,
+      "scored": 7,
+      "states": {
+        "passed": 5,
+        "mismatch": 2
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 1
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "phi",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 7,
+      "passed": 7,
+      "scored": 7,
+      "states": {
+        "passed": 7
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "phi",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 7,
+      "passed": 7,
+      "scored": 7,
+      "states": {
+        "passed": 7
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 7,
+      "passed": 7,
+      "scored": 7,
+      "states": {
+        "passed": 7
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "zero-cost",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 7,
+      "passed": 7,
+      "scored": 7,
+      "states": {
+        "passed": 7
+      },
+      "levels": {
+        "detail": {
+          "expected": 4,
+          "scored": 4,
+          "passed": 4
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 10,
+      "passed": 0,
+      "scored": 10,
+      "states": {
+        "mismatch": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 10,
+      "passed": 0,
+      "scored": 10,
+      "states": {
+        "mismatch": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 10,
+      "passed": 6,
+      "scored": 10,
+      "states": {
+        "passed": 6,
+        "mismatch": 4
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 10,
+      "passed": 6,
+      "scored": 10,
+      "states": {
+        "passed": 6,
+        "mismatch": 4
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "phi",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 10,
+      "passed": 10,
+      "scored": 10,
+      "states": {
+        "passed": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "phi",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 10,
+      "passed": 10,
+      "scored": 10,
+      "states": {
+        "passed": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 10,
+      "passed": 10,
+      "scored": 10,
+      "states": {
+        "passed": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "cross-store",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 10,
+      "passed": 10,
+      "scored": 10,
+      "states": {
+        "passed": 10
+      },
+      "levels": {
+        "detail": {
+          "expected": 6,
+          "scored": 6,
+          "passed": 6
+        },
+        "subtotal": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 6,
+      "passed": 0,
+      "scored": 6,
+      "states": {
+        "mismatch": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "qwen",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 6,
+      "passed": 0,
+      "scored": 6,
+      "states": {
+        "mismatch": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 0
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 6,
+      "passed": 3,
+      "scored": 6,
+      "states": {
+        "passed": 3,
+        "mismatch": 3
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "qwen",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 6,
+      "passed": 3,
+      "scored": 6,
+      "states": {
+        "passed": 3,
+        "mismatch": 3
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 0
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 0
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "phi",
+      "axis": "fact",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 6,
+      "passed": 6,
+      "scored": 6,
+      "states": {
+        "passed": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "phi",
+      "axis": "fact",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 6,
+      "passed": 6,
+      "scored": 6,
+      "states": {
+        "passed": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "scalar",
+      "acquired": true,
+      "expected": 6,
+      "passed": 6,
+      "scored": 6,
+      "states": {
+        "passed": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    },
+    {
+      "ledger": "sparse",
+      "model": "phi",
+      "axis": "dimension",
+      "view": "matrix",
+      "acquired": true,
+      "expected": 6,
+      "passed": 6,
+      "scored": 6,
+      "states": {
+        "passed": 6
+      },
+      "levels": {
+        "detail": {
+          "expected": 3,
+          "scored": 3,
+          "passed": 3
+        },
+        "subtotal": {
+          "expected": 2,
+          "scored": 2,
+          "passed": 2
+        },
+        "total": {
+          "expected": 1,
+          "scored": 1,
+          "passed": 1
+        }
+      },
+      "unexpected": 0
+    }
+  ],
+  "axis_effect": {
+    "scalar": {
+      "expected": 56,
+      "comparable": 56,
+      "excluded": 0,
+      "left_only": 0,
+      "right_only": 14,
+      "both_pass": 31,
+      "both_fail": 11,
+      "value_pairs": 56,
+      "different_values": 14,
+      "unavailable": 0,
+      "unmatched_coordinate": 0,
+      "different_transactions": 0,
+      "unscored": 0,
+      "comparable_models": [
+        "phi",
+        "qwen"
+      ],
+      "changed_models": [
+        "qwen"
+      ],
+      "by_ledger_model": [
+        {
+          "ledger": "weights",
+          "model": "qwen",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 3,
+          "both_pass": 0,
+          "both_fail": 2,
+          "value_pairs": 5,
+          "different_values": 3,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "weights",
+          "model": "phi",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 5,
+          "both_fail": 0,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "qwen",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 2,
+          "both_pass": 3,
+          "both_fail": 2,
+          "value_pairs": 7,
+          "different_values": 2,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "phi",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 7,
+          "both_fail": 0,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "qwen",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 6,
+          "both_pass": 0,
+          "both_fail": 4,
+          "value_pairs": 10,
+          "different_values": 6,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "phi",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 10,
+          "both_fail": 0,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "qwen",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 3,
+          "both_pass": 0,
+          "both_fail": 3,
+          "value_pairs": 6,
+          "different_values": 3,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "phi",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 6,
+          "both_fail": 0,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        }
+      ]
+    },
+    "matrix": {
+      "expected": 56,
+      "comparable": 56,
+      "excluded": 0,
+      "left_only": 0,
+      "right_only": 14,
+      "both_pass": 31,
+      "both_fail": 11,
+      "value_pairs": 56,
+      "different_values": 14,
+      "unavailable": 0,
+      "unmatched_coordinate": 0,
+      "different_transactions": 0,
+      "unscored": 0,
+      "comparable_models": [
+        "phi",
+        "qwen"
+      ],
+      "changed_models": [
+        "qwen"
+      ],
+      "by_ledger_model": [
+        {
+          "ledger": "weights",
+          "model": "qwen",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 3,
+          "both_pass": 0,
+          "both_fail": 2,
+          "value_pairs": 5,
+          "different_values": 3,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "weights",
+          "model": "phi",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 5,
+          "both_fail": 0,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "qwen",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 2,
+          "both_pass": 3,
+          "both_fail": 2,
+          "value_pairs": 7,
+          "different_values": 2,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "phi",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 7,
+          "both_fail": 0,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "qwen",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 6,
+          "both_pass": 0,
+          "both_fail": 4,
+          "value_pairs": 10,
+          "different_values": 6,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "phi",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 10,
+          "both_fail": 0,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "qwen",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 3,
+          "both_pass": 0,
+          "both_fail": 3,
+          "value_pairs": 6,
+          "different_values": 3,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "phi",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 6,
+          "both_fail": 0,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        }
+      ]
+    }
+  },
+  "rollup_effect": {
+    "fact": {
+      "scalar": {
+        "groups": 8,
+        "eligible": 4,
+        "with_rollup_error": 0,
+        "all_rollups_passed": 4,
+        "unresolved_rollups": 0,
+        "partial_rollups": 0,
+        "detail_failed": 4,
+        "detail_unverified": 0,
+        "no_scored_rollup": 0
+      },
+      "matrix": {
+        "groups": 8,
+        "eligible": 4,
+        "with_rollup_error": 0,
+        "all_rollups_passed": 4,
+        "unresolved_rollups": 0,
+        "partial_rollups": 0,
+        "detail_failed": 4,
+        "detail_unverified": 0,
+        "no_scored_rollup": 0
+      }
+    },
+    "dimension": {
+      "scalar": {
+        "groups": 8,
+        "eligible": 8,
+        "with_rollup_error": 4,
+        "all_rollups_passed": 4,
+        "unresolved_rollups": 0,
+        "partial_rollups": 0,
+        "detail_failed": 0,
+        "detail_unverified": 0,
+        "no_scored_rollup": 0
+      },
+      "matrix": {
+        "groups": 8,
+        "eligible": 8,
+        "with_rollup_error": 4,
+        "all_rollups_passed": 4,
+        "unresolved_rollups": 0,
+        "partial_rollups": 0,
+        "detail_failed": 0,
+        "detail_unverified": 0,
+        "no_scored_rollup": 0
+      }
+    }
+  },
+  "grouping_effect": {
+    "fact": {
+      "expected": 56,
+      "comparable": 56,
+      "excluded": 0,
+      "left_only": 0,
+      "right_only": 0,
+      "both_pass": 31,
+      "both_fail": 25,
+      "value_pairs": 56,
+      "different_values": 0,
+      "unavailable": 0,
+      "unmatched_coordinate": 0,
+      "different_transactions": 0,
+      "unscored": 0,
+      "comparable_models": [
+        "phi",
+        "qwen"
+      ],
+      "changed_models": [],
+      "by_ledger_model": [
+        {
+          "ledger": "weights",
+          "model": "qwen",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 0,
+          "both_fail": 5,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "weights",
+          "model": "phi",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 5,
+          "both_fail": 0,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "qwen",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 3,
+          "both_fail": 4,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "phi",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 7,
+          "both_fail": 0,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "qwen",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 0,
+          "both_fail": 10,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "phi",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 10,
+          "both_fail": 0,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "qwen",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 0,
+          "both_fail": 6,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "phi",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 6,
+          "both_fail": 0,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        }
+      ]
+    },
+    "dimension": {
+      "expected": 56,
+      "comparable": 56,
+      "excluded": 0,
+      "left_only": 0,
+      "right_only": 0,
+      "both_pass": 45,
+      "both_fail": 11,
+      "value_pairs": 56,
+      "different_values": 0,
+      "unavailable": 0,
+      "unmatched_coordinate": 0,
+      "different_transactions": 0,
+      "unscored": 0,
+      "comparable_models": [
+        "phi",
+        "qwen"
+      ],
+      "changed_models": [],
+      "by_ledger_model": [
+        {
+          "ledger": "weights",
+          "model": "qwen",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 3,
+          "both_fail": 2,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "weights",
+          "model": "phi",
+          "expected": 5,
+          "comparable": 5,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 5,
+          "both_fail": 0,
+          "value_pairs": 5,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "qwen",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 5,
+          "both_fail": 2,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "zero-cost",
+          "model": "phi",
+          "expected": 7,
+          "comparable": 7,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 7,
+          "both_fail": 0,
+          "value_pairs": 7,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "qwen",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 6,
+          "both_fail": 4,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "cross-store",
+          "model": "phi",
+          "expected": 10,
+          "comparable": 10,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 10,
+          "both_fail": 0,
+          "value_pairs": 10,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "qwen",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 3,
+          "both_fail": 3,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        },
+        {
+          "ledger": "sparse",
+          "model": "phi",
+          "expected": 6,
+          "comparable": 6,
+          "excluded": 0,
+          "left_only": 0,
+          "right_only": 0,
+          "both_pass": 6,
+          "both_fail": 0,
+          "value_pairs": 6,
+          "different_values": 0,
+          "unavailable": 0,
+          "unmatched_coordinate": 0,
+          "different_transactions": 0,
+          "unscored": 0
+        }
+      ]
+    }
+  },
+  "historical": {
+    "formulas": [
+      {
+        "model": "phi",
+        "scalar_failed": false,
+        "scalar_complete": true,
+        "matrix_failed": false,
+        "matrix_complete": true,
+        "covered": true,
+        "paired_regressions": 0,
+        "status": "no_new_failure"
+      }
+    ],
+    "baseline_all_pass": 1,
+    "covered": 1,
+    "new_matrix_failure": 0,
+    "undetermined": 0
+  }
+}

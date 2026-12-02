@@ -26,6 +26,12 @@ jobs:
         run: python matrix.py replay studies/matrix-context/example --out runs/matrix-check
       - name: Compare captured Desktop matrices with the locked ledger
         run: python studies/matrix-context/desktop/verify.py
+      - name: Check frozen ledgers and archived model identity
+        run: python studies/matrix-context/frozen/generate.py --check
+      - name: Rebuild the frozen study from its eight archived engine runs
+        run: python studies/matrix-context/frozen/study.py replay --out runs/frozen-study
+      - name: Verify the published paired counts and report
+        run: python -c "from pathlib import Path as P; assert all(P('runs/frozen-study', n).read_bytes() == P('studies/matrix-context/frozen', n).read_bytes() for n in ('summary.json', 'REPORT.md'))"
       - run: python feedback_study.py replay --out runs/paired
       - run: python blank_study.py replay --out runs/blank-policy
       - name: Calibrate the external pilot on archived internal ledgers

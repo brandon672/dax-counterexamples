@@ -6,6 +6,8 @@
 
 ## 同一笔销售，换个日期字段，公式还算得对吗？
 
+**四本新账的结果。** 先冻结账本与判分方法，再把两条现成初稿放到相同交易上。换用日期表字段后，Qwen 原式的矩阵正确格从 3/28 增到 17/28，四本账的明细全部算对，每本仍至少错一个汇总；Phi 原式在两种布局均为 28/28。保持字段不变时，两种查询给出了相同的数值和空白。仓库附全部原生观察，可用 Python 离线重算。[论文附录 PDF](paper/MATRIX-STUDY.pdf) · [冻结方案与复算方法](studies/matrix-context/frozen/README.md)
+
 江湾店一天有两笔交易，收入共 200，成本共 160，毛利率应为 20%。同一条 Qwen 公式在一个日期字段下给出空白，换到另一个字段才得到 20%。下载交互示例打开，点江湾店 10 月 30 日，就能核对交易、日期表可见天数和原始公式。也可以在本地工作台的“自带账本”里锁定第 07 题，用自己的公式复核。[交互示例（下载后打开）](studies/matrix-context/example/report.html) · [工作台与离线回放指南](studies/matrix-context/README.md) · [九格文字报告](studies/matrix-context/example/report.md)
 
 ![江湾店两笔销售的毛利率应为 20%。按销售日期分组时模型返回空白，按日期表分组时返回 20%。](docs/media/matrix-workbench.png)

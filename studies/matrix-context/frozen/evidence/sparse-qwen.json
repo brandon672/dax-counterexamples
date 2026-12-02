@@ -1,0 +1,347 @@
+{
+  "input_sha256": "b67a745be0e7a5eb7e7b53983590a8e06906eb9baa33a4a87bffa1688c300181",
+  "recorded_utc": "2026-12-02T03:18:00+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "definition_error": null,
+    "axes": {
+      "fact": {
+        "matrix": {
+          "rows": [
+            {
+              "Store": "桥头",
+              "Day": "2025-02-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 11,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "桥头",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 10,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-02-03",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4001",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-04-06",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 11,
+              "MarginValue": 0.75,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 2,
+              "LineIDs": "4001,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 10,
+              "MarginValue": 0.6792452830188679,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 3,
+              "LineIDs": "4001,4002,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.5025773195876289,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        },
+        "scalar": {
+          "rows": [
+            {
+              "Store": "桥头",
+              "Day": "2025-02-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "桥头",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-02-03",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4001",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-04-06",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.75,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 2,
+              "LineIDs": "4001,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.6792452830188679,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 3,
+              "LineIDs": "4001,4002,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.5025773195876289,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        }
+      },
+      "dimension": {
+        "matrix": {
+          "rows": [
+            {
+              "Store": "桥头",
+              "Day": "2025-02-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": -0.3,
+              "CandidateValue": -0.3,
+              "CandidateError": false
+            },
+            {
+              "Store": "桥头",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 10,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-02-03",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4001",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-04-06",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4003",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0.75,
+              "CandidateValue": 0.75,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 2,
+              "LineIDs": "4001,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 10,
+              "MarginValue": 0.6792452830188679,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 3,
+              "LineIDs": "4001,4002,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.5025773195876289,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        },
+        "scalar": {
+          "rows": [
+            {
+              "Store": "桥头",
+              "Day": "2025-02-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": -0.3,
+              "CandidateValue": -0.3,
+              "CandidateError": false
+            },
+            {
+              "Store": "桥头",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 1,
+              "LineIDs": "4002",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": -0.3,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-02-03",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4001",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": "2025-04-06",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "4003",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0.75,
+              "CandidateValue": 0.75,
+              "CandidateError": false
+            },
+            {
+              "Store": "湾口",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 2,
+              "LineIDs": "4001,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.6792452830188679,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 3,
+              "LineIDs": "4001,4002,4003",
+              "VisibleDimensionDates": 89,
+              "ScopeValue": 0,
+              "MarginValue": 0.5025773195876289,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        }
+      }
+    }
+  }
+}

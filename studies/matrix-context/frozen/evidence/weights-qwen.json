@@ -1,0 +1,295 @@
+{
+  "input_sha256": "9e2dbe4838b8e949ba891c6a0d27b1a58ac4b8533f7fa91c59e1bc052fcf0671",
+  "recorded_utc": "2026-12-02T03:17:25+00:00",
+  "result": {
+    "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+    "version": "17.0.83.18",
+    "definition_error": null,
+    "axes": {
+      "fact": {
+        "matrix": {
+          "rows": [
+            {
+              "Store": "槐街",
+              "Day": "2024-03-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 2,
+              "LineIDs": "1001,1002",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-12",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1003",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 11,
+              "MarginValue": 0.6,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-19",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 11,
+              "MarginValue": -0.25,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 10,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        },
+        "scalar": {
+          "rows": [
+            {
+              "Store": "槐街",
+              "Day": "2024-03-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 2,
+              "LineIDs": "1001,1002",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-12",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1003",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.6,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-19",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": -0.25,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        }
+      },
+      "dimension": {
+        "matrix": {
+          "rows": [
+            {
+              "Store": "槐街",
+              "Day": "2024-03-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 2,
+              "LineIDs": "1001,1002",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-12",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1003",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0.6,
+              "CandidateValue": 0.6,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-19",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1004",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": -0.25,
+              "CandidateValue": -0.25,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 10,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        },
+        "scalar": {
+          "rows": [
+            {
+              "Store": "槐街",
+              "Day": "2024-03-08",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 2,
+              "LineIDs": "1001,1002",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-12",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1003",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0.6,
+              "CandidateValue": 0.6,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": "2024-03-19",
+              "StoreRolled": false,
+              "DayRolled": false,
+              "RowsPresent": 1,
+              "LineIDs": "1004",
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": -0.25,
+              "CandidateValue": -0.25,
+              "CandidateError": false
+            },
+            {
+              "Store": "槐街",
+              "Day": null,
+              "StoreRolled": false,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            {
+              "Store": null,
+              "Day": null,
+              "StoreRolled": true,
+              "DayRolled": true,
+              "RowsPresent": 4,
+              "LineIDs": "1001,1002,1003,1004",
+              "VisibleDimensionDates": 31,
+              "ScopeValue": 0,
+              "MarginValue": 0.5041322314049587,
+              "CandidateValue": null,
+              "CandidateError": false
+            }
+          ],
+          "errors": []
+        }
+      }
+    }
+  }
+}

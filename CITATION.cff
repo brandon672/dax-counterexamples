@@ -4,7 +4,7 @@ message: "If you use this software or its synthetic benchmark, please cite this 
 type: software
 authors:
   - name: DAX Counterexample Lab contributors
-version: 1.5.0
+version: 1.6.0
 date-released: 2026-12-02
 license: MIT
 abstract: "A reproducible benchmark and local workbench for finding and repairing errors in LLM-generated DAX measures on a native Tabular engine."
