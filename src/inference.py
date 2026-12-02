@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 from zipfile import ZipFile
 
-from lab_paths import ROOT
+from lab_paths import SOURCE_DIR
 from prepare_inference import MANIFEST, file_hash, runtime_root
 
 
@@ -261,7 +261,7 @@ def main():
     gen.add_argument("--retry-errors", action="store_true", help="Preserve and retry infrastructure errors")
     args = parser.parse_args()
     if args.command == "initial-jobs":
-        prompts = read_json(ROOT / "benchdata" / "prompts.json")
+        prompts = read_json(SOURCE_DIR / "benchdata" / "prompts.json")
         jobs = [{"id": f'initial-{key}-{p["id"]}', "task": p["id"], "model": key, "prompt": p["prompt"]}
                 for key in MANIFEST["models"] for p in prompts]
         persist(Path(args.out), jobs)

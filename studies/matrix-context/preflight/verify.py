@@ -33,7 +33,7 @@ def keyed(rows):
 def verify(folder, repository, result_path):
     fixture = read(folder / "fixture.json")
     result = read(result_path)
-    archived = {row["id"]: row for row in read(repository / "artifacts/generations.json")}
+    archived = {row["id"]: row for row in read(repository / "studies/benchmark/artifacts/generations.json")}
     cohort = read(repository / "studies/external-pilot/cohort.json")
     proposals = {entry["sample"]: entry for entry in cohort["entries"]}
     formulas = cohort["formulas"]

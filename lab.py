@@ -27,7 +27,7 @@ COMMANDS = {
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Start with 'python lab.py replay --out runs/balance-review'. "
+        epilog="Start with 'python lab.py replay'. "
                "Use 'python lab.py tools' for the full command list.",
     )
     parser.add_argument("command", nargs="?", metavar="COMMAND",

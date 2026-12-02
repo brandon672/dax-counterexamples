@@ -11,10 +11,10 @@ import time
 from urllib.request import Request, urlopen
 import zipfile
 
-from lab_paths import ROOT
+from lab_paths import ROOT, SOURCE_DIR
 
 
-MANIFEST = json.loads((ROOT / "inference_manifest.json").read_text(encoding="utf-8"))
+MANIFEST = json.loads((SOURCE_DIR / "inference_manifest.json").read_text(encoding="utf-8"))
 
 
 def file_hash(path):

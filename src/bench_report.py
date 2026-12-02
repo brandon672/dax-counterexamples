@@ -4,11 +4,11 @@ from collections import Counter
 from html import escape
 import re
 
-from lab_paths import ROOT
+from lab_paths import SOURCE_DIR
 from benchdata.catalog import english_specs
 
 
-ASSETS = ROOT / "web_assets"
+ASSETS = SOURCE_DIR / "web_assets"
 STATES = {"pass": "Pass", "mismatch": "Mismatch", "error": "Execution error", "unobserved": "Unobserved"}
 ARMS = {"initial": "Initial draft", "ordinary": "Numeric feedback", "random": "Random counterexample", "compact": "Compact counterexample",
         "compiler": "Compiler feedback", "user": "Submitted measure"}

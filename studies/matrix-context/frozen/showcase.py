@@ -16,7 +16,7 @@ study = import_module("studies.matrix-context.frozen.study")
 from ledger import read_file
 
 PAGE = ROOT / "docs/huai-street/index.html"
-TEMPLATE = ROOT / "web_assets/huai-street.html"
+TEMPLATE = ROOT / "src/web_assets/huai-street.html"
 
 
 def percent(value):

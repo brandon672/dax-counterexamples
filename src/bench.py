@@ -1,6 +1,5 @@
 """DAX Counterexample Lab: replay the study or test a new measure on native Tabular."""
 import argparse
-from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -8,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-from lab_paths import SOURCE_DIR
+from lab_paths import SOURCE_DIR, fresh_name
 from benchdata.catalog import english_specs, public_specs
 from daxlab import read_json, write_json, run_engine
 from experiment import (ROOT, ARTIFACTS, SPLITS, assess, checked_generations, dataset, equal, expression,
@@ -232,11 +231,6 @@ def pipeline(out, runtime):
         assess(req, record, drafts + repairs)
         save(final, record)
     return study_summary(out)
-
-
-def fresh_name(cmd):
-    now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    return Path("runs") / (cmd+"-"+now)
 
 
 def main():

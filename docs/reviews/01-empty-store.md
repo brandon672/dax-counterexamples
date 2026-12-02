@@ -1,6 +1,6 @@
 # Can Store C report zero customers?
 
-On December 1, 2026, the project initiator reviewed task 01. The model counted two buyers at A, one at B and two distinct buyers across both. Store C had no sales rows. DAX returned BLANK there and the frozen reference expected 0. The prompt did not specify how to display an empty store. [Original task](../../benchdata/prompts.json) · [DAX DISTINCTCOUNT](https://learn.microsoft.com/en-us/dax/distinctcount-function-dax)
+On December 1, 2026, the project initiator reviewed task 01. The model counted two buyers at A, one at B and two distinct buyers across both. Store C had no sales rows. DAX returned BLANK there and the frozen reference expected 0. The prompt did not specify how to display an empty store. [Original task](../../src/benchdata/prompts.json) · [DAX DISTINCTCOUNT](https://learn.microsoft.com/en-us/dax/distinctcount-function-dax)
 
 Asked whether an open store with no transactions should show zero, the initiator said the answer depended on the report. When asked whether a manager could enter zero because no transactions had arrived, they first wanted to know whether the store had really made no sales or whether the figures had failed to come through.
 

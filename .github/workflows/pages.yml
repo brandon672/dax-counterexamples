@@ -24,10 +24,11 @@ jobs:
           enablement: false
       - name: Verify the published case against the frozen observations
         run: python3 studies/matrix-context/frozen/showcase.py --check
-      - name: Stage the standalone case at the site root
+      - name: Stage the margin demo and English research papers
         run: |
-          mkdir -p "$RUNNER_TEMP/huai-street"
+          mkdir -p "$RUNNER_TEMP/huai-street/papers"
           cp docs/huai-street/index.html "$RUNNER_TEMP/huai-street/index.html"
+          cp studies/papers/en/*.pdf "$RUNNER_TEMP/huai-street/papers/"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/huai-street

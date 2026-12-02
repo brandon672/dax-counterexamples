@@ -102,7 +102,7 @@ class LedgerReviewTests(unittest.TestCase):
         self.assertNotIn("script", seen)
         self.assertNotIn("交易", seen)
         self.assertIn("&lt;b&gt;说明&lt;/b&gt;", html)
-        for txt in ["0%", "BLANK", "Insufficient information", "Unanswered", "artifacts/generations.json",
+        for txt in ["0%", "BLANK", "Insufficient information", "Unanswered", "studies/benchmark/artifacts/generations.json",
                     "Native DAX reference", "Python reference", "Qwen2.5-Coder", "Phi-4-mini", "LineID", "Locked revisions"]:
             self.assertIn(txt, html)
 

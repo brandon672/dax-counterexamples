@@ -11,7 +11,7 @@ from bench_data import reference, tasks
 from daxlab import input_hash, read_json, run_engine
 
 
-ARTIFACTS = ROOT / "artifacts"
+ARTIFACTS = ROOT / "studies" / "benchmark" / "artifacts"
 MODELS = ("qwen-coder-7b", "phi4-mini")
 SPLITS = ("base", "dev", "probe", "heldout")
 TOLERANCE = 1e-8

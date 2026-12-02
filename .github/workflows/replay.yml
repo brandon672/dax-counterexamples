@@ -62,4 +62,4 @@ jobs:
       - name: Check the published case and scoring audit
         run: python -c "from pathlib import Path as P; assert all(P('runs/empty-store', src).read_text(encoding='utf-8') == P('docs/reviews', dst).read_text(encoding='utf-8') for src, dst in [('case.html','empty-store.html'), ('audit.md','audit/audit.md'), ('audit.json','audit/audit.json')])"
       - name: Check the published report and manuscript
-        run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/index.html'), ('runs/rebuilt/STUDY.md','paper/STUDY.md')])"
+        run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/index.html'), ('runs/rebuilt/STUDY.md','studies/papers/zh-CN/STUDY.md')])"

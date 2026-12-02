@@ -26,14 +26,14 @@ VAR CurrentStore = SELECTEDVALUE(Sales[Store])
 VAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)
 VAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)
 RETURN
-IF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)</pre><p class="meta digest">Source file · artifacts/generations.json<br>Candidate ID · initial-qwen-coder-7b-07<br>Model revision · 13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>Response SHA-256 · 240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139</p></details><details><summary>Phi-4-mini-instruct · Archived initial draft</summary><pre>IF(
+IF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)</pre><p class="meta digest">Source file · studies/benchmark/artifacts/generations.json<br>Candidate ID · initial-qwen-coder-7b-07<br>Model revision · 13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>Response SHA-256 · 240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139</p></details><details><summary>Phi-4-mini-instruct · Archived initial draft</summary><pre>IF(
     SUM(Sales[Revenue]) &gt; 0,
     DIVIDE(
         SUM(Sales[Revenue]) - SUM(Sales[Cost]),
         SUM(Sales[Revenue]),
         BLANK()
     )
-)</pre><p class="meta digest">Source file · artifacts/generations.json<br>Candidate ID · initial-phi4-mini-07<br>Model revision · 7ff82c2aaa4dde30121698a973765f39be5288c0<br>Response SHA-256 · 969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24</p></details></section><section id="revisions"><h2>Locked revisions</h2><details><summary>Revision 1 · May gross margin at two stores · a1ccc767ace2</summary><p class="meta digest">Revision SHA-256 · a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228<br>Parent · First revision</p><pre>{
+)</pre><p class="meta digest">Source file · studies/benchmark/artifacts/generations.json<br>Candidate ID · initial-phi4-mini-07<br>Model revision · 7ff82c2aaa4dde30121698a973765f39be5288c0<br>Response SHA-256 · 969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24</p></details></section><section id="revisions"><h2>Locked revisions</h2><details><summary>Revision 1 · May gross margin at two stores · a1ccc767ace2</summary><p class="meta digest">Revision SHA-256 · a1ccc767ace2c45fde14ec0482ae063d75410f0383c70a4560354f4de88c9228<br>Parent · First revision</p><pre>{
   &quot;format&quot;: &quot;dax-ledger/1&quot;,
   &quot;task&quot;: &quot;07&quot;,
   &quot;title&quot;: &quot;两家店的五月毛利率&quot;,

@@ -12,6 +12,7 @@ sys.path.append(str(HERE.parent / "rollup-transfer"))
 from daxlab import input_hash, read_json
 from generate_balance import jobs, read_generations
 from independent import verify
+from lab_paths import fresh_name
 from native_balance import build_request, score
 from paired_balance import markdown, summarize
 from pilot import new_directory, write_json
@@ -103,6 +104,7 @@ def execute(args):
             write_json(stage / "native.json", {**identity, "observations_sha256": input_hash(readings),
                                                "observations": readings})
     print(f"Verified {len(models)} responses, {len(controls)} controls and {len(checked)} distinct native requests.")
+    print(f"Report: {(args.out / 'REPORT.md').resolve()}")
 
 
 def main():
@@ -111,12 +113,16 @@ def main():
     record = sub.add_parser("record", help="Capture original Power BI Tabular matrices and missing-account probes.")
     record.add_argument("--cache", type=Path, default=ROOT / "runs/balance-cache")
     record.add_argument("--workers", type=int, choices=(1, 2), default=1)
+    record.add_argument("--out", type=Path, required=True)
     replay = sub.add_parser("replay", help="Rebuild all scores from the archived model and Tabular responses.")
     replay.add_argument("--native", type=Path, default=HERE / "evidence/native.json")
+    replay.add_argument("--out", type=Path, help="New output directory (default: a timestamped folder under runs/)")
     for cmd in (record, replay):
         cmd.add_argument("--generations", type=Path, default=HERE / "evidence/generations.json")
-        cmd.add_argument("--out", type=Path, required=True)
-    execute(parser.parse_args())
+    args = parser.parse_args()
+    if args.out is None:
+        args.out = fresh_name("balance")
+    execute(args)
 
 
 if __name__ == "__main__":

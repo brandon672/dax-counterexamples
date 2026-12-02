@@ -9,12 +9,12 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or -not [Environment]::Is64BitProce
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
 if ([IO.File]::Exists($destination)) { throw 'Choose a new result file.' }
 $root = (Resolve-Path -LiteralPath $Repository).Path
-. (Join-Path $root 'engine/model.ps1')
-. (Join-Path $root 'engine/protocol2.ps1')
+. (Join-Path $root 'src/engine/model.ps1')
+. (Join-Path $root 'src/engine/protocol2.ps1')
 # Import only the existing named helpers, without running the CLI or writing to the repository.
 $parseErrors = $null
 $tokens = $null
-$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'engine.ps1'), [ref]$tokens, [ref]$parseErrors)
+$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'src/engine/run.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'Cannot read the v1.5 engine helpers.' }
 foreach ($name in @('Find-DesktopBin','Open-TabularConnection','Invoke-Tmsl')) {
     $functionAst = $ast.Find({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$false)

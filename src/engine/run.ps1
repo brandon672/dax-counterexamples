@@ -5,9 +5,9 @@ param(
     [string]$DesktopBin = $env:PBI_DESKTOP_BIN
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'engine/model.ps1')
-. (Join-Path $PSScriptRoot 'engine/protocol2.ps1')
-. (Join-Path $PSScriptRoot 'engine/matrix.ps1')
+. (Join-Path $PSScriptRoot 'model.ps1')
+. (Join-Path $PSScriptRoot 'protocol2.ps1')
+. (Join-Path $PSScriptRoot 'matrix.ps1')
 
 function Find-DesktopBin([string]$Override) {
     if ($Override) {
@@ -253,7 +253,7 @@ try {
     $publicFailure = 'Cannot write the result file at the requested destination.'
     [IO.File]::WriteAllText($outputFile, (ConvertTo-Json $result -Depth 8), $utf8)
 } catch {
-    [Console]::Error.WriteLine("engine.ps1: $publicFailure")
+    [Console]::Error.WriteLine("DAX engine: $publicFailure")
     exit 1
 } finally {
     if ($null -ne $admin) { $admin.Dispose() }

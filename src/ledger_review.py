@@ -25,7 +25,7 @@ def inputs(draft, digest):
     for g in candidates:
         rec = archived[g["id"]]
         sources.append({"id": g["id"], "model": g["model"], "expression": g["expression"],
-                        "source": "artifacts/generations.json", "raw_sha256": rec["raw_sha256"],
+                        "source": "studies/benchmark/artifacts/generations.json", "raw_sha256": rec["raw_sha256"],
                         "model_revision": rec["model_snapshot"]["revision"]})
     return task, case, request, sources
 

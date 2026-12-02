@@ -13,12 +13,12 @@ import subprocess
 import sys
 import tempfile
 
-from lab_paths import ROOT
+from lab_paths import ENGINE, ROOT
 from cases import TASKS, build_request, find_witnesses, probe_axis, reference
 from report import render_report
 
 
-RECORDING = ROOT / "recordings" / "verified.json"
+RECORDING = ROOT / "studies" / "prototype" / "recordings" / "verified.json"
 VERSION = "0.1.0"
 
 
@@ -56,7 +56,7 @@ def run_engine(request):
         write_json(input_path, request)
         subprocess.run([
             shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-            "-File", str(ROOT / "engine.ps1"), "-RequestPath", str(input_path),
+            "-File", str(ENGINE), "-RequestPath", str(input_path),
             "-ResultPath", str(result_path),
         ], check=True)
         result = read_json(result_path)

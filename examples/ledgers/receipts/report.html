@@ -32,7 +32,7 @@ Active one-to-many relationship, single-direction: `Orders[OrderID] → P[OrderI
         P,
         P[OrderID] IN VALUES(Orders[OrderID])
     )
-)</pre><p class="meta digest">Source file · artifacts/generations.json<br>Candidate ID · initial-qwen-coder-7b-05<br>Model revision · 13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>Response SHA-256 · 96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159</p></details><details><summary>Phi-4-mini-instruct · Archived initial draft</summary><pre>SUMX(
+)</pre><p class="meta digest">Source file · studies/benchmark/artifacts/generations.json<br>Candidate ID · initial-qwen-coder-7b-05<br>Model revision · 13fb94bfda8c8cf22497dc57b78f391a9acb426a<br>Response SHA-256 · 96745f5e3e8fc02ecb43860515c7c416334f23e57b7c0af1ba71a86cde5f4159</p></details><details><summary>Phi-4-mini-instruct · Archived initial draft</summary><pre>SUMX(
     P,
     P[Amount]
     * FILTER(
@@ -44,7 +44,7 @@ Active one-to-many relationship, single-direction: `Orders[OrderID] → P[OrderI
             WHERE Orders[OrderDate] &lt;= MAX(D[Date])
         )
     )
-)</pre><p class="meta digest">Source file · artifacts/generations.json<br>Candidate ID · initial-phi4-mini-05<br>Model revision · 7ff82c2aaa4dde30121698a973765f39be5288c0<br>Response SHA-256 · 979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def</p></details></section><section id="revisions"><h2>Locked revisions</h2><details><summary>Revision 1 · Two later payments on a May order · a61d423116c4</summary><p class="meta digest">Revision SHA-256 · a61d423116c4d700b1d9b923826d104a9941f63e7e77f186e5bf537180807685<br>Parent · First revision</p><pre>{
+)</pre><p class="meta digest">Source file · studies/benchmark/artifacts/generations.json<br>Candidate ID · initial-phi4-mini-05<br>Model revision · 7ff82c2aaa4dde30121698a973765f39be5288c0<br>Response SHA-256 · 979f1481f6d328a4a2ba15a250ba5e8adcced5cfd22331cdedbb7418d8968def</p></details></section><section id="revisions"><h2>Locked revisions</h2><details><summary>Revision 1 · Two later payments on a May order · a61d423116c4</summary><p class="meta digest">Revision SHA-256 · a61d423116c4d700b1d9b923826d104a9941f63e7e77f186e5bf537180807685<br>Parent · First revision</p><pre>{
   &quot;format&quot;: &quot;dax-ledger/1&quot;,
   &quot;task&quot;: &quot;05&quot;,
   &quot;title&quot;: &quot;五月订单的两笔跨月回款&quot;,

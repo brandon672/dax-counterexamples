@@ -33,7 +33,7 @@ python lab.py feedback_study replay --out runs/feedback-rebuilt
 python studies/feedback/blank_probe.py
 ```
 
-A fresh inference run uses Windows, Power BI Desktop, a Vulkan GPU and the weights specified in the manifest. Replace the runtime path below with the directory containing the prepared inference binaries and models. [Local inference setup](../../docs/local-inference.md) · [Runtime manifest](../../inference_manifest.json)
+A fresh inference run uses Windows, Power BI Desktop, a Vulkan GPU and the weights specified in the manifest. Replace the runtime path below with the directory containing the prepared inference binaries and models. [Local inference setup](../../docs/README.md#generate-new-responses) · [Runtime manifest](../../src/inference_manifest.json)
 
 ```powershell
 python lab.py feedback_study freeze --work-dir runs/feedback-new

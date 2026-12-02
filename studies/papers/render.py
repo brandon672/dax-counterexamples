@@ -188,7 +188,7 @@ def render(source, target, browser=None, html=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", nargs="?", type=Path, default=PAPER_DIR / "STUDY.md")
+    parser.add_argument("source", nargs="?", type=Path, default=PAPER_DIR / "zh-CN" / "STUDY.md")
     parser.add_argument("--out", type=Path, help="Defaults to the PDF next to the source Markdown")
     parser.add_argument("--browser", type=Path)
     parser.add_argument("--html", type=Path, help="Also save the intermediate print HTML for inspection")

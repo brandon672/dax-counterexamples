@@ -67,6 +67,8 @@
       th,td { padding:8px 4px }
     }
     @media print { .mast { color:var(--ink); background:none }.mast small { color:var(--muted) }.frame { width:100% } main { padding-top:20px } }
+    .reading { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.5rem 1.25rem }
+    .reading a { color:#154d3f; text-underline-offset:.2em }
   </style>
 </head>
 <body>
@@ -137,6 +139,10 @@ IF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)</code><
       <pre><code>python studies/matrix-context/frozen/showcase.py --check</code></pre>
     </details>
   </details>
+  <nav class="reading" aria-label="Research links">
+    <a href="https://brandon672.github.io/dax-counterexamples/papers/date-axis-study.pdf">Read the date-axis study (PDF)</a>
+    <a href="https://github.com/brandon672/dax-counterexamples/tree/main/studies/papers">All four studies</a>
+  </nav>
 </main>
 </body>
 </html>

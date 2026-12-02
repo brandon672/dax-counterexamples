@@ -1,5 +1,0 @@
-# Follow-ups from the benchmark review
-
-The first benchmark sent the same diagnostic text to all 16 drafts that failed to execute. Task 02 shows what went missing. Phi referred to `Dates[Date]` in a model with a date table named `D`. A later paired experiment sent the original notification or appended a rule-localized issue. Both arms started from the same draft. The project initiator asked Codex to draft the two task 02 reminders. [Initial errors](../ERROR_ANALYSIS.md) · [Paired feedback study](../../studies/feedback/README.md)
-
-A second question is still open. How well do the project's blank-handling decisions travel to a ledger written by someone outside the project? The pilot supports task 05 (cash receipts for orders selected by month) and task 07 (weighted gross margin). A contributor records transactions, a result and a reason before revealing either engine comparison. The two published calibration ledgers were written within the project. [Participant instructions](../../studies/external-pilot/AUTHOR.md) · [Example ledgers](../../examples/ledgers/README.md)

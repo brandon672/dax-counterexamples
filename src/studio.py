@@ -23,7 +23,7 @@ from ledger import new_json
 from ledger_model import loads, lock as lock_ledger, template, validate_draft, validate_lock
 from matrix import MODELS as MATRIX_MODELS, SOURCES as MATRIX_INPUTS
 
-ASSETS = ROOT / "studio"
+ASSETS = SOURCE_DIR / "studio_ui"
 BODY_LIMIT = 64 * 1024
 LEDGER_BODY_LIMIT = 16 * 1024 * 1024
 FORMULA_LIMIT = 24 * 1024

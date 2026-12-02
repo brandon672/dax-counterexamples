@@ -1,6 +1,9 @@
 """Regression tests for equal-budget decisions on fictional balance observations."""
 import importlib.util
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -27,6 +30,21 @@ def record(name, screen, audit=(8,), model="example", formula=None):
 
 
 class BalancePairTests(unittest.TestCase):
+    def test_quick_replay_creates_a_fresh_report_each_time(self):
+        root = Path(__file__).resolve().parents[1]
+        expected = (MODULE.parent / "REPORT.md").read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            reports = set()
+            for _ in range(2):
+                run = subprocess.run([sys.executable, str(root / "lab.py"), "replay"],
+                                     cwd=directory, check=True, capture_output=True, text=True)
+                path_line = next(line for line in run.stdout.splitlines() if line.startswith("Report: "))
+                report = Path(path_line.removeprefix("Report: "))
+                self.assertEqual(report.parent.parent, Path(directory).resolve() / "runs")
+                self.assertEqual(report.read_bytes(), expected)
+                reports.add(report)
+            self.assertEqual(len(reports), 2)
+
     def test_pairing_and_error_density(self):
         rows = [record("none", []), record("rollup", [8]), record("detail", [1]),
                 record("shared", [0,1,2,3]), record("clean", [], ())]

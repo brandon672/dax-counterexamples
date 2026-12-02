@@ -1,29 +1,48 @@
-# How the date field changes a gross-margin measure
+# Date fields and gross margin
 
-One Qwen draft passed **3 of 28** matrix cells when the report grouped by the sales table's transaction date. With the same transactions grouped by the date dimension, it passed **17 of 28**. The four ledgers still each had an incorrect subtotal or grand total. The Phi draft passed all 28 cells under either grouping. These counts describe one archived response per model. [Paper (PDF)](../../../paper/en/date-axis-study.pdf) · [Results by ledger, field and level](REPORT.md)
+Using the date from the sales table, one Qwen draft calculated **3 of 28** matrix cells correctly. Grouping the same sales by the date dimension raised that count to **17 of 28**. All four ledgers still had an incorrect subtotal or grand total. The archived Phi response passed 28/28 with either field. These observations describe one response from each model. [Paper](../../papers/en/date-axis-study.pdf) · [Results by ledger and level](REPORT.md) · [Interactive Huai Street example](https://brandon672.github.io/dax-counterexamples/)
 
-![Correct matrix cells for each of four ledgers. Switching from the transaction date to the date dimension adds three, two, six and three correct Qwen cells.](matrix-results.png)
+![Switching the date field adds three, two, six and three correct Qwen cells on the four ledgers.](matrix-results.png)
 
-Before the first native run, the project froze the four ledgers and two archived responses in one commit and the scoring and missing-observation rules in a second. [Study design](METHODS.md) · [Input freeze](https://github.com/brandon672/dax-counterexamples/commit/cf5436df50c608186c7d79811f3432bdab594ebe) · [Scoring freeze](https://github.com/brandon672/dax-counterexamples/commit/3e2d96c4e6f74f454cb0cfe65411767ca14929d4)
+## Replay
 
-## Replay with Python
-
-Run from the repository root with Python 3.11 or later. First check the ledger generator against the committed fixtures. Then rebuild the 32 configurations from eight native recordings. The destination must be a new directory.
+From the repository root, run these commands with Python 3.11 or later. Use a new output directory.
 
 ```console
 python studies/matrix-context/frozen/generate.py --check
 python studies/matrix-context/frozen/study.py replay --out runs/date-axis-replay
 ```
 
-Open `runs/date-axis-replay/REPORT.md` for the paired counts. Inspect `evaluations/weights-qwen.json` inside that directory for Huai Street's individual cells. Each cell includes transaction IDs, revenue, cost, business and DAX reference values, the model's result, the visible date count and subtotal flags. The plot above can be regenerated from `summary.json` with `python studies/matrix-context/frozen/plot.py` if Matplotlib is installed. [Native recording manifest](evidence/manifest.json) · [Huai Street, transaction by transaction](../../../docs/huai-street/README.md)
+The replay reconstructs 32 configurations from eight native recordings. Read `REPORT.md` for the paired counts or `evaluations/weights-qwen.json` for the sales, date visibility, subtotal flags, reference values and candidate result behind each Huai Street cell. [Recording manifest](evidence/manifest.json)
 
-## Capture a new run on Windows
+## Methods
 
-The original engine was Power BI Desktop Tabular 17.0.83.18. A version mismatch is recorded as an invalid observation. These commands capture new observations and replay them.
+The experiment reused two archived task 07 expressions whose earlier performance was known. The four new ledgers and response hashes were frozen before their first native evaluation. A second commit fixed the runner, scoring rules and treatment of missing observations. [Input freeze](https://github.com/brandon672/dax-counterexamples/blob/cf5436df50c608186c7d79811f3432bdab594ebe/studies/matrix-context/frozen/PROTOCOL.md) · [Scoring freeze](https://github.com/brandon672/dax-counterexamples/commit/3e2d96c4e6f74f454cb0cfe65411767ca14929d4)
+
+| Ledger | Sales | Store-days with sales | Store subtotals | Grand totals | Store-days without sales |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unequal daily revenue (`weights`) | 4 | 3 | 1 | 1 | 28 |
+| Zero revenue and break-even (`zero-cost`) | 5 | 4 | 2 | 1 | 56 |
+| Shared trading dates (`cross-store`) | 7 | 6 | 3 | 1 | 177 |
+| Gaps between trading months (`sparse`) | 3 | 3 | 2 | 1 | 175 |
+
+The [generator](generate.py) used seed 20261202 to shift each template's dates and rescale revenue and cost together on each row. Nineteen sales produced 28 distinct coordinates. Two measures, two date fields and two query types yielded 224 possible judgments. The 436 store-days without sales were outside coverage. [Inputs and hashes](protocol.json)
+
+The native engine grouped by `Sales[SaleDate]` or `D[Date]` in a matrix query using `SUMMARIZECOLUMNS` and `ROLLUPADDISSUBTOTAL`. For each field it also evaluated scalar queries over the same members. Comparisons matched ledger, response, store, date, subtotal flags and transaction IDs. The reference margin is total revenue less total cost, divided by total revenue. A zero denominator returns BLANK. Independent Python and native DAX references had to agree within absolute and relative tolerances of 1e−8.
+
+Three comparisons were fixed before observing these runs. First, change the date field within each query type and count which cells gained or lost a match. Second, inspect the totals of each measure–ledger pair whose scheduled store-days all passed. Third, hold the field fixed and check whether a grouped query revealed a failure absent from its matched scalar query. A candidate evaluation error counts as a failure. A missing or duplicate row, incompatible engine, query or definition failure, or mismatched reference or transaction set prevents a paired judgment. The report identifies exclusions and unresolved totals.
+
+The three Huai Street trading days and their total were selected as a worked example before the run. The separate [Power BI Desktop capture](../desktop/README.md) covers a six-transaction engineering ledger.
+
+<details><summary>Run on a fresh native engine</summary>
+
+Use Windows with Power BI Desktop Tabular 17.0.83.18. The scorer treats an engine version mismatch as an invalid observation. Use separate output directories to collect results and to replay them.
 
 ```console
 python studies/matrix-context/frozen/study.py run --out runs/date-axis-live
 python studies/matrix-context/frozen/study.py replay --evidence runs/date-axis-live/evidence --out runs/date-axis-live-replay
 ```
 
-The frozen study uses native grouped queries. The separate six-transaction desktop example also includes the Power BI report canvas and its Performance Analyzer queries. [Desktop example](../desktop/README.md)
+To redraw the figure, run `python studies/matrix-context/frozen/plot.py` with Matplotlib installed.
+
+</details>

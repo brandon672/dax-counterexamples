@@ -21,7 +21,7 @@ def execute(request, timeout):
         src.write_text(json.dumps(request), encoding="utf-8")
         subprocess.run([
             shutil.which("powershell.exe"), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-            "-File", str(ROOT / "engine.ps1"), "-RequestPath", str(src), "-ResultPath", str(dst),
+            "-File", str(ROOT / "src" / "engine" / "run.ps1"), "-RequestPath", str(src), "-ResultPath", str(dst),
         ], check=True, timeout=timeout)
         return json.loads(dst.read_text(encoding="utf-8"))
 
