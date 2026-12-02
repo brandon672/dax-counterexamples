@@ -1,0 +1,88 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "5ed0cab8fdb0018e363f73e4a0b3e0039228bb1dbc6a4eb993a21a424fe28c1b",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "三家店的秋季销售（命令行工程验收）",
+        "author": {
+          "name": "工程样例",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 101,
+              "SaleDate": "2026-10-30",
+              "Store": "江湾店",
+              "Revenue": 120,
+              "Cost": 90
+            },
+            {
+              "LineID": 102,
+              "SaleDate": "2026-10-30",
+              "Store": "江湾店",
+              "Revenue": 80,
+              "Cost": 70
+            },
+            {
+              "LineID": 113,
+              "SaleDate": "2026-11-02",
+              "Store": "江湾店",
+              "Revenue": 300,
+              "Cost": 120
+            },
+            {
+              "LineID": 222,
+              "SaleDate": "2026-10-30",
+              "Store": "南岸\"二店\"",
+              "Revenue": 60,
+              "Cost": 60
+            },
+            {
+              "LineID": 310,
+              "SaleDate": "2026-11-05",
+              "Store": "北站店",
+              "Revenue": 0,
+              "Cost": 18
+            },
+            {
+              "LineID": 242,
+              "SaleDate": "2026-11-05",
+              "Store": "南岸\"二店\"",
+              "Revenue": 40,
+              "Cost": 20
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "十月",
+            "month": "2026-10",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          },
+          {
+            "id": "十一月",
+            "month": "2026-11",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

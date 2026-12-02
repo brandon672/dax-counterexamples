@@ -1,0 +1,5 @@
+门店毛利率 =
+DIVIDE(
+    SUM(Sales[Revenue]) - SUM(Sales[Cost]),
+    SUM(Sales[Revenue])
+)

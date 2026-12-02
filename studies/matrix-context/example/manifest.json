@@ -1,0 +1,13 @@
+{
+  "format": "dax-matrix-archive/1",
+  "axes": [
+    "fact",
+    "dimension"
+  ],
+  "sha256": {
+    "lock": "7451449d8e29f18b0b2a41c3f96ba9d684a352a24457d84e114f38d8a70f0700",
+    "candidate": "bf0c1726cadeb42e40f3dee09b07886f85df2d8cb961b6fa2293e1ab4cb1d59e",
+    "request": "562747ecc5b2bf1849f947720d64c225f44f24a1dcacdf2e52147cf153b3cb71",
+    "native": "c7bb28190fb959a5970f18815f6cf1cfcb9e35f0c5baf75fc8f6ede86b2fcff2"
+  }
+}

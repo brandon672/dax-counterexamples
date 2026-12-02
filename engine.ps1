@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'engine/model.ps1')
 . (Join-Path $PSScriptRoot 'engine/protocol2.ps1')
+. (Join-Path $PSScriptRoot 'engine/matrix.ps1')
 
 function Find-DesktopBin([string]$Override) {
     if ($Override) {
@@ -93,18 +94,25 @@ try {
     $outputFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
     if ($inputFile -eq $outputFile) { throw 'RequestPath and ResultPath must be distinct.' }
     $request = [IO.File]::ReadAllText($inputFile, $utf8) | ConvertFrom-Json
-    if (-not $request.formulas.Count) { throw 'Expected a nonempty formula list.' }
-    if ($request.protocol -eq 1 -and $request.cases.Count) {
-        $tasks = foreach ($group in ($request.cases | Group-Object task)) {
-            [pscustomobject]@{id = $group.Name; cases = $group.Group}
+    if ($request.protocol -eq 3) {
+        if ($request.task.id -ne '07' -or $request.task.measure_table -ne 'Sales' -or
+            $null -eq $request.case.tables -or [string]::IsNullOrWhiteSpace($request.reference)) {
+            throw 'Expected a task 07 matrix request.'
         }
-    } elseif ($request.protocol -eq 2 -and $request.tasks.Count) {
-        $tasks = $request.tasks
-    } else { throw 'Expected protocol 1 with cases, or protocol 2 with tasks.' }
-    $taskIds = @($tasks | ForEach-Object { $_.id })
-    if (@($request.formulas | Where-Object { $_.task -notin $taskIds }).Count) {
-        $publicFailure = 'A formula refers to a task outside the request.'
-        throw $publicFailure
+    } else {
+        if (-not $request.formulas.Count) { throw 'Expected a nonempty formula list.' }
+        if ($request.protocol -eq 1 -and $request.cases.Count) {
+            $tasks = foreach ($group in ($request.cases | Group-Object task)) {
+                [pscustomobject]@{id = $group.Name; cases = $group.Group}
+            }
+        } elseif ($request.protocol -eq 2 -and $request.tasks.Count) {
+            $tasks = $request.tasks
+        } else { throw 'Expected protocol 1 with cases, or protocol 2 with tasks.' }
+        $taskIds = @($tasks | ForEach-Object { $_.id })
+        if (@($request.formulas | Where-Object { $_.task -notin $taskIds }).Count) {
+            $publicFailure = 'A formula refers to a task outside the request.'
+            throw $publicFailure
+        }
     }
     $publicFailure = 'Cannot start the private Power BI Desktop engine. Check PBI_DESKTOP_BIN and write access to the project directory.'
     $bin = Find-DesktopBin $DesktopBin
@@ -136,6 +144,13 @@ try {
     }
     if ($port -le 0 -or $process.HasExited) { throw 'Private Power BI Desktop Tabular engine failed to start.' }
     $admin = Open-TabularConnection $port ''
+    if ($request.protocol -eq 3) {
+        $publicFailure = 'Cannot build the matrix model or read the private Power BI engine.'
+        $result = Invoke-MatrixRun $request $admin $port $binary.VersionInfo.ProductVersion
+        $publicFailure = 'Cannot write the matrix recording at the requested destination.'
+        [IO.File]::WriteAllText($outputFile, (ConvertTo-Json $result -Depth 8), $utf8)
+        return
+    }
     $cells = New-Object 'System.Collections.Generic.List[object]'
     $issues = New-Object 'System.Collections.Generic.List[object]'
     $publicFailure = 'Invalid fixture, scope or relationship, or the private Tabular engine became unavailable.'

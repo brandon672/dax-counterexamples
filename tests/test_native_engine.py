@@ -30,6 +30,51 @@ def execute(request, timeout):
     "set DAXLAB_TEST_NATIVE=1 on a Windows machine with Power BI Desktop",
 )
 class NativeProtocolTests(unittest.TestCase):
+    def matrix_request(self, expression):
+        from matrix_queries import build_request
+
+        ledger = json.loads((ROOT / "examples/ledgers/margin/lock.json").read_text(encoding="utf-8"))
+        return build_request(ledger, expression, ["fact"])
+
+    def test_matrix_internal_reference_is_unavailable_to_submitted_formula(self):
+        result = execute(self.matrix_request("[Margin]"), timeout=100)
+        self.assertTrue(result["definition_error"])
+        for view in result["axes"]["fact"].values():
+            self.assertEqual(view["errors"], [])
+            self.assertEqual(len(view["rows"]), 5)
+            self.assertEqual({row["MarginValue"] for row in view["rows"]}, {None, 0, -1})
+            self.assertTrue(all(row["CandidateValue"] is None and not row["CandidateError"]
+                                for row in view["rows"]))
+
+    def test_matrix_keeps_invalid_cell_types_separate_from_failed_batches(self):
+        request = self.matrix_request('IF(ISINSCOPE(Sales[Store]), "not a number", BLANK())')
+        request["queries"]["fact"]["scalar"].insert(0, "EVALUATE ROW(]")
+        result = execute(request, timeout=100)
+        self.assertIsNone(result["definition_error"])
+        matrix = result["axes"]["fact"]["matrix"]
+        self.assertEqual(matrix["errors"], [])
+        self.assertEqual(len(matrix["rows"]), 5)
+        for row in matrix["rows"]:
+            self.assertEqual(row["CandidateError"], not row["StoreRolled"])
+            self.assertIsNone(row["CandidateValue"])
+        scalar = result["axes"]["fact"]["scalar"]
+        self.assertEqual([err["batch"] for err in scalar["errors"]], [0])
+        self.assertEqual(len(scalar["rows"]), 5)
+        self.assertTrue(all(row["CandidateValue"] is None and not row["CandidateError"]
+                            for row in scalar["rows"]))
+
+    def test_matrix_keeps_an_explicit_runtime_error_local_in_both_views(self):
+        expr = 'IF(SELECTEDVALUE(Sales[Store]) = "东店", ERROR("local failure"), 7)'
+        result = execute(self.matrix_request(expr), timeout=100)
+        self.assertIsNone(result["definition_error"])
+        for view in result["axes"]["fact"].values():
+            self.assertEqual(view["errors"], [])
+            self.assertEqual(len(view["rows"]), 5)
+            for row in view["rows"]:
+                fails = row["Store"] == "东店"
+                self.assertEqual(row["CandidateError"], fails)
+                self.assertEqual(row["CandidateValue"], None if fails else 7)
+
     def test_every_gold_against_independent_reference(self):
         from bench_data import reference, tasks
 

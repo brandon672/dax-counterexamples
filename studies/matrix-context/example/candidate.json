@@ -1,0 +1,7 @@
+{
+  "source": "initial-qwen-coder-7b-07",
+  "raw": "```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```",
+  "raw_sha256": "240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139",
+  "expression": "VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)",
+  "expression_sha256": "3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6"
+}

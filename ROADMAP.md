@@ -1,6 +1,8 @@
 # DAX 反例实验室 · 独立账本试点路线
 
-下一项工程建议是第 07 题的报表上下文检查器。三笔合成交易的原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
+**v1.6 阶段一已交付。** 第 07 题的通用命令已能处理自己的冻结账本和公式。下一项工程是把双日期布局接入现有工作台，并在 Power BI Desktop 矩阵视觉对象上核对默认布局。[命令与九格验收账本](studies/matrix-context/README.md)
+
+三笔合成交易的早期原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
 
 **v1.5.0 已交付批量复核与离线回放。** 组织者能按首次收件和作者的许可选择两题的冻结账本，生成逐格对照。独立复核者拿到获准使用的完整归档后，可在另一台电脑上重算同一份报告。[组织者操作指南](studies/external-pilot/README.md) · [内部校准报告](studies/external-pilot/calibration.html)
 

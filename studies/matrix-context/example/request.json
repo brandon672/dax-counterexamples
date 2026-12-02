@@ -1,0 +1,369 @@
+{
+  "protocol": 3,
+  "task": {
+    "id": "07",
+    "schema": {
+      "Sales": {
+        "LineID": "int64",
+        "SaleDate": "dateTime",
+        "Store": "string",
+        "Revenue": "int64",
+        "Cost": "int64"
+      },
+      "D": {
+        "Date": "dateTime"
+      }
+    },
+    "relationships": [
+      {
+        "fromTable": "Sales",
+        "fromColumn": "SaleDate",
+        "toTable": "D",
+        "toColumn": "Date",
+        "active": true
+      }
+    ],
+    "measure_table": "Sales"
+  },
+  "case": {
+    "id": "submitted-07-6d3e89919e246197e74d728984d3395f8eadd6316d68a8022f387935a88e2f07",
+    "split": "submitted",
+    "tables": {
+      "Sales": [
+        {
+          "LineID": 101,
+          "SaleDate": "2026-10-30",
+          "Store": "江湾店",
+          "Revenue": 120,
+          "Cost": 90
+        },
+        {
+          "LineID": 102,
+          "SaleDate": "2026-10-30",
+          "Store": "江湾店",
+          "Revenue": 80,
+          "Cost": 70
+        },
+        {
+          "LineID": 113,
+          "SaleDate": "2026-11-02",
+          "Store": "江湾店",
+          "Revenue": 300,
+          "Cost": 120
+        },
+        {
+          "LineID": 222,
+          "SaleDate": "2026-10-30",
+          "Store": "南岸\"二店\"",
+          "Revenue": 60,
+          "Cost": 60
+        },
+        {
+          "LineID": 310,
+          "SaleDate": "2026-11-05",
+          "Store": "北站店",
+          "Revenue": 0,
+          "Cost": 18
+        },
+        {
+          "LineID": 242,
+          "SaleDate": "2026-11-05",
+          "Store": "南岸\"二店\"",
+          "Revenue": 40,
+          "Cost": 20
+        }
+      ],
+      "D": [
+        {
+          "Date": "2026-10-01"
+        },
+        {
+          "Date": "2026-10-02"
+        },
+        {
+          "Date": "2026-10-03"
+        },
+        {
+          "Date": "2026-10-04"
+        },
+        {
+          "Date": "2026-10-05"
+        },
+        {
+          "Date": "2026-10-06"
+        },
+        {
+          "Date": "2026-10-07"
+        },
+        {
+          "Date": "2026-10-08"
+        },
+        {
+          "Date": "2026-10-09"
+        },
+        {
+          "Date": "2026-10-10"
+        },
+        {
+          "Date": "2026-10-11"
+        },
+        {
+          "Date": "2026-10-12"
+        },
+        {
+          "Date": "2026-10-13"
+        },
+        {
+          "Date": "2026-10-14"
+        },
+        {
+          "Date": "2026-10-15"
+        },
+        {
+          "Date": "2026-10-16"
+        },
+        {
+          "Date": "2026-10-17"
+        },
+        {
+          "Date": "2026-10-18"
+        },
+        {
+          "Date": "2026-10-19"
+        },
+        {
+          "Date": "2026-10-20"
+        },
+        {
+          "Date": "2026-10-21"
+        },
+        {
+          "Date": "2026-10-22"
+        },
+        {
+          "Date": "2026-10-23"
+        },
+        {
+          "Date": "2026-10-24"
+        },
+        {
+          "Date": "2026-10-25"
+        },
+        {
+          "Date": "2026-10-26"
+        },
+        {
+          "Date": "2026-10-27"
+        },
+        {
+          "Date": "2026-10-28"
+        },
+        {
+          "Date": "2026-10-29"
+        },
+        {
+          "Date": "2026-10-30"
+        },
+        {
+          "Date": "2026-10-31"
+        },
+        {
+          "Date": "2026-11-01"
+        },
+        {
+          "Date": "2026-11-02"
+        },
+        {
+          "Date": "2026-11-03"
+        },
+        {
+          "Date": "2026-11-04"
+        },
+        {
+          "Date": "2026-11-05"
+        },
+        {
+          "Date": "2026-11-06"
+        },
+        {
+          "Date": "2026-11-07"
+        },
+        {
+          "Date": "2026-11-08"
+        },
+        {
+          "Date": "2026-11-09"
+        },
+        {
+          "Date": "2026-11-10"
+        },
+        {
+          "Date": "2026-11-11"
+        },
+        {
+          "Date": "2026-11-12"
+        },
+        {
+          "Date": "2026-11-13"
+        },
+        {
+          "Date": "2026-11-14"
+        },
+        {
+          "Date": "2026-11-15"
+        },
+        {
+          "Date": "2026-11-16"
+        },
+        {
+          "Date": "2026-11-17"
+        },
+        {
+          "Date": "2026-11-18"
+        },
+        {
+          "Date": "2026-11-19"
+        },
+        {
+          "Date": "2026-11-20"
+        },
+        {
+          "Date": "2026-11-21"
+        },
+        {
+          "Date": "2026-11-22"
+        },
+        {
+          "Date": "2026-11-23"
+        },
+        {
+          "Date": "2026-11-24"
+        },
+        {
+          "Date": "2026-11-25"
+        },
+        {
+          "Date": "2026-11-26"
+        },
+        {
+          "Date": "2026-11-27"
+        },
+        {
+          "Date": "2026-11-28"
+        },
+        {
+          "Date": "2026-11-29"
+        },
+        {
+          "Date": "2026-11-30"
+        }
+      ]
+    },
+    "scopes": [
+      {
+        "id": "十月",
+        "filters": [
+          {
+            "table": "D",
+            "column": "Date",
+            "values": [
+              "2026-10-01",
+              "2026-10-02",
+              "2026-10-03",
+              "2026-10-04",
+              "2026-10-05",
+              "2026-10-06",
+              "2026-10-07",
+              "2026-10-08",
+              "2026-10-09",
+              "2026-10-10",
+              "2026-10-11",
+              "2026-10-12",
+              "2026-10-13",
+              "2026-10-14",
+              "2026-10-15",
+              "2026-10-16",
+              "2026-10-17",
+              "2026-10-18",
+              "2026-10-19",
+              "2026-10-20",
+              "2026-10-21",
+              "2026-10-22",
+              "2026-10-23",
+              "2026-10-24",
+              "2026-10-25",
+              "2026-10-26",
+              "2026-10-27",
+              "2026-10-28",
+              "2026-10-29",
+              "2026-10-30",
+              "2026-10-31"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "十一月",
+        "filters": [
+          {
+            "table": "D",
+            "column": "Date",
+            "values": [
+              "2026-11-01",
+              "2026-11-02",
+              "2026-11-03",
+              "2026-11-04",
+              "2026-11-05",
+              "2026-11-06",
+              "2026-11-07",
+              "2026-11-08",
+              "2026-11-09",
+              "2026-11-10",
+              "2026-11-11",
+              "2026-11-12",
+              "2026-11-13",
+              "2026-11-14",
+              "2026-11-15",
+              "2026-11-16",
+              "2026-11-17",
+              "2026-11-18",
+              "2026-11-19",
+              "2026-11-20",
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-24",
+              "2026-11-25",
+              "2026-11-26",
+              "2026-11-27",
+              "2026-11-28",
+              "2026-11-29",
+              "2026-11-30"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "ledger_lock_sha256": "5ed0cab8fdb0018e363f73e4a0b3e0039228bb1dbc6a4eb993a21a424fe28c1b",
+  "formula": "VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)",
+  "reference": "DIVIDE(SUM('Sales'[Revenue]) - SUM('Sales'[Cost]), SUM('Sales'[Revenue]))",
+  "queries": {
+    "fact": {
+      "matrix": [
+        "EVALUATE\nSELECTCOLUMNS(\n    SUMMARIZECOLUMNS(\n        ROLLUPADDISSUBTOTAL('Sales'[Store], \"StoreRolled\", 'Sales'[SaleDate], \"DayRolled\"),\n        \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()),\n        \"LineIDs\", IGNORE(CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC)),\n        \"VisibleDimensionDates\", IGNORE(COUNTROWS(VALUES('D'[Date]))),\n        \"ScopeValue\", IGNORE(IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0)),\n        \"MarginValue\", IGNORE([Margin]),\n        \"RawCandidate\", IGNORE(IFERROR([Candidate], TRUE()))\n    ),\n    \"Store\", 'Sales'[Store],\n    \"Day\", IF(ISBLANK('Sales'[SaleDate]), BLANK(), FORMAT('Sales'[SaleDate], \"yyyy-MM-dd\")),\n    \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled],\n    \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))\n)\nORDER BY [StoreRolled], [Store], [DayRolled], [Day]"
+      ],
+      "scalar": [
+        "EVALUATE\nUNION(\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"北站店\", \"Day\", \"2026-11-05\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"北站店\"}), KEEPFILTERS('Sales'[SaleDate] IN {dt\"2026-11-05\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"北站店\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"北站店\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", \"2026-10-30\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"}), KEEPFILTERS('Sales'[SaleDate] IN {dt\"2026-10-30\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", \"2026-11-05\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"}), KEEPFILTERS('Sales'[SaleDate] IN {dt\"2026-11-05\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", \"2026-10-30\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"}), KEEPFILTERS('Sales'[SaleDate] IN {dt\"2026-10-30\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", \"2026-11-02\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"}), KEEPFILTERS('Sales'[SaleDate] IN {dt\"2026-11-02\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(ROW(\"Store\", BLANK(), \"Day\", BLANK(), \"StoreRolled\", TRUE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate])))\n)\nORDER BY [StoreRolled], [Store], [DayRolled], [Day]"
+      ]
+    },
+    "dimension": {
+      "matrix": [
+        "EVALUATE\nSELECTCOLUMNS(\n    SUMMARIZECOLUMNS(\n        ROLLUPADDISSUBTOTAL('Sales'[Store], \"StoreRolled\", 'D'[Date], \"DayRolled\"),\n        \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()),\n        \"LineIDs\", IGNORE(CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC)),\n        \"VisibleDimensionDates\", IGNORE(COUNTROWS(VALUES('D'[Date]))),\n        \"ScopeValue\", IGNORE(IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0)),\n        \"MarginValue\", IGNORE([Margin]),\n        \"RawCandidate\", IGNORE(IFERROR([Candidate], TRUE()))\n    ),\n    \"Store\", 'Sales'[Store],\n    \"Day\", IF(ISBLANK('D'[Date]), BLANK(), FORMAT('D'[Date], \"yyyy-MM-dd\")),\n    \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled],\n    \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))\n)\nORDER BY [StoreRolled], [Store], [DayRolled], [Day]"
+      ],
+      "scalar": [
+        "EVALUATE\nUNION(\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"北站店\", \"Day\", \"2026-11-05\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"北站店\"}), KEEPFILTERS('D'[Date] IN {dt\"2026-11-05\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"北站店\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"北站店\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", \"2026-10-30\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"}), KEEPFILTERS('D'[Date] IN {dt\"2026-10-30\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", \"2026-11-05\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"}), KEEPFILTERS('D'[Date] IN {dt\"2026-11-05\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"南岸\"\"二店\"\"\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"南岸\"\"二店\"\"\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", \"2026-10-30\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"}), KEEPFILTERS('D'[Date] IN {dt\"2026-10-30\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", \"2026-11-02\", \"StoreRolled\", FALSE(), \"DayRolled\", FALSE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"}), KEEPFILTERS('D'[Date] IN {dt\"2026-11-02\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(CALCULATETABLE(ROW(\"Store\", \"江湾店\", \"Day\", BLANK(), \"StoreRolled\", FALSE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), KEEPFILTERS('Sales'[Store] IN {\"江湾店\"})), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate]))),\n    SELECTCOLUMNS(ROW(\"Store\", BLANK(), \"Day\", BLANK(), \"StoreRolled\", TRUE(), \"DayRolled\", TRUE(), \"RowsPresent\", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()), \"LineIDs\", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC), \"VisibleDimensionDates\", COUNTROWS(VALUES('D'[Date])), \"ScopeValue\", IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('D'[Date]), 1, 0), \"MarginValue\", [Margin], \"RawCandidate\", IFERROR([Candidate], TRUE())), \"Store\", [Store], \"Day\", [Day], \"StoreRolled\", [StoreRolled], \"DayRolled\", [DayRolled], \"RowsPresent\", [RowsPresent],\n    \"LineIDs\", [LineIDs],\n    \"VisibleDimensionDates\", [VisibleDimensionDates],\n    \"ScopeValue\", [ScopeValue],\n    \"MarginValue\", [MarginValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate])))\n)\nORDER BY [StoreRolled], [Store], [DayRolled], [Day]"
+      ]
+    }
+  }
+}

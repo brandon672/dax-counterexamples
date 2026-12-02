@@ -4,6 +4,10 @@
 
 [English](README.en.md) · [13 秒操作演示](docs/media/studio-demo.gif) · [实验报告（下载后打开）](docs/index.html) · [研究稿 PDF](paper/STUDY.pdf) · [研究稿 Markdown](paper/STUDY.md)
 
+## 同一笔销售，换个日期字段，公式还算得对吗？
+
+运行 `python matrix.py replay studies/matrix-context/example --out runs/matrix-replay` 即可离线重算三家门店的九个报表格。两种日期布局分别执行真正的分组查询和对应的单格查询。也可以换成自己的账本和 DAX 文件，检查明细、门店小计和公司总计。[使用命令](studies/matrix-context/README.md) · [查看九格示例](studies/matrix-context/example/report.md)
+
 ## 在另一位作者的账本上，补零还算得对吗？
 
 v1.5.0 可以批量复核第 05 题的订单回款与第 07 题的毛利率。同一位作者先写下交易、筛选和预期，锁定两份账本后再看结果。报告把保留模型原式、一律补零和按业务口径处理的结果逐格并排，点开一个筛选就能查到原本正确的结果有没有被改错。

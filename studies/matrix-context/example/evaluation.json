@@ -1,0 +1,1126 @@
+{
+  "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+  "version": "17.0.83.18",
+  "recorded_utc": "2026-12-02T02:27:58+00:00",
+  "input_sha256": "562747ecc5b2bf1849f947720d64c225f44f24a1dcacdf2e52147cf153b3cb71",
+  "ledger_lock_sha256": "5ed0cab8fdb0018e363f73e4a0b3e0039228bb1dbc6a4eb993a21a424fe28c1b",
+  "definition_error": null,
+  "domain": {
+    "transactions": 6,
+    "stores": 3,
+    "calendar_days": 61,
+    "occupied_store_days": 5,
+    "no_transaction_store_days": 178,
+    "expected_cells": 9
+  },
+  "axes": {
+    "fact": {
+      "scalar": {
+        "summary": {
+          "passed": 2,
+          "mismatch": 7,
+          "candidate_error": 0,
+          "missing": 0,
+          "duplicate": 0,
+          "query_error": 0,
+          "definition_error": 0,
+          "reference_disagreement": 0,
+          "evidence_disagreement": 0,
+          "expected_cells": 9,
+          "scored": 9,
+          "unexpected": 0,
+          "details_pass_rollup_fails": false
+        },
+        "cells": [
+          {
+            "store": "北站店",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "北站店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              222
+            ],
+            "revenue": 60,
+            "cost": 60,
+            "expected": 0.0,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "222",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              242
+            ],
+            "revenue": 40,
+            "cost": 20,
+            "expected": 0.5,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "242",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.5,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              222,
+              242
+            ],
+            "revenue": 100,
+            "cost": 80,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "222,242",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              101,
+              102
+            ],
+            "revenue": 200,
+            "cost": 160,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-11-02",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              113
+            ],
+            "revenue": 300,
+            "cost": 120,
+            "expected": 0.6,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "113",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.6,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              101,
+              102,
+              113
+            ],
+            "revenue": 500,
+            "cost": 280,
+            "expected": 0.44,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113",
+              "RowsPresent": 3,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.44,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": null,
+            "day": null,
+            "store_rolled": true,
+            "day_rolled": true,
+            "level": "total",
+            "line_ids": [
+              101,
+              102,
+              113,
+              222,
+              242,
+              310
+            ],
+            "revenue": 600,
+            "cost": 378,
+            "expected": 0.37,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113,222,242,310",
+              "RowsPresent": 6,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.37,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          }
+        ],
+        "unexpected_rows": [],
+        "query_errors": []
+      },
+      "matrix": {
+        "summary": {
+          "passed": 2,
+          "mismatch": 7,
+          "candidate_error": 0,
+          "missing": 0,
+          "duplicate": 0,
+          "query_error": 0,
+          "definition_error": 0,
+          "reference_disagreement": 0,
+          "evidence_disagreement": 0,
+          "expected_cells": 9,
+          "scored": 9,
+          "unexpected": 0,
+          "details_pass_rollup_fails": false
+        },
+        "cells": [
+          {
+            "store": "北站店",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 11,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "北站店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              222
+            ],
+            "revenue": 60,
+            "cost": 60,
+            "expected": 0.0,
+            "expected_visible_dates": 61,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "222",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              242
+            ],
+            "revenue": 40,
+            "cost": 20,
+            "expected": 0.5,
+            "expected_visible_dates": 61,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "242",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 11,
+              "MarginValue": 0.5,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              222,
+              242
+            ],
+            "revenue": 100,
+            "cost": 80,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "222,242",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              101,
+              102
+            ],
+            "revenue": 200,
+            "cost": 160,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "101,102",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 11,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-11-02",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              113
+            ],
+            "revenue": 300,
+            "cost": 120,
+            "expected": 0.6,
+            "expected_visible_dates": 61,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "113",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 11,
+              "MarginValue": 0.6,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              101,
+              102,
+              113
+            ],
+            "revenue": 500,
+            "cost": 280,
+            "expected": 0.44,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "101,102,113",
+              "RowsPresent": 3,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": 0.44,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": null,
+            "day": null,
+            "store_rolled": true,
+            "day_rolled": true,
+            "level": "total",
+            "line_ids": [
+              101,
+              102,
+              113,
+              222,
+              242,
+              310
+            ],
+            "revenue": 600,
+            "cost": 378,
+            "expected": 0.37,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113,222,242,310",
+              "RowsPresent": 6,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.37,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          }
+        ],
+        "unexpected_rows": [],
+        "query_errors": []
+      }
+    },
+    "dimension": {
+      "scalar": {
+        "summary": {
+          "passed": 6,
+          "mismatch": 3,
+          "candidate_error": 0,
+          "missing": 0,
+          "duplicate": 0,
+          "query_error": 0,
+          "definition_error": 0,
+          "reference_disagreement": 0,
+          "evidence_disagreement": 0,
+          "expected_cells": 9,
+          "scored": 9,
+          "unexpected": 0,
+          "details_pass_rollup_fails": true
+        },
+        "cells": [
+          {
+            "store": "北站店",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 1,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "北站店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              222
+            ],
+            "revenue": 60,
+            "cost": 60,
+            "expected": 0.0,
+            "expected_visible_dates": 1,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "222",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              242
+            ],
+            "revenue": 40,
+            "cost": 20,
+            "expected": 0.5,
+            "expected_visible_dates": 1,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "242",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0.5,
+              "CandidateValue": 0.5,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              222,
+              242
+            ],
+            "revenue": 100,
+            "cost": 80,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "222,242",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              101,
+              102
+            ],
+            "revenue": 200,
+            "cost": 160,
+            "expected": 0.2,
+            "expected_visible_dates": 1,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0.2,
+              "CandidateValue": 0.2,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-11-02",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              113
+            ],
+            "revenue": 300,
+            "cost": 120,
+            "expected": 0.6,
+            "expected_visible_dates": 1,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "113",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 0,
+              "MarginValue": 0.6,
+              "CandidateValue": 0.6,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "江湾店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              101,
+              102,
+              113
+            ],
+            "revenue": 500,
+            "cost": 280,
+            "expected": 0.44,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113",
+              "RowsPresent": 3,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.44,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": null,
+            "day": null,
+            "store_rolled": true,
+            "day_rolled": true,
+            "level": "total",
+            "line_ids": [
+              101,
+              102,
+              113,
+              222,
+              242,
+              310
+            ],
+            "revenue": 600,
+            "cost": 378,
+            "expected": 0.37,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113,222,242,310",
+              "RowsPresent": 6,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.37,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          }
+        ],
+        "unexpected_rows": [],
+        "query_errors": []
+      },
+      "matrix": {
+        "summary": {
+          "passed": 6,
+          "mismatch": 3,
+          "candidate_error": 0,
+          "missing": 0,
+          "duplicate": 0,
+          "query_error": 0,
+          "definition_error": 0,
+          "reference_disagreement": 0,
+          "evidence_disagreement": 0,
+          "expected_cells": 9,
+          "scored": 9,
+          "unexpected": 0,
+          "details_pass_rollup_fails": true
+        },
+        "cells": [
+          {
+            "store": "北站店",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 1,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "北站店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              310
+            ],
+            "revenue": 0,
+            "cost": 18,
+            "expected": null,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "310",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": null,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              222
+            ],
+            "revenue": 60,
+            "cost": 60,
+            "expected": 0.0,
+            "expected_visible_dates": 1,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "222",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0,
+              "CandidateValue": 0,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": "2026-11-05",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              242
+            ],
+            "revenue": 40,
+            "cost": 20,
+            "expected": 0.5,
+            "expected_visible_dates": 1,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "242",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0.5,
+              "CandidateValue": 0.5,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "南岸\"二店\"",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              222,
+              242
+            ],
+            "revenue": 100,
+            "cost": 80,
+            "expected": 0.2,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "222,242",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": 0.2,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-10-30",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              101,
+              102
+            ],
+            "revenue": 200,
+            "cost": 160,
+            "expected": 0.2,
+            "expected_visible_dates": 1,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "101,102",
+              "RowsPresent": 2,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0.2,
+              "CandidateValue": 0.2,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "江湾店",
+            "day": "2026-11-02",
+            "store_rolled": false,
+            "day_rolled": false,
+            "level": "detail",
+            "line_ids": [
+              113
+            ],
+            "revenue": 300,
+            "cost": 120,
+            "expected": 0.6,
+            "expected_visible_dates": 1,
+            "expected_scope": 11,
+            "native": {
+              "LineIDs": "113",
+              "RowsPresent": 1,
+              "VisibleDimensionDates": 1,
+              "ScopeValue": 11,
+              "MarginValue": 0.6,
+              "CandidateValue": 0.6,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "passed"
+          },
+          {
+            "store": "江湾店",
+            "day": null,
+            "store_rolled": false,
+            "day_rolled": true,
+            "level": "subtotal",
+            "line_ids": [
+              101,
+              102,
+              113
+            ],
+            "revenue": 500,
+            "cost": 280,
+            "expected": 0.44,
+            "expected_visible_dates": 61,
+            "expected_scope": 10,
+            "native": {
+              "LineIDs": "101,102,113",
+              "RowsPresent": 3,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 10,
+              "MarginValue": 0.44,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          },
+          {
+            "store": null,
+            "day": null,
+            "store_rolled": true,
+            "day_rolled": true,
+            "level": "total",
+            "line_ids": [
+              101,
+              102,
+              113,
+              222,
+              242,
+              310
+            ],
+            "revenue": 600,
+            "cost": 378,
+            "expected": 0.37,
+            "expected_visible_dates": 61,
+            "expected_scope": 0,
+            "native": {
+              "LineIDs": "101,102,113,222,242,310",
+              "RowsPresent": 6,
+              "VisibleDimensionDates": 61,
+              "ScopeValue": 0,
+              "MarginValue": 0.37,
+              "CandidateValue": null,
+              "CandidateError": false
+            },
+            "evidence_mismatches": [],
+            "state": "mismatch"
+          }
+        ],
+        "unexpected_rows": [],
+        "query_errors": []
+      }
+    }
+  },
+  "comparisons": {
+    "matrix_vs_scalar": {
+      "fact": {
+        "comparable": 9,
+        "excluded": 0,
+        "left_correct_only": 0,
+        "right_correct_only": 0,
+        "both_correct": 2,
+        "both_failed": 7,
+        "value_pairs": 9,
+        "different_values": 0
+      },
+      "dimension": {
+        "comparable": 9,
+        "excluded": 0,
+        "left_correct_only": 0,
+        "right_correct_only": 0,
+        "both_correct": 6,
+        "both_failed": 3,
+        "value_pairs": 9,
+        "different_values": 0
+      }
+    },
+    "fact_vs_dimension": {
+      "scalar": {
+        "comparable": 9,
+        "excluded": 0,
+        "left_correct_only": 0,
+        "right_correct_only": 4,
+        "both_correct": 2,
+        "both_failed": 3,
+        "value_pairs": 9,
+        "different_values": 4
+      },
+      "matrix": {
+        "comparable": 9,
+        "excluded": 0,
+        "left_correct_only": 0,
+        "right_correct_only": 4,
+        "both_correct": 2,
+        "both_failed": 3,
+        "value_pairs": 9,
+        "different_values": 4
+      }
+    }
+  },
+  "source": "initial-qwen-coder-7b-07",
+  "expression_sha256": "3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6"
+}
