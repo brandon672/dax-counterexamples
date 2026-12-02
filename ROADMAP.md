@@ -1,6 +1,6 @@
 # DAX 反例实验室 · 独立账本试点路线
 
-**v1.6 阶段一已交付。** 第 07 题的通用命令已能处理自己的冻结账本和公式。下一项工程是把双日期布局接入现有工作台，并在 Power BI Desktop 矩阵视觉对象上核对默认布局。[命令与九格验收账本](studies/matrix-context/README.md)
+**v1.6 已完成工作台和 Desktop 矩阵对照。** 第 07 题可以用自己的锁定账本比较两种日期字段，追到交易，再离线复算。公开工程账本在两张 Desktop 矩阵中各返回九个坐标。下一阶段先冻结新账本生成规则、公式、分母与比较条件，再观察新结果。[工作台与九格验收账本](studies/matrix-context/README.md) · [真实视觉对象的查询与结果](studies/matrix-context/desktop/README.md)
 
 三笔合成交易的早期原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
 

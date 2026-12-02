@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛利率矩阵复核 · DAX Counterexamples</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #1a332e; --muted: #52675e; --line: #d2dfd6; --green: #17654e;
+  --wash: #edf5ef; --amber: #844125; --surface: white;
+  font-family: Inter, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-size: 15px; color: var(--ink); background: #f5f6f1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
+button, summary, input { cursor: pointer; }
+button { color: inherit; }
+button:focus-visible, summary:focus-visible, input:focus-visible, a:focus-visible, [tabindex="-1"]:focus-visible {
+  outline: 3px solid #008767; outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.skip, .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.skip:focus { width: auto; height: auto; padding: 12px; clip-path: none; z-index: 2; background: white; }
+header { background: #183e34; color: #edf6ed; }
+.mast, main { max-width: 1520px; margin: auto; padding-inline: clamp(16px, 3.1vw, 50px); }
+.mast { min-height: 58px; display: flex; align-items: center; gap: 12px; font-size: .86rem; }
+.mast strong { font-size: 1rem; letter-spacing: .01em; }
+.mark { font-size: 1.6rem; color: #a2d6bc; line-height: 1; }
+.head-rule { height: 15px; border-left: 1px solid #618275; margin-left: 2px; }
+main { padding-bottom: 42px; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 32px 0 23px; }
+h1, h2, h3, p, pre { margin: 0; }
+h1 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); letter-spacing: -.045em; line-height: 1.25; }
+#case-title, #facts, .kicker { color: var(--muted); font-size: .84rem; }
+#case-title { margin-bottom: 5px; overflow-wrap: anywhere; }
+#facts { line-height: 1.6; }
+.layout { display: grid; grid-template-columns: minmax(0,1.32fr) minmax(0,1fr); gap: 16px; align-items: start; }
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.panel-head { min-height: 66px; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h2 { font-size: 1.14rem; line-height: 1.5; }
+.switch { display: inline-flex; padding: 3px; background: #f0f3ed; border-radius: 8px; }
+.switch button { border: 0; background: transparent; border-radius: 5px; padding: 6px 10px; font-size: .82rem; }
+.switch button[aria-pressed="true"] { background: #275944; color: white; font-weight: 600; }
+.filters { border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; font-size: .83rem; color: var(--muted); }
+.filters label { display: flex; align-items: center; gap: 4px; color: var(--ink); cursor: pointer; }
+.filters input { width: 16px; height: 16px; accent-color: var(--green); }
+.table-scroll, .lines-wrap { overflow-x: auto; }
+.table-scroll { max-height: 66vh; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; }
+#matrix-table { table-layout: fixed; font-size: .9rem; }
+#matrix-table thead th { position: sticky; top: 0; z-index: 1; background: #eef2eb; padding: 10px 7px; color: #354f43; font-size: .8rem; }
+#matrix-table th:first-child { width: 28%; padding-left: 16px; }
+#matrix-table th:nth-child(2) { width: 18%; }
+#matrix-table tbody th, #matrix-table td { padding: 5px 6px; border-top: 1px solid #e4ebe4; overflow-wrap: anywhere; }
+#matrix-table tbody th { font-weight: 600; }
+#matrix-table small { display: block; font-size: .74rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
+#matrix-table .rollup th, #matrix-table .rollup td { background: #f5f7f1; }
+#matrix-table .active th, #matrix-table .active td { background: #f0f6ef; }
+#matrix-table .cell { width: 100%; text-align: left; padding: 4px 7px; border: 1px solid transparent; border-radius: 5px; background: transparent; min-height: 40px; overflow-wrap: anywhere; }
+.cell:hover { box-shadow: inset 0 0 0 1px #91b5a0; }
+#matrix-table .cell[aria-pressed="true"] { border-color: #337856; background: #e3f0e4; }
+.value { display: block; font-size: .94rem; font-weight: 650; }
+.state { display: block; font-size: .72rem; color: var(--green); }
+.state.issue { color: var(--amber); }
+.hint, .empty { padding: 12px 16px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.hint { border-top: 1px solid var(--line); }
+.evidence-head { border-bottom: 1px solid var(--line); background: #f3f7f0; }
+#detail-title { overflow-wrap: anywhere; }
+.kicker { margin-bottom: 2px; color: #34624e; font-weight: 600; }
+.back { font-size: .8rem; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; background: white; flex: none; }
+#detail { padding: 15px 17px; }
+#detail h3 { font-size: .88rem; margin: 11px 0 6px; }
+#detail h3:first-child { margin-top: 0; }
+.formula { padding: 11px 12px; background: var(--wash); border-radius: 7px; }
+.formula b { display: block; font-size: 1.16rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.formula small, .evidence-note { display: block; color: var(--muted); margin-top: 5px; line-height: 1.5; font-size: .77rem; overflow-wrap: anywhere; }
+.comparison, .lines { font-size: .8rem; }
+.comparison th, .comparison td, .lines th, .lines td { padding: 6px 5px; border-bottom: 1px solid #e1e9df; overflow-wrap: anywhere; }
+.comparison thead th, .lines thead th { background: #f0f3ed; }
+.comparison { table-layout: fixed; }
+.comparison tbody th { font-weight: 500; }
+.comparison thead .selected { color: var(--green); border-bottom: 2px solid var(--green); }
+.lines td:last-child, .lines td:nth-last-child(2), .lines th:last-child, .lines th:nth-last-child(2) { text-align: right; }
+.lines td:nth-child(2) { white-space: nowrap; }
+.secondary { margin-top: 14px; padding: 14px 18px; }
+.secondary summary { font-weight: 650; }
+#source, #digest, #diagnostic-body p { margin: 8px 0; font-size: .84rem; color: var(--muted); overflow-wrap: anywhere; }
+.secondary h3 { font-size: .9rem; margin-block: 8px; }
+#raw-details summary { font-size: .88rem; margin-bottom: 8px; }
+#expression, #raw { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f4ee; padding: 12px; border-radius: 6px; }
+@media (max-width: 850px) {
+  .layout { grid-template-columns: minmax(0,1fr); }
+  .table-scroll { max-height: 62vh; }
+  #evidence { scroll-margin-top: 10px; }
+}
+@media (max-width: 560px) {
+  .mast, main { padding-inline: 10px; }
+  .intro { display: block; margin: 19px 3px 15px; }
+  #facts { margin-top: 5px; }
+  .panel-head { min-height: 55px; padding: 10px 12px; }
+  .filters { padding: 7px 12px; }
+  #matrix-table thead th, #matrix-table tbody td, #matrix-table tbody th { padding-inline: 3px; }
+  #matrix-table th:first-child { width: 26%; padding-left: 6px; }
+  #matrix-table th:nth-child(2) { width: 17%; }
+  #matrix-table .cell { padding: 3px; }
+  #matrix-table small { font-size: .67rem; }
+  #detail { padding: 12px; }
+  .value { font-size: .83rem; }
+  .hint { padding-inline: 10px; }
+}
+@media print {
+  .layout { display: block; }
+  .table-scroll, .lines-wrap { max-height: none; overflow: visible; }
+  #evidence { margin-top: 12px; }
+  .back, .switch, .filters label, .skip { display: none; }
+}
+</style>
+</head>
+<body>
+<a href="#matrix-panel" class="skip">跳到矩阵</a>
+<header><div class="mast"><span class="mark" aria-hidden="true">▦</span><strong>DAX Counterexamples</strong><span class="head-rule"></span><span>财务指标复核</span></div></header>
+<main>
+<div class="intro"><div><p id="case-title"></p><h1>毛利率矩阵复核</h1></div><p id="facts"></p></div>
+<div class="layout">
+<section id="matrix-panel" class="panel" aria-labelledby="matrix-heading" tabindex="-1">
+<div class="panel-head"><h2 id="matrix-heading">坐标对照</h2><div class="switch" role="group" aria-label="查询方式"><button type="button" id="mode-matrix" aria-pressed="true">矩阵查询</button><button type="button" id="mode-scalar" aria-pressed="false">单格查询</button></div></div>
+<div class="filters"><label><input id="issues-only" type="checkbox"> 仅看异常</label><span id="count" aria-live="polite"></span></div>
+<div class="table-scroll"><table id="matrix-table"><caption class="sr">每个坐标的业务预期和各日期轴的候选公式结果。选中结果可查看交易明细。</caption><thead id="columns"></thead><tbody id="cells"></tbody></table></div>
+<p id="empty" class="empty" hidden></p><p class="hint">选择结果查看交易明细。空白表示 DAX BLANK，0% 表示毛利率为零。</p>
+</section>
+<section id="evidence" class="panel" aria-labelledby="detail-title" tabindex="-1">
+<div class="panel-head evidence-head"><div><p class="kicker">交易证据</p><h2 id="detail-title">选择坐标</h2></div><button id="back" class="back" type="button">返回所选格</button></div>
+<div id="detail"></div>
+</section>
+</div>
+<section id="diagnostics" class="panel secondary" hidden><h2>查询诊断</h2><div id="diagnostic-body"></div></section>
+<details class="panel secondary"><summary>候选公式与执行环境</summary><p id="source"></p><h3>执行的 DAX 表达式</h3><pre id="expression"></pre><p id="digest"></p><details id="raw-details" hidden><summary>查看原始输入</summary><pre id="raw"></pre></details></details>
+<noscript><p>请启用 JavaScript 以查看离线矩阵和交易明细。</p></noscript>
+</main>
+<script type="application/json" id="matrix-data">{"title":"三家店的秋季销售（命令行工程验收）","expression":"VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)","source":"initial-qwen-coder-7b-07","expression_sha256":"3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6","engine":"Microsoft Power BI Desktop Tabular (msmdsrv)","version":"17.0.83.18","domain":{"transactions":6,"stores":3,"calendar_days":61,"occupied_store_days":5,"no_transaction_store_days":178,"expected_cells":9},"definition_error":null,"axis_names":{"fact":"销售明细日期","dimension":"日期表日期"},"states":{"passed":"通过","mismatch":"数值不符","candidate_error":"公式求值失败","missing":"缺行","duplicate":"坐标重复","query_error":"整批查询失败","definition_error":"公式定义失败","reference_disagreement":"双参考分歧","evidence_disagreement":"交易或上下文不符"},"coordinates":[{"store":"北站店","day":"2026-11-05","level":"detail","ids":["310"],"expected":"空白（BLANK）","revenue":"0","cost":"18"},{"store":"北站店","day":null,"level":"subtotal","ids":["310"],"expected":"空白（BLANK）","revenue":"0","cost":"18"},{"store":"南岸\"二店\"","day":"2026-10-30","level":"detail","ids":["222"],"expected":"0%","revenue":"60","cost":"60"},{"store":"南岸\"二店\"","day":"2026-11-05","level":"detail","ids":["242"],"expected":"50%","revenue":"40","cost":"20"},{"store":"南岸\"二店\"","day":null,"level":"subtotal","ids":["222","242"],"expected":"20%","revenue":"100","cost":"80"},{"store":"江湾店","day":"2026-10-30","level":"detail","ids":["101","102"],"expected":"20%","revenue":"200","cost":"160"},{"store":"江湾店","day":"2026-11-02","level":"detail","ids":["113"],"expected":"60%","revenue":"300","cost":"120"},{"store":"江湾店","day":null,"level":"subtotal","ids":["101","102","113"],"expected":"44%","revenue":"500","cost":"280"},{"store":null,"day":null,"level":"total","ids":["101","102","113","222","242","310"],"expected":"37%","revenue":"600","cost":"378"}],"views":{"fact":{"scalar":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"0%","visible":61,"scope":0,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"50%","visible":61,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"60%","visible":61,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 通过","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":10,"ids":"310","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"0%","visible":61,"scope":11,"ids":"222","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"50%","visible":61,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":11,"ids":"101,102","rows":2},{"state":"mismatch","visible_expected":61,"scope_expected":11,"value":"空白（BLANK）","reference":"60%","visible":61,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":2,"mismatch":7,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":false},"pass_label":"2/9 通过","errors":[],"extra":[]}},"dimension":{"scalar":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":1,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":0,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"0%","reference":"0%","visible":1,"scope":0,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"50%","reference":"50%","visible":1,"scope":0,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":0,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"20%","reference":"20%","visible":1,"scope":0,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":0,"value":"60%","reference":"60%","visible":1,"scope":0,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":0,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 通过","errors":[],"extra":[]},"matrix":{"cells":[{"state":"passed","visible_expected":1,"scope_expected":11,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":1,"scope":11,"ids":"310","rows":1},{"state":"passed","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"空白（BLANK）","visible":61,"scope":10,"ids":"310","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"0%","reference":"0%","visible":1,"scope":11,"ids":"222","rows":1},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"50%","reference":"50%","visible":1,"scope":11,"ids":"242","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"20%","visible":61,"scope":10,"ids":"222,242","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"20%","reference":"20%","visible":1,"scope":11,"ids":"101,102","rows":2},{"state":"passed","visible_expected":1,"scope_expected":11,"value":"60%","reference":"60%","visible":1,"scope":11,"ids":"113","rows":1},{"state":"mismatch","visible_expected":61,"scope_expected":10,"value":"空白（BLANK）","reference":"44%","visible":61,"scope":10,"ids":"101,102,113","rows":3},{"state":"mismatch","visible_expected":61,"scope_expected":0,"value":"空白（BLANK）","reference":"37%","visible":61,"scope":0,"ids":"101,102,113,222,242,310","rows":6}],"summary":{"passed":6,"mismatch":3,"candidate_error":0,"missing":0,"duplicate":0,"query_error":0,"definition_error":0,"reference_disagreement":0,"evidence_disagreement":0,"expected_cells":9,"scored":9,"unexpected":0,"details_pass_rollup_fails":true},"pass_label":"6/9 通过","errors":[],"extra":[]}}},"sales":{"101":["江湾店","2026-10-30","120","90"],"102":["江湾店","2026-10-30","80","70"],"113":["江湾店","2026-11-02","300","120"],"222":["南岸\"二店\"","2026-10-30","60","60"],"310":["北站店","2026-11-05","0","18"],"242":["南岸\"二店\"","2026-11-05","40","20"]},"raw":"```DAX\n毛利率 := \nVAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)\n```"}</script>
+<script>(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const data = JSON.parse(byId('matrix-data').textContent);
+  const axes = ['fact', 'dimension'].filter(axis => axis in data.views);
+  const cells = data.coordinates;
+  const blank = '空白（BLANK）';
+  const fields = {fact: 'Sales[SaleDate]', dimension: 'D[Date]'};
+  const short = value => value === blank ? '空白' : value;
+  const node = (tag, value, className) => {
+    const el = document.createElement(tag);
+    if (value !== undefined && value !== null) el.textContent = value;
+    if (className) el.className = className;
+    return el;
+  };
+  const axisName = axis => data.axis_names[axis];
+  function coordName(cell) {
+    if (cell.level === 'total') return '公司总计';
+    return cell.store + ' · ' + (cell.level === 'subtotal' ? '小计' : cell.day);
+  }
+  let mode = 'matrix';
+  let axis = axes[0];
+  let selected = -1;
+  const view = a => data.views[a][mode];
+  const at = (a, i) => view(a).cells[i];
+  const hasIssue = i => axes.some(a => at(a, i).state !== 'passed');
+  function initial(indices) {
+    const paired = i => axes.length === 2 && at(axes[0], i).value !== at(axes[1], i).value;
+    const rank = i => (hasIssue(i) ? 8 : 0) + (paired(i) ? 4 : 0) +
+      (cells[i].level === 'detail' ? 2 : 0) + (cells[i].ids.length > 1 ? 1 : 0);
+    return indices.reduce((best, i) => best < 0 || rank(i) > rank(best) ? i : best, -1);
+  }
+  function status(cell) {
+    return node('span', data.states[cell.state], 'state' + (cell.state === 'passed' ? '' : ' issue'));
+  }
+  function resultText(cell) {
+    return cell.value !== undefined ? short(cell.value) : '—';
+  }
+  const visibleIndices = () => cells.map((_, i) => i).filter(i => !byId('issues-only').checked || hasIssue(i));
+  byId('case-title').textContent = data.title;
+  byId('facts').textContent = data.domain.stores + ' 家门店 · ' + data.domain.transactions +
+    ' 笔交易 · ' + data.domain.calendar_days + ' 天日历';
+  const sources = {'initial-qwen-coder-7b-07': 'Qwen Coder 7B 初稿', 'initial-phi4-mini-07': 'Phi-4 Mini 初稿', user: '自定义公式'};
+  byId('source').textContent = (sources[data.source] || data.source) + ' · ' + data.engine + ' ' + data.version;
+  byId('expression').textContent = data.expression;
+  byId('digest').textContent = '表达式 SHA-256 · ' + data.expression_sha256;
+  if (data.raw !== undefined) {
+    byId('raw-details').hidden = false;
+    byId('raw').textContent = data.raw;
+  }
+
+  function tableHeader() {
+    const row = node('tr');
+    row.append(node('th', '门店 / 日期'), node('th', '业务预期'));
+    for (const a of axes) {
+      const summary = view(a).summary;
+      const h = node('th', axisName(a));
+      h.append(node('small', fields[a]), node('small', view(a).pass_label));
+      const excluded = summary.expected_cells - summary.scored;
+      if (excluded) h.append(node('small', excluded + ' 格未计分'));
+      row.append(h);
+    }
+    Array.from(row.children).forEach(th => th.scope = 'col');
+    byId('columns').replaceChildren(row);
+  }
+  function select(i, a) {
+    selected = i;
+    axis = a;
+    for (const button of byId('cells').querySelectorAll('button[aria-pressed="true"]')) {
+      button.setAttribute('aria-pressed','false');
+      button.closest('tr').classList.remove('active');
+    }
+    const enabled = byId('cell-' + a + '-' + i);
+    enabled.setAttribute('aria-pressed','true');
+    enabled.closest('tr').classList.add('active');
+    evidence();
+    if (matchMedia('(max-width: 850px)').matches) byId('evidence').focus();
+  }
+  function draw() {
+    const indices = visibleIndices();
+    if (!indices.includes(selected)) {
+      selected = initial(indices);
+      if (selected >= 0) axis = axes.find(a => at(a, selected).state !== 'passed') || axes[0];
+    }
+    byId('mode-matrix').setAttribute('aria-pressed', String(mode === 'matrix'));
+    byId('mode-scalar').setAttribute('aria-pressed', String(mode === 'scalar'));
+    byId('count').textContent = indices.length + ' / ' + cells.length + ' 个坐标';
+    const empty = byId('empty');
+    empty.hidden = Boolean(indices.length);
+    empty.textContent = cells.length ? '当前查询的所有预期坐标均已通过。' : '账本中没有可比较的交易坐标。';
+    tableHeader();
+    const rows = document.createDocumentFragment();
+    for (const i of indices) {
+      const cell = cells[i], row = node('tr');
+      if (cell.level !== 'detail') row.classList.add('rollup');
+      if (i === selected) row.classList.add('active');
+      const name = node('th', cell.level === 'total' ? '公司总计' : cell.store);
+      name.scope = 'row';
+      if (cell.level !== 'total') name.append(node('small', cell.level === 'subtotal' ? '门店小计' : cell.day));
+      row.append(name, node('td', short(cell.expected)));
+      for (const a of axes) {
+        const actual = at(a,i);
+        const button = node('button', null, 'cell');
+        button.type = 'button';
+        button.id = 'cell-' + a + '-' + i;
+        button.setAttribute('aria-pressed', String(i === selected && a === axis));
+        button.setAttribute('aria-label', coordName(cell) + '，' + axisName(a) + '，' + resultText(actual) + '，' + data.states[actual.state]);
+        button.append(node('span', resultText(actual), 'value'), status(actual));
+        button.addEventListener('click', () => select(i, a));
+        const td = node('td');
+        td.append(button);
+        row.append(td);
+      }
+      rows.append(row);
+    }
+    byId('cells').replaceChildren(rows);
+    evidence();
+    diagnostics();
+  }
+  function comparison(i) {
+    const table = node('table', null, 'comparison');
+    table.setAttribute('aria-label','所选坐标的日期轴证据');
+    const top = table.createTHead().insertRow();
+    const headers = ['执行结果', ...axes.map(axisName)];
+    headers.forEach((text, j) => {
+      const th = node('th', text, j > 0 && axes[j-1] === axis ? 'selected' : undefined);
+      th.scope = 'col';
+      top.append(th);
+    });
+    const body = table.createTBody();
+    for (const [label, field] of [['候选公式','value'], ['原生参考','reference'], ['可见日期数','visible'],
+                                 ['当前分组列','scope'], ['判定','state']]) {
+      const row = body.insertRow();
+      const th = node('th',label);
+      th.scope = 'row';
+      row.append(th);
+      for (const a of axes) {
+        const cell = at(a,i), td = row.insertCell();
+        if (field === 'state') td.append(status(cell));
+        else if (field === 'scope' && cell.scope !== undefined) {
+          const scopeLabel = {0:'无', 1:'日期', 10:'门店', 11:'门店、日期'};
+          td.textContent = scopeLabel[cell.scope] || String(cell.scope);
+        } else td.textContent = cell[field] === undefined ? '—' : short(cell[field]);
+      }
+    }
+    return table;
+  }
+  function evidence() {
+    const out = byId('detail');
+    out.replaceChildren();
+    byId('back').hidden = selected < 0;
+    if (selected < 0) {
+      byId('detail-title').textContent = '没有可选坐标';
+      return;
+    }
+    const c = cells[selected], observed = at(axis, selected);
+    byId('detail-title').textContent = coordName(c);
+    const calc = node('div', null, 'formula');
+    const result = c.revenue === '0' ? '收入为 0 → ' + short(c.expected) :
+      '(' + c.revenue + ' − ' + c.cost + ') ÷ ' + c.revenue + ' = ' + short(c.expected);
+    calc.append(node('b',result), node('small', '收入 ' + c.revenue + '　成本 ' + c.cost + '　·　' +
+      (c.level === 'detail' ? '按本格交易汇总' : '汇总交易后重新计算毛利率')));
+    out.append(node('h3','业务预期'), calc, node('h3', '日期轴对照'), comparison(selected));
+    const note = fields[axis] + ' · ' + (mode === 'matrix' ? '矩阵查询' : '单格查询') + ' · 预期可见 ' + observed.visible_expected + ' 个日期';
+    out.append(node('p',note,'evidence-note'));
+    if (observed.state === 'evidence_disagreement') {
+      const names = {LineIDs:'交易编号',RowsPresent:'交易笔数',VisibleDimensionDates:'可见日期数',ScopeValue:'层级范围编码'};
+      const fail = (observed.evidence_mismatches || []).map(k => names[k] || k).join('、');
+      out.append(node('p','核对失败项为' + fail + '。原生结果返回 ' + observed.rows + ' 笔交易（' + observed.ids +
+        '），层级范围编码 ' + observed.scope + '，预期 ' + observed.scope_expected + '。','evidence-note'));
+    }
+    if (observed.row_count !== undefined) out.append(node('p','原生查询为该坐标返回 ' + observed.row_count + ' 行。','evidence-note'));
+    if (observed.batch_number !== undefined) out.append(node('p','该坐标所在批次 ' + observed.batch_number + ' 的失败原因见查询诊断。','evidence-note'));
+    out.append(node('h3','账本交易 · ' + c.ids.length + ' 笔'));
+    const wrapper = node('div',null,'lines-wrap');
+    const lines = node('table',null,'lines');
+    lines.setAttribute('aria-label','参与业务预期计算的交易');
+    const tr = lines.createTHead().insertRow();
+    for (const label of ['编号','日期','门店','收入','成本']) {
+      const h = node('th',label);
+      h.scope = 'col';
+      tr.append(h);
+    }
+    const body = lines.createTBody();
+    for (const id of c.ids) {
+      const sale = data.sales[id];
+      const row = body.insertRow();
+      for (const v of [id, sale[1], sale[0], sale[2], sale[3]]) row.insertCell().textContent = v;
+    }
+    wrapper.append(lines);
+    out.append(wrapper);
+  }
+  function diagnostics() {
+    const body = byId('diagnostic-body');
+    body.replaceChildren();
+    if (data.definition_error) body.append(node('p','公式定义失败 · ' + data.definition_error));
+    for (const a of axes) {
+      for (const err of view(a).errors) body.append(node('p',axisName(a) + ' · 批次 ' + err.batch_number + ' · ' + err.message));
+      for (const extra of view(a).extra) {
+        body.append(node('p',axisName(a) + ' · 域外坐标 ' + extra.coordinate + '，返回 ' + extra.row_count + ' 行。'));
+      }
+    }
+    byId('diagnostics').hidden = !body.childElementCount;
+  }
+  for (const m of ['matrix','scalar']) byId('mode-' + m).addEventListener('click', () => { mode = m; draw(); });
+  byId('issues-only').addEventListener('change', draw);
+  byId('back').addEventListener('click', () => byId('cell-' + axis + '-' + selected).focus());
+  draw();
+})();
+</script>
+</body>
+</html>

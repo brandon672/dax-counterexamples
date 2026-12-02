@@ -14,10 +14,12 @@ import sys
 import tempfile
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from benchdata.catalog import public_specs
 from ledger import new_json
 from ledger_model import loads, lock as lock_ledger, template, validate_draft, validate_lock
+from matrix import MODELS as MATRIX_MODELS, SOURCES as MATRIX_INPUTS
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "studio"
@@ -25,8 +27,8 @@ BODY_LIMIT = 64 * 1024
 LEDGER_BODY_LIMIT = 16 * 1024 * 1024
 FORMULA_LIMIT = 24 * 1024
 SUPPORTED = sys.platform == "win32"
-JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json))?$")
-LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock", "/api/ledger/review"}
+JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json|matrix-archive\.zip))?$")
+LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock", "/api/ledger/review", "/api/ledger/matrix"}
 
 
 def run_formula(action, task, formula_path, output):
@@ -38,6 +40,36 @@ def run_formula(action, task, formula_path, output):
 def run_ledger(envelope_path, output):
     command = [sys.executable, str(ROOT/"ledger.py"), "review", str(envelope_path), "--out", str(output)]
     return run_logged(command, envelope_path.parent)
+
+
+def run_matrix(envelope_path, source, output):
+    if "model" in source:
+        candidate_args = ["--model", source["model"]]
+    else:
+        formula_path = envelope_path.parent/"input.dax"
+        formula_path.write_text(source["formula"], encoding="utf-8", newline="")
+        candidate_args = ["--formula", str(formula_path)]
+    command = [sys.executable, str(ROOT/"matrix.py"), "run", str(envelope_path),
+               *candidate_args, "--axis", "both", "--out", str(output)]
+    return run_logged(command, envelope_path.parent)
+
+
+def matrix_result(output, job_id, submission):
+    envelope, source = submission["envelope"], submission["source"]
+    files = [f"{name}.json" for name in (*MATRIX_INPUTS, "manifest", "evaluation")]
+    files.extend(["report.md", "report.html"])
+    if not all((output/name).is_file() for name in files) or loads((output/"lock.json").read_bytes()) != envelope:
+        raise ValueError("矩阵复核结果缺少归档文件，或记录的账本与锁定版本不一致。")
+    candidate = loads((output/"candidate.json").read_bytes())
+    expected_source = MATRIX_MODELS[source["model"]] if "model" in source else "user"
+    if candidate["source"] != expected_source or ("formula" in source and candidate["raw"] != source["formula"].removeprefix("\ufeff")):
+        raise ValueError("矩阵归档中的候选公式与本次提交不一致。")
+    with ZipFile(output/"matrix-archive.zip", "x", compression=ZIP_DEFLATED) as archive:
+        for name in files:
+            archive.write(output/name, arcname=name)
+    return {"status":"reviewed", "message":"矩阵复核完成。",
+            "digest":envelope["history"][-1]["digest"], "version":len(envelope["history"]),
+            "report":f"/results/{job_id}/report.html", "archive":f"/results/{job_id}/matrix-archive.zip"}
 
 
 def run_logged(command, folder):
@@ -91,11 +123,12 @@ def suggestion_result(output, job_id):
 
 class Studio:
     def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED, suggestion_runner=suggest_formula,
-                 ledger_runner=run_ledger):
+                 ledger_runner=run_ledger, matrix_runner=run_matrix):
         self.workspace = Path(workspace)
         self.runner = runner
         self.suggestion_runner = suggestion_runner
         self.ledger_runner = ledger_runner
+        self.matrix_runner = matrix_runner
         self.enabled = enabled
         self.sessions = {}
         self.jobs = {}
@@ -146,16 +179,22 @@ class Studio:
         try:
             folder.mkdir()
             output = folder/"output"
-            if action == "ledger":
+            if action in {"ledger", "matrix"}:
                 envelope_path = folder/"lock.json"
-                new_json(envelope_path, submission)
-                code = self.ledger_runner(envelope_path, output)
+                if action == "matrix":
+                    new_json(envelope_path, submission["envelope"])
+                    code = self.matrix_runner(envelope_path, submission["source"], output)
+                else:
+                    new_json(envelope_path, submission)
+                    code = self.ledger_runner(envelope_path, output)
             else:
                 formula_path = folder/"input.dax"
                 formula_path.write_text(submission, encoding="utf-8", newline="")
                 runner = self.suggestion_runner if action == "suggest" else self.runner
                 code = runner(task, formula_path, output)
-            if action == "ledger" and code == 0:
+            if action == "matrix" and code == 0:
+                update = matrix_result(output, job_id, submission)
+            elif action == "ledger" and code == 0:
                 files = {"report":"report.html", "data":"evaluation.json", "record":"native.json", "locked":"lock.json"}
                 if not all((output/file).is_file() for file in files.values()):
                     raise ValueError("账本复核结果不完整。")
@@ -254,6 +293,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(403,"仅接受本机工作台地址。")
         address = urlsplit(self.path)
         path = address.path
+        download_report = parse_qs(address.query).get("download") == ["1"]
         if path in {"/", "/ledgers"}:
             owner, token = self.app.session(self._cookie(), create=True)
             if not owner:
@@ -267,11 +307,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(200,(ASSETS/name).read_bytes(),mime+"; charset=utf-8")
         if path == "/favicon.ico":
             return self._reply(204,b"","image/x-icon")
-        if path == "/docs/index.html":
-            demo = ROOT/"docs"/"index.html"
+        demos = {"/docs/index.html":ROOT/"docs/index.html",
+                 "/docs/matrix-example.html":ROOT/"studies/matrix-context/example/report.html"}
+        if path in demos:
+            demo = demos[path]
             if not demo.is_file():
-                return self._error(404,"当前检出缺少 docs/index.html 演示报告。")
-            return self._reply(200,demo.read_bytes(),"text/html; charset=utf-8", document=True)
+                return self._error(404,"当前检出缺少该演示报告。")
+            filename = "matrix-example.html" if path == "/docs/matrix-example.html" and download_report else None
+            return self._reply(200,demo.read_bytes(),"text/html; charset=utf-8", document=True, download=filename)
         owner, _ = self.app.session(self._cookie())
         if not owner:
             return self._error(403,"请先打开工作台建立会话。")
@@ -289,8 +332,12 @@ class Handler(BaseHTTPRequestHandler):
             if state and action=="api/jobs" and not file:
                 return self._reply(200,state)
             if state and action=="results" and file and path in (state.get("report"), state.get("data"), state.get("formulaDownload"),
-                                                                  state.get("record"), state.get("locked")):
+                                                                  state.get("record"), state.get("locked"), state.get("archive")):
                 data = (self.app.workspace/job_id/"output"/file).read_bytes()
+                if file == "matrix-archive.zip":
+                    return self._reply(200,data,"application/zip",download=file)
+                if file == "report.html" and state["action"] == "matrix" and download_report:
+                    return self._reply(200,data,"text/html; charset=utf-8",document=True,download="matrix-report.html")
                 mime = {"report.html":"text/html", "suggested.dax":"text/plain"}.get(file, "application/json")
                 return self._reply(200,data,mime+"; charset=utf-8",document=file=="report.html",
                                    download=None if file=="report.html" else file)
@@ -345,6 +392,21 @@ class Handler(BaseHTTPRequestHandler):
             draft = validate_lock(envelope)
             if self.path == "/api/ledger/inspect":
                 return self._reply(200, {"draft":draft})
+            if self.path == "/api/ledger/matrix":
+                if draft["task"] != "07":
+                    raise ValueError("矩阵复核需要第 07 题的锁定账本。")
+                model, formula = payload.get("model"), payload.get("formula")
+                if set(payload) == {"envelope", "model"} and isinstance(model, str) and model in MATRIX_MODELS:
+                    source = {"model":model}
+                elif set(payload) == {"envelope", "formula"} and isinstance(formula, str) and formula.strip():
+                    if len(formula.encode("utf-8")) > FORMULA_LIMIT:
+                        return self._error(413,"公式超过 24 KiB。")
+                    source = {"formula":formula}
+                else:
+                    raise ValueError("请选择 Qwen、Phi 其中一份模型初稿，或输入自己的 DAX 公式。")
+                self.app.remember_ledger(owner, envelope)
+                code, state = self.app.start(owner, draft["task"], {"envelope":envelope, "source":source}, "matrix")
+                return self._reply(code, state)
             self.app.remember_ledger(owner, envelope)
             code, state = self.app.start(owner, draft["task"], envelope, "ledger")
             return self._reply(code, state)

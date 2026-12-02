@@ -1,0 +1,300 @@
+{
+  "format": "dax-matrix-desktop/1",
+  "desktop_version": "2.157.1354.0",
+  "axes": {
+    "fact": {
+      "query_result": [
+        {
+          "Sales[Store]": null,
+          "Sales[SaleDate]": null,
+          "[IsGrandTotalRowTotal]": true,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.37,
+          "[Qwen]": null,
+          "[Transactions]": 6
+        },
+        {
+          "Sales[Store]": "北站店",
+          "Sales[SaleDate]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": null,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "北站店",
+          "Sales[SaleDate]": "2026-11-05",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": null,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "Sales[SaleDate]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.2,
+          "[Qwen]": null,
+          "[Transactions]": 2
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "Sales[SaleDate]": "2026-10-30",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "Sales[SaleDate]": "2026-11-05",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.5,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "Sales[SaleDate]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.44,
+          "[Qwen]": null,
+          "[Transactions]": 3
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "Sales[SaleDate]": "2026-10-30",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.2,
+          "[Qwen]": null,
+          "[Transactions]": 2
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "Sales[SaleDate]": "2026-11-02",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.6,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        }
+      ],
+      "display_rows": [
+        [
+          "Store",
+          "Reference",
+          "Qwen",
+          "Transactions"
+        ],
+        [
+          "北站店",
+          "",
+          "",
+          "1"
+        ],
+        [
+          "2026-11-05",
+          "",
+          "",
+          "1"
+        ],
+        [
+          "南岸\"二店\"",
+          "20.0%",
+          "",
+          "2"
+        ],
+        [
+          "2026-10-30",
+          "0.0%",
+          "",
+          "1"
+        ],
+        [
+          "2026-11-05",
+          "50.0%",
+          "",
+          "1"
+        ],
+        [
+          "江湾店",
+          "44.0%",
+          "",
+          "3"
+        ],
+        [
+          "2026-10-30",
+          "20.0%",
+          "",
+          "2"
+        ],
+        [
+          "2026-11-02",
+          "60.0%",
+          "",
+          "1"
+        ],
+        [
+          "总计",
+          "37.0%",
+          "",
+          "6"
+        ]
+      ]
+    },
+    "dimension": {
+      "query_result": [
+        {
+          "Sales[Store]": null,
+          "D[Date]": null,
+          "[IsGrandTotalRowTotal]": true,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.37,
+          "[Qwen]": null,
+          "[Transactions]": 6
+        },
+        {
+          "Sales[Store]": "北站店",
+          "D[Date]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": null,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "北站店",
+          "D[Date]": "2026-11-05",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": null,
+          "[Qwen]": null,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "D[Date]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.2,
+          "[Qwen]": null,
+          "[Transactions]": 2
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "D[Date]": "2026-10-30",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0,
+          "[Qwen]": 0,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "南岸\"二店\"",
+          "D[Date]": "2026-11-05",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.5,
+          "[Qwen]": 0.5,
+          "[Transactions]": 1
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "D[Date]": null,
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": true,
+          "[Reference]": 0.44,
+          "[Qwen]": null,
+          "[Transactions]": 3
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "D[Date]": "2026-10-30",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.2,
+          "[Qwen]": 0.2,
+          "[Transactions]": 2
+        },
+        {
+          "Sales[Store]": "江湾店",
+          "D[Date]": "2026-11-02",
+          "[IsGrandTotalRowTotal]": false,
+          "[IsDM1Total]": false,
+          "[Reference]": 0.6,
+          "[Qwen]": 0.6,
+          "[Transactions]": 1
+        }
+      ],
+      "display_rows": [
+        [
+          "Store",
+          "Reference",
+          "Qwen",
+          "Transactions"
+        ],
+        [
+          "北站店",
+          "",
+          "",
+          "1"
+        ],
+        [
+          "2026-11-05",
+          "",
+          "",
+          "1"
+        ],
+        [
+          "南岸\"二店\"",
+          "20.0%",
+          "",
+          "2"
+        ],
+        [
+          "2026-10-30",
+          "0.0%",
+          "0.0%",
+          "1"
+        ],
+        [
+          "2026-11-05",
+          "50.0%",
+          "50.0%",
+          "1"
+        ],
+        [
+          "江湾店",
+          "44.0%",
+          "",
+          "3"
+        ],
+        [
+          "2026-10-30",
+          "20.0%",
+          "20.0%",
+          "2"
+        ],
+        [
+          "2026-11-02",
+          "60.0%",
+          "60.0%",
+          "1"
+        ],
+        [
+          "总计",
+          "37.0%",
+          "",
+          "6"
+        ]
+      ]
+    }
+  }
+}

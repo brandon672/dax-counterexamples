@@ -31,8 +31,10 @@ class MatrixCliTests(unittest.TestCase):
         with patch("matrix.run_engine", side_effect=AssertionError("replay called native engine")):
             rebuilt = matrix.replay(source, dest)
         self.assertEqual(read_file(EXAMPLE / "evaluation.json"), rebuilt)
-        self.assertEqual((EXAMPLE / "report.md").read_text(encoding="utf-8"),
-                         (dest / "report.md").read_text(encoding="utf-8"))
+        for filename in ("report.md", "report.html"):
+            with self.subTest(filename=filename):
+                self.assertEqual((EXAMPLE / filename).read_text(encoding="utf-8"),
+                                 (dest / filename).read_text(encoding="utf-8"))
         for axis, expected in (("fact", 2), ("dimension", 6)):
             for view in ("matrix", "scalar"):
                 counts = rebuilt["axes"][axis][view]["summary"]

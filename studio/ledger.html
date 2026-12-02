@@ -21,6 +21,7 @@
         <button type="button" id="new">新建空白账本</button>
         <input hidden type="file" id="file" accept=".json,application/json">
       </section>
+      <section id="matrix-shortcut" class="files" hidden><button type="button" id="matrix-go">矩阵上下文复核 →</button></section>
     </aside>
     <main class="ledger-main">
       <div class="breadcrumb" id="crumb">自带账本复核</div>
@@ -62,6 +63,19 @@
             <button type="button" class="primary" id="reveal" disabled>运行并揭示结果</button>
             <div id="results" hidden></div>
           </div>
+          <section id="matrix-panel" class="review-native" aria-labelledby="matrix-title" hidden>
+            <h2 id="matrix-title" tabindex="-1">矩阵上下文复核</h2>
+            <p>按整本交易逐日重算毛利率，再比较独立查询和矩阵中的明细、小计与总计。你填写的月度预期保存在锁定记录里。</p>
+            <div class="matrix-fields">
+              <label for="matrix-source">待检查的公式</label>
+              <select id="matrix-source"><option value="qwen">Qwen Coder 7B 初稿</option><option value="phi">Phi-4 Mini 初稿</option><option value="custom">我自己的 DAX 公式</option></select>
+              <div id="matrix-custom" hidden><label for="matrix-formula">DAX 度量值（最多 24 KiB）</label><textarea id="matrix-formula" rows="4" spellcheck="false"></textarea></div>
+            </div>
+            <p id="matrix-info" role="status"></p>
+            <button type="button" class="primary" id="matrix-run" disabled>运行矩阵复核</button>
+            <div id="matrix-results" hidden></div>
+            <p class="matrix-example"><a id="matrix-example" href="/docs/matrix-example.html" target="_blank" rel="noopener">查看已归档示例及答案 ↗</a> · <a href="/docs/matrix-example.html?download=1" download="matrix-example.html">下载示例 HTML</a></p>
+          </section>
         </section>
       </div>
       <p class="footnote" id="autosave"></p>

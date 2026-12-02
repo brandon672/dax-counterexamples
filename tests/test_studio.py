@@ -5,12 +5,16 @@ The injected runner is used only by these tests. Production runs bench.py as a s
 
 from functools import partial
 from http.server import ThreadingHTTPServer
+from io import BytesIO
 import json
+from pathlib import Path
 import re
 import tempfile
 from threading import Event, Thread
 import unittest
+from unittest.mock import patch
 from urllib import error, request
+from zipfile import ZipFile
 
 from studio import Handler, Studio
 
@@ -216,3 +220,133 @@ class LocalStudioTest(unittest.TestCase):
         for key in ("report", "record", "data", "locked"):
             self.assertEqual(self.req(state[key], headers=alice)[0], 200)
             self.assertEqual(self.req(state[key], headers=bob)[0], 404)
+
+    def test_matrix_job_accepts_only_one_source_and_an_intact_task07_lock(self):
+        from ledger_model import lock, template
+        alice = self.session()
+        envelope = lock(template("07"))
+        def start(data, headers=alice):
+            return self.req("/api/ledger/matrix", json.dumps(data).encode(), headers)[0]
+        for source in ({}, {"model":"unknown"}, {"model":"qwen","formula":"1"}, {"formula":"  "},
+                       {"model":[]}, {"formula":8}, {"formula":"1", "axis":"fact"}):
+            self.assertEqual(start({"envelope":envelope, **source}), 400, source)
+        valid = {"envelope":envelope, "model":"phi"}
+        self.assertEqual(start(valid, {**alice, "Origin":"http://wrong.invalid"}), 403)
+        self.assertEqual(start(valid, {**alice, "X-DAX-Token":"bad"}), 403)
+        self.assertEqual(start({"envelope":template("07"), "model":"qwen"}), 400)
+        self.assertEqual(start({"envelope":lock(template("05")), "model":"qwen"}), 400)
+        self.assertEqual(start({"envelope":envelope, "formula":"余"*8193}), 413)
+        self.app.enabled = False
+        self.assertEqual(start(valid), 409)
+        envelope["history"][-1]["draft"]["title"] = "changed after lock"
+        self.assertEqual(start(valid), 400)
+        self.assertEqual(self.app.jobs, {})
+        code, _, sample = self.req("/docs/matrix-example.html")
+        self.assertEqual(code, 200)
+        public_example = Path(__file__).resolve().parents[1]/"studies/matrix-context/example"
+        self.assertEqual(sample, (public_example/"report.html").read_bytes())
+        example_lock = json.loads((public_example/"lock.json").read_bytes())
+        self.assertTrue(all(revision["draft"]["author"]["share"] is True for revision in example_lock["history"]))
+        code, headers, download = self.req("/docs/matrix-example.html?download=1")
+        self.assertEqual((code, headers["Content-Disposition"]), (200, 'attachment; filename="matrix-example.html"'))
+        self.assertEqual(download, sample)
+
+    def test_matrix_result_is_private_and_archive_replays_offline(self):
+        from ledger import read_file
+        from matrix import replay
+        sample = Path(__file__).resolve().parents[1]/"studies/matrix-context/example"
+        locked = read_file(sample/"lock.json")
+        received = []
+        def use_recording(path, source, out):
+            received.append((read_file(path), source))
+            self.unlock.wait(4)
+            replay(sample, out)
+            return 0
+        self.app.matrix_runner = use_recording
+        alice, bob = self.session(), self.session()
+        payload = json.dumps({"envelope":locked, "model":"qwen"}).encode()
+        code, _, result = self.req("/api/ledger/matrix", payload, alice)
+        self.assertEqual(code, 202)
+        job = json.loads(result)["id"]
+        self.assertEqual(self.req("/api/ledger/matrix", payload, bob)[0], 409)
+        self.assertEqual(json.loads(self.req("/api/jobs/"+job, headers=alice)[2])["status"], "running")
+        self.assertEqual(self.req(f"/results/{job}/report.html", headers=alice)[0], 404)
+        self.unlock.set()
+        self.app.worker.join(10)
+        state = json.loads(self.req("/api/jobs/"+job, headers=alice)[2])
+        self.assertEqual(received, [(locked, {"model":"qwen"})])
+        self.assertEqual(state["status"], "reviewed", state.get("message"))
+        self.assertEqual((state["digest"], state["version"]),
+                         (locked["history"][-1]["digest"], len(locked["history"])))
+        for url in ("/api/jobs/"+job, state["report"], state["report"]+"?download=1", state["archive"]):
+            self.assertEqual(self.req(url, headers=bob)[0], 404)
+            self.assertEqual(self.req(url)[0], 403)
+        html = self.req(state["report"], headers=alice)[2].decode("utf-8")
+        self.assertEqual(html.splitlines(), (sample/"report.html").read_text("utf-8").splitlines())
+        code, headers, data = self.req(state["report"]+"?download=1", headers=alice)
+        self.assertEqual((code, headers["Content-Disposition"]), (200, 'attachment; filename="matrix-report.html"'))
+        self.assertEqual(data.decode("utf-8"), html)
+        code, headers, data = self.req(state["archive"], headers=alice)
+        self.assertEqual((code, headers.get_content_type()), (200, "application/zip"))
+        with ZipFile(BytesIO(data)) as archive:
+            self.assertEqual(set(archive.namelist()), {"lock.json", "candidate.json", "request.json",
+                             "native.json", "manifest.json", "evaluation.json", "report.md", "report.html"})
+            folder = Path(self.temp.name)/"download"
+            archive.extractall(folder)
+        self.assertEqual(replay(folder, folder.parent/"rebuilt"), read_file(sample/"evaluation.json"))
+
+    def test_old_matrix_report_cannot_be_published_for_a_new_revision_or_formula(self):
+        from ledger import read_file
+        from ledger_model import lock
+        from matrix import replay
+        sample = Path(__file__).resolve().parents[1]/"studies/matrix-context/example"
+        original = read_file(sample/"lock.json")
+        draft = dict(original["history"][-1]["draft"], title="第二版")
+        latest = lock(draft, original)
+        def old_output(locked, source, out):
+            replay(sample, out)
+            return 0
+        self.app.matrix_runner = old_output
+        alice = self.session()
+        submissions = [({"envelope":latest, "model":"qwen"}, "锁定版本"),
+                       ({"envelope":original, "model":"phi"}, "候选公式")]
+        for payload, reason in submissions:
+            code, _, result = self.req("/api/ledger/matrix", json.dumps(payload).encode(), alice)
+            self.assertEqual(code, 202)
+            self.app.worker.join(5)
+            job = json.loads(result)["id"]
+            state = json.loads(self.req("/api/jobs/"+job, headers=alice)[2])
+            self.assertEqual(state["status"], "error")
+            self.assertIn(reason, state["message"])
+            self.assertEqual(self.req(f"/results/{job}/report.html", headers=alice)[0], 404)
+            self.assertEqual(self.req(f"/results/{job}/matrix-archive.zip", headers=alice)[0], 404)
+
+    def test_matrix_job_preserves_custom_text_and_routes_revision_and_model_to_cli(self):
+        from ledger import read_file
+        from ledger_model import lock, template
+        draft = template("07")
+        first = lock(draft)
+        draft["title"] = "修订后的账本"
+        latest = lock(draft, first)
+        formula = '我的毛利率 :=\r\n DIVIDE(SUM(Sales[Revenue]), 2)\r\n'
+        commands = []
+        def check_command(cmd, folder):
+            raw = Path(cmd[5]).read_bytes() if "--formula" in cmd else None
+            commands.append((cmd, read_file(Path(cmd[3])), raw))
+            return 1
+        alice = self.session()
+        with patch("studio.run_logged", side_effect=check_command):
+            for source in ({"formula":formula}, {"model":"phi"}):
+                data = json.dumps({"envelope":latest, **source}).encode()
+                code, _, result = self.req("/api/ledger/matrix", data, alice)
+                self.assertEqual(code, 202)
+                self.app.worker.join(5)
+                status = json.loads(self.req("/api/jobs/"+json.loads(result)["id"], headers=alice)[2])
+                self.assertEqual(status["status"], "error")
+                self.assertNotIn("archive", status)
+        self.assertEqual([cmd[4] for cmd, _, _ in commands], ["--formula", "--model"])
+        self.assertEqual(commands[0][2], formula.encode("utf-8"))
+        self.assertEqual(commands[1][0][5], "phi")
+        for cmd, envelope, _ in commands:
+            self.assertEqual(envelope, latest)
+            self.assertEqual(cmd[6:8], ["--axis", "both"])

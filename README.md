@@ -6,7 +6,9 @@
 
 ## 同一笔销售，换个日期字段，公式还算得对吗？
 
-运行 `python matrix.py replay studies/matrix-context/example --out runs/matrix-replay` 即可离线重算三家门店的九个报表格。两种日期布局分别执行真正的分组查询和对应的单格查询。也可以换成自己的账本和 DAX 文件，检查明细、门店小计和公司总计。[使用命令](studies/matrix-context/README.md) · [查看九格示例](studies/matrix-context/example/report.md)
+江湾店一天有两笔交易，收入共 200，成本共 160，毛利率应为 20%。同一条 Qwen 公式在一个日期字段下给出空白，换到另一个字段才得到 20%。下载交互示例打开，点江湾店 10 月 30 日，就能核对交易、日期表可见天数和原始公式。也可以在本地工作台的“自带账本”里锁定第 07 题，用自己的公式复核。[交互示例（下载后打开）](studies/matrix-context/example/report.html) · [工作台与离线回放指南](studies/matrix-context/README.md) · [九格文字报告](studies/matrix-context/example/report.md)
+
+![江湾店两笔销售的毛利率应为 20%。按销售日期分组时模型返回空白，按日期表分组时返回 20%。](docs/media/matrix-workbench.png)
 
 ## 在另一位作者的账本上，补零还算得对吗？
 

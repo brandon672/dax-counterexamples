@@ -11,6 +11,7 @@ from experiment import ARTIFACTS, checked_generations, expression, public_jobs
 from ledger import read_file
 from matrix_queries import build_request
 from matrix_score import evaluate, render_markdown
+from matrix_view import render
 from pilot import new_directory, write_json
 
 
@@ -52,6 +53,7 @@ def build(envelope, candidate, axes, output, *, prior=None):
         for name, value in {**documents, "manifest": manifest, "evaluation": review}.items():
             write_json(stage / f"{name}.json", value)
         (stage / "report.md").write_text(render_markdown(review), encoding="utf-8", newline="\n")
+        (stage / "report.html").write_text(render(review, envelope, candidate), encoding="utf-8", newline="\n")
     return review
 
 
@@ -108,6 +110,7 @@ def main(argv=None):
             counts = views[view]["summary"]
             result = f"通过 {counts['passed']} / {counts['scored']}" if counts["scored"] else "无可评分格"
             print(f"{axis} {view} {result}，应有坐标 {counts['expected_cells']}")
+    print((args.out / "report.html").resolve())
     print((args.out / "report.md").resolve())
 
 

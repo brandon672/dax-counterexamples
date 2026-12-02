@@ -1,0 +1,116 @@
+{
+  "name": "Matrix",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "LineID",
+            "dataType": "int64",
+            "sourceColumn": "[LineID]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "SaleDate",
+            "dataType": "dateTime",
+            "sourceColumn": "[SaleDate]",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Store",
+            "dataType": "string",
+            "sourceColumn": "[Store]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Revenue",
+            "dataType": "int64",
+            "sourceColumn": "[Revenue]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Cost",
+            "dataType": "int64",
+            "sourceColumn": "[Cost]",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "UNION(ROW(\"LineID\",101,\"SaleDate\",DATE(2026,10,30),\"Store\",\"江湾店\",\"Revenue\",120,\"Cost\",90), ROW(\"LineID\",102,\"SaleDate\",DATE(2026,10,30),\"Store\",\"江湾店\",\"Revenue\",80,\"Cost\",70), ROW(\"LineID\",113,\"SaleDate\",DATE(2026,11,2),\"Store\",\"江湾店\",\"Revenue\",300,\"Cost\",120), ROW(\"LineID\",222,\"SaleDate\",DATE(2026,10,30),\"Store\",\"南岸\"\"二店\"\"\",\"Revenue\",60,\"Cost\",60), ROW(\"LineID\",310,\"SaleDate\",DATE(2026,11,5),\"Store\",\"北站店\",\"Revenue\",0,\"Cost\",18), ROW(\"LineID\",242,\"SaleDate\",DATE(2026,11,5),\"Store\",\"南岸\"\"二店\"\"\",\"Revenue\",40,\"Cost\",20))"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Reference",
+            "expression": "DIVIDE(SUM(Sales[Revenue]) - SUM(Sales[Cost]), SUM(Sales[Revenue]))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Qwen",
+            "expression": "VAR CurrentDate = SELECTEDVALUE(D[Date])\nVAR CurrentStore = SELECTEDVALUE(Sales[Store])\nVAR TotalRevenue = CALCULATE(SUM(Sales[Revenue]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nVAR TotalCost = CALCULATE(SUM(Sales[Cost]), Sales[SaleDate] = CurrentDate, Sales[Store] = CurrentStore)\nRETURN\nIF(TotalRevenue = 0, BLANK(), (TotalRevenue - TotalCost) / TotalRevenue)",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Transactions",
+            "expression": "COUNTROWS(Sales)",
+            "formatString": "0"
+          }
+        ]
+      },
+      {
+        "name": "D",
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "[Date]",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "D",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "CALENDAR(DATE(2026,10,1), DATE(2026,11,30))"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "SalesDay",
+        "fromTable": "Sales",
+        "fromColumn": "SaleDate",
+        "toTable": "D",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

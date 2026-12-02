@@ -4,6 +4,8 @@
 
 **阶段一已实现。** `matrix.py` 已支持第 07 题自带账本、用户公式、两种日期字段和离线回放。新增三家门店、六笔交易的验收账本，供另一台机器复算。[命令行使用指南](README.md) · [逐格示例](example/report.md)
 
+**阶段二已实现。** 工作台支持锁定账本、两份归档初稿和自定义公式，报告可从每格追到交易、可见日期和原始公式。六笔交易另建成 Power BI Desktop 报表，保留两个实际视觉对象的查询与原始行。下面三笔交易的早期预演和本次六笔交易的工程验收各自留档。第三阶段的新账本研究尚待冻结与执行。[交互式工程示例](example/report.html) · [Desktop 对照](desktop/README.md)
+
 ## 推荐做什么
 
 给第 07 题“合计加权毛利率”做一个**报表上下文检查器**。使用者输入一份账本和一条 DAX 公式，选择报表按哪个日期字段分组。页面并排展示门店每日、门店小计和公司总计，点一格就能查到交易编号、可见日期、业务应得值和模型实得值。工程先支持这一题，实验先固定两条已有模型初稿，费用和开发瓶颈都在执行与验证，无需重新训练模型。
@@ -23,7 +25,7 @@ v1.5 解决了“换一个作者的账本，公式是否还正确”。v1.6 研�
 
 差异能定位到东店的两笔明细。Qwen 用 `SELECTEDVALUE(D[Date])` 取当前日期。按明细表日期分组时，单向关系下日期表仍能看见两个日期，公式在两格都返回空白；改用日期表日期后，两格分别算对 10% 和 50%。换轴后东店小计和公司总计依然算错。Phi 的六个值在两种布局下都与业务参考一致。同一日期字段内，两种查询的两条模型输出逐格相同。本次测到的是**日期字段的影响**；矩阵分组额外发现的模型错误数为零。
 
-本次跑的是 Power BI 引擎的 DAX 查询，尚待与 Desktop 实际矩阵视觉对象核对。当前账本已经用于选题与调试，计入工程预演。独立收件、正式新账本和手写层级诊断分别留档。微软文档给出了分组小计、层级识别和空白行处理的查询语义。[SUMMARIZECOLUMNS](https://learn.microsoft.com/en-us/dax/summarizecolumns-function-dax) · [ISINSCOPE](https://learn.microsoft.com/en-us/dax/isinscope-function-dax)
+这次三笔交易的预演执行了 Power BI 引擎的 DAX 查询。阶段二的 Desktop 联验使用单独发布的六笔交易账本。这两份账本都参与过选题或调试，计入工程验证。微软文档给出了分组小计、层级识别和空白行处理的查询语义。[SUMMARIZECOLUMNS](https://learn.microsoft.com/en-us/dax/summarizecolumns-function-dax) · [ISINSCOPE](https://learn.microsoft.com/en-us/dax/isinscope-function-dax)
 
 从随包项目根目录运行以下两条命令，普通电脑即可在本地复核本次测量。原生重跑命令见 `studies/matrix-context/preflight/README.md`。
 

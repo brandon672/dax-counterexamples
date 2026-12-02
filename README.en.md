@@ -12,7 +12,9 @@ Two project-authored calibration ledgers contained seven filter contexts. Four q
 
 ## Bring your own ledger
 
-For task 07, `python matrix.py replay studies/matrix-context/example --out runs/matrix-replay` rebuilds a nine-cell margin audit offline. Use `matrix.py run` with a locked ledger and a measure file to compare fact-date and dimension-date groupings with their matched scalar queries. [Matrix CLI guide (Chinese)](studies/matrix-context/README.md)
+For task 07, open the nine-cell margin audit and select a store-day to inspect its receipts, the measure and the dates visible under each grouping. The local ledger workbench can run the same comparison for a locked ledger and a custom measure. To rebuild both the interactive and text reports offline, run `python matrix.py replay studies/matrix-context/example --out runs/matrix-replay`. [Interactive example (download and open)](studies/matrix-context/example/report.html) · [Workbench and CLI guide (Chinese)](studies/matrix-context/README.md)
+
+The same six transactions are included in a Power BI Desktop report. Its two Matrix visuals use different date columns and include the transaction count, so a store with zero revenue still appears. The captured visual queries, their returned rows and a Python comparison are published alongside the report. [Desktop evidence and reproduction steps](studies/matrix-context/desktop/README.md)
 
 Run `python studio.py` and open **自带账本** to enter fictional transactions, select a month or store, and lock your expected answers. The order-cohort receipts and gross-margin tasks support this workflow. Python and a browser are enough to author a ledger. A Windows machine with Power BI Desktop can compare it with a Python business calculation, a native DAX reference and two archived model drafts. The standalone report reopens in a browser and records earlier revisions. [Example margin report](examples/ledgers/margin/report.html) · [Receipts report](examples/ledgers/receipts/report.html) · [Instructions and templates (Chinese)](examples/ledgers/README.md)
 

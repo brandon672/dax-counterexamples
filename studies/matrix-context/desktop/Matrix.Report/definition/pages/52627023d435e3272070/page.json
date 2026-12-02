@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "52627023d435e3272070",
+  "displayName": "Matrix date axes",
+  "displayOption": "FitToPage",
+  "width": 1180,
+  "height": 500
+}

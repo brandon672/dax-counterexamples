@@ -1,0 +1,29 @@
+// DAX Query
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('Sales'[Store], "IsGrandTotalRowTotal", 'Sales'[SaleDate], "IsDM1Total"),
+			"Reference", 'Sales'[Reference],
+			"Qwen", 'Sales'[Qwen],
+			"Transactions", 'Sales'[Transactions]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			502,
+			__DS0Core,
+			[IsGrandTotalRowTotal],
+			0,
+			'Sales'[Store],
+			1,
+			[IsDM1Total],
+			0,
+			'Sales'[SaleDate],
+			1
+		)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Sales'[Store], [IsDM1Total] DESC, 'Sales'[SaleDate]

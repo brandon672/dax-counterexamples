@@ -54,7 +54,8 @@ function notice(message="", error=false) {
 function save() {
   const data = {};
   for (const [key, w] of Object.entries(state.workspaces)) {
-    data[key] = {draft:w.draft, lock:w.lock, dirty:w.dirty, job:w.job};
+    data[key] = {draft:w.draft, lock:w.lock, dirty:w.dirty, job:w.job, matrixJob:w.matrixJob,
+      matrixSource:w.matrixSource, matrixFormula:w.matrixFormula};
   }
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({task:state.task,step:state.step,data}));
@@ -76,7 +77,8 @@ async function api(url, payload, rawBody) {
   return data;
 }
 function emptyWork(value) {
-  return {draft:value,lock:null,dirty:false,job:null,result:null};
+  return {draft:value,lock:null,dirty:false,job:null,result:null,
+    matrixSource:"qwen",matrixFormula:"",matrixJob:null,matrixResult:null};
 }
 function availability() {
   $("editor").inert = !workspace() || state.busy;
@@ -95,6 +97,8 @@ function changed() {
   w.dirty = true;
   w.job = null;
   w.result = null;
+  w.matrixJob = null;
+  w.matrixResult = null;
   notice();
   updateStatus();
   save();
@@ -242,6 +246,30 @@ function resultLink(url,title,filename) {
   else {a.target="_blank";a.rel="noopener";}
   return a;
 }
+function updateMatrix(w, locked, ledgerPending) {
+  $("matrix-panel").hidden=w.draft.task!=="07";
+  $("matrix-shortcut").hidden=$("matrix-panel").hidden;
+  if($("matrix-panel").hidden) return;
+  const pending=Boolean(w.matrixJob && !w.matrixResult);
+  const custom=w.matrixSource==="custom";
+  $("matrix-custom").hidden=!custom;
+  $("matrix-source").disabled=pending;
+  $("matrix-formula").disabled=pending;
+  $("matrix-run").disabled=!state.enabled||!locked||pending||ledgerPending||(custom&&!w.matrixFormula.trim());
+  $("matrix-run").textContent=pending?"正在执行矩阵复核…":w.matrixResult?"重新运行矩阵复核":"运行矩阵复核";
+  $("matrix-info").textContent=!state.enabled?"本机可以查看归档示例。运行新复核需要 Windows 和 Power BI Desktop。":
+    !locked?"锁定当前版本后，即可在两种日期轴上运行所选公式。":
+    pending?"正在执行分组查询与独立查询。":
+    w.matrixResult?"已完成锁定版本 v"+w.matrixResult.version+" 的矩阵复核。":
+    "将使用锁定版本 v"+w.lock.history.length+" 的账本。";
+  const result=$("matrix-results");result.replaceChildren();result.hidden=!locked||!w.matrixResult;
+  if(!result.hidden) {
+    const v=w.matrixResult;
+    result.append(resultLink(v.report,"打开交互矩阵报告 ↗"),resultLink(v.report+"?download=1","下载离线 HTML","matrix-report.html"),
+      resultLink(v.archive,"下载完整回放归档","matrix-archive.zip"),
+      node("small","回放归档保留每版锁定记录，包括署名、来源和手算预期。","archive-contents"));
+  }
+}
 function updateStatus() {
   const w=workspace();
   if (!w) return;
@@ -261,7 +289,7 @@ function updateStatus() {
     $("history-list").replaceChildren(...w.lock.history.map((item,i)=>node("li","v"+(i+1)+" · "+item.digest)));
   }
   const pending=Boolean(w.job && !w.result);
-  $("reveal").disabled=!locked||!state.enabled||pending;
+  $("reveal").disabled=!locked||!state.enabled||pending||Boolean(w.matrixJob&&!w.matrixResult);
   $("reveal").textContent=pending?"正在执行原生复核…":w.result?"重新运行复核":"运行并揭示结果";
   $("review-info").textContent=!state.enabled?"当前环境可填写、锁定和下载账本。原生复核需要在安装 Power BI Desktop 的 Windows 上运行。":
     !locked?"锁定当前账本后，可以执行参考 DAX 和归档的模型公式。":
@@ -273,6 +301,7 @@ function updateStatus() {
     result.append(resultLink(v.report,"打开逐格报告 ↗"),resultLink(v.report,"下载离线报告","ledger-report.html"),
       resultLink(v.data,"下载复核数据","evaluation.json"),resultLink(v.record,"下载原生记录","recording.json"));
   }
+  updateMatrix(w,locked,pending);
 }
 function render() {
   const value=draft();
@@ -284,6 +313,8 @@ function render() {
   $("origin").value=value.author.origin;
   $("seen").value=value.author.seen;
   $("share").checked=value.author.share;
+  $("matrix-source").value=workspace().matrixSource;
+  $("matrix-formula").value=workspace().matrixFormula;
   for(const b of document.querySelectorAll(".task")) b.setAttribute("aria-current",String(b.dataset.task===state.task));
   renderTables();renderScopes();updateStatus();setStep(state.step);
 }
@@ -294,22 +325,26 @@ async function loadTask(task, step) {
 function downloadLock() {
   const w=workspace();download("ledger-"+state.task+"-v"+w.lock.history.length+"-locked.json",w.lock);
 }
-async function poll(w, job) {
+async function poll(w, job, matrix=false) {
+  const jobKey=matrix?"matrixJob":"job", resultKey=matrix?"matrixResult":"result";
   try {
-    while(w.job===job){
+    while(w[jobKey]===job){
       const result=await api("/api/jobs/"+job.id);
-      if(w.job!==job) return;
+      if(w[jobKey]!==job) return;
       if(result.status==="running"){
         await new Promise(r=>setTimeout(r,850));continue;
       }
       if(result.status!=="reviewed") throw new Error(result.message||"复核未能生成报告。");
-      w.result=result;
-      if(workspace()===w){updateStatus();notice("复核完成。可以查看每个筛选的交易和判断依据。");}
+      if(matrix && (result.action!=="matrix" || result.digest!==currentLock(w)?.digest || result.digest!==job.digest)){
+        throw new Error("结果与当前锁定版本不一致，请重新运行矩阵复核。");
+      }
+      w[resultKey]=result;
+      if(workspace()===w){updateStatus();notice(matrix?"矩阵复核完成，可打开报告查看单元格与总计。":"复核完成。可以查看每个筛选的交易和判断依据。");}
       return;
     }
   }catch(err){
-    if(w.job!==job) return;
-    w.job=null;w.result=null;save();
+    if(w[jobKey]!==job) return;
+    w[jobKey]=null;w[resultKey]=null;save();
     if(workspace()===w){updateStatus();notice(err.message,true);}
   }
 }
@@ -364,12 +399,32 @@ $("lock").addEventListener("click",()=>action(async()=>{
   const w=workspace();
   const envelope=await api("/api/ledger/lock",{draft:w.draft,previous:w.lock});
   w.lock=envelope;w.draft=copy(currentLock(w).draft);w.dirty=false;w.job=null;w.result=null;
+  w.matrixJob=null;w.matrixResult=null;
   render();notice("已锁定 v"+envelope.history.length+"。可下载保存，或运行原生复核。");
 }));
 $("reveal").addEventListener("click",()=>action(async()=>{
   const w=workspace();if(!isLocked(w)) return;
   const result=await api("/api/ledger/review",{envelope:w.lock});
   const job={id:result.id,session:token};w.job=job;w.result=null;save();notice();updateStatus();void poll(w,job);
+}));
+function setMatrixSource() {
+  const w=workspace();
+  w.matrixSource=$("matrix-source").value;w.matrixFormula=$("matrix-formula").value;
+  w.matrixJob=null;w.matrixResult=null;
+  updateStatus();save();notice();
+}
+$("matrix-source").addEventListener("change",setMatrixSource);
+$("matrix-formula").addEventListener("input",setMatrixSource);
+$("matrix-go").addEventListener("click",()=>{
+  setStep("review");$("matrix-title").focus();
+});
+$("matrix-run").addEventListener("click",()=>action(async()=>{
+  const w=workspace();if(!isLocked(w)||w.draft.task!=="07") return;
+  const source=w.matrixSource==="custom"?{formula:w.matrixFormula}:{model:w.matrixSource};
+  const digest=currentLock(w).digest;
+  const result=await api("/api/ledger/matrix",{envelope:w.lock,...source});
+  const job={id:result.id,session:token,digest};w.matrixJob=job;w.matrixResult=null;
+  save();notice();updateStatus();void poll(w,job,true);
 }));
 async function init(){
   const catalog=await api("/api/catalog");state.enabled=catalog.enabled;
@@ -379,13 +434,19 @@ async function init(){
     for(const key of Object.keys(taskNames)){
       const previous=saved.data[key];
       if(previous?.draft?.format==="dax-ledger/1" && previous.draft.task===key){
-        state.workspaces[key]={...previous,result:null};
+        state.workspaces[key]={...emptyWork(previous.draft),...previous,result:null,matrixResult:null};
         if(previous.job?.session!==token) state.workspaces[key].job=null;
+        if(previous.matrixJob?.session!==token || previous.matrixJob?.digest!==currentLock(previous)?.digest || previous.dirty) {
+          state.workspaces[key].matrixJob=null;
+        }
       }
     }
     await loadTask(saved.task,["facts","expect","review"].includes(saved.step)?saved.step:"facts");
   } else await loadTask("07","facts");
   availability();
-  for(const w of Object.values(state.workspaces)) if(w.job) void poll(w,w.job);
+  for(const w of Object.values(state.workspaces)) {
+    if(w.job) void poll(w,w.job);
+    if(w.matrixJob) void poll(w,w.matrixJob,true);
+  }
 }
 init().catch(err=>notice(err.message,true));
