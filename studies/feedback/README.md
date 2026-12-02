@@ -29,16 +29,16 @@ The model keeps its recorded score of 21/40. The edited formula isolates the sou
 From the repository root, use Python 3.11 or later. Offline replay reads the frozen inputs and recorded native outputs. Supply a new output directory for each run.
 
 ```console
-python feedback_study.py replay --out runs/feedback-rebuilt
+python lab.py feedback_study replay --out runs/feedback-rebuilt
 python studies/feedback/blank_probe.py
 ```
 
 A fresh inference run uses Windows, Power BI Desktop, a Vulkan GPU and the weights specified in the manifest. Replace the runtime path below with the directory containing the prepared inference binaries and models. [Local inference setup](../../docs/local-inference.md) · [Runtime manifest](../../inference_manifest.json)
 
 ```powershell
-python feedback_study.py freeze --work-dir runs/feedback-new
-python feedback_study.py run --work-dir runs/feedback-new --runtime-dir ../local-inference
-python feedback_study.py replay --work-dir runs/feedback-new --out runs/feedback-new-report
+python lab.py feedback_study freeze --work-dir runs/feedback-new
+python lab.py feedback_study run --work-dir runs/feedback-new --runtime-dir ../dax-llm-cache
+python lab.py feedback_study replay --work-dir runs/feedback-new --out runs/feedback-new-report
 ```
 
 The archived Chinese supplement includes the paired transitions, feedback lengths and verbatim messages. [Original report](REPORT.md) · [Original PDF](REPORT.pdf) · [Original protocol](PROTOCOL.md)

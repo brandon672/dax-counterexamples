@@ -1,14 +1,14 @@
 # Running the lab
 
-Choose a **new output directory** for each replay. Python 3.11 or later is sufficient for all three commands below. A fresh engine run requires Windows x64, Windows PowerShell and a local Power BI Desktop installation.
+Run `python lab.py --help` from the repository root to see the available commands. The replays below need Python 3.11 or later and a **new output directory**. A fresh engine run requires Windows x64, Windows PowerShell and a local Power BI Desktop installation.
 
 | Experiment | Command from the repository root |
 | --- | --- |
-| Per-account closing balances | `python studies/account-balance/run_balance.py replay --out runs/balance-review` |
+| Per-account closing balances | `python lab.py replay --out runs/balance-review` |
 | Equal-budget six-cell audit | `python studies/rollup-transfer/run_study.py replay --out runs/six-cell-review` |
 | Date-axis comparison | `python studies/matrix-context/frozen/study.py replay --out runs/date-axis-review` |
 
-Each writes a readable report and machine-readable scores. To reproduce the original 12-task benchmark, run `python bench.py reproduce --out runs/benchmark-review`. The initial two-task prototype is available through `python daxlab.py demo`. [Benchmark paper](../paper/en/benchmark-study.pdf) · [Benchmark protocol](PROTOCOL.md)
+Each writes a readable report and machine-readable scores. To reproduce the original 12-task benchmark, run `python lab.py bench reproduce --out runs/benchmark-review`. The initial two-task prototype is available through `python lab.py daxlab demo`. [Benchmark paper](../paper/en/benchmark-study.pdf) · [Benchmark protocol](PROTOCOL.md)
 
 ## Read a result
 
@@ -25,12 +25,12 @@ Each writes a readable report and machine-readable scores. To reproduce the orig
 ## Check your own measure
 
 ```console
-python studio.py
-python bench.py check --task 01 --formula examples/store-sum.dax
+python lab.py studio
+python lab.py bench check --task 01 --formula examples/store-sum.dax
 ```
 
 The workbench prints its local URL. In the terminal example, exit code 0 means the measure passed, 1 indicates a mismatch or a DAX error, and 2 indicates an input or platform problem. Tasks 05 and 07 also accept user-supplied ledgers. [Ledger format and examples](../examples/ledgers/README.md)
 
-To rerun native validation, use `python bench.py verify`. To generate new responses, set up the weights and Vulkan backend first. To run the test suite, use `python -m unittest discover -s tests -v`. [Local inference](local-inference.md) · [Pinned model files](../inference_manifest.json) · [CI workflow](../.github/workflows/replay.yml)
+To rerun native validation, use `python lab.py bench verify`. To generate new responses, set up the weights and Vulkan backend first. To run the test suite, use `python -m unittest discover -s tests -v`. [Local inference](local-inference.md) · [Pinned model files](../inference_manifest.json) · [CI workflow](../.github/workflows/replay.yml)
 
-Use `python bench.py list` for the English task catalog. `python bench.py prompt --task 04` prints the English reading edition, and `--language original` prints the exact Chinese task text used during generation. [English task catalog](../benchdata/prompts.en.json) · [Original prompts](../benchdata/prompts.json)
+Use `python lab.py bench list` for the English task catalog. `python lab.py bench prompt --task 04` prints the English reading edition, and `--language original` prints the exact Chinese task text used during generation. [English task catalog](../benchdata/prompts.en.json) · [Original prompts](../benchdata/prompts.json)

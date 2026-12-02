@@ -1,5 +1,8 @@
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import input_hash
 from ledger_model import MAX_ROWS, lock, make_case, template
 from matrix_queries import SCALAR_BATCH_SIZE, build_request, coordinate_batches

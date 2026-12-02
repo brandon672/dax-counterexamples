@@ -6,7 +6,7 @@ If you are taking part in the independent pilot, start with the blind participan
 
 ## Write and lock a ledger
 
-1. Run `python studio.py` from the repository root and open `/ledgers` at the local address printed in the terminal. For receipts, enter the orders first, then record each payment against its order ID. For margin, enter the sales date, store, revenue and cost for each line.
+1. Run `python lab.py studio` from the repository root and open `/ledgers` at the local address printed in the terminal. For receipts, enter the orders first, then record each payment against its order ID. For margin, enter the sales date, store, revenue and cost for each line.
 2. Choose a month. It selects orders by order date for receipts and sales lines by sales date for margin. Margin also accepts a store filter. Record a number, an explicit BLANK, insufficient information or an unanswered expectation. Enter ratios as decimals and currency in whole units. Add your working or the question you still need answered.
 3. Choose **Lock and check**, **Lock revision**, then **Download locked ledger**. Changes to the transactions or expectations produce a linked revision when you lock again. Authoring requires only Python 3.11 or later and a browser. [Blank receipts template](template-05.json) · [Blank margin template](template-07.json)
 4. On a 64-bit Windows machine with Power BI Desktop and Windows PowerShell 5.1, run the native check. The offline report gives the relevant row IDs, engine values and original formulas. Download the lock and native recording together to replay them elsewhere.
@@ -36,10 +36,10 @@ The scorer admits a cell when the author provides a number or an explicit BLANK 
 The first two commands create a blank JSON template and lock a completed draft. Replace `path/to/completed-draft.json` with the file you filled in. Use `--previous` with an existing lock when recording a revision. Each output path must be new.
 
 ```console
-python ledger.py template --task 07 --out runs/my-margin.json
-python ledger.py lock path/to/completed-draft.json --out runs/my-lock.json
-python ledger.py review runs/my-lock.json --out runs/my-live-review
-python ledger.py replay examples/ledgers/margin/lock.json --recording examples/ledgers/margin/native.json --out runs/my-replay
+python lab.py ledger template --task 07 --out runs/my-margin.json
+python lab.py ledger lock path/to/completed-draft.json --out runs/my-lock.json
+python lab.py ledger review runs/my-lock.json --out runs/my-live-review
+python lab.py ledger replay examples/ledgers/margin/lock.json --recording examples/ledgers/margin/native.json --out runs/my-replay
 ```
 
 Only `review` calls the native engine. Set `PBI_DESKTOP_BIN` if Power BI Desktop is installed in a custom location. Offline replay uses the Python standard library. A review folder contains `report.html`, `evaluation.json`, `lock.json` and `native.json`. The digest binds the recording to the locked data and expectations. Check all revisions for names, transactions and private notes before sharing.

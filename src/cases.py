@@ -1,6 +1,6 @@
-"""两个业务任务的公开契约、单笔交易变更空间和独立 Python 参考计算。
+"""Task contracts, single-transaction variations and Python reference calculations.
 
-运行 python cases.py 执行手算断言。DAX 公式须交给真实 DAX 引擎执行。
+Run python src/cases.py to check the hand-calculated examples.
 """
 
 from collections.abc import Mapping
@@ -134,18 +134,18 @@ def reference(task, rows, scope):
     month = scope["month"]
     if task == "customers":
         if month is not None:
-            raise ValueError("客户表不支持月份筛选")
+            raise ValueError("The customer task has no month filter.")
         return len({r["CustomerID"] for r in rows if store is None or r["Store"] == store})
     if task == "receipts":
         if store is not None:
-            raise ValueError("回款表不支持门店筛选")
+            raise ValueError("The receipts task has no store filter.")
         if month is None:
             return sum(r["Amount"] for r in rows)
         first_day = date.fromisoformat(month)
         if first_day.day != 1:
-            raise ValueError("月份筛选值必须是月初日期")
+            raise ValueError("Choose the first day of the month for a month filter.")
         return sum(r["Amount"] for r in rows if date.fromisoformat(r["ReceiptDate"]).replace(day=1) == first_day)
-    raise ValueError(f"未知任务 {task}")
+    raise ValueError(f"Unknown task: {task}")
 
 
 def probe_axis(case, scope):
@@ -164,7 +164,7 @@ def find_witnesses(request, formula_id, observed: Mapping):
     """
     formula = next((item for item in request["formulas"] if item["id"] == formula_id), None)
     if formula is None:
-        raise ValueError(f"未知公式 {formula_id}")
+        raise ValueError(f"Unknown measure: {formula_id}")
     task = formula["task"]
     base_id = f"{task}-base"
     comparisons = {}
@@ -175,7 +175,7 @@ def find_witnesses(request, formula_id, observed: Mapping):
             key = (case["id"], scope["id"])
             actual = observed[key]
             if actual is not None and (isinstance(actual, bool) or not isinstance(actual, (int, float)) or not isfinite(actual)):
-                raise ValueError(f"{key} 不是可用的引擎数值：{actual!r}")
+                raise ValueError(f"Expected a finite engine value or BLANK at {key}, got {actual!r}.")
             expected = reference(task, case["rows"], scope)
             comparisons[key] = (probe_axis(case, scope), expected, actual)
     witnesses = []
@@ -245,4 +245,4 @@ def self_test():
 
 if __name__ == "__main__":
     self_test()
-    print("通过 Python 手算、单笔交易变更和四格归因检查；DAX 引擎需独立运行。")
+    print("Python checks passed for the reference values, single-transaction changes and four-cell comparisons.")

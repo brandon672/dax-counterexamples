@@ -1,11 +1,11 @@
 """Self-contained English matrix report for a scored, locked task-07 evaluation."""
 import json
-from pathlib import Path
 
+from lab_paths import ROOT
 from matrix_score import AXES, COORDINATE, EXAMPLE_DIGEST, EXAMPLE_STORES, STATES, _number
 
 
-ASSETS = Path(__file__).resolve().parent / "web_assets"
+ASSETS = ROOT / "web_assets"
 
 
 def _observed(cell, definition_error):

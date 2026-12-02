@@ -8,6 +8,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 import ledger
 from ledger_model import validate_draft
 

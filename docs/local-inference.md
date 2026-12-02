@@ -12,9 +12,9 @@ The manifest gives file sizes, download sources and SHA-256 digests. The collect
 
 ```powershell
 $env:DAXLAB_LLM_HOME = Join-Path (Split-Path -Parent $PWD.Path) 'dax-llm-cache'
-python prepare_inference.py
-python inference.py initial-jobs --out runs/initial-jobs.json
-python inference.py generate --jobs runs/initial-jobs.json --out runs/generations.json
+python lab.py prepare_inference
+python lab.py inference initial-jobs --out runs/initial-jobs.json
+python lab.py inference generate --jobs runs/initial-jobs.json --out runs/generations.json
 ```
 
 Use `--asset runtime`, `--asset qwen-coder-7b` or `--asset phi4-mini` to prepare one component. For the later experiments use their own generation commands and list of jobs. The server listens on loopback and uses offline mode. Each job has an ID, task, model and prompt. The user message is the original Chinese business question; the common system instruction requests a single DAX expression.

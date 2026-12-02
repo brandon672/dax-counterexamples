@@ -8,6 +8,7 @@ import sys
 # Allow executing this example directly from a fresh checkout.
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from daxlab import read_json, run_engine
 from experiment import index_recording

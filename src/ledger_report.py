@@ -1,8 +1,8 @@
 """Print- and keyboard-friendly, self-contained report for a submitted ledger."""
 from decimal import Decimal
 import json
-from pathlib import Path
 
+from lab_paths import ROOT
 from bench_report import h, matrix, model_label
 from benchdata.catalog import english_specs
 
@@ -112,7 +112,7 @@ def cell_view(cell, report, expanded, labels):
 
 def render_report(evaluation):
     report = evaluation
-    examples = Path(__file__).resolve().parent / "examples" / "ledgers" / "display.en.json"
+    examples = ROOT / "examples" / "ledgers" / "display.en.json"
     translations = json.loads(examples.read_text(encoding="utf-8"))
     labels = translations.get(report["lock_sha256"], {})
     draft = report["history"][-1]["draft"]

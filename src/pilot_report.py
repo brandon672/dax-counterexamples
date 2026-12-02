@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from lab_paths import ROOT
 from bench_report import h, matrix
 from ledger_model import loads, validate_lock
 from ledger_report import KEYS, STATES, STYLE, TABLES, expectation, number, observation
@@ -286,7 +287,7 @@ def intake_view(rows, calibration):
 
 def calibration_display(authors):
     """Translate the two public fixtures for display, after native scoring."""
-    catalog = Path(__file__).resolve().parent / "examples" / "ledgers" / "display.en.json"
+    catalog = ROOT / "examples" / "ledgers" / "display.en.json"
     translations = json.loads(catalog.read_text(encoding="utf-8"))
     authors = deepcopy(authors)
     for author in authors:

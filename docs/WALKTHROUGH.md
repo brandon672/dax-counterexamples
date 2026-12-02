@@ -23,8 +23,8 @@ An April-only check would pass both measures. February distinguishes them becaus
 With Power BI Desktop installed on Windows, run these commands from the repository root.
 
 ```powershell
-python bench.py check --task 04 --formula examples/receipt-by-order.dax
-python bench.py check --task 04 --formula examples/receipt-by-deposit.dax
+python lab.py bench check --task 04 --formula examples/receipt-by-order.dax
+python lab.py bench check --task 04 --formula examples/receipt-by-deposit.dax
 ```
 
 Each command writes an HTML report, `evaluation.json` and `engine.json`. On Tabular 17.0.83.18 the first measure passed 8 of 30 cells and exited with code 1. The second passed all 30, including ten held-out checks, and exited with code 0.

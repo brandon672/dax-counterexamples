@@ -3,6 +3,9 @@ import json
 from pathlib import Path
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import read_json
 from matrix_score import evaluate, render_markdown
 from matrix_view import render

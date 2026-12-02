@@ -1,12 +1,10 @@
 """Regression checks on recorded engine observations, with no Power BI dependency."""
 
 import copy
-from pathlib import Path
-import sys
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+if not __package__:
+    import _checkout
 
 import cases
 import daxlab

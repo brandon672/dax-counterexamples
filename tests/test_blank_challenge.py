@@ -2,6 +2,9 @@
 import os
 import unittest
 
+if not __package__:
+    import _checkout
+
 from bench_data import reference
 from blank_challenge import challenge_cases
 from daxlab import input_hash, run_engine

@@ -8,6 +8,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 import inference
 
 

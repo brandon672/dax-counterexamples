@@ -7,6 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 import bench
 from bench_data import reference
 from blank_policy import classify_policy, decide, make_patch

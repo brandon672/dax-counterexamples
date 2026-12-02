@@ -10,3 +10,5 @@ What does a passing DAX measure tell us about cells that were never checked? The
 | Closing balances | A paired screen was transferred to an account-day matrix where each account's own latest balance contributes to the total. | [Paper](closing-balances.md) · [PDF](closing-balances.pdf) |
 
 The intermediate experiments examined failed-draft diagnostics, BLANK-to-zero editing and the process for collecting independent ledgers. Each study guide includes the archived evidence and offline replay commands. [Feedback study](../../studies/feedback/README.md) · [BLANK policy](../../studies/blank-policy/README.md) · [Independent pilot](../../studies/external-pilot/README.md)
+
+The PDFs use commands from the [v1.7.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.7.0). For a checkout of the current branch, use the [command guide](../../docs/GUIDE.md).

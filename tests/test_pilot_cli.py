@@ -8,6 +8,9 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import read_json
 from experiment import ROOT
 from ledger_model import lock
@@ -20,6 +23,7 @@ from pilot_score import aggregate
 DRIVER = """
 import runpy, sys
 from unittest.mock import patch
+sys.path.insert(0, "src")
 from daxlab import ROOT, input_hash, read_json
 
 def fixture(request):
@@ -33,7 +37,8 @@ def offline(request):
 
 engine = fixture if sys.argv.pop(1) == "archived-native" else offline
 with patch("daxlab.run_engine", side_effect=engine) as raw, patch("pilot_score.run_engine", side_effect=engine) as score:
-    runpy.run_path(str(ROOT / "pilot.py"), run_name="__main__")
+    sys.argv.insert(1, "pilot")
+    runpy.run_path(str(ROOT / "lab.py"), run_name="__main__")
     if engine is fixture:
         assert raw.call_count + score.call_count == 1
 """

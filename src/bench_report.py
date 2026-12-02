@@ -2,13 +2,13 @@
 
 from collections import Counter
 from html import escape
-from pathlib import Path
 import re
 
+from lab_paths import ROOT
 from benchdata.catalog import english_specs
 
 
-ASSETS = Path(__file__).resolve().parent / "web_assets"
+ASSETS = ROOT / "web_assets"
 STATES = {"pass": "Pass", "mismatch": "Mismatch", "error": "Execution error", "unobserved": "Unobserved"}
 ARMS = {"initial": "Initial draft", "ordinary": "Numeric feedback", "random": "Random counterexample", "compact": "Compact counterexample",
         "compiler": "Compiler feedback", "user": "Submitted measure"}

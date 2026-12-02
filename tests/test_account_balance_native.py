@@ -3,6 +3,9 @@ import importlib.util
 from pathlib import Path
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import input_hash
 
 

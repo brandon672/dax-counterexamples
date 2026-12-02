@@ -1,6 +1,9 @@
 """Regression checks for lexical and schema boundaries of the offline DAX feedback."""
 import unittest
 
+if not __package__:
+    import _checkout
+
 from feedback_rules import analyze
 
 

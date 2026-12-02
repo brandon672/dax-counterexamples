@@ -36,6 +36,6 @@ The screening comparison reuses recorded development values. Fixed selection use
 | [Initial responses](../artifacts/generations.json) and [revisions](../artifacts/repairs.json) | Input, raw output, model identity and request measurements |
 | [Development observations](../artifacts/development.json) | Engine values available when building repair jobs |
 | [Final observations](../artifacts/final.json) | Engine results and diagnostics used for final scoring |
-| [Experiment](../experiment.py) and [analysis](../study.py) | Input checks, feedback selection, scoring and report generation |
+| [Experiment](../src/experiment.py) and [analysis](../src/study.py) | Input checks, feedback selection, scoring and report generation |
 
 The ledgers, task definitions and two references were designed within this project. They can share a mistaken business assumption. The held-out files became public at release. A study that tunes against them needs fresh evaluation ledgers. [English paper](../paper/en/benchmark-study.pdf) · [Local inference setup](local-inference.md)

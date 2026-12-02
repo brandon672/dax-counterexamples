@@ -1,4 +1,4 @@
-"""公开题库 API。reference() 直接从订单和事件计算业务结果，不运行或解析 DAX。"""
+"""Business reference calculations from the benchmark's orders and events."""
 
 from datetime import date, timedelta
 
@@ -83,4 +83,4 @@ def reference(task_id, case, scope):
             refunded = [r for r in refunded if r["OrderID"] in orders and
                         0 <= (date.fromisoformat(r["RefundDate"]) - orders[r["OrderID"]]).days <= 30]
         return _divide(len({r["OrderID"] for r in refunded}), len(orders))
-    raise ValueError(f"未知题号 {task_id}")
+    raise ValueError(f"Unknown task ID: {task_id}")

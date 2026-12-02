@@ -3,15 +3,14 @@ from copy import deepcopy
 import hashlib
 import json
 import math
-from pathlib import Path
 import random
 import re
 
+from lab_paths import ROOT
 from bench_data import reference, tasks
 from daxlab import input_hash, read_json, run_engine
 
 
-ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "artifacts"
 MODELS = ("qwen-coder-7b", "phi4-mini")
 SPLITS = ("base", "dev", "probe", "heldout")

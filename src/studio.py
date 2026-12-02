@@ -16,13 +16,13 @@ from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from lab_paths import ROOT, SOURCE_DIR
 from benchdata.catalog import english_specs
 from blank_policy import suggestion_message
 from ledger import new_json
 from ledger_model import loads, lock as lock_ledger, template, validate_draft, validate_lock
 from matrix import MODELS as MATRIX_MODELS, SOURCES as MATRIX_INPUTS
 
-ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "studio"
 BODY_LIMIT = 64 * 1024
 LEDGER_BODY_LIMIT = 16 * 1024 * 1024
@@ -33,13 +33,13 @@ LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock"
 
 
 def run_formula(action, task, formula_path, output):
-    command = [sys.executable, str(ROOT/"bench.py"), action, "--task", task,
+    command = [sys.executable, str(SOURCE_DIR / "bench.py"), action, "--task", task,
                "--formula", str(formula_path), "--out", str(output)]
     return run_logged(command, formula_path.parent)
 
 
 def run_ledger(envelope_path, output):
-    command = [sys.executable, str(ROOT/"ledger.py"), "review", str(envelope_path), "--out", str(output)]
+    command = [sys.executable, str(SOURCE_DIR / "ledger.py"), "review", str(envelope_path), "--out", str(output)]
     return run_logged(command, envelope_path.parent)
 
 
@@ -50,7 +50,7 @@ def run_matrix(envelope_path, source, output):
         formula_path = envelope_path.parent/"input.dax"
         formula_path.write_text(source["formula"], encoding="utf-8", newline="")
         candidate_args = ["--formula", str(formula_path)]
-    command = [sys.executable, str(ROOT/"matrix.py"), "run", str(envelope_path),
+    command = [sys.executable, str(SOURCE_DIR / "matrix.py"), "run", str(envelope_path),
                *candidate_args, "--axis", "both", "--out", str(output)]
     return run_logged(command, envelope_path.parent)
 

@@ -5,6 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 from ledger import main, read_file
 
 

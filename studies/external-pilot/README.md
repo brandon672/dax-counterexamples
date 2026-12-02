@@ -19,8 +19,8 @@ The 4/8 score hides two fixes and two new errors under unconditional replacement
 From the repository root, run the two commands below to reproduce the calibration and then replay the resulting archive. Python 3.11 or newer is sufficient. Use a fresh output directory for each command. For a fresh native calibration, add `--live` to the first command on 64-bit Windows with Power BI Desktop and Windows PowerShell 5.1. The formulas are already archived.
 
 ```console
-python pilot.py calibrate --out runs/pilot-calibration
-python pilot.py replay runs/pilot-calibration --out runs/pilot-replay
+python lab.py pilot calibrate --out runs/pilot-calibration
+python lab.py pilot replay runs/pilot-calibration --out runs/pilot-replay
 ```
 
 ## Receive independent submissions
@@ -30,9 +30,9 @@ python pilot.py replay runs/pilot-calibration --out runs/pilot-replay
 3. Initialize a private workspace outside the repository. Import files only after explicit consent for research use. Substitute the paths to the two locked files actually received. Keep the original UTF-8 header, column order and two-digit task IDs in `INTAKE.csv`. The collector accepts English answers for the fields below.
 
 ```console
-python pilot.py init --out ../pilot-private
-python pilot.py receive ../pilot-incoming/A01-05.json --workspace ../pilot-private
-python pilot.py receive ../pilot-incoming/A01-07.json --workspace ../pilot-private
+python lab.py pilot init --out ../pilot-private
+python lab.py pilot receive ../pilot-incoming/A01-05.json --workspace ../pilot-private
+python lab.py pilot receive ../pilot-incoming/A01-07.json --workspace ../pilot-private
 ```
 
 | Columns in the supplied register, in order | What to enter |
@@ -45,15 +45,15 @@ python pilot.py receive ../pilot-incoming/A01-07.json --workspace ../pilot-priva
 | 11–13 · Research consent, raw-ledger permission, final display approval | Record each decision separately. An empty field means unknown. Scoring skips files without positive research consent. |
 | 14–15 · Organizer's note, later digests | Leave blank for a routine submission. Record deviations under the protocol and list subsequent revision digests, separated by spaces or commas. See the original protocol and intake parser for classification directives. |
 
-The register retains its original Chinese column names for compatibility with the frozen intake format. Use `--version DIGEST` with `receive` to pin an earlier revision in a submitted chain. Copy that digest into the original receipt row. If a later revision arrives, add its digest to the same row and keep the frozen receipt time and version. [Register header](INTAKE.csv) · [Collector and accepted values](../../pilot_intake.py)
+The register retains its original Chinese column names for compatibility with the frozen intake format. Use `--version DIGEST` with `receive` to pin an earlier revision in a submitted chain. Copy that digest into the original receipt row. If a later revision arrives, add its digest to the same row and keep the frozen receipt time and version. [Register header](INTAKE.csv) · [Collector and accepted values](../../src/pilot_intake.py)
 
 ## Score and audit
 
 The main group requires both tasks from one external author, independently written without prior exposure, confirmed before reveal, with verifiable entry mode and research consent. Consented incomplete pairs or uncertain exposure can enter the supplementary group. Project and tool examples count as internal controls. Repeated submissions stay traceable to their original chain. Selection uses the first receipt by author and task, with register order breaking time ties.
 
 ```console
-python pilot.py run ../pilot-private --out ../pilot-results
-python pilot.py replay ../pilot-results --out ../pilot-rechecked
+python lab.py pilot run ../pilot-private --out ../pilot-results
+python lab.py pilot replay ../pilot-results --out ../pilot-rechecked
 ```
 
 A number or an explicit BLANK is eligible only if the Python and native DAX references both agree with the author's expectation. Repeated selections of the same month and store are counted once. Conflicting expectations for a repeated selection go to review. A formula execution error fails an eligible cell. A rate with no eligible denominator is undefined.

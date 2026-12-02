@@ -82,5 +82,5 @@ DAXBench evaluates DAX with execution probes. In text-to-SQL, test suites compar
 Codex prepared this English edition from the archived Chinese study. Replay the original records from the repository root with Python 3.11 or later and a new output directory.
 
 ```console
-python bench.py reproduce --out runs/rebuilt
+python lab.py bench reproduce --out runs/rebuilt
 ```

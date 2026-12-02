@@ -16,6 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 from zipfile import ZipFile
 
+from lab_paths import ROOT
 from prepare_inference import MANIFEST, file_hash, runtime_root
 
 
@@ -92,7 +93,7 @@ def checked_server(root):
     archive = root / runtime["archive"]
     folder = root / runtime["tag"]
     if not archive.is_file() or file_hash(archive) != runtime["sha256"]:
-        raise RuntimeError("Runtime archive is missing or has the wrong hash. Run prepare_inference.py.")
+        raise RuntimeError("Runtime archive is missing or has the wrong hash. Run python src/prepare_inference.py.")
     with ZipFile(archive) as zipped:
         # Check the executable and its sibling libraries against the pinned archive.
         entry = next(item for item in zipped.namelist() if Path(item).name == "llama-server.exe")
@@ -260,7 +261,7 @@ def main():
     gen.add_argument("--retry-errors", action="store_true", help="Preserve and retry infrastructure errors")
     args = parser.parse_args()
     if args.command == "initial-jobs":
-        prompts = read_json(Path(__file__).parent / "benchdata" / "prompts.json")
+        prompts = read_json(ROOT / "benchdata" / "prompts.json")
         jobs = [{"id": f'initial-{key}-{p["id"]}', "task": p["id"], "model": key, "prompt": p["prompt"]}
                 for key in MANIFEST["models"] for p in prompts]
         persist(Path(args.out), jobs)

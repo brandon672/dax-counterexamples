@@ -6,7 +6,7 @@ Choose the transactions, stores and dates yourself. For each ledger, record the 
 
 Ask the organizer for the blank ledger workbench, or fill in the [offline worksheet in English](worksheet.txt). If someone transcribes a worksheet for you, check the transactions, filters and expected values in **both** locked files before looking at any results.
 
-If you have the repository and Python 3.11 or newer, run `python studio.py` from its root. Open the local address printed in the terminal and go directly to `/ledgers`. Start with an empty ledger. Leave the demonstrations and results until you have handed in both files.
+If you have the repository and Python 3.11 or newer, run `python lab.py studio` from its root. Open the local address printed in the terminal and go directly to `/ledgers`. Start with an empty ledger. Leave the demonstrations and results until you have handed in both files.
 
 ## Write one ledger for each task
 

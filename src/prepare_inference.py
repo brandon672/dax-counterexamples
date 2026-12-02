@@ -11,8 +11,10 @@ import time
 from urllib.request import Request, urlopen
 import zipfile
 
+from lab_paths import ROOT
 
-MANIFEST = json.loads(Path(__file__).with_name("inference_manifest.json").read_text(encoding="utf-8"))
+
+MANIFEST = json.loads((ROOT / "inference_manifest.json").read_text(encoding="utf-8"))
 
 
 def file_hash(path):
@@ -25,7 +27,7 @@ def runtime_root(arg):
     if not raw:
         raise ValueError("Specify --runtime-dir or set DAXLAB_LLM_HOME to an external directory")
     root = Path(raw).expanduser().resolve()
-    if root.is_relative_to(Path(__file__).resolve().parent):
+    if root.is_relative_to(ROOT):
         raise ValueError("Use a directory outside the repository for model weights and binaries")
     return root
 

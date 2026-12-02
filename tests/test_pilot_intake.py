@@ -5,6 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 from ledger_model import lock, template, validate_lock
 from pilot_intake import HEADER, load_intake
 
@@ -162,7 +165,7 @@ class PilotIntakeTests(unittest.TestCase):
                         {"后续修订摘要": "b" * 64}, {"首次提交根摘要": "../alien"},
                         {"题号": "05", "参与者代号": "P03"}, {"研究使用同意": "也许"}):
             with self.subTest(changes=changes):
-                with self.assertRaisesRegex(ValueError, "第 3 行"):
+                with self.assertRaisesRegex(ValueError, "row 3"):
                     self.run_intake(first, {**second, **changes}, snapshot_dir=snapshots)
                 self.assertFalse(list(snapshots.iterdir()))
 
@@ -173,12 +176,12 @@ class PilotIntakeTests(unittest.TestCase):
         self.save(pin, frozen)
         branch = lock({**validate_lock(start), "title": "另一分支"}, start)
         self.save(row["首次提交根摘要"], branch)
-        with self.assertRaisesRegex(ValueError, "冲突"):
+        with self.assertRaisesRegex(ValueError, "conflicting"):
             self.run_intake({**row, "主分析使用的锁定版本摘要": pin})
 
     def test_max_three_authors_requires_org_registration_evidence(self):
         rows = [self.submission(f"P{person}", task)[0] for person in range(4) for task in ("05", "07")]
-        with self.assertRaisesRegex(ValueError, "实际登记顺序"):
+        with self.assertRaisesRegex(ValueError, "intake order"):
             self.run_intake(*rows)
         rows[-1]["入组类别或原因"] = "补充：超出名额"
         plan, authors = self.run_intake(*rows)
@@ -194,15 +197,15 @@ class PilotIntakeTests(unittest.TestCase):
         shipped = Path(__file__).resolve().parents[1] / "studies/external-pilot/INTAKE.csv"
         self.assertEqual(load_intake(shipped, self.locks), ({"rows": []}, {}))
         self.csv.write_text("题号,参与者代号\n", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "表头"):
+        with self.assertRaisesRegex(ValueError, "header"):
             load_intake(self.csv, self.locks)
         self.register()
         with self.csv.open("a", encoding="utf-8") as stream:
             stream.write("P01,05\n")
-        with self.assertRaisesRegex(ValueError, "列数"):
+        with self.assertRaisesRegex(ValueError, "field count"):
             load_intake(self.csv, self.locks)
         self.register()
         with self.csv.open("a", encoding="utf-8") as stream:
             stream.write('"unclosed quote')
-        with self.assertRaisesRegex(ValueError, "CSV 格式"):
+        with self.assertRaisesRegex(ValueError, "Malformed intake CSV"):
             load_intake(self.csv, self.locks)

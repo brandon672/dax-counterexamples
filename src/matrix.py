@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import lab_paths  # Let this CLI import the task package when run directly.
 from benchdata.catalog import public_specs
 from daxlab import input_hash, run_engine
 from experiment import ARTIFACTS, checked_generations, expression, public_jobs

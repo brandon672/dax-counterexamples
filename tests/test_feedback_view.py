@@ -3,6 +3,9 @@ import json
 from html.parser import HTMLParser
 import unittest
 
+if not __package__:
+    import _checkout
+
 from benchdata.catalog import english_specs, public_specs
 from feedback_view import formula_diff, render_comparison
 

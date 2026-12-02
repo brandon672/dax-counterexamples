@@ -16,6 +16,9 @@ from unittest.mock import patch
 from urllib import error, request
 from zipfile import ZipFile
 
+if not __package__:
+    import _checkout
+
 from studio import Handler, Studio
 
 

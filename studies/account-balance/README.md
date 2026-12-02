@@ -16,7 +16,7 @@ From the repository root, run these commands with Python 3.11 or later. The firs
 
 ```console
 python studies/account-balance/independent.py
-python studies/account-balance/run_balance.py replay --out runs/balance-replay
+python lab.py replay --out runs/balance-replay
 ```
 
 This command compares all three outputs with the checked-in files.
@@ -38,5 +38,5 @@ To generate new responses too, put the pinned local inference runtime and model 
 ```console
 python studies/account-balance/generate_balance.py generate --runtime-dir "../dax-llm-cache" --out runs/balance-new/generations.json
 python studies/account-balance/run_balance.py record --generations runs/balance-new/generations.json --cache runs/balance-new/cache --out runs/balance-new/record
-python studies/account-balance/run_balance.py replay --generations runs/balance-new/generations.json --native runs/balance-new/record/native.json --out runs/balance-new/replay
+python lab.py replay --generations runs/balance-new/generations.json --native runs/balance-new/record/native.json --out runs/balance-new/replay
 ```

@@ -3,6 +3,9 @@ import hashlib
 from copy import deepcopy
 import unittest
 
+if not __package__:
+    import _checkout
+
 from bench import study_summary
 from daxlab import input_hash, read_json
 from experiment import (ARTIFACTS, assess, checked_generations, dataset, equal, expression,

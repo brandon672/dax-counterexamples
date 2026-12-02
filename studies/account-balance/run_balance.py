@@ -6,6 +6,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 sys.path.append(str(HERE.parent / "rollup-transfer"))
 
 from daxlab import input_hash, read_json

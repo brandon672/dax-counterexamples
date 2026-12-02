@@ -8,6 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from daxlab import read_json, run_engine
 from experiment import SPLITS, assess, checked_generations, request_for
@@ -38,8 +39,8 @@ def compare(req, formulas, record):
     after = {(c["case"], c["scope"]): c for c in reports[WRAPPED]}
     if prior.keys() != after.keys():
         raise ValueError("Unpaired native cells")
-    partitions = {"全部": set(SPLITS) | {"transfer"}, "开发": PARTITIONS["development"],
-                  "历史留出": PARTITIONS["heldout"], "新账本": PARTITIONS["transfer"]}
+    partitions = {"All": set(SPLITS) | {"transfer"}, "Development": PARTITIONS["development"],
+                  "Original held-out": PARTITIONS["heldout"], "Transfer": PARTITIONS["transfer"]}
     result = {}
     for label, splits in partitions.items():
         counts = Counter()
@@ -76,12 +77,14 @@ def main(argv=None):
             with args.save_record.open("x", encoding="utf-8", newline="\n") as file:
                 json.dump(record, file, ensure_ascii=False, indent=2, allow_nan=False)
                 file.write("\n")
-        print("第 02 题事后机制核查。来源为 " + SOURCE + "；唯一改动是在原表达式最外层套入 COALESCE((原式), 0)。")
-        print("分区 | 观测格 | 原式通过 | 改式通过 | 原式执行错误 | 改式执行错误 | 空白问题改对 | 原通过格退步")
+        print(f"Task 02 post hoc check of {SOURCE}. The edit wraps the expression in COALESCE((expression), 0).")
+        print("Split | Cells | Original passes | Edited passes | Original errors | Edited errors | "
+              "BLANK discrepancies corrected | Regressions")
         for name, c in stats.items():
             print(f"{name} | {c['n']} | {c['original_pass']} | {c['wrapped_pass']} | {c['original_error']} | "
                   f"{c['wrapped_error']} | {c['corrected_blank']} | {c['regressions']}")
-        print("这是 Codex 在观察结果后修改的公式，不计为模型修复，也不能推广到需保留 BLANK 的题。")
+        print("Codex made this edit after inspecting the results. Model-repair scores use the original response. "
+              "Tasks that require BLANK have a different reporting rule.")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Blank probe failed: {error}\n")
 

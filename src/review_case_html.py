@@ -5,11 +5,11 @@ from html import escape
 from pathlib import Path
 from string import Template
 
+from lab_paths import ROOT
 from audit_empty_store import alternate_state, context_inventory
 from experiment import replay
 
 
-ROOT = Path(__file__).resolve().parent
 DEST = ROOT / "docs" / "reviews" / "empty-store.html"
 MODEL_DRAFT = "initial-qwen-coder-7b-01"
 

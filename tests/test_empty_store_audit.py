@@ -4,6 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+if not __package__:
+    import _checkout
+
 from audit_empty_store import alternate_state, audit, context_inventory, write_report
 from experiment import dataset
 

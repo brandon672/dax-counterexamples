@@ -2,6 +2,9 @@ import copy
 import json
 import unittest
 
+if not __package__:
+    import _checkout
+
 from bench_data import reference
 from ledger_model import MAX_EXACT_INTEGER, loads, lock, make_case, template, validate_draft, validate_lock
 

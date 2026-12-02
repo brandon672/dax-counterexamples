@@ -3,6 +3,9 @@ from html.parser import HTMLParser
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 from daxlab import input_hash
 from ledger_model import lock, template
 from ledger_report import render_report

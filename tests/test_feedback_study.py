@@ -3,6 +3,9 @@ import tempfile
 from pathlib import Path
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import read_json
 from experiment import ARTIFACTS
 from feedback_study import ARCHIVE, DELEGATED_PARENTS, freeze, inputs, scored

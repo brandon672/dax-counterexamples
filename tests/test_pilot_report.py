@@ -5,6 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import read_json
 from ledger_model import lock
 from pilot_report import read_followups, render

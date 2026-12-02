@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import unittest
 
+if not __package__:
+    import _checkout
+
 
 STUDY = Path(__file__).resolve().parents[1] / "studies" / "matrix-context"
 SPEC = importlib.util.spec_from_file_location("frozen_matrix_analysis", STUDY / "frozen" / "analysis.py")

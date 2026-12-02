@@ -1,29 +1,24 @@
-# Contributing a ledger or a failing measure
+# Contributing
 
-A few rows are usually enough. For a measure that gives the wrong answer, include the task ID, expression, ledger and filter IDs, engine version, expected value and observed value. If the expected result is BLANK or zero, say what that means in the report.
+A useful DAX bug report can be three rows and one number. Include the measure, the rows selected by the report filter, the value you expected and the value the engine returned. If the result is zero or `BLANK`, tell us what that display means to the person reading the report. Include the task ID and Power BI Desktop version if available. [Open a synthetic ledger issue](https://github.com/brandon672/dax-counterexamples/issues/new?template=business-ledger.yml)
 
-## Write a ledger before revealing the answer
+## Submit a ledger
 
-Run `python studio.py` and open the ledger editor. Task 05 follows cash receipts for a cohort of orders. Task 07 calculates a weighted gross margin. Enter synthetic transactions, select the month or store, and write down your expectation and reason. Download the locked JSON before revealing the engine comparison. Drafts and revisions preserve what you knew at each step. [Ledger examples](examples/ledgers/README.md)
+Run `python lab.py studio` and open the ledger editor. Task 05 follows payments for orders selected by month. Task 07 calculates weighted gross margin. Enter invented transactions, choose the filters, write down your expectation and download the locked JSON before revealing the engine result. [Example ledgers](examples/ledgers/README.md)
 
-If you are taking part in the external pilot, return both locked files privately as arranged with the organizer before looking at either result. Permission to analyze a ledger, publish its rows and show a specific excerpt are separate decisions. To share a public example outside the pilot, use the GitHub issue form. Public issues display your account name. [Participant guide](studies/external-pilot/AUTHOR.md) · [Issue form](.github/ISSUE_TEMPLATE/business-ledger.yml)
+If you are participating in the independent pilot, send both locked files privately to the organizer before revealing either result. You choose separately whether the project may analyze the ledger, publish its rows or show an excerpt. [Participant instructions](studies/external-pilot/AUTHOR.md)
 
-## Extend or verify the benchmark
+## Change the code
 
-For a new task, specify aggregation grain, relationship direction, filter behavior and the meaning of an empty selection. Supply a schema, an independent Python calculation, a reference DAX measure and a ledger small enough to check by hand. Give a new evaluation set its own version. A change to scoring should come with a regression case and the counts that changed.
+The launcher is `lab.py`. The Python implementation lives in `src/`, tests in `tests/`, and each research experiment has its own directory in `studies/`. A scoring change should include a concrete ledger and the expected cell values. [Source guide](src/README.md)
 
 ```console
 python -m unittest discover -s tests -v
-python bench.py reproduce --out runs/contribution
+python lab.py bench reproduce --out runs/contribution
 ```
 
-For native adapter tests on a Windows x64 installation with Power BI Desktop:
+For native tests, set `DAXLAB_TEST_NATIVE=1` on Windows with Power BI Desktop installed. [Test workflow](.github/workflows/replay.yml)
 
-```powershell
-$env:DAXLAB_TEST_NATIVE = '1'
-python -m unittest discover -s tests -p test_native_engine.py -v
-```
+## Project contributions
 
-## Who contributed what
-
-The project initiator set the research and publication goals and challenged the assumption that a missing store submission means zero buyers. Codex assisted with implementation, experiment collection, analysis and writing. The original review remarks are published alongside the scoring decision. For task 02 the initiator delegated the wording of both model reminders to Codex. The two example ledgers in the external pilot were written within the project. [Store C decision](docs/reviews/01-empty-store.md) · [Feedback study](studies/feedback/README.md)
+The project initiator set the research goals and identified the distinction between zero customers and a store that has not finished reporting. Codex assisted with development, experiments and writing. The Store C record preserves the initiator's original words and the check that changed as a result. [Store C decision](docs/reviews/01-empty-store.md)

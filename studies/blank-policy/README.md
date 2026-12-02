@@ -27,7 +27,7 @@ Open **Task 05** in the explorer. In the first ledger, the Qwen draft returns BL
 The sample below is the Qwen revision after the commissioned Task 02 message in the feedback study. It sits outside the main cohort above. It passed 25/46 checks before the edit and 46/46 after native verification. A live check requires 64-bit Windows, Power BI Desktop, Windows PowerShell 5.1 and Python 3.11 or later. Run from the repository root with a fresh output directory. [Sample DAX](../../examples/paid-customers.dax) · [Source response](../feedback/recordings/responses.json)
 
 ```console
-python bench.py suggest --task 02 --formula examples/paid-customers.dax --out runs/paid-customers
+python lab.py bench suggest --task 02 --formula examples/paid-customers.dax --out runs/paid-customers
 ```
 
 Read `report.md` for the decision and `suggestion.json` for the observations. The checker returns `abstained` when the task or development data do not support a zero replacement. A candidate that still has discrepancies on verification is `withheld`. A verified candidate also produces `suggested.dax`.
@@ -37,15 +37,15 @@ Read `report.md` for the decision and `suggestion.json` for the observations. Th
 Offline replay needs only the Python standard library. The generated HTML contains all transactions and observations. Each command below writes to a fresh output or recording directory.
 
 ```console
-python blank_study.py replay --out runs/blank-report
+python lab.py blank_study replay --out runs/blank-report
 ```
 
 To record a new native run on a Windows machine with Power BI Desktop, execute the three steps in order.
 
 ```powershell
-python blank_study.py freeze --work-dir runs/blank-native
-python blank_study.py run --work-dir runs/blank-native
-python blank_study.py replay --work-dir runs/blank-native --out runs/blank-rerun
+python lab.py blank_study freeze --work-dir runs/blank-native
+python lab.py blank_study run --work-dir runs/blank-native
+python lab.py blank_study replay --work-dir runs/blank-native --out runs/blank-rerun
 ```
 
-The Chinese archive contains the original protocol and report, including the candidate-by-candidate table. [Original protocol](PROTOCOL.md) · [Original report](REPORT.md) · [Original PDF](REPORT.pdf) · [Challenge ledgers](../../blank_challenge.py)
+The Chinese archive contains the original protocol and report, including the candidate-by-candidate table. [Original protocol](PROTOCOL.md) · [Original report](REPORT.md) · [Original PDF](REPORT.pdf) · [Challenge ledgers](../../src/blank_challenge.py)

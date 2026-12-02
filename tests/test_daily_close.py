@@ -2,6 +2,9 @@
 from copy import deepcopy
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import read_json
 from examples import daily_close
 

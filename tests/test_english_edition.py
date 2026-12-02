@@ -4,6 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 
+if not __package__:
+    import _checkout
+
 from benchdata.catalog import english_specs, public_specs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +25,7 @@ class EnglishEditionTests(unittest.TestCase):
                 self.assertNotRegex(translated[field], r"[\u3400-\u9fff]")
 
     def test_prompt_cli_can_return_the_exact_original(self):
-        command = [sys.executable, "bench.py", "prompt", "--task", "04"]
+        command = [sys.executable, "lab.py", "bench", "prompt", "--task", "04"]
         for catalog, options in ((english_specs(), []), (public_specs(), ["--language", "original"])):
             completed = subprocess.run(command + options, cwd=ROOT, check=True, capture_output=True,
                                        text=True, encoding="utf-8")

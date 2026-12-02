@@ -4,6 +4,9 @@ import unittest
 from datetime import date, timedelta
 from math import isclose
 
+if not __package__:
+    import _checkout
+
 from bench_data import tasks, reference
 
 

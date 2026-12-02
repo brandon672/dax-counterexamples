@@ -39,12 +39,12 @@ def _choice(value, column):
         return False
     if word in ("", "未知", "不确定", "不明", "unknown"):
         return None
-    raise ValueError(f"{column} 无法识别“{value}”，可填 是 / 否 / 不确定。")
+    raise ValueError(f"Unknown value {value!r} for {column!r}. Use yes, no or unknown.")
 
 
 def _digest(value):
     if not HASH.fullmatch(value):
-        raise ValueError("锁定摘要应为 64 位小写十六进制。")
+        raise ValueError("A revision digest must contain 64 lowercase hexadecimal characters.")
     return value
 
 
@@ -52,19 +52,19 @@ def _row(fields, number):
     participant = fields["参与者代号"]
     task = fields["题号"]
     if not participant or any(ord(char) < 32 for char in participant):
-        raise ValueError("参与者代号须为非空单行文字。")
+        raise ValueError("Enter a participant code on one line.")
     if task not in ("05", "07"):
-        raise ValueError("题号须为 05 或 07。")
+        raise ValueError("Choose task 05 or 07.")
     try:
         received = datetime.fromisoformat(fields["首次收到时间及所在时区"].replace("Z", "+00:00"))
         if received.tzinfo is None:
             raise ValueError
         received = received.astimezone(timezone.utc).isoformat()
     except (ValueError, OverflowError) as error:
-        raise ValueError("首次收到时间须为含时区的 ISO 日期时间，例如 2026-12-01T09:00:00+08:00。") from error
+        raise ValueError("The receipt time must include an ISO date, time and UTC offset, for example 2026-12-01T09:00:00+08:00.") from error
     raw_origin = fields["填写来源"].casefold()
     if raw_origin not in ORIGINS:
-        raise ValueError("填写来源须为 external / project / tool / unspecified。")
+        raise ValueError("Set the ledger origin to external, project, tool or unspecified.")
     consent = _choice(fields["研究使用同意"], "研究使用同意")
     root, pinned = fields["首次提交根摘要"], fields["主分析使用的锁定版本摘要"]
     if consent is True:
@@ -92,15 +92,15 @@ def _read_rows(csv_path):
         reader = csv.DictReader(stream, strict=True)
         try:
             if tuple(reader.fieldnames or ()) != HEADER:
-                raise ValueError("收件表表头须与 INTAKE.csv 的 15 列名称和顺序一致。")
+                raise ValueError("The intake register header must contain the 15 INTAKE.csv column names in their original order.")
             for fields in reader:
                 if None in fields or None in fields.values():
-                    raise ValueError("登记列数不完整或多出字段。")
+                    raise ValueError("The field count in an intake row differs from its header.")
                 rows.append(_row({k: v.strip() for k, v in fields.items()}, reader.line_num))
         except csv.Error as error:
-            raise ValueError(f"收件表 CSV 格式错误：{error}") from error
+            raise ValueError(f"Malformed intake CSV: {error}") from error
         except ValueError as error:
-            raise ValueError(f"收件表第 {reader.line_num} 行：{error}") from error
+            raise ValueError(f"Intake row {reader.line_num}: {error}") from error
     return rows
 
 
@@ -114,26 +114,26 @@ def _read_frozen(row, locks_dir, snapshots):
         if not file.is_file():
             continue
         if file.resolve().parent != locks_dir.resolve():
-            raise ValueError("账本文件必须位于指定目录内。")
+            raise ValueError("The ledger file must be inside the specified directory.")
         envelope = loads(file.read_text(encoding="utf-8-sig"))
         validate_lock(envelope)
         history = envelope["history"]
         ids = [entry["digest"] for entry in history]
         if ids[0] != root or digest not in ids or history[0]["draft"]["task"] != row["task"]:
-            raise ValueError("锁定文件的根摘要、命名摘要或题号与登记不符。")
+            raise ValueError("The ledger's root digest, filename digest or task ID differs from the intake register.")
         common = min(len(longest), len(ids))
         if longest[:common] != ids[:common]:
-            raise ValueError("同一登记的两份账本存在冲突的修订分支。")
+            raise ValueError("Two ledger files for this intake row have conflicting revision histories.")
         if len(ids) > len(longest):
             longest, chain = ids, envelope
         if snapshots is not None:
             snapshots[file.name] = envelope
     if pinned not in longest:
-        raise ValueError("未找到含指定锁定版本摘要的账本；请核对根摘要或冻结摘要命名的 JSON。")
+        raise ValueError("No ledger contains the selected revision. Check the JSON files named after the root and frozen digests.")
     cutoff = longest.index(pinned) + 1
     row["later_digests"] = longest[cutoff:]
     if any(digest not in row["later_digests"] for digest in row["registered_later_digests"]):
-        raise ValueError("登记的后续修订摘要未出现在冻结版之后，请保留完整的修订链。")
+        raise ValueError("A registered later revision is absent from the history following the frozen revision.")
     return {"format": chain["format"], "history": chain["history"][:cutoff]}
 
 
@@ -176,7 +176,7 @@ def load_intake(csv_path: Path, locks_dir: Path, *, snapshot_dir: Path | None = 
     rows = _read_rows(Path(csv_path))
     snapshots = {} if snapshot_dir is not None else None
     if snapshot_dir is not None and (not snapshot_dir.is_dir() or any(snapshot_dir.iterdir())):
-        raise ValueError("锁定文件快照目录须为空目录。")
+        raise ValueError("Use an empty directory for lock snapshots.")
     first_pair, first_root = {}, {}
     authors = {}
     selected = {}
@@ -203,7 +203,7 @@ def load_intake(csv_path: Path, locks_dir: Path, *, snapshot_dir: Path | None = 
             try:
                 envelope = _read_frozen(row, Path(locks_dir), snapshots)
             except (ValueError, OSError) as error:
-                raise ValueError(f"收件表第 {row['row_number']} 行：{error}") from error
+                raise ValueError(f"Intake row {row['row_number']}: {error}") from error
             row["group"], row["reason"] = _classify(row, envelope)
             selected[pair] = row
             authors.setdefault(pair[0], {})[pair[1]] = envelope
@@ -217,7 +217,7 @@ def load_intake(csv_path: Path, locks_dir: Path, *, snapshot_dir: Path | None = 
         else:
             row.update(group="supplement", reason="未收齐该作者两道符合主组条件的冻结账本。")
     if len(main) > 3:
-        raise ValueError("超过三位主组候选人。请按实际登记顺序核对名额，给额外者注明“补充：超出名额”或“排除：超出名额”。")
+        raise ValueError("More than three participants qualify for the main group. Check the intake order and mark the extra participants as supplemental or excluded using the register directives.")
     if snapshots is not None:
         for name, envelope in snapshots.items():
             (snapshot_dir / name).write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n",

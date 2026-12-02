@@ -3,6 +3,9 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+if not __package__:
+    import _checkout
+
 from blank_study import RECORDS, checked_plan, compare_cells, evaluate, freeze, report
 from daxlab import read_json
 

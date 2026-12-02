@@ -10,7 +10,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-# The benchmark also has a top-level study.py. Give the frozen runner its qualified name.
+sys.path.insert(0, str(ROOT / "src"))
+# The benchmark analysis also uses the module name study. Give the frozen runner its qualified name.
 study = import_module("studies.matrix-context.frozen.study")
 from ledger import read_file
 

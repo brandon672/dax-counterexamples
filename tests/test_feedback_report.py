@@ -1,6 +1,9 @@
 """Checks for paired denominators, exact feedback text and error-versus-BLANK evidence."""
 import unittest
 
+if not __package__:
+    import _checkout
+
 from feedback_report import build_report
 
 

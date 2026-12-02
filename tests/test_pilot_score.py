@@ -4,6 +4,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 from bench_data import reference
 from daxlab import input_hash, read_json
 from experiment import ROOT

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+import lab_paths  # Let this CLI import the task package when run directly.
 from ledger_model import loads, lock, template
 
 

@@ -2,6 +2,9 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
+if not __package__:
+    import _checkout
+
 from daxlab import input_hash, read_json
 from ledger_model import template, lock
 from matrix_queries import build_request, SCALAR_BATCH_SIZE

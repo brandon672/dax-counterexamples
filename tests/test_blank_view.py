@@ -4,6 +4,9 @@ import json
 import re
 import unittest
 
+if not __package__:
+    import _checkout
+
 from blank_challenge import challenge_cases
 from blank_study import evaluate
 from blank_view import STRATEGIES, render

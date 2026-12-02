@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+from lab_paths import ROOT
 from daxlab import input_hash
 from ledger import json_text, new_json, read_file
 from ledger_model import validate_lock
@@ -18,7 +19,6 @@ import pilot_report
 from pilot_score import COHORT, COHORT_SHA256, aggregate, evaluate, frozen_cohort
 
 
-ROOT = Path(__file__).resolve().parent
 STUDY = COHORT.parent
 FORMAT = "dax-ledger-pilot/1"
 GROUPS = ("main", "supplement", "internal")
@@ -27,7 +27,7 @@ GROUPS = ("main", "supplement", "internal")
 @contextmanager
 def new_directory(destination):
     if destination.exists():
-        raise ValueError(f"输出目录已存在，请指定新目录：{destination}")
+        raise ValueError(f"Choose a new output directory. This one already exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Build in a sibling so a failed run never exposes a partial result.
     with tempfile.TemporaryDirectory(dir=destination.parent) as working:
@@ -57,31 +57,31 @@ def store_lock(directory, envelope):
         new_json(path, envelope)
     except FileExistsError:
         if read_file(path) != envelope:
-            raise ValueError(f"同名账本内容不同，请核对原文件：{path}")
+            raise ValueError(f"A different ledger is already stored at {path}. Check the original submission.")
     return digest
 
 
 def receive(file, workspace, version=None):
     directory = workspace / "locks"
     if not (workspace / "INTAKE.csv").is_file() or not directory.is_dir():
-        raise ValueError("请先用 init 建立含 INTAKE.csv 和 locks 的收件目录。")
+        raise ValueError("Run the pilot init command first to create INTAKE.csv and the locks directory.")
     envelope = read_file(file)
     draft = validate_lock(envelope)
     history = envelope["history"]
     ids = [entry["digest"] for entry in history]
     pinned = ids[-1] if version is None else version
     if pinned not in ids:
-        raise ValueError("指定的版本摘要不在这份账本的修订链中。")
+        raise ValueError("The requested revision digest is absent from this ledger's history.")
     store_lock(directory, envelope)
     if pinned != ids[-1]:
         store_lock(directory, {**envelope, "history": history[:ids.index(pinned) + 1]})
-    print(f"题号 {draft['task']}\n首次提交根摘要 {ids[0]}\n所选锁定版本摘要 {pinned}\n最新版本摘要 {ids[-1]}")
+    print(f"Task {draft['task']}\nFirst submission digest: {ids[0]}\nSelected revision digest: {pinned}\nLatest revision digest: {ids[-1]}")
 
 
 def collect(workspace, inputs):
     csv_file = inputs / "INTAKE.csv"
     if not (workspace / "locks").is_dir():
-        raise ValueError("收件目录缺少 locks 子目录。")
+        raise ValueError("The intake workspace needs a locks directory.")
     shutil.copyfile(workspace / "INTAKE.csv", csv_file)
     intake, authors = load_intake(csv_file, workspace / "locks", snapshot_dir=inputs / "locks")
     grouped = defaultdict(dict)
@@ -101,7 +101,7 @@ def calibration_inputs(inputs, prior, baseline):
         envelope = read_file(path)
         validate_lock(envelope)
         if envelope["history"][-1]["digest"] != digest:
-            raise ValueError("工程样例的锁定摘要与冻结预演不一致。")
+            raise ValueError("The example ledger digest differs from the frozen calibration.")
         store_lock(inputs / "locks", envelope)
         locks[tid] = envelope
     return {"rows": []}, {("项目随附示例", "internal"): locks}
@@ -110,7 +110,7 @@ def calibration_inputs(inputs, prior, baseline):
 def verify_calibration(result, baseline):
     """Check each observation, including excluded cells. Engine messages may be localized."""
     if result["input_sha256"] != input_hash(baseline["request"]):
-        raise ValueError("内部校准请求与冻结预演不一致。")
+        raise ValueError("The calibration request differs from the frozen run.")
     known = {(r["task"], r["scope"], r["sample"]): r for r in baseline["paired_cells"]}
     for ledger in result["ledgers"]:
         for cell in ledger["cells"]:
@@ -119,15 +119,15 @@ def verify_calibration(result, baseline):
                 row = known.pop(key)
                 if (cell["state"] != row["state"] or cell["expect"] != row["expected"]
                         or cell["python"] != row["python"] or cell["gold"] != row["gold"]):
-                    raise ValueError(f"内部校准参考值或资格发生变化：{key}")
+                    raise ValueError(f"The reference value or scoring eligibility changed at {key}.")
                 for arm, observation in arms.items():
                     expected = row["values"][arm]
                     if (observation["score"] != row["statuses"][arm]
                             or observation["state"] != expected["state"]
                             or observation.get("value") != expected.get("value")):
-                        raise ValueError(f"内部校准观察与冻结预演不一致：{key} {arm}")
+                        raise ValueError(f"The calibration result at {key} in {arm} differs from the frozen run.")
     if known:
-        raise ValueError("内部校准缺少预演观察。")
+        raise ValueError("The calibration is missing observations from the frozen run.")
 
 
 def read_manifest(archive):
@@ -135,7 +135,7 @@ def read_manifest(archive):
     if (not isinstance(manifest, dict) or manifest.get("format") != FORMAT
             or manifest.get("mode") not in ("pilot", "calibration")
             or not isinstance(manifest.get("records"), dict)):
-        raise ValueError("无法识别该复核归档清单。")
+        raise ValueError("Unrecognized pilot archive manifest.")
     return manifest
 
 
@@ -157,9 +157,9 @@ def build(stage, mode, workspace=None, prior=None, expected=None, live=False):
     manifest["locks"] = {p.name: input_hash(read_file(p)) for p in sorted(lock_dir.glob("*.json"))}
     if expected is not None:
         if any(expected.get(k) != v for k, v in manifest.items() if k != "records"):
-            raise ValueError("归档输入与清单摘要不一致。")
+            raise ValueError("The archived inputs differ from the manifest digests.")
         if {p.name for p in (prior / "inputs" / "locks").glob("*.json")} != set(manifest["locks"]):
-            raise ValueError("归档的锁定文件清单不完整或有额外文件。")
+            raise ValueError("The archived lock files do not match the manifest inventory.")
     row_index = {(r["participant"], r["task"]): r for r in intake["rows"] if r["group"] in GROUPS}
     authors = []
     for (person, group), locks in grouped.items():
@@ -168,11 +168,11 @@ def build(stage, mode, workspace=None, prior=None, expected=None, live=False):
         if expected is not None:
             recording = read_file(prior / "records" / key)
             if not isinstance(recording, dict) or input_hash(recording) != expected["records"].get(key):
-                raise ValueError("原生记录与归档清单摘要不一致。")
+                raise ValueError("The native record differs from the digest in the archive manifest.")
         elif baseline is not None and not live:
             recording = baseline["native"]
             if not isinstance(recording, dict):
-                raise ValueError("工程预演缺少原生记录。")
+                raise ValueError("The calibration archive is missing its native engine record.")
         result, native = evaluate(locks, recording)
         if baseline is not None:
             verify_calibration(result, baseline)
@@ -186,7 +186,7 @@ def build(stage, mode, workspace=None, prior=None, expected=None, live=False):
         authors.append({"participant": person, "group": group, **result})
     if expected is not None and (manifest != expected or not (prior / "records").is_dir()
             or {p.name for p in (prior / "records").glob("*.json")} != set(manifest["records"])):
-        raise ValueError("归档清单与已复核的原生记录不一致。")
+        raise ValueError("The archive manifest differs from the verified native records.")
     totals = {g: aggregate([ledger for a in authors if a["group"] == g for ledger in a["ledgers"]])
               for g in GROUPS}
     data = {"mode": mode, "intake": intake, "authors": authors, "groups": totals}
@@ -196,21 +196,21 @@ def build(stage, mode, workspace=None, prior=None, expected=None, live=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="独立账本试点的收件、配对评分和离线回放")
+    parser = argparse.ArgumentParser(description="Collect independent ledgers, score paired submissions and replay a pilot archive.")
     subs = parser.add_subparsers(dest="command", required=True)
-    init = subs.add_parser("init", help="创建只有空登记表和锁定目录的工作区")
-    accept = subs.add_parser("receive", help="校验导入账本并打印登记用摘要")
+    init = subs.add_parser("init", help="Create an empty intake register and a directory for locked ledgers")
+    accept = subs.add_parser("receive", help="Validate a submitted ledger and print its revision digests")
     accept.add_argument("file", type=Path)
     accept.add_argument("--workspace", type=Path, required=True)
-    accept.add_argument("--version", help="需冻结的修订摘要，默认取提交文件最后一版")
-    run = subs.add_parser("run", help="按实际收件登记评分，非空时需要原生引擎")
+    accept.add_argument("--version", help="Revision digest to lock (default: the most recent submitted revision)")
+    run = subs.add_parser("run", help="Score the intake register (requires the native engine for populated submissions)")
     run.add_argument("workspace", type=Path)
-    calibration = subs.add_parser("calibrate", help="用两份工程账本逐格核对冻结结果")
-    calibration.add_argument("--live", action="store_true", help="在本机原生引擎重新执行工程校准")
-    replay = subs.add_parser("replay", help="用归档收件和引擎记录离线重算")
+    calibration = subs.add_parser("calibrate", help="Check the two example ledgers against the frozen calibration")
+    calibration.add_argument("--live", action="store_true", help="Run the calibration on a local native engine")
+    replay = subs.add_parser("replay", help="Rebuild the pilot report offline from the archived register and engine records")
     replay.add_argument("archive", type=Path)
     for cmd in (init, run, calibration, replay):
-        cmd.add_argument("--out", type=Path, required=True, help="新的输出目录")
+        cmd.add_argument("--out", type=Path, required=True, help="New output directory")
     args = parser.parse_args(argv)
     if args.command == "receive":
         receive(args.file, args.workspace, args.version)
@@ -235,5 +235,5 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyError, ValueError, OSError, subprocess.SubprocessError, RecursionError) as error:
-        print(f"试点复核失败：{error}", file=sys.stderr)
+        print(f"Pilot review failed: {error}", file=sys.stderr)
         sys.exit(2)

@@ -7,16 +7,16 @@ The archived Qwen measure matched 2/9 cells grouped by the sales date and 6/9 gr
 ## Replay or supply a measure
 
 ```console
-python matrix.py replay studies/matrix-context/example --out runs/matrix-review
+python lab.py matrix replay studies/matrix-context/example --out runs/matrix-review
 ```
 
 For fresh execution, use Windows x64 with Windows PowerShell and Power BI Desktop. Each output directory must be new. The first command accepts a UTF-8 DAX expression or measure assignment. The second selects one of the archived task 07 responses by model name.
 
 ```console
-python matrix.py run studies/matrix-context/example/lock.json --formula studies/matrix-context/reference-margin.dax --axis both --out runs/reference-matrix
-python matrix.py run studies/matrix-context/example/lock.json --model qwen --out runs/qwen-matrix
+python lab.py matrix run studies/matrix-context/example/lock.json --formula studies/matrix-context/reference-margin.dax --axis both --out runs/reference-matrix
+python lab.py matrix run studies/matrix-context/example/lock.json --model qwen --out runs/qwen-matrix
 ```
 
-To use your own transactions, select task 07 in the workbench ledger editor, lock the ledger and download its JSON. The CLI equivalent is `python ledger.py lock draft.json --out lock.json`. The `--axis` option accepts `fact` for `Sales[SaleDate]`, `dimension` for `D[Date]` or `both` (default). [Ledger guide](../../examples/ledgers/README.md)
+To use your own transactions, select task 07 in the workbench ledger editor, lock the ledger and download its JSON. The CLI equivalent is `python lab.py ledger lock draft.json --out lock.json`. The `--axis` option accepts `fact` for `Sales[SaleDate]`, `dimension` for `D[Date]` or `both` (default). [Ledger guide](../../examples/ledgers/README.md)
 
 The scorer checks sale IDs, the Python calculation and the native reference DAX at each store-day, store subtotal and grand total with transactions. A measure definition error, a query failure and a missing cell have separate records. The manifest binds the ledger, candidate, request and native observation files. [Three-sale engineering preflight](preflight/README.md) · [Development plan, original Chinese](PLAN.md)

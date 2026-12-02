@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 
+from lab_paths import SOURCE_DIR
 from benchdata.catalog import english_specs, public_specs
 from daxlab import read_json, write_json, run_engine
 from experiment import (ROOT, ARTIFACTS, SPLITS, assess, checked_generations, dataset, equal, expression,
@@ -206,7 +207,7 @@ def generate(jobs, out, runtime):
         return
     job_path = out.with_name(out.stem+"-jobs.json")
     save(job_path, jobs)
-    command = [sys.executable, str(ROOT/"inference.py"), "generate", "--jobs", str(job_path),
+    command = [sys.executable, str(SOURCE_DIR / "inference.py"), "generate", "--jobs", str(job_path),
                "--out", str(out), "--retry-errors"]
     if runtime:
         command.extend(["--runtime-dir", str(runtime)])

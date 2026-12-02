@@ -13,11 +13,11 @@ import subprocess
 import sys
 import tempfile
 
+from lab_paths import ROOT
 from cases import TASKS, build_request, find_witnesses, probe_axis, reference
 from report import render_report
 
 
-ROOT = Path(__file__).resolve().parent
 RECORDING = ROOT / "recordings" / "verified.json"
 VERSION = "0.1.0"
 

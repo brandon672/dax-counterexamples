@@ -8,6 +8,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+if not __package__:
+    import _checkout
+
 from daxlab import input_hash
 from ledger import read_file
 from matrix import archived_candidate
@@ -68,7 +71,7 @@ class FrozenMatrixRunnerTest(unittest.TestCase):
             self.assertEqual(published_report, (rebuilt / "REPORT.md").read_bytes())
             self.assertEqual(read_file(rebuilt / "evaluations/weights-qwen.json"),
                              read_file(GROUP / "example/evaluation.json"))
-            with self.assertRaisesRegex(ValueError, "输出目录已存在"):
+            with self.assertRaisesRegex(ValueError, "output directory.*already exists"):
                 runner.execute(self.root, rebuilt, evidence)
             altered = deepcopy(self.raw)
             altered["result"]["version"] = "999"
