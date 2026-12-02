@@ -1,0 +1,26 @@
+{
+  "task": {
+    "id": "07",
+    "schema": {
+      "Sales": {"LineID":"int64","SaleDate":"dateTime","Store":"string","Revenue":"int64","Cost":"int64"},
+      "D": {"Date":"dateTime"}
+    },
+    "relationships": [
+      {"fromTable":"Sales","fromColumn":"SaleDate","toTable":"D","toColumn":"Date","active":true}
+    ]
+  },
+  "case": {
+    "tables": {
+      "D":[{"Date":"2025-05-01"},{"Date":"2025-05-02"}],
+      "Sales":[
+        {"LineID":1,"SaleDate":"2025-05-01","Store":"East","Revenue":100,"Cost":90},
+        {"LineID":2,"SaleDate":"2025-05-02","Store":"East","Revenue":300,"Cost":150},
+        {"LineID":3,"SaleDate":"2025-05-01","Store":"West","Revenue":0,"Cost":20}
+      ]
+    }
+  },
+  "measures":[
+    {"name":"Margin","expression":"DIVIDE(SUM('Sales'[Revenue]) - SUM('Sales'[Cost]), SUM('Sales'[Revenue]))"},
+    {"name":"ScopeCode","expression":"IF(ISINSCOPE('Sales'[Store]), 10, 0) + IF(ISINSCOPE('Sales'[SaleDate]), 1, 0)"}
+  ]
+}

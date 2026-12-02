@@ -1,0 +1,25 @@
+EVALUATE
+SELECTCOLUMNS(
+    SUMMARIZECOLUMNS(
+        ROLLUPADDISSUBTOTAL('Sales'[Store], "StoreRolled", 'D'[Date], "DayRolled"),
+        "RowsPresent", IF(COUNTROWS('Sales') > 0, COUNTROWS('Sales'), BLANK()),
+        "LineIDs", IGNORE(CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC)),
+        "VisibleDimensionDates", IGNORE(COUNTROWS(VALUES('D'[Date]))),
+        "MarginValue", IGNORE([Margin]),
+        "ScopeValue", IGNORE([ScopeCode]),
+        "QwenValue", IGNORE([QwenDraft]),
+        "PhiValue", IGNORE([PhiDraft])
+    ),
+    "Store", 'Sales'[Store],
+    "Day", IF(ISBLANK('D'[Date]), BLANK(), FORMAT('D'[Date], "yyyy-MM-dd")),
+    "StoreRolled", [StoreRolled],
+    "DayRolled", [DayRolled],
+    "RowsPresent", [RowsPresent],
+    "LineIDs", [LineIDs],
+    "VisibleDimensionDates", [VisibleDimensionDates],
+    "MarginValue", [MarginValue],
+    "ScopeValue", [ScopeValue],
+    "QwenValue", [QwenValue],
+    "PhiValue", [PhiValue]
+)
+ORDER BY [StoreRolled], [Store], [DayRolled], [Day]

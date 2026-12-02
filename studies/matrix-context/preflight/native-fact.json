@@ -1,0 +1,185 @@
+{
+    "version":  "17.0.83.18",
+    "recordedUtc":  "2026-12-02T02:16:12.1277275Z",
+    "inputTextSha256":  {
+                            "fixture.json":  "63662e585da6b4ca4af24b8d125b2029760b3c3269a9954eb759f09dec6a7836",
+                            "matrix-fact.dax":  "c08b61450d5a13496ab03ce12c8bcfc777f7bae7f12fdb8718acaff25dd37365",
+                            "scalar-fact.dax":  "cebd31543fcc965b9ca02ff64d414c47ccb17bd57e5154b04ee02ea333628065"
+                        },
+    "matrix":  [
+                   {
+                       "Store":  "East",
+                       "Day":  "2025-05-01",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "RowsPresent":  1,
+                       "LineIDs":  "1",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  0.1,
+                       "ScopeValue":  11,
+                       "QwenValue":  null,
+                       "PhiValue":  0.1
+                   },
+                   {
+                       "Store":  "East",
+                       "Day":  "2025-05-02",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "RowsPresent":  1,
+                       "LineIDs":  "2",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  0.5,
+                       "ScopeValue":  11,
+                       "QwenValue":  null,
+                       "PhiValue":  0.5
+                   },
+                   {
+                       "Store":  "East",
+                       "Day":  null,
+                       "StoreRolled":  false,
+                       "DayRolled":  true,
+                       "RowsPresent":  2,
+                       "LineIDs":  "1,2",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  0.4,
+                       "ScopeValue":  10,
+                       "QwenValue":  null,
+                       "PhiValue":  0.4
+                   },
+                   {
+                       "Store":  "West",
+                       "Day":  "2025-05-01",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "RowsPresent":  1,
+                       "LineIDs":  "3",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  null,
+                       "ScopeValue":  11,
+                       "QwenValue":  null,
+                       "PhiValue":  null
+                   },
+                   {
+                       "Store":  "West",
+                       "Day":  null,
+                       "StoreRolled":  false,
+                       "DayRolled":  true,
+                       "RowsPresent":  1,
+                       "LineIDs":  "3",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  null,
+                       "ScopeValue":  10,
+                       "QwenValue":  null,
+                       "PhiValue":  null
+                   },
+                   {
+                       "Store":  null,
+                       "Day":  null,
+                       "StoreRolled":  true,
+                       "DayRolled":  true,
+                       "RowsPresent":  3,
+                       "LineIDs":  "1,2,3",
+                       "VisibleDimensionDates":  2,
+                       "MarginValue":  0.35,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  0.35
+                   }
+               ],
+    "scalar":  [
+                   {
+                       "Store":  "East",
+                       "Day":  "2025-05-01",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "LineIDs":  "1",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  1,
+                       "MarginValue":  0.1,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  0.1
+                   },
+                   {
+                       "Store":  "East",
+                       "Day":  "2025-05-02",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "LineIDs":  "2",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  1,
+                       "MarginValue":  0.5,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  0.5
+                   },
+                   {
+                       "Store":  "East",
+                       "Day":  null,
+                       "StoreRolled":  false,
+                       "DayRolled":  true,
+                       "LineIDs":  "1,2",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  2,
+                       "MarginValue":  0.4,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  0.4
+                   },
+                   {
+                       "Store":  "West",
+                       "Day":  "2025-05-01",
+                       "StoreRolled":  false,
+                       "DayRolled":  false,
+                       "LineIDs":  "3",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  1,
+                       "MarginValue":  null,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  null
+                   },
+                   {
+                       "Store":  "West",
+                       "Day":  null,
+                       "StoreRolled":  false,
+                       "DayRolled":  true,
+                       "LineIDs":  "3",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  1,
+                       "MarginValue":  null,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  null
+                   },
+                   {
+                       "Store":  null,
+                       "Day":  null,
+                       "StoreRolled":  true,
+                       "DayRolled":  true,
+                       "LineIDs":  "1,2,3",
+                       "VisibleDimensionDates":  2,
+                       "RowsPresent":  3,
+                       "MarginValue":  0.35,
+                       "ScopeValue":  0,
+                       "QwenValue":  null,
+                       "PhiValue":  0.35
+                   }
+               ],
+    "models":  [
+                   {
+                       "sample":  "initial-qwen-coder-7b-07",
+                       "measure":  "QwenDraft",
+                       "expressionSha256":  "3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6",
+                       "rawSha256":  "240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139"
+                   },
+                   {
+                       "sample":  "initial-phi4-mini-07",
+                       "measure":  "PhiDraft",
+                       "expressionSha256":  "c6d92078b93cc5a4e1312ba1f934b0084ca7b5a86555d1f766cfd4f00d539986",
+                       "rawSha256":  "969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24"
+                   }
+               ],
+    "dateAxis":  "fact",
+    "scopeExpression":  "IF(ISINSCOPE(\u0027Sales\u0027[Store]), 10, 0) + IF(ISINSCOPE(\u0027Sales\u0027[SaleDate]), 1, 0)"
+}

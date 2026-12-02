@@ -1,0 +1,52 @@
+EVALUATE
+UNION(
+    CALCULATETABLE(
+        ROW("Store", "East", "Day", "2025-05-01", "StoreRolled", FALSE(), "DayRolled", FALSE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft]),
+        KEEPFILTERS('Sales'[Store] IN {"East"}),
+        KEEPFILTERS('Sales'[SaleDate] IN {DATE(2025,5,1)})
+    ),
+    CALCULATETABLE(
+        ROW("Store", "East", "Day", "2025-05-02", "StoreRolled", FALSE(), "DayRolled", FALSE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft]),
+        KEEPFILTERS('Sales'[Store] IN {"East"}),
+        KEEPFILTERS('Sales'[SaleDate] IN {DATE(2025,5,2)})
+    ),
+    CALCULATETABLE(
+        ROW("Store", "East", "Day", BLANK(), "StoreRolled", FALSE(), "DayRolled", TRUE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft]),
+        KEEPFILTERS('Sales'[Store] IN {"East"})
+    ),
+    CALCULATETABLE(
+        ROW("Store", "West", "Day", "2025-05-01", "StoreRolled", FALSE(), "DayRolled", FALSE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft]),
+        KEEPFILTERS('Sales'[Store] IN {"West"}),
+        KEEPFILTERS('Sales'[SaleDate] IN {DATE(2025,5,1)})
+    ),
+    CALCULATETABLE(
+        ROW("Store", "West", "Day", BLANK(), "StoreRolled", FALSE(), "DayRolled", TRUE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft]),
+        KEEPFILTERS('Sales'[Store] IN {"West"})
+    ),
+    ROW("Store", BLANK(), "Day", BLANK(), "StoreRolled", TRUE(), "DayRolled", TRUE(),
+            "LineIDs", CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], "0"), ",", 'Sales'[LineID], ASC),
+            "VisibleDimensionDates", COUNTROWS(VALUES('D'[Date])),
+            "RowsPresent", COUNTROWS('Sales'), "MarginValue", [Margin], "ScopeValue", [ScopeCode],
+            "QwenValue", [QwenDraft], "PhiValue", [PhiDraft])
+)
+ORDER BY [StoreRolled], [Store], [DayRolled], [Day]

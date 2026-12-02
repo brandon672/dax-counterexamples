@@ -1,5 +1,7 @@
 # DAX 反例实验室 · 独立账本试点路线
 
+下一项工程建议是第 07 题的报表上下文检查器。三笔合成交易的原生预演中，把报表日期从销售明细字段换为日期表字段，Qwen 算对的格数从 2/6 变为 4/6，Phi 两次均为 6/6。同列标量与真实矩阵分组给出的模型值逐格一致。开发方案列有新账本验收与外部试点的并行安排。[v1.6 开发方案](studies/matrix-context/PLAN.md) · [预演与复算命令](studies/matrix-context/preflight/README.md)
+
 **v1.5.0 已交付批量复核与离线回放。** 组织者能按首次收件和作者的许可选择两题的冻结账本，生成逐格对照。独立复核者拿到获准使用的完整归档后，可在另一台电脑上重算同一份报告。[组织者操作指南](studies/external-pilot/README.md) · [内部校准报告](studies/external-pilot/calibration.html)
 
 v1.4 已支持自行编写、锁定和复核单份账本。下文保留基于 v1.3.0 制定的工程目标和最初工时估计。当前外部实收 0 人、0 份。下一项研究工作是按方案邀请报表使用者，在两题揭示前收齐账本，期满后记录实际参与人数和未完成情况。[单份账本使用说明](examples/ledgers/README.md) · [参与者填写手册](studies/external-pilot/AUTHOR.md)
