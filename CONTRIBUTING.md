@@ -21,4 +21,6 @@ For native tests, set `DAXLAB_TEST_NATIVE=1` on Windows with Power BI Desktop in
 
 ## Project contributions
 
+The GitHub maintainer for this repository is [@brandon672](https://github.com/brandon672).
+
 The project initiator set the research goals and identified the distinction between zero customers and a store that has not finished reporting. Codex assisted with development, experiments and writing. The Store C record preserves the initiator's original words and the check that changed as a result. [Store C decision](docs/reviews/01-empty-store.md)
