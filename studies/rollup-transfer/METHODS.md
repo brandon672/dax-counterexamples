@@ -1,6 +1,6 @@
 # A paired six-cell check across six business measures
 
-A reviewer has time to check six cells of a sales matrix. Does spending three checks on store subtotals and the grand total catch faulty measures that slip through six store-day checks? Each response faced both checks on the same screening ledger. Two other ledgers supplied the evidence for deciding which responses were faulty. The tasks, prompt wordings, ledgers, controls and scoring rules were frozen before model generation. [Original protocol in Chinese](https://github.com/brandon672/dax-counterexamples/blob/ad984b722063ef6cb0e78c369e347203cac62f2e/studies/rollup-transfer/PROTOCOL.md) · [Machine-readable plan](protocol.json)
+A reviewer has time to check six cells of a sales matrix. Does spending three checks on store subtotals and the grand total catch faulty measures that slip through six store-day checks? Each response faced both checks on the same screening ledger. Two other ledgers supplied the evidence for deciding which responses were faulty. The tasks, prompt wordings, ledgers, controls and scoring rules were frozen before model generation. [Original protocol in Chinese](https://github.com/brandon672/dax-counterexamples/blob/4422558cf0ce132c40b0e41106c16f5062446e7e/studies/rollup-transfer/PROTOCOL.md) · [Machine-readable plan](protocol.json)
 
 ## What the models were asked to calculate
 

@@ -6,7 +6,7 @@ On June 1, East Bay had two transactions with revenue of 54 and 46. Its mean dai
 
 ## Study design
 
-Each of two models answered six tasks in three Chinese wordings. Both checks used the same native matrix on the screening ledger. The two held-out ledgers contributed nine cells each to the final assessment. The main denominator counts defined responses with a confirmed held-out failure. [Methods and business definitions](METHODS.md) · [Inputs and scoring frozen before generation](https://github.com/brandon672/dax-counterexamples/commit/ad984b722063ef6cb0e78c369e347203cac62f2e)
+Each of two models answered six tasks in three Chinese wordings. Both checks used the same native matrix on the screening ledger. The two held-out ledgers contributed nine cells each to the final assessment. The main denominator counts defined responses with a confirmed held-out failure. [Methods and business definitions](METHODS.md) · [Inputs and scoring frozen before generation](https://github.com/brandon672/dax-counterexamples/commit/4422558cf0ce132c40b0e41106c16f5062446e7e)
 
 The English report uses English labels for the synthetic stores. The transaction file, prompts and native responses retain the original identifiers. Join records by line ID, date and response ID to trace the example. For East Bay on June 1, the line IDs are 207 and 208. [Model responses](evidence/generations.json) · [Native archive](evidence/native.json) · [Scored responses](summary.json)
 

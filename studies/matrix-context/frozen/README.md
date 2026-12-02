@@ -4,7 +4,7 @@ One Qwen draft passed **3 of 28** matrix cells when the report grouped by the sa
 
 ![Correct matrix cells for each of four ledgers. Switching from the transaction date to the date dimension adds three, two, six and three correct Qwen cells.](matrix-results.png)
 
-Before the first native run, the project froze the four ledgers and two archived responses in one commit and the scoring and missing-observation rules in a second. [Study design](METHODS.md) · [Input freeze](https://github.com/brandon672/dax-counterexamples/commit/b39d71de37705b29e7b66da0a10f8b55bda0ab99) · [Scoring freeze](https://github.com/brandon672/dax-counterexamples/commit/476e4184433d6b6d735f0d7d0fbffec016fcb80b)
+Before the first native run, the project froze the four ledgers and two archived responses in one commit and the scoring and missing-observation rules in a second. [Study design](METHODS.md) · [Input freeze](https://github.com/brandon672/dax-counterexamples/commit/cf5436df50c608186c7d79811f3432bdab594ebe) · [Scoring freeze](https://github.com/brandon672/dax-counterexamples/commit/3e2d96c4e6f74f454cb0cfe65411767ca14929d4)
 
 ## Replay with Python
 

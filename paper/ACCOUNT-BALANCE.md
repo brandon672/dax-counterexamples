@@ -8,7 +8,7 @@
 
 本实验每个账户每天至多有一条余额快照。单户的期末值取所选期间内最后一次上报金额，全公司逐户取值，再将各户末值相加。若某户期内缺报，该户结果为空白（BLANK），期前余额不结转。零余额与负余额照实计入。SQLBI 的原作者给出过多种合法的期末口径，这里采用其逐客户取最后上报日的定义。[SQLBI，Semi-additive calculations](https://www.daxpatterns.com/semi-additive-calculations/#first-and-last-date-by-customer)
 
-三本账由本项目编制。每本有两户在期内各上报三天，另有一户仅在期前上报。筛查账和留出账 A 上两户的末报日错开，留出账 B 上两户在同一天末报。方案在模型作答前冻结所有快照、每格答案、参考公式和筛查位置。Power BI Desktop Tabular 17.0.83.18 对原生分组矩阵求值，Python 逐户取最后记录，SQLite 用窗口函数另算一遍，核对快照编号与余额。业务定义取自外部公开资料，未邀请独立业务人员审签这三本合成账。[冻结方案与数据](https://github.com/brandon672/dax-counterexamples/tree/0759b954239e8e812c56546690b3957eac97b436/studies/account-balance)
+三本账由本项目编制。每本有两户在期内各上报三天，另有一户仅在期前上报。筛查账和留出账 A 上两户的末报日错开，留出账 B 上两户在同一天末报。方案在模型作答前冻结所有快照、每格答案、参考公式和筛查位置。Power BI Desktop Tabular 17.0.83.18 对原生分组矩阵求值，Python 逐户取最后记录，SQLite 用窗口函数另算一遍，核对快照编号与余额。业务定义取自外部公开资料，未邀请独立业务人员审签这三本合成账。[冻结方案与数据](https://github.com/brandon672/dax-counterexamples/tree/ba246389cdc9643044e197530576ce550ad914e3/studies/account-balance)
 
 ## 怎样比较同样六个格子的两种验收
 

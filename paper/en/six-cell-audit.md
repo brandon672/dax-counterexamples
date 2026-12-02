@@ -6,7 +6,7 @@ Suppose a reviewer can check six figures in a store report. Does replacing three
 
 ## What counted as a miss
 
-Each of two locally run, quantized models, Qwen2.5-Coder-7B-Instruct and Phi-4-mini-instruct, answered six business questions in three Chinese wordings. The measures were revenue, gross margin, distinct customers, number of trading days, mean daily revenue and peak daily revenue. The prompts supplied the schema and relationships. The models received no transaction values or feedback. Greedy decoding was fixed across responses. The prompts, ledgers, coordinates and primary endpoint were committed before inference. [Frozen design](https://github.com/brandon672/dax-counterexamples/tree/ad984b7/studies/rollup-transfer)
+Each of two locally run, quantized models, Qwen2.5-Coder-7B-Instruct and Phi-4-mini-instruct, answered six business questions in three Chinese wordings. The measures were revenue, gross margin, distinct customers, number of trading days, mean daily revenue and peak daily revenue. The prompts supplied the schema and relationships. The models received no transaction values or feedback. Greedy decoding was fixed across responses. The prompts, ledgers, coordinates and primary endpoint were committed before inference. [Frozen design](https://github.com/brandon672/dax-counterexamples/tree/4422558/studies/rollup-transfer)
 
 The three synthetic ledgers contain 27 transactions. Each ledger has two stores with three trading days each. The **detail-only screen** checks all six store-days. The **mixed-level screen** checks three designated store-days, both store subtotals and the company grand total. Both read the same native matrix and accept a response only if all six selected cells pass. The budget counts figures a reviewer must verify.
 
@@ -31,14 +31,14 @@ Both screens accepted 13/36 responses overall and falsely accepted 0/5 known fau
 
 ## A real failure and a calibration control
 
-The mean daily revenue prompt requires summing all transactions for each trading date and then averaging those daily sums. Qwen response `mean_day-B-qwen-coder-7b` used `AVERAGEX` over individual sales rows. On a single trading day with two sales, it returned half the day's revenue. Both screens include the North Bridge cell below. Store labels are translated for this table. The sale IDs identify the original rows. [Raw responses](https://github.com/brandon672/dax-counterexamples/blob/6423d54/studies/rollup-transfer/evidence/generations.json) · [Ledger rows](https://github.com/brandon672/dax-counterexamples/blob/6423d54/studies/rollup-transfer/ledgers.csv)
+The mean daily revenue prompt requires summing all transactions for each trading date and then averaging those daily sums. Qwen response `mean_day-B-qwen-coder-7b` used `AVERAGEX` over individual sales rows. On a single trading day with two sales, it returned half the day's revenue. Both screens include the North Bridge cell below. Store labels are translated for this table. The sale IDs identify the original rows. [Raw responses](https://github.com/brandon672/dax-counterexamples/blob/def989e/studies/rollup-transfer/evidence/generations.json) · [Ledger rows](https://github.com/brandon672/dax-counterexamples/blob/def989e/studies/rollup-transfer/ledgers.csv)
 
 | Ledger and store-day | Sale IDs | Revenue by sale | Expected daily mean | Qwen |
 | --- | --- | --- | ---: | ---: |
 | Screening, North Bridge, March 3 | 101, 102 | 18 + 12 | 30 | 15 |
 | Held-out A, East Bay, June 1 | 207, 208 | 54 + 46 | 100 | 50 |
 
-Two hand-specified controls tested the measurement procedure. Counting distinct customers directly passed all 27 matrix cells. Summing the daily distinct counts passed every one of the 18 store-days but failed all nine totals. For the screening ledger it counted seven customers where there were five. The detail-only screen accepted the faulty control and the mixed-level screen rejected it. The controls are excluded from the 36 model responses. [Control observations](https://github.com/brandon672/dax-counterexamples/blob/6423d54/studies/rollup-transfer/controls.json)
+Two hand-specified controls tested the measurement procedure. Counting distinct customers directly passed all 27 matrix cells. Summing the daily distinct counts passed every one of the 18 store-days but failed all nine totals. For the screening ledger it counted seven customers where there were five. The detail-only screen accepted the faulty control and the mixed-level screen rejected it. The controls are excluded from the 36 model responses. [Control observations](https://github.com/brandon672/dax-counterexamples/blob/def989e/studies/rollup-transfer/controls.json)
 
 ## Scope and reproduction
 
