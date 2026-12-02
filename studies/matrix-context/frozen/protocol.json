@@ -1,0 +1,104 @@
+{
+  "format": "dax-matrix-frozen/1",
+  "task": "07",
+  "baseline_commit": "c5651b753d1a89ed456286da5cc7a56595be0b2e",
+  "engine_version": "17.0.83.18",
+  "seed": 20261202,
+  "generation": "按表中次序用主种子加 1 至 4 分别初始化 random.Random。首个 random() 平移起始日 0 至 2 天；依次用余下的 random() 为每行收入和成本取同一整数倍数 2 至 8。门店、日期间隔及金额模板固定。",
+  "hashing": "input_sha256 和 sales_sha256 使用 daxlab.input_hash 对 JSON 规范化后计算 SHA-256。lock_sha256 为 ledger_model.lock 封装的最新修订摘要。公式的两个摘要分别取原文和实际执行表达式。",
+  "axes": [
+    "fact",
+    "dimension"
+  ],
+  "views": [
+    "scalar",
+    "matrix"
+  ],
+  "models": {
+    "qwen": {
+      "source": "initial-qwen-coder-7b-07",
+      "raw_sha256": "240e84e7817c58b8a1ee226ee4cf4c8c0ad10e4ea96ffbc6f3df09ce5f806139",
+      "expression_sha256": "3770b720ee51998d4fde30e0ec1ff0f213bbf3ea29564b39ea6ad71a2b3b08d6"
+    },
+    "phi": {
+      "source": "initial-phi4-mini-07",
+      "raw_sha256": "969974a015a93293f37c923958f97591c8f80fb6d7872f5c53b5663f5b3f2c24",
+      "expression_sha256": "c6d92078b93cc5a4e1312ba1f934b0084ca7b5a86555d1f766cfd4f00d539986"
+    }
+  },
+  "ledgers": [
+    {
+      "id": "weights",
+      "title": "不等收入的三个营业日",
+      "purpose": "同店三天有保本、盈利和亏损；盈利日的收入超过其余两天之和。",
+      "seed": 20261203,
+      "input": "inputs/weights.json",
+      "input_sha256": "e8f0aac020ad4617899801f3d90723448c1d9c533008206b671985247a3d10ce",
+      "lock_sha256": "a0c48b10725cdc3ecc82d85e143d78922a50416e9c8f4ce9d4ae76ba71026944",
+      "sales_sha256": "a1bdc63ec3b99f145ef4de454656718678b333d14f3846b169c4e1fc1550f048",
+      "domain": {
+        "transactions": 4,
+        "stores": 1,
+        "calendar_days": 31,
+        "occupied_store_days": 3,
+        "no_transaction_store_days": 28,
+        "expected_cells": 5
+      }
+    },
+    {
+      "id": "zero-cost",
+      "title": "零收入仍有成本的门店",
+      "purpose": "一家门店两天均有费用而无收入；另一家包含保本日和同日两笔盈利销售。",
+      "seed": 20261204,
+      "input": "inputs/zero-cost.json",
+      "input_sha256": "db843ae8a87e11f2390d66584182fedd1bd5321def99f96993ab1e11e7c01570",
+      "lock_sha256": "e33541beeb705cad3af103c091758a7f6586a08cc09f2e0192233d2c36cb726c",
+      "sales_sha256": "3f27e3c587ec446ea146933f3e5ad84d2a86bb8026e3265cc6b5c054b7f6aa5d",
+      "domain": {
+        "transactions": 5,
+        "stores": 2,
+        "calendar_days": 30,
+        "occupied_store_days": 4,
+        "no_transaction_store_days": 56,
+        "expected_cells": 7
+      }
+    },
+    {
+      "id": "cross-store",
+      "title": "跨月经营的三家门店",
+      "purpose": "三店共享一个营业日，并在月界两侧部分重合；不同店的毛利率有正有负。",
+      "seed": 20261205,
+      "input": "inputs/cross-store.json",
+      "input_sha256": "0032d3de5243b5035fe7ae70ece12232392651e08bb2beed6bf18d3d50e17f57",
+      "lock_sha256": "0b8be963578a19a8872e44a1ed85154d9351adab17dd3ec2f6bd3736d2365316",
+      "sales_sha256": "a849fafb1d137c4fcac1058f02305dfb8278006ede84facb76a41ee56a5d8b2c",
+      "domain": {
+        "transactions": 7,
+        "stores": 3,
+        "calendar_days": 61,
+        "occupied_store_days": 6,
+        "no_transaction_store_days": 177,
+        "expected_cells": 10
+      }
+    },
+    {
+      "id": "sparse",
+      "title": "中间整月没有交易的门店日历",
+      "purpose": "两家出现过的门店分布在二月和四月，整个三月没有交易；无交易店日只登记覆盖范围。",
+      "seed": 20261206,
+      "input": "inputs/sparse.json",
+      "input_sha256": "a8b59ef1c02eca22f4a5a3ec5b50317a391598d954c4456760f59a8f3d4f8250",
+      "lock_sha256": "0b12e88e4be4c8d61cbd371085815669a3285e0755928ad8922b49fc10cbd76f",
+      "sales_sha256": "b36629997d58deb944514aa50007193a78bcc911e1718eb36b2b5456b18aa4a0",
+      "domain": {
+        "transactions": 3,
+        "stores": 2,
+        "calendar_days": 89,
+        "occupied_store_days": 3,
+        "no_transaction_store_days": 175,
+        "expected_cells": 6
+      }
+    }
+  ],
+  "domain_rule": "逐本计入有交易的门店日、每个已出现在交易中的门店小计和一格总计。不在交易中出现的门店没有维表记录。已有门店在日期表内的无交易日单列为覆盖排除。"
+}

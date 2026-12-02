@@ -1,0 +1,95 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "0b8be963578a19a8872e44a1ed85154d9351adab17dd3ec2f6bd3736d2365316",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "跨月经营的三家门店",
+        "author": {
+          "name": "程序生成的合成账本",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 3001,
+              "SaleDate": "2024-10-28",
+              "Store": "西仓",
+              "Revenue": 96,
+              "Cost": 72
+            },
+            {
+              "LineID": 3002,
+              "SaleDate": "2024-10-28",
+              "Store": "青石",
+              "Revenue": 24,
+              "Cost": 30
+            },
+            {
+              "LineID": 3003,
+              "SaleDate": "2024-10-28",
+              "Store": "书街",
+              "Revenue": 180,
+              "Cost": 180
+            },
+            {
+              "LineID": 3004,
+              "SaleDate": "2024-11-03",
+              "Store": "西仓",
+              "Revenue": 300,
+              "Cost": 120
+            },
+            {
+              "LineID": 3005,
+              "SaleDate": "2024-11-03",
+              "Store": "青石",
+              "Revenue": 120,
+              "Cost": 32
+            },
+            {
+              "LineID": 3006,
+              "SaleDate": "2024-11-07",
+              "Store": "书街",
+              "Revenue": 54,
+              "Cost": 27
+            },
+            {
+              "LineID": 3007,
+              "SaleDate": "2024-11-07",
+              "Store": "书街",
+              "Revenue": 110,
+              "Cost": 55
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "2024-10",
+            "month": "2024-10",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          },
+          {
+            "id": "2024-11",
+            "month": "2024-11",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

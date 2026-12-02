@@ -1,0 +1,64 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "a0c48b10725cdc3ecc82d85e143d78922a50416e9c8f4ce9d4ae76ba71026944",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "不等收入的三个营业日",
+        "author": {
+          "name": "程序生成的合成账本",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 1001,
+              "SaleDate": "2024-03-08",
+              "Store": "槐街",
+              "Revenue": 4,
+              "Cost": 4
+            },
+            {
+              "LineID": 1002,
+              "SaleDate": "2024-03-08",
+              "Store": "槐街",
+              "Revenue": 12,
+              "Cost": 12
+            },
+            {
+              "LineID": 1003,
+              "SaleDate": "2024-03-12",
+              "Store": "槐街",
+              "Revenue": 210,
+              "Cost": 84
+            },
+            {
+              "LineID": 1004,
+              "SaleDate": "2024-03-19",
+              "Store": "槐街",
+              "Revenue": 16,
+              "Cost": 20
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "2024-03",
+            "month": "2024-03",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

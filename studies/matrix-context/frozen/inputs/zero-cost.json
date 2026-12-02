@@ -1,0 +1,71 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "e33541beeb705cad3af103c091758a7f6586a08cc09f2e0192233d2c36cb726c",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "零收入仍有成本的门店",
+        "author": {
+          "name": "程序生成的合成账本",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 2001,
+              "SaleDate": "2024-06-11",
+              "Store": "仓前",
+              "Revenue": 0,
+              "Cost": 18
+            },
+            {
+              "LineID": 2002,
+              "SaleDate": "2024-06-14",
+              "Store": "仓前",
+              "Revenue": 0,
+              "Cost": 8
+            },
+            {
+              "LineID": 2003,
+              "SaleDate": "2024-06-11",
+              "Store": "沿河",
+              "Revenue": 70,
+              "Cost": 70
+            },
+            {
+              "LineID": 2004,
+              "SaleDate": "2024-06-13",
+              "Store": "沿河",
+              "Revenue": 56,
+              "Cost": 28
+            },
+            {
+              "LineID": 2005,
+              "SaleDate": "2024-06-13",
+              "Store": "沿河",
+              "Revenue": 70,
+              "Cost": 35
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "2024-06",
+            "month": "2024-06",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

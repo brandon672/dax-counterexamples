@@ -1,0 +1,77 @@
+{
+  "format": "dax-ledger-lock/1",
+  "history": [
+    {
+      "digest": "0b12e88e4be4c8d61cbd371085815669a3285e0755928ad8922b49fc10cbd76f",
+      "parent": null,
+      "draft": {
+        "format": "dax-ledger/1",
+        "task": "07",
+        "title": "中间整月没有交易的门店日历",
+        "author": {
+          "name": "程序生成的合成账本",
+          "origin": "tool",
+          "seen": "yes",
+          "share": true
+        },
+        "tables": {
+          "Sales": [
+            {
+              "LineID": 4001,
+              "SaleDate": "2025-02-03",
+              "Store": "湾口",
+              "Revenue": 30,
+              "Cost": 30
+            },
+            {
+              "LineID": 4002,
+              "SaleDate": "2025-02-08",
+              "Store": "桥头",
+              "Revenue": 70,
+              "Cost": 91
+            },
+            {
+              "LineID": 4003,
+              "SaleDate": "2025-04-06",
+              "Store": "湾口",
+              "Revenue": 288,
+              "Cost": 72
+            }
+          ]
+        },
+        "scopes": [
+          {
+            "id": "2025-02",
+            "month": "2025-02",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          },
+          {
+            "id": "2025-03",
+            "month": "2025-03",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          },
+          {
+            "id": "2025-04",
+            "month": "2025-04",
+            "store": null,
+            "expect": {
+              "kind": "unanswered",
+              "value": null,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
