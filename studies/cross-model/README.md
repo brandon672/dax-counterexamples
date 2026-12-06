@@ -1,6 +1,6 @@
 # Can a six-cell screen catch an incorrect DAX measure?
 
-A retailer can count paying customers correctly in every store and still double-count a customer who shopped at two stores. This study asks whether spending three of six checks on subtotals and the grand total helps catch errors that survive a detail-only screen. The unit of comparison is one first-draft measure per model and business question. Both screens score the same expression.
+A retailer can count paying customers correctly in every store and still double-count a customer who shopped at two stores. This study asks whether spending three of six checks on subtotals and the grand total helps catch errors that survive a detail-only screen. The unit of comparison is one first-draft measure per model and business question. Both screens score the same expression. The [six-setting results](#closing-the-model-comparison) give the final model comparison.
 
 ## Ten business questions
 
@@ -46,9 +46,9 @@ python studies/cross-model/generate.py --help
 
 Generation sends only the common instruction, Chinese business question, schema, relationship directions and matrix context. Model calls receive no transaction rows, calibration formulas, reference answers or prior responses. The two held-out ledgers are withheld from generation and screening. The source and freeze archive contain both ledgers for independent replay, so anyone with the study files can inspect them.
 
-## Model runs
+## Original collection plan
 
-The offline dry run builds all 40 request payloads without credentials or network calls. Each model gets ten fresh first attempts with a 4,096-token output cap. A single draft supplies both screening arms and both held-out evaluations.
+The original offline dry run builds 40 request payloads without credentials or network calls. It assigns ten first attempts per model with a 4,096-token output cap. The final study used the two local models and OpenAI snapshots. The Groq option below was never sampled. A single draft supplies both screening arms and both held-out evaluations.
 
 | CLI model | Backend and pinned target | Decoding |
 |---|---|---|
@@ -93,8 +93,42 @@ python studies/cross-model/compare.py --root runs/cross-model-replay --replay
 
 Open `runs/cross-model-replay/comparison/comparison.md` for the results. For a new collection, `python studies/cross-model/followup.py dry-run` constructs the 15 amended OpenAI requests offline. Its `run` command resumes collection from the original study directory and records individual attempts and their retry counts.
 
+## Closing the model comparison
+
+We selected a standard and a mini snapshot from the same non-reasoning family before collecting another answer. GPT-4.1 (`gpt-4.1-2025-04-14`) and GPT-4.1 mini (`gpt-4.1-mini-2025-04-14`) each received all ten frozen prompts with temperature 0 and a 16,384-token output ceiling. Both use the direct Responses API. The two new arms share a USD 2 budget, including reservations for transport retries with unknown usage. These are legacy API comparators. OpenAI lists January 14, 2027 as the scheduled shutdown for both snapshots. [GPT-4.1](https://developers.openai.com/api/docs/models/gpt-4.1) · [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [Deprecation schedule](https://developers.openai.com/api/docs/deprecations)
+
+The first returned measure is scored against the same 27 native coordinates per indicator. The earlier GPT-5.5 medium result still combines five original 4,096-token drafts and five 16,384-token follow-ups. The two local models use their frozen 4,096-token cap. The six-setting comparison ends with these twenty additional requests for first drafts. Both snapshots returned ten formulas on their first attempts. At the published standard rates, the receipts imply USD 0.015808 for GPT-4.1 (2,452 input and 1,363 output tokens) and USD 0.0035632 for mini (2,452 input and 1,614 output tokens). Neither used cached input tokens.
+
+| Model setting | Completed formulas / 10 | Executable / 10 | All 27 correct / 10 | Wrong on hidden / executable | Detail misses / hidden-wrong | Mixed misses / hidden-wrong |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT-5.5 medium | 10/10 | 10/10 | 10/10 | 0/10 | — (0 eligible) | — (0 eligible) |
+| GPT-5.5 low | 10/10 | 10/10 | 10/10 | 0/10 | — (0 eligible) | — (0 eligible) |
+| GPT-4.1 | 10/10 | 4/10 | 1/10 | 3/4 | 0/3 | 1/3 |
+| GPT-4.1 mini | 10/10 | 7/10 | 3/10 | 4/7 | 1/4 | 0/4 |
+| Qwen2.5-Coder-7B | 10/10 | 4/10 | 0/10 | 4/4 | 0/4 | 1/4 |
+| Phi-4-mini | 10/10 | 0/10 | 0/10 | — (0 executable) | — (0 eligible) | — (0 eligible) |
+
+Across the 11 executable drafts with an error on a held-out ledger, the detail screen accepted one and the mixed screen accepted two. The three misses came from three different drafts. These counts describe ten selected business questions with one draft per setting.
+
+The two screens disagreed on **the same returning-buyer question (07)** in opposite directions. GPT-4.1 mini returned the right six details and both subtotals on each ledger. The grand total was 2 on all three ledgers and the formula returned 0 each time. Only the mixed screen rejected it. Qwen made an error on the Ash detail that the mixed screen skipped, then returned 3 for Cedar's held-out subtotal of 2. Only the detail screen rejected that draft. A third disagreement came from GPT-4.1 on distinct paying customers (03): it returned BLANK where the count was zero in one detail on each ledger, with every aggregate correct.
+
+GPT-4.1 solved weighted gross margin (06). The mini snapshot solved distinct paying customers (03), peak consolidated daily revenue (05) and comparable-store revenue (10). GPT-4.1 also produced one measure, on question 07, that compiled but failed during evaluation. The engine tried to convert the store name `Elm` to a Boolean. Its reference measure returned all 27 expected values across the three ledgers. This run contributes neither numeric answers nor a screening verdict.
+
+### Replaying all six settings
+
+[Download the six-setting evidence bundle](six-settings.zip). Extract it from the repository root and replay both the native recordings and the frozen references offline.
+
+```console
+python -m zipfile -e studies/cross-model/six-settings.zip runs/six-setting-replay
+python studies/cross-model/compare.py --six --root runs/six-setting-replay --replay
+```
+
+Open `runs/six-setting-replay/six-settings/comparison.md` for the ten-by-six table. Its companion `summary.json` gives the expected and observed values for every numerical or BLANK disagreement. For a credential-free check of the twenty API payloads and shared budget, run `python studies/cross-model/standard.py dry-run`.
+
 ## Planned counterexample reduction
 
-Reduction starts with a model draft for which all six detail cells are correct and at least one aggregate value is wrong. Record the exact failing aggregate coordinates and the mismatch kind at each one, distinguishing an unexpected blank, an unexpected number and two unequal numbers. Keep the candidate expression, relationship roles, date selection and entity order fixed. The Python reference and native DAX reference must continue to agree.
+For a draft whose six detail cells are correct and whose aggregate is wrong, preserve that exact pattern during reduction. Record the exact failing aggregate coordinates and the mismatch kind at each one, distinguishing an unexpected blank, an unexpected number and two unequal numbers. Keep the candidate expression, relationship roles, date selection and entity order fixed. The Python reference and native DAX reference must continue to agree.
 
-Run `ddmin` on declared removable units, testing partitions and their complements. A deletion is legal only when the remaining ledger satisfies the task contract, preserves the six named detail coordinates and retains valid dimension keys and relationships. Accept a smaller case only when all six details still pass, the same subtotals or grand total fail with the same mismatch kinds, the other aggregates still pass, and the native engine raises no errors. Finally test each remaining legal single-unit deletion and save its verdict. Report **1-minimal** only if every such deletion loses the signature. Record the allowed removal units with the witness so the minimality claim has a reproducible scope.
+Run `ddmin` on declared removable units, testing partitions and their complements. A deletion is legal only when the remaining ledger satisfies the task contract, preserves the six named detail coordinates and retains valid dimension keys and relationships. For that pattern, accept a smaller case only when all six details still pass, the same subtotals or grand total fail with the same mismatch kinds, the other aggregates still pass, and the native engine raises no errors. Finally test each remaining legal single-unit deletion and save its verdict. Report **1-minimal** only if every such deletion loses the signature. Record the allowed removal units with the witness so the minimality claim has a reproducible scope.
+
+Qwen 07 requires a different acceptance test. Preserve the screening-ledger error at the omitted detail (zero becomes BLANK), the mixed screen's six passes, and the held-out Cedar subtotal overcount. A reduced example must still execute. The recorded Cedar ledger also contains a detail error, so it cannot serve as evidence that every detail passed.
