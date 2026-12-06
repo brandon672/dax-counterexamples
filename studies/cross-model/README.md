@@ -65,6 +65,34 @@ After the freeze has been committed and credentials are available, this command 
 python studies/cross-model/generate.py run --model openai --out runs/cross-model
 ```
 
+## December 6 protocol amendment
+
+Four medium-effort responses (01, 07, 08, 10) used all 4,096 output tokens for reasoning and returned no measure. The provider returned no receipt for 06 after a connection error. The original ten attempts, their native checks and their hashes are preserved in `runs/cross-model/archives/openai-4096-first-pass.zip`. Output limits in the Responses API cover reasoning as well as visible tokens. [OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
+
+The amended comparison uses the same prompts, ledgers, references and screen coordinates. Each new request starts a fresh conversation. Its model receives only the frozen public instructions and task. The medium arm carries forward the five original delivered formulas (02–05 and 09) and requests fresh drafts for 01, 06, 07, 08 and 10 with a 16,384-token ceiling. The low arm runs all ten at 16,384 tokens on the same dated GPT-5.5 snapshot. The two local GGUF baselines use their original 4,096-token ceiling and frozen greedy decoding. The open-weight 120B run and counterexample reduction are deferred.
+
+The ten-task medium result therefore describes a two-stage collection policy. Report it alongside the original collection yield. Only the five newly requested medium tasks share the same ceiling with their low-effort counterparts, and those five were selected by their original delivery outcome. The comparison supports descriptive counts by indicator. Every accepted first response is scored as received, including responses with an incorrect formula. Transport retries, output truncation, definition errors and wrong values are recorded separately.
+
+| Model setting | Returned a formula | Executable on all ledgers | All 27 checks correct | Wrong on held-out ledgers among executable formulas |
+|---|---:|---:|---:|---:|
+| GPT-5.5 medium, two-stage | 10/10 | 10/10 | 10/10 | 0/10 |
+| GPT-5.5 low, 16,384 tokens | 10/10 | 10/10 | 10/10 | 0/10 |
+| Qwen2.5-Coder-7B | 10/10 | 4/10 | 0/10 | 4/4 |
+| Phi-4-mini | 10/10 | 0/10 | 0/10 | Undefined |
+
+Among Qwen's four executable formulas with a hidden error, the detail-only screen accepted none and the mixed screen accepted one. On task 07, Qwen returned BLANK for Ash on April 8, 2025, where the required returning-buyer count was zero. The mixed screen omitted this detail. The GPT settings had no hidden-wrong formulas, and Phi had no executable formulas from which to estimate a screen miss rate. Both GPT settings passed all 135 coordinates on the five indicators collected at the same 16,384-token cap.
+
+### Replaying the four settings
+
+[Download the recorded runs](recordings.zip). The bundle includes the 4,096-token pilot, the 15 follow-up requests, both local runs, the full native responses and the indicator-by-indicator comparison. Its manifest lists the SHA-256 digest of each file. To reproduce the comparison offline from the repository root, extract it into a fresh directory:
+
+```console
+python -m zipfile -e studies/cross-model/recordings.zip runs/cross-model-replay
+python studies/cross-model/compare.py --root runs/cross-model-replay --replay
+```
+
+Open `runs/cross-model-replay/comparison/comparison.md` for the results. For a new collection, `python studies/cross-model/followup.py dry-run` constructs the 15 amended OpenAI requests offline. Its `run` command resumes collection from the original study directory and records individual attempts and their retry counts.
+
 ## Planned counterexample reduction
 
 Reduction starts with a model draft for which all six detail cells are correct and at least one aggregate value is wrong. Record the exact failing aggregate coordinates and the mismatch kind at each one, distinguishing an unexpected blank, an unexpected number and two unequal numbers. Keep the candidate expression, relationship roles, date selection and entity order fixed. The Python reference and native DAX reference must continue to agree.
