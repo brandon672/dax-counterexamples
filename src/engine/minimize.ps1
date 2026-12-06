@@ -1,0 +1,189 @@
+[CmdletBinding()]
+param([Parameter(Mandatory=$true)][string]$RunRoot)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'model.ps1')
+. (Join-Path $PSScriptRoot 'protocol2.ps1')
+. (Join-Path $PSScriptRoot 'matrix.ps1')
+
+function Get-DesktopBin {
+    if ($env:PBI_DESKTOP_BIN) { $dirs = @($env:PBI_DESKTOP_BIN) }
+    else {
+        $dirs = @((Join-Path $env:ProgramFiles 'Microsoft Power BI Desktop/bin'))
+        $exe = Get-Command PBIDesktop.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($exe) { $dirs += Split-Path $exe.Source }
+        $menus = @("$env:ProgramData/Microsoft/Windows/Start Menu/Programs", "$env:APPDATA/Microsoft/Windows/Start Menu/Programs")
+        $links = Get-ChildItem -Path $menus -Filter '*Power BI*.lnk' -File -Recurse -ErrorAction SilentlyContinue
+        if ($links) {
+            $wsh = New-Object -ComObject WScript.Shell
+            foreach ($link in $links) {
+                $path = $wsh.CreateShortcut($link.FullName).TargetPath
+                if ([IO.Path]::GetFileName($path) -eq 'PBIDesktop.exe') { $dirs += Split-Path $path }
+            }
+        }
+        if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+            foreach ($pkg in (Get-AppxPackage '*PowerBIDesktop*' -ErrorAction SilentlyContinue)) {
+                if ($pkg.InstallLocation) { $dirs += Join-Path $pkg.InstallLocation 'bin' }
+            }
+        }
+    }
+    foreach ($dir in $dirs) {
+        if ([IO.File]::Exists((Join-Path $dir 'msmdsrv.exe')) -and
+            [IO.File]::Exists((Join-Path $dir 'Microsoft.PowerBI.AdomdClient.dll'))) { return $dir }
+    }
+    throw 'Set PBI_DESKTOP_BIN to the bin folder of a local Power BI Desktop installation.'
+}
+
+function Open-Catalog([int]$Port, [string]$Catalog) {
+    $conn = New-Object Microsoft.AnalysisServices.AdomdClient.AdomdConnection
+    $conn.ConnectionString = "Data Source=localhost:$Port;Connect Timeout=10;Initial Catalog=$Catalog"
+    try { $conn.Open() } catch { $conn.Dispose(); throw }
+    return $conn
+}
+
+function Send-Tmsl($Admin, $Command) {
+    $cmd = $Admin.CreateCommand()
+    try {
+        $cmd.CommandTimeout = 45
+        $cmd.CommandText = ConvertTo-Json $Command -Depth 30 -Compress
+        $null = $cmd.ExecuteNonQuery()
+    } finally { $cmd.Dispose() }
+}
+
+function Send-Message($Message) {
+    [Console]::Out.WriteLine((ConvertTo-Json $Message -Depth 20 -Compress))
+    [Console]::Out.Flush()
+}
+
+function Open-Model($Admin, $Port, $Request, $Model, $Catalog) {
+    $homeDef = $Model.tables | Where-Object name -eq $Request.task.measure_table
+    if (-not $homeDef) { throw 'Missing measure table.' }
+    $object = @{database=$Catalog; table=$homeDef.name}
+    $candidate = @{name='Candidate'; expression=[string]$Request.formula}
+    $refName = if ($Request.protocol -eq 4) { 'BalanceReference' } else { 'StudyReference' }
+    Send-Tmsl $Admin @{create=@{database=@{name=$Catalog; compatibilityLevel=1500; model=$Model}}}
+    Send-Tmsl $Admin @{refresh=@{type='full'; objects=@(@{database=$Catalog})}}
+    $query = Open-Catalog $Port $Catalog
+    try {
+        # Compile the untouched candidate before installing the internal reference.
+        $issue = $null
+        try {
+            if ([string]::IsNullOrWhiteSpace($candidate.expression) -or $candidate.expression.Length -gt 65536) {
+                throw 'The measure expression length is invalid.'
+            }
+            $homeDef.measures = @($candidate)
+            Send-Tmsl $Admin @{createOrReplace=@{object=$object; table=$homeDef}}
+        } catch {
+            Confirm-MatrixConnection $query
+            $issue = Get-PublicDaxError $_.Exception
+        }
+        if (-not $issue -and (Test-CandidateDefinitionError $query)) {
+            $issue = 'The Tabular engine could not compile the supplied DAX measure.'
+        }
+        if ($issue) { $candidate = @{name='Candidate'; expression='BLANK()'} }
+        $homeDef.measures = @(@{name=$refName; expression=[string]$Request.reference}, $candidate)
+        Send-Tmsl $Admin @{createOrReplace=@{object=$object; table=$homeDef}}
+        return @{query=$query; issue=$issue; measures=$homeDef.measures}
+    } catch { $query.Dispose(); throw }
+}
+
+$utf8 = New-Object Text.UTF8Encoding($false)
+[Console]::OutputEncoding = $utf8
+$process = $admin = $query = $null
+try {
+    if (-not [Environment]::Is64BitProcess -or $PSVersionTable.PSEdition -ne 'Desktop') {
+        throw 'Native minimization requires 64-bit Windows PowerShell 5.1.'
+    }
+    $bin = Get-DesktopBin
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $bin 'Microsoft.PowerBI.AdomdClient.dll'))
+    $binary = Get-Item -LiteralPath (Join-Path $bin 'msmdsrv.exe')
+    $dir = [System.Security.SecurityElement]::Escape($RunRoot)
+    $config = @"
+<ConfigurationSettings>
+  <DeploymentMode>1</DeploymentMode><Port>0</Port><PrivateProcess>$PID</PrivateProcess><InstanceVisible>0</InstanceVisible>
+  <Network><ListenOnlyOnLocalConnections>1</ListenOnlyOnLocalConnections></Network>
+  <DataDir>$dir</DataDir><TempDir>$dir</TempDir><LogDir>$dir</LogDir><BackupDir>$dir</BackupDir>
+</ConfigurationSettings>
+"@
+    [IO.File]::WriteAllText((Join-Path $RunRoot 'msmdsrv.ini'), $config, $utf8)
+    $argsList = @('-c','-n',[guid]::NewGuid().ToString(),'-s',('"' + $RunRoot + '"'))
+    $process = Start-Process -FilePath $binary.FullName -ArgumentList $argsList -WorkingDirectory $RunRoot -WindowStyle Hidden -PassThru
+    $portFile = Join-Path $RunRoot 'msmdsrv.port.txt'
+    $deadline = [datetime]::UtcNow.AddSeconds(40)
+    $port = 0
+    while ([datetime]::UtcNow -lt $deadline -and -not $process.HasExited) {
+        if ([IO.File]::Exists($portFile)) {
+            $contents = [IO.File]::ReadAllText($portFile,[Text.Encoding]::Unicode).Trim()
+            if ([int]::TryParse($contents,[ref]$port) -and $port -gt 0) { break }
+        }
+        Start-Sleep -Milliseconds 100
+    }
+    if (-not $port -or $process.HasExited) { throw 'The private Tabular engine failed to start.' }
+    $admin = Open-Catalog $port ''
+    $version = $binary.VersionInfo.ProductVersion
+    Send-Message @{event='ready'; version=$version}
+    $identity = $null
+    while ($null -ne ($line=[Console]::ReadLine())) {
+        $packet = $line | ConvertFrom-Json
+        $request = $packet.request
+        if ($request.protocol -notin @(4,5)) { throw 'Unsupported matrix protocol.' }
+        $model = New-ProtocolTwoModel $request.task $request.case
+        $opened = $identity -cne $packet.identity
+        if ($opened) {
+            if ($query) {
+                $query.Dispose()
+                $query = $null
+                Send-Tmsl $admin @{delete=@{object=@{database=$catalog}}}
+            }
+            $catalog = 'Minimize' + [guid]::NewGuid().ToString('N')
+            $live = Open-Model $admin $port $request $model $catalog
+            $query = $live.query
+            $identity = $packet.identity
+            $partitions = @{}
+            foreach ($t in $model.tables) { $partitions[$t.name] = $t.partitions[0].source.expression }
+        } else {
+            # A fresh physical DATATABLE is imported. Filters on the original facts
+            # would be incorrect for candidates that call ALL or REMOVEFILTERS.
+            $changed = $false
+            foreach ($t in $model.tables) {
+                $part = $t.partitions[0]
+                if ($part.source.expression -cne $partitions[$t.name]) {
+                    # Desktop materializes calculated tables as a single partition.
+                    # Replace that table in place, retaining the two installed measures.
+                    if ($t.name -ceq $request.task.measure_table) { $t.measures = $live.measures }
+                    $obj = @{database=$catalog; table=$t.name}
+                    Send-Tmsl $admin @{createOrReplace=@{object=$obj; table=$t}}
+                    $partitions[$t.name] = $part.source.expression
+                    $changed = $true
+                }
+            }
+            if ($changed) { Send-Tmsl $admin @{refresh=@{type='full'; objects=@(@{database=$catalog})}} }
+        }
+        $axes = [ordered]@{}
+        $batchCount = 0
+        foreach ($axis in $request.queries.PSObject.Properties) {
+            if ($axis.Name -cnotin @('fact','dimension')) { throw 'Unknown native axis.' }
+            $views = [ordered]@{}
+            foreach ($kind in @('matrix','scalar')) {
+                $queries = $axis.Value.$kind
+                if ($queries -isnot [array]) { throw 'Expected a list of native queries.' }
+                $views[$kind] = Invoke-MatrixBatches $query $queries
+                $batchCount += $queries.Count
+            }
+            $axes[$axis.Name] = $views
+        }
+        if (-not $batchCount) { throw 'Each native request requires a query.' }
+        $result = @{engine='Microsoft Power BI Desktop Tabular (msmdsrv)'; version=$version;
+                    definition_error=$live.issue; axes=$axes}
+        Send-Message @{request_id=$packet.request_id; result=$result; catalog_opened=$opened; query_batches=$batchCount}
+    }
+} catch {
+    [Console]::Error.WriteLine($_.Exception.GetBaseException().Message)
+    exit 1
+} finally {
+    if ($query) { $query.Dispose() }
+    if ($admin) { $admin.Dispose() }
+    if ($process) {
+        try { if (-not $process.HasExited) { $process.Kill(); $process.WaitForExit() } }
+        finally { $process.Dispose() }
+    }
+}

@@ -125,10 +125,8 @@ python studies/cross-model/compare.py --six --root runs/six-setting-replay --rep
 
 Open `runs/six-setting-replay/six-settings/comparison.md` for the ten-by-six table. Its companion `summary.json` gives the expected and observed values for every numerical or BLANK disagreement. For a credential-free check of the twenty API payloads and shared budget, run `python studies/cross-model/standard.py dry-run`.
 
-## Planned counterexample reduction
+## Counterexample reduction
 
-For a draft whose six detail cells are correct and whose aggregate is wrong, preserve that exact pattern during reduction. Record the exact failing aggregate coordinates and the mismatch kind at each one, distinguishing an unexpected blank, an unexpected number and two unequal numbers. Keep the candidate expression, relationship roles, date selection and entity order fixed. The Python reference and native DAX reference must continue to agree.
+The separate [row-reduction experiment](../minimization/README.md) starts with the recorded GPT-4.1 mini answer to task 07. It holds the original calendar and filters fixed while allowing unoccupied store-days to disappear. The same ddmin implementation also runs on a 28-transaction stress ledger and on the earlier Qwen A closing-balance measure. That balance measure's original subtotals were already wrong, so the reduction report records a separate historical predicate for it.
 
-Run `ddmin` on declared removable units, testing partitions and their complements. A deletion is legal only when the remaining ledger satisfies the task contract, preserves the six named detail coordinates and retains valid dimension keys and relationships. For that pattern, accept a smaller case only when all six details still pass, the same subtotals or grand total fail with the same mismatch kinds, the other aggregates still pass, and the native engine raises no errors. Finally test each remaining legal single-unit deletion and save its verdict. Report **1-minimal** only if every such deletion loses the signature. Record the allowed removal units with the witness so the minimality claim has a reproducible scope.
-
-Qwen 07 requires a different acceptance test. Preserve the screening-ledger error at the omitted detail (zero becomes BLANK), the mixed screen's six passes, and the held-out Cedar subtotal overcount. A reduced example must still execute. The recorded Cedar ledger also contains a detail error, so it cannot serve as evidence that every detail passed.
+The original paired-screen study keeps its frozen six-cell grid and scores. Row deletion changes only the inputs to the later diagnostic experiment.

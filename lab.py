@@ -8,6 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 COMMANDS = {
+    "minimize": "Reduce a DAX failure with ddmin or replay its row-deletion certificate",
     "studio": "Start the local workbench",
     "bench": "Explore the twelve tasks, check a measure or reproduce the benchmark",
     "ledger": "Lock or replay a business ledger",
