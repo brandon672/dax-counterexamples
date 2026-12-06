@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +18,7 @@ import study
 import compare
 import generate
 import standard
+import witness
 from inference import fingerprint, persist, read_json, utc_now, writer_lock
 from minimize_native import NativeSession
 
@@ -26,6 +27,8 @@ SOURCE = ROOT / "studies/cross-model/six-settings.zip"
 WITNESSES = HERE / "screen-feedback.json"
 FREEZE = HERE / "requests.json"
 RESULTS = HERE / "repairs.zip"
+FREEZE_COMMIT = "c9fdda4c13f217b61d2761b2191533a90502db88"
+REQUEST_DIGEST = "67f634ea738790889fd7227ee776f4c1efc2da232d49fcd6d91b30ba1ee95521"
 RUN = ROOT / "runs/commercial-repair"
 TASKS = {"openai-4.1-16384": ("03", "05", "09"),
          "openai-4.1-mini-16384": ("02", "04", "07", "09")}
@@ -116,6 +119,7 @@ def manifest():
 
 def frozen():
     planned = manifest()
+    check(fingerprint(planned) == REQUEST_DIGEST, "Request set differs from the pre-generation freeze.")
     check(planned == read_json(FREEZE), "Request freeze differs from the screen-only independent reconstruction.")
     return planned
 
@@ -210,27 +214,35 @@ def analyze(evidence):
     check(set(evidence["responses"]) == set(evidence["native"]) == set(jobs), "Incomplete paired evidence.")
     _, original = originals()
     tasks = {t["id"]: t for t in study.task_list()}
-    seen_receipts, seen_clients, commits = set(), set(), set()
+    seen_receipts, seen_requests, seen_clients = set(), set(), set()
     results = {}
     for jid, job in jobs.items():
         lane, tid, arm = jid.split("/")
         response = evidence["responses"][jid]
         check(response["request_sha256"] == job["request_sha256"], "Wrong parent request.")
-        check(response["client_request_id"] not in seen_clients, "Duplicate client request ID.")
+        check(UUID(response["client_request_id"]).version == 4 and response["client_request_id"] not in seen_clients,
+              "Invalid or duplicate client request ID.")
         seen_clients.add(response["client_request_id"])
         commit = response["freeze_commit"]
-        check(len(commit) == 40 and all(c in "0123456789abcdef" for c in commit), "Missing freeze commit.")
-        commits.add(commit)
+        check(commit == FREEZE_COMMIT, "Response is not bound to the historical prompt freeze commit.")
+        check(response["status"] in {"completed", "model_mismatch", "refused", "empty", "truncated",
+                                     "filtered", "incomplete", "provider_error", "http_error",
+                                     "transport_error", "invalid_response"}, "Unknown or pending response status.")
         receipt = response.get("receipt")
         if receipt:
-            check(receipt["served_model"] == job["request"]["model"] and receipt["response_id"]
-                  and receipt["request_id"] and receipt["response_id"] not in seen_receipts, "Invalid or duplicated model receipt.")
+            check(receipt["response_id"].startswith("resp_") and receipt["request_id"]
+                  and receipt["response_id"] not in seen_receipts and receipt["request_id"] not in seen_requests,
+                  "Invalid or duplicated model receipt.")
             seen_receipts.add(receipt["response_id"])
+            seen_requests.add(receipt["request_id"])
             check(response["raw_sha256"] == sha256(response["raw"].encode()).hexdigest()
                   and generate.expression(response["raw"]) == response["expression"], "Edited model output.")
         completed = response["status"] == "completed" and bool(response.get("expression"))
-        if completed:
-            check(receipt is not None, "Completed revision has no provider receipt.")
+        if response["status"] == "completed":
+            check(receipt and receipt["served_model"] == job["request"]["model"] and
+                  response["finish_reason"] == "completed" and receipt["incomplete_reason"] is None and
+                  receipt["reasoning_effort"] is None and response["refusal"] is None,
+                  "Completed revision lacks a matching successful provider receipt.")
         observed = evidence["native"][jid]
         check(set(observed) == (set(SPLITS) if completed else set()), "Missing or unexpected native evaluation.")
         transitions = []
@@ -264,7 +276,6 @@ def analyze(evidence):
                         "missing": sum(c["after"] == "no_revision" for c in transitions),
                         "all_correct": correct == 18, "native_executable": completed and not errors,
                         "cells": transitions}
-    check(len(commits) == 1, "Responses span different prompt freezes.")
     totals = {}
     for arm in ARMS:
         selected = [r for jid, r in results.items() if jid.endswith("/" + arm)]
@@ -276,7 +287,7 @@ def analyze(evidence):
         for tid in tids:
             a, b = (results[f"{lane}/{tid}/{arm}"]["all_correct"] for arm in ARMS)
             paired[("neither", "B_only", "A_only", "both")[2 * int(a) + int(b)]] += 1
-    return {"freeze_commit": commits.pop(), "by_arm": totals, "paired": paired, "drafts": results}
+    return {"freeze_commit": FREEZE_COMMIT, "by_arm": totals, "paired": paired, "drafts": results}
 
 
 def main():
@@ -301,6 +312,8 @@ def main():
                     z.writestr(name, compact(obj).encode())
             RESULTS.with_suffix(".partial").replace(RESULTS)
         else:
+            with ZipFile(witness.RECORDING) as z:
+                witness.replay(json.loads(z.read("traces.json")), read_json(WITNESSES))
             with ZipFile(RESULTS) as z:
                 evidence = json.loads(z.read("evidence.json"))
                 results = analyze(evidence)

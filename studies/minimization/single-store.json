@@ -1,0 +1,313 @@
+{
+  "records_sha256": "26329ea4dc3afffe04d9aee49ab4c8fc9366f147660fb219fd0f8e9eb0240aa1",
+  "records": [
+    {
+      "removed": 3,
+      "request": {
+        "protocol": 5,
+        "task": {
+          "schema": {
+            "E": {
+              "Entity": "string"
+            },
+            "D": {
+              "Date": "dateTime"
+            },
+            "Sales": {
+              "LineID": "int64",
+              "Store": "string",
+              "SaleDate": "dateTime",
+              "Buyer": "string"
+            }
+          },
+          "measure_table": "Sales",
+          "relationships": [
+            {
+              "fromTable": "Sales",
+              "fromColumn": "Store",
+              "toTable": "E",
+              "toColumn": "Entity",
+              "active": true
+            },
+            {
+              "fromTable": "Sales",
+              "fromColumn": "SaleDate",
+              "toTable": "D",
+              "toColumn": "Date",
+              "active": true
+            }
+          ],
+          "id": "cross-model-07"
+        },
+        "case": {
+          "tables": {
+            "E": [
+              {
+                "Entity": "Juniper"
+              },
+              {
+                "Entity": "Cedar"
+              }
+            ],
+            "D": [
+              {
+                "Date": "2026-01-20"
+              },
+              {
+                "Date": "2026-01-25"
+              },
+              {
+                "Date": "2026-01-28"
+              },
+              {
+                "Date": "2026-01-29"
+              },
+              {
+                "Date": "2026-01-30"
+              }
+            ],
+            "Sales": [
+              {
+                "LineID": 2,
+                "Store": "Cedar",
+                "SaleDate": "2026-01-25",
+                "Buyer": "J"
+              },
+              {
+                "LineID": 10,
+                "Store": "Cedar",
+                "SaleDate": "2026-01-30",
+                "Buyer": "J"
+              }
+            ]
+          }
+        },
+        "formula": "VAR CurrentStartDate = MIN(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nVAR SelectedDates = VALUES(D[Date])\nVAR BuyersBefore =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] < CurrentStartDate,\n        ALL(D),\n        ALL(E)\n    )\nVAR BuyersCurrentEntityVisibleDates =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] IN SelectedDates,\n        Sales[Store] = CurrentEntity\n    )\nVAR Result =\n    COUNTROWS(\n        INTERSECT(BuyersBefore, BuyersCurrentEntityVisibleDates)\n    )\nRETURN\nIF(ISINSCOPE(D[Date]), Result, Result) + 0",
+        "reference": "VAR PeriodStart = MIN('D'[Date])\nVAR CurrentBuyers = VALUES('Sales'[Buyer])\nVAR EarlierBuyers = CALCULATETABLE(VALUES('Sales'[Buyer]), REMOVEFILTERS('E'),\n    FILTER(ALL('D'), 'D'[Date] < PeriodStart))\nRETURN COALESCE(COUNTROWS(INTERSECT(CurrentBuyers, EarlierBuyers)), 0)",
+        "queries": {
+          "dimension": {
+            "matrix": [
+              "EVALUATE SELECTCOLUMNS(\n      SUMMARIZECOLUMNS(\n        ROLLUPADDISSUBTOTAL('E'[Entity], \"EntityRolled\", 'D'[Date], \"DateRolled\"),\n        TREATAS({\"Juniper\", \"Cedar\"}, 'E'[Entity]), TREATAS({dt\"2026-01-28\", dt\"2026-01-29\", dt\"2026-01-30\"}, 'D'[Date]),\n        \"RowsPresent\", COUNTROWS('Sales'),\n\"RowIDs\", IGNORE(CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC)),\n\"ScopeValue\", IGNORE(10 * ISINSCOPE('E'[Entity]) + ISINSCOPE('D'[Date])),\n\"DateMembers\", IGNORE(CONCATENATEX(VALUES('D'[Date]), FORMAT('D'[Date], \"yyyy-MM-dd\"), \",\", 'D'[Date], ASC)),\n\"ReferenceValue\", IGNORE([StudyReference]),\n\"RawCandidate\", IGNORE(IFERROR([Candidate], TRUE()))),\n      \"EntityKey\", 'E'[Entity],\n      \"DayKey\", IF(ISBLANK('D'[Date]), BLANK(), FORMAT('D'[Date], \"yyyy-MM-dd\")),\n      \"EntityRolled\", [EntityRolled], \"DateRolled\", [DateRolled], \"RowsPresent\", [RowsPresent],\n    \"RowIDs\", [RowIDs],\n    \"ScopeValue\", [ScopeValue],\n    \"DateMembers\", [DateMembers],\n    \"ReferenceValue\", [ReferenceValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate])))\n      ORDER BY [EntityRolled], [EntityKey], [DateRolled], [DayKey]"
+            ],
+            "scalar": []
+          }
+        }
+      },
+      "receipt": {
+        "input_sha256": "abe0085b3b9dff4364dbdc72999aab2e2cb8715ace078c1de6326f2a9652aee2",
+        "recorded_utc": "2026-12-06T06:38:40+00:00",
+        "result": {
+          "definition_error": null,
+          "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+          "version": "17.0.83.18",
+          "axes": {
+            "dimension": {
+              "matrix": {
+                "rows": [
+                  {
+                    "EntityKey": "Cedar",
+                    "DayKey": "2026-01-30",
+                    "EntityRolled": false,
+                    "DateRolled": false,
+                    "RowsPresent": 1,
+                    "RowIDs": "10",
+                    "ScopeValue": 11,
+                    "DateMembers": "2026-01-30",
+                    "ReferenceValue": 1,
+                    "CandidateValue": 1,
+                    "CandidateError": false
+                  },
+                  {
+                    "EntityKey": "Cedar",
+                    "DayKey": null,
+                    "EntityRolled": false,
+                    "DateRolled": true,
+                    "RowsPresent": 1,
+                    "RowIDs": "10",
+                    "ScopeValue": 10,
+                    "DateMembers": "2026-01-28,2026-01-29,2026-01-30",
+                    "ReferenceValue": 1,
+                    "CandidateValue": 1,
+                    "CandidateError": false
+                  },
+                  {
+                    "EntityKey": null,
+                    "DayKey": null,
+                    "EntityRolled": true,
+                    "DateRolled": true,
+                    "RowsPresent": 1,
+                    "RowIDs": "10",
+                    "ScopeValue": 0,
+                    "DateMembers": "2026-01-28,2026-01-29,2026-01-30",
+                    "ReferenceValue": 1,
+                    "CandidateValue": 0,
+                    "CandidateError": false
+                  }
+                ],
+                "errors": []
+              },
+              "scalar": {
+                "rows": [],
+                "errors": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "removed": 10,
+      "request": {
+        "protocol": 5,
+        "task": {
+          "schema": {
+            "E": {
+              "Entity": "string"
+            },
+            "D": {
+              "Date": "dateTime"
+            },
+            "Sales": {
+              "LineID": "int64",
+              "Store": "string",
+              "SaleDate": "dateTime",
+              "Buyer": "string"
+            }
+          },
+          "measure_table": "Sales",
+          "relationships": [
+            {
+              "fromTable": "Sales",
+              "fromColumn": "Store",
+              "toTable": "E",
+              "toColumn": "Entity",
+              "active": true
+            },
+            {
+              "fromTable": "Sales",
+              "fromColumn": "SaleDate",
+              "toTable": "D",
+              "toColumn": "Date",
+              "active": true
+            }
+          ],
+          "id": "cross-model-07"
+        },
+        "case": {
+          "tables": {
+            "E": [
+              {
+                "Entity": "Juniper"
+              },
+              {
+                "Entity": "Cedar"
+              }
+            ],
+            "D": [
+              {
+                "Date": "2026-01-20"
+              },
+              {
+                "Date": "2026-01-25"
+              },
+              {
+                "Date": "2026-01-28"
+              },
+              {
+                "Date": "2026-01-29"
+              },
+              {
+                "Date": "2026-01-30"
+              }
+            ],
+            "Sales": [
+              {
+                "LineID": 2,
+                "Store": "Cedar",
+                "SaleDate": "2026-01-25",
+                "Buyer": "J"
+              },
+              {
+                "LineID": 3,
+                "Store": "Juniper",
+                "SaleDate": "2026-01-28",
+                "Buyer": "A"
+              }
+            ]
+          }
+        },
+        "formula": "VAR CurrentStartDate = MIN(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nVAR SelectedDates = VALUES(D[Date])\nVAR BuyersBefore =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] < CurrentStartDate,\n        ALL(D),\n        ALL(E)\n    )\nVAR BuyersCurrentEntityVisibleDates =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] IN SelectedDates,\n        Sales[Store] = CurrentEntity\n    )\nVAR Result =\n    COUNTROWS(\n        INTERSECT(BuyersBefore, BuyersCurrentEntityVisibleDates)\n    )\nRETURN\nIF(ISINSCOPE(D[Date]), Result, Result) + 0",
+        "reference": "VAR PeriodStart = MIN('D'[Date])\nVAR CurrentBuyers = VALUES('Sales'[Buyer])\nVAR EarlierBuyers = CALCULATETABLE(VALUES('Sales'[Buyer]), REMOVEFILTERS('E'),\n    FILTER(ALL('D'), 'D'[Date] < PeriodStart))\nRETURN COALESCE(COUNTROWS(INTERSECT(CurrentBuyers, EarlierBuyers)), 0)",
+        "queries": {
+          "dimension": {
+            "matrix": [
+              "EVALUATE SELECTCOLUMNS(\n      SUMMARIZECOLUMNS(\n        ROLLUPADDISSUBTOTAL('E'[Entity], \"EntityRolled\", 'D'[Date], \"DateRolled\"),\n        TREATAS({\"Juniper\", \"Cedar\"}, 'E'[Entity]), TREATAS({dt\"2026-01-28\", dt\"2026-01-29\", dt\"2026-01-30\"}, 'D'[Date]),\n        \"RowsPresent\", COUNTROWS('Sales'),\n\"RowIDs\", IGNORE(CONCATENATEX(VALUES('Sales'[LineID]), FORMAT('Sales'[LineID], \"0\"), \",\", 'Sales'[LineID], ASC)),\n\"ScopeValue\", IGNORE(10 * ISINSCOPE('E'[Entity]) + ISINSCOPE('D'[Date])),\n\"DateMembers\", IGNORE(CONCATENATEX(VALUES('D'[Date]), FORMAT('D'[Date], \"yyyy-MM-dd\"), \",\", 'D'[Date], ASC)),\n\"ReferenceValue\", IGNORE([StudyReference]),\n\"RawCandidate\", IGNORE(IFERROR([Candidate], TRUE()))),\n      \"EntityKey\", 'E'[Entity],\n      \"DayKey\", IF(ISBLANK('D'[Date]), BLANK(), FORMAT('D'[Date], \"yyyy-MM-dd\")),\n      \"EntityRolled\", [EntityRolled], \"DateRolled\", [DateRolled], \"RowsPresent\", [RowsPresent],\n    \"RowIDs\", [RowIDs],\n    \"ScopeValue\", [ScopeValue],\n    \"DateMembers\", [DateMembers],\n    \"ReferenceValue\", [ReferenceValue],\n    \"CandidateValue\", IF(ISNUMBER([RawCandidate]), [RawCandidate], BLANK()),\n    \"CandidateError\", NOT (ISNUMBER([RawCandidate]) || ISBLANK([RawCandidate])))\n      ORDER BY [EntityRolled], [EntityKey], [DateRolled], [DayKey]"
+            ],
+            "scalar": []
+          }
+        }
+      },
+      "receipt": {
+        "input_sha256": "503048ce61897c278b21a2641f28b93f81ac1cb50fae2bf83311c5845a9f3ac5",
+        "recorded_utc": "2026-12-06T06:38:40+00:00",
+        "result": {
+          "definition_error": null,
+          "engine": "Microsoft Power BI Desktop Tabular (msmdsrv)",
+          "version": "17.0.83.18",
+          "axes": {
+            "dimension": {
+              "matrix": {
+                "rows": [
+                  {
+                    "EntityKey": "Juniper",
+                    "DayKey": "2026-01-28",
+                    "EntityRolled": false,
+                    "DateRolled": false,
+                    "RowsPresent": 1,
+                    "RowIDs": "3",
+                    "ScopeValue": 11,
+                    "DateMembers": "2026-01-28",
+                    "ReferenceValue": 0,
+                    "CandidateValue": 0,
+                    "CandidateError": false
+                  },
+                  {
+                    "EntityKey": "Juniper",
+                    "DayKey": null,
+                    "EntityRolled": false,
+                    "DateRolled": true,
+                    "RowsPresent": 1,
+                    "RowIDs": "3",
+                    "ScopeValue": 10,
+                    "DateMembers": "2026-01-28,2026-01-29,2026-01-30",
+                    "ReferenceValue": 0,
+                    "CandidateValue": 0,
+                    "CandidateError": false
+                  },
+                  {
+                    "EntityKey": null,
+                    "DayKey": null,
+                    "EntityRolled": true,
+                    "DateRolled": true,
+                    "RowsPresent": 1,
+                    "RowIDs": "3",
+                    "ScopeValue": 0,
+                    "DateMembers": "2026-01-28,2026-01-29,2026-01-30",
+                    "ReferenceValue": 0,
+                    "CandidateValue": 0,
+                    "CandidateError": false
+                  }
+                ],
+                "errors": []
+              },
+              "scalar": {
+                "rows": [],
+                "errors": []
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

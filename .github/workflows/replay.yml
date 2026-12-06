@@ -20,6 +20,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Replay all six model settings from the release bundle
         run: python lab.py replay --cross-model
+      - name: Verify single-store outputs in the public demo
+        run: python lab.py replay --single-store
+      - name: Reproduce the commercial repair pairs and held-out cell transitions
+        run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates
         run: python lab.py minimize
       - run: python lab.py daxlab demo --out runs/prototype

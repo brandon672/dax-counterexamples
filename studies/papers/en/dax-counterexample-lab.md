@@ -1,10 +1,10 @@
 # Six Checks for a DAX Measure
 
-brandon672 · DAX Counterexample Lab · Technical report v2.0.0 · 6 December 2026
+brandon672 · DAX Counterexample Lab · Technical report v2.1.0 · 6 December 2026
 
 ## Abstract
 
-A Power BI measure can give the right answer for every store and still give the wrong answer for the company. We study how a reviewer might detect such errors with six cells to inspect. Six model settings produced 60 DAX measures for ten business questions. Each draft was tested on three ledgers in the native Power BI engine. Of 35 executable drafts, 11 gave a wrong value on a held-out ledger. Checking six detail cells missed one of the 11. Checking three details, two subtotals and one grand total missed two others. Two of the disagreements occurred on the same returning-buyer question. We used delta debugging to reduce one of these errors to three transactions, then checked every possible single-row deletion. The resulting ledger explains both the incorrect total and the role of each surviving transaction. An earlier closing-balance case shows why a reducer also needs to preserve which levels were already wrong.
+A Power BI measure can give the right answer for every store and still give the wrong answer for the company. We study how a reviewer might detect such errors with six cells to inspect. Six model settings produced 60 DAX measures for ten business questions. Each draft was tested on three ledgers in the native Power BI engine. Of 35 executable drafts, 11 gave a wrong value on a held-out ledger. Checking six detail cells missed one of the 11. Checking three details, two subtotals and one grand total missed two others. Two of the disagreements occurred on the same returning-buyer question. We used delta debugging to reduce one of these errors to three transactions, then checked every possible single-row deletion. In a single repair round, numeric feedback fully repaired one of seven commercial drafts on two held-out ledgers. Adding reduced screening transactions fully repaired two. Both revisions of the returning-buyer measure still failed at the grand total.
 
 ## 1. One buyer, two stores, one wrong total
 
@@ -20,7 +20,7 @@ The GPT-4.1 mini measure reports 1 for Cedar and 0 for Juniper. Both subtotals a
 
 DAX evaluates a measure in each cell's filter context. A total can invoke an expression with different visible dates, stores or accounts from any detail cell [1]. This report asks which errors a fixed review budget can expose, and how small a ledger can be while preserving an observed error. The table above is the computed result of the reduction in Section 5. [Interactive ledger](https://brandon672.github.io/dax-counterexamples/)
 
-The evaluation follows a draft through three decisions. First, can the engine execute it on all scheduled cells? Second, would either six-cell review accept it despite an error elsewhere? Third, which underlying transactions are necessary to reproduce that particular error? Keeping all three decisions visible lets a reader trace a single bad value from a model response to an independently checkable ledger.
+One further question concerns the developer who receives a failed check. Does a small ledger help a model repair its own formula when the numeric discrepancy is already known? We returned to seven executable commercial drafts and compared those two forms of feedback on the same held-out cells.
 
 ---
 
@@ -45,7 +45,7 @@ Each ledger has two entities and three selected dates. The nine scheduled cells 
 
 A review accepts a draft if all six inspected cells match the reference. A draft is executable if it returns a number or BLANK at all 27 scheduled cells. Exactness requires agreement at all 27. The miss denominator is the set of executable drafts with at least one wrong held-out value among the 18 held-out coordinates. A review misses such a draft when it accepts it on the screening ledger. Both reviews inspect the same draft.
 
-Power BI Desktop Tabular 17.0.83.18 executed the queries. The scorer verifies the row coordinates, grouping level, filter members and agreement of Python and native DAX references. BLANK and numeric zero have distinct scores. As a calibration, ten deliberately incorrect control measures ran on the same ledgers. All ten failed a held-out check. The detail review accepted seven on the screening ledger and the mixed review accepted none. The model results below exclude these authored controls. [Frozen design and calibration](https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/cross-model)
+Power BI Desktop Tabular 17.0.83.18 executed the queries. The scorer verifies the row coordinates, grouping level, filter members and agreement of Python and native DAX references. BLANK and numeric zero have distinct scores. As a calibration, ten deliberately incorrect control measures ran on the same ledgers. All ten failed a held-out check. The detail review accepted seven on the screening ledger and the mixed review accepted none. The model results below exclude these authored controls. [Frozen design and calibration](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/cross-model)
 
 ---
 
@@ -69,13 +69,13 @@ A dash denotes an empty denominator. Across the executable drafts, 770 of 945 nu
 
 For the medium setting of `gpt-5.5-2026-04-23`, the original cap was 4,096 output tokens. Four responses exhausted that budget in reasoning and returned no formula (01, 07, 08, 10). A transport interruption left no receipt for 06. We retained the five delivered answers and collected those five missing answers at 16,384 tokens. The medium row therefore measures amended collection. The low setting used 16,384 tokens throughout. The 4,096-token pilot remains separately archived.
 
-The non-reasoning snapshots `gpt-4.1-2025-04-14` and `gpt-4.1-mini-2025-04-14` used temperature zero and a 16,384-token cap. The local instruct models used pinned Q4_K_M weights, greedy decoding and a 4,096-token cap. GPT-4.1 solved weighted gross margin. Its mini counterpart solved paying customers, peak daily revenue and continuously open stores. Ten selected prompts per setting support that description of the observed drafts. Ranking model families would require a broader and differently sampled study. [Outputs, receipts and ten-by-six matrix](https://github.com/brandon672/dax-counterexamples/blob/v2.0.0/studies/cross-model/six-settings.zip)
+The non-reasoning snapshots `gpt-4.1-2025-04-14` and `gpt-4.1-mini-2025-04-14` used temperature zero and a 16,384-token cap. The local instruct models used pinned Q4_K_M weights, greedy decoding and a 4,096-token cap. GPT-4.1 solved weighted gross margin. Its mini counterpart solved paying customers, peak daily revenue and continuously open stores. Ten selected prompts per setting support that description of the observed drafts. Ranking model families would require a broader and differently sampled study. [Outputs, receipts and ten-by-six matrix](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/studies/cross-model/six-settings.zip)
 
 ---
 
 ## 4. The screens disagree in both directions
 
-Among the 11 executable drafts with a held-out error, both screens rejected eight. Three drafts passed exactly one screen. In two of those three, the business question and inspection coordinates were identical. The difference lay in which part of the matrix the model had computed incorrectly.
+Eight of the 11 executable drafts with a held-out error failed both screens. Three passed exactly one. Two of those answered the same returning-buyer question.
 
 | Draft | Detail review | Mixed review | Observed held-out disagreement |
 | --- | --- | --- | --- |
@@ -91,9 +91,13 @@ The Qwen draft failed on a different cell of the screening ledger. At Ash on Apr
 
 ### A third miss with every aggregate correct
 
-For distinct paying customers, the GPT-4.1 draft agreed with every subtotal and grand total on all three ledgers. Each ledger nevertheless had one zero-count detail returned as BLANK. The missed screening detail was Alder on February 2, 2024. The corresponding hidden errors occurred at Delta on May 5, 2025 and Iris on September 1, 2026. Here a change from the detail to the mixed review removed the only failing screening coordinate.
+For distinct paying customers, the GPT-4.1 draft agreed with every subtotal and grand total on all three ledgers. Each ledger nevertheless had one zero-count detail returned as BLANK. The mixed review skipped the failing screening detail at Alder on February 2, 2024. The held-out errors occurred at Delta on May 5, 2025 and Iris on September 1, 2026.
 
-These are observable differences between two specified review procedures. A cell budget can expose an aggregation error while sacrificing coverage of a zero-count detail. The overall counts depend on which errors and ledgers enter the comparison.
+### Related work
+
+SQLBI's returning-customer patterns make the scope of purchase history an explicit business choice [5]. DAXBench tests generated measures with native probes and structural checks [6]. The dax-parity tool compares Power BI values with an independent SQL calculation across selected slices [7]. Our paired screens ask which errors remain visible when a reviewer has time for six cells.
+
+Distilled test suites [4] and SQLDriller [8] expose text-to-SQL errors through database instances. Our witnesses also fix the visual level and date window. Chen et al. use execution feedback to debug generated code [9]. Section 6 tests what a few transaction rows add to a numeric discrepancy.
 
 ---
 
@@ -110,15 +114,40 @@ The reducer tests partitions and their complements, caches each tested row set, 
 | B · Sequential deletion | 28 / 3 | 29 | 17.04 s | 1 / 0 |
 | C · Balance, historical predicate | 9 / 2 | 3 | 5.78 s | 86 / BLANK |
 
-**Case A.** Removing row 2 from the three-row ledger in Section 1 eliminates J's earlier purchase. Both stores remain and the reference and candidate both return 0. Removing row 3 leaves only Cedar represented in-period. Removing row 10 leaves only Juniper. These three deletions account for every row in the final ledger.
+**Case A.** Removing row 2 from the three-row ledger in Section 1 eliminates J's earlier purchase. Both stores remain and the reference and candidate both return 0. A separate native run after removing row 3 gave Cedar a subtotal of 1 and the company a total of 0 against a reference of 1. The Juniper dimension member remains visible at the total even though only Cedar has current sales. Removing row 10 instead leaves only Juniper active, with subtotal and total both 0 in both measures. Both single-store subsets fall outside the two-store predicate.
 
 **Case B.** We added 18 one-visit buyers, giving 28 rows in fixed date and ID order. Both strategies began with an empty cache and independently certified their results. Ddmin tested 40 distinct row sets and discarded 21 structurally. Sequential deletion tested 31 sets and discarded two structurally. Ddmin saved ten native evaluations in this paired run, and the two methods found different three-row witnesses. The times include process startup, certification and shutdown.
 
-**Case C.** Qwen A originally returned BLANK for both account subtotals and the total of 155. A01 last reported 94 on March 25, and B02 reported 61 on March 29. Qwen selects March 31, when neither account reported. Deleting rows cannot create a March 31 snapshot. Of all 512 subsets, 392 retain two active accounts, and each still fails the strict subtotal requirement. Under the recorded historical predicate, all occupied details must agree, both numeric subtotals must return BLANK and a positive grand total must return BLANK. The reducer retained 94 and −8. Deleting either row leaves one account. [Native traces and deletion certificates](https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/minimization)
+**Case C.** Qwen A originally returned BLANK for both account subtotals and the total of 155. A01 last reported 94 on March 25, and B02 reported 61 on March 29. Qwen selects March 31, when neither account reported. Deleting rows cannot create a March 31 snapshot. Of all 512 subsets, 392 retain two active accounts, and each still fails the strict subtotal requirement. Under the recorded historical predicate, all occupied details must agree, both numeric subtotals must return BLANK and a positive grand total must return BLANK. The reducer retained 94 and −8. Deleting either row leaves one account. [Native traces and deletion certificates](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization)
 
 ---
 
-## 6. When the business interpretation changes
+## 6. Counterexample-Guided Repair on Commercial Models
+
+The eligible cohort comprised all executable GPT-4.1 and GPT-4.1 mini drafts with at least one incorrect held-out cell. Three came from GPT-4.1 and four from GPT-4.1 mini. Each draft went back to its original April 14, 2025 snapshot in two independent, single-turn requests at temperature 0 with a 16,384-token output cap.
+
+Both requests supplied the original task and draft. Arm A identified the failing coordinates of the screening ledger with their expected and observed values. Arm B supplied those same discrepancies and the surviving screening transactions for one failing coordinate. The dates and stores in the published three-row example belong to a held-out ledger. For the returning-buyer repair we reduced the screening ledger separately, retaining three transactions from Elm and Ash.
+
+For each draft we preferred a failing grand total, otherwise taking the first failing coordinate in entity-major order. Reduction preserved the direction and value classes of the discrepancy. The returning-buyer witness also required two active stores and correct details and subtotals. Each final subset contained one to three facts and passed every single-row deletion check. Feedback used the full nine-cell screening audit. All 14 requests were frozen before generation.
+
+| Original draft | Initially correct / 18 | A · values | B · values and rows |
+| --- | ---: | ---: | ---: |
+| GPT-4.1 · 03, distinct customers | 16 | 0* | 18 |
+| GPT-4.1 · 05, peak revenue | 0 | 0 | 0 |
+| GPT-4.1 · 09, open orders | 0 | 0 | 0 |
+| GPT-4.1 mini · 02, receipts | 10 | 12 | 7 |
+| GPT-4.1 mini · 04, daily mean | 5 | 18 | 18 |
+| GPT-4.1 mini · 07, returning buyers | 16 | 12 | 12 |
+| GPT-4.1 mini · 09, open orders | 0 | 0* | 7 |
+| **Correct hidden cells / 126** | **47** | **42** | **62** |
+
+Each revision was scored at nine coordinates on each held-out ledger. All 14 responses contained a formula. The starred zeros denote grouped-query failure (03) and definition failure (09), each affecting 18 cells. All seven B revisions executed.
+
+A fully repaired **1/7** drafts, corrected **19/79** initially wrong cells and lost **24/47** initially correct cells. Sixteen losses followed the grouped-query failure. B fully repaired **2/7**, corrected **22/79** and lost **7/47**. Both arms repaired mini 04. Only B repaired 03. Five pairs had no fully correct revision. On mini 07, both revisions still returned 0 for both hidden totals of 2 and each lost four former passes. On mini 02, A retained more correct cells overall. These seven selected drafts and one response per condition support a paired description, with limited evidence about how other models or repeated attempts would behave. [Requests, responses and native scores](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/repair)
+
+---
+
+## 7. When the business interpretation changes
 
 The following studies use different formulas or scoring rules. They explain three other ways in which a plausible DAX result can depend on a reporting choice. Their counts are separate from the 60-draft comparison.
 
@@ -126,45 +155,53 @@ The following studies use different formulas or scoring rules. They explain thre
 
 At the Huai Street store in March 2024, four sales generated revenue of 242 and cost of 120. The consolidated margin is 122/242, or 50.41%. On March 8, 12 and 19 the daily margins were 0%, 60% and −25%. Grouping by the sales table's date, an archived Qwen draft returned BLANK on all three days. Grouping the same transactions by the date dimension made all three daily answers correct. The subtotal and grand total still returned BLANK. The draft called `SELECTEDVALUE(D[Date])`. A sale-date grouping left all 31 dimension dates visible under the one-way relationship. A dimension-date grouping selected one date at detail level.
 
-Across four ledgers the change lifted this draft from 3/28 to 17/28 correct matrix cells. An archived Phi draft scored 28/28 under both axes. Matching scalar and grouped queries on the same field gave identical results at all 56 paired coordinates per field. [Date-axis evidence](https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/matrix-context/frozen)
+Across four ledgers the change lifted this draft from 3/28 to 17/28 correct matrix cells. An archived Phi draft scored 28/28 under both axes. Matching scalar and grouped queries on the same field gave identical results at all 56 paired coordinates per field. [Date-axis evidence](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/matrix-context/frozen)
 
 ### Missing reports and zero customers
 
-In an earlier distinct-customer task, Store C had no sales rows. The prompt left the display for an empty store unspecified. During review, the project initiator asked whether the store had actually had no customers or whether transactions had failed to arrive. The ledger alone could not resolve that question. Rescoring the same observations under a rule allowing either BLANK or zero when no sales rows were selected and the reference expected zero raised exact held-out first drafts from 1/24 to 2/24 and archived revisions from 0/37 to 3/37. All three revisions descend from the same initial draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.0.0/docs/reviews/audit/audit.md)
+In an earlier distinct-customer task, Store C had no sales rows. The prompt left the display for an empty store unspecified. During review, the project initiator asked whether the store had actually had no customers or whether transactions had failed to arrive. The ledger alone could not resolve that question. Rescoring the same observations under a rule allowing either BLANK or zero when no sales rows were selected and the reference expected zero raised exact held-out first drafts from 1/24 to 2/24 and archived revisions from 0/37 to 3/37. All three revisions descend from the same initial draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/docs/reviews/audit/audit.md)
 
 ### Replacing BLANK with zero
 
-A separate ablation scored 24 first drafts on 24 challenge ledgers across 12 tasks. Each draft was evaluated on its own two ledgers. On this set, unconditional zero replacement fixed ten cells and broke eleven. Requiring an explicit empty-set-zero clause and development evidence fixed three and broke none. The development checks required successful execution, at least one correct nonzero result, and only discrepancies of BLANK returned for a required zero. Wording alone fixed seven with no breaks. Development evidence alone fixed four with no breaks. The combined rule therefore gave up useful edits without demonstrating a reduction in breakage relative to either simpler selective rule. Applying unconditional replacement to 12 correct references broke 20 cells and left only seven references fully correct. A zero-revenue margin and a zero-customer count require different business decisions. [Policy ablation and data](https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/blank-policy)
+A separate ablation scored 24 first drafts on 24 challenge ledgers across 12 tasks. Each draft was evaluated on its own two ledgers. On this set, unconditional zero replacement fixed ten cells and broke eleven. Requiring an explicit empty-set-zero clause and development evidence fixed three and broke none. The development checks required successful execution, at least one correct nonzero result, and only discrepancies of BLANK returned for a required zero. Wording alone fixed seven with no breaks. Development evidence alone fixed four with no breaks. The combined rule therefore gave up useful edits without demonstrating a reduction in breakage relative to either simpler selective rule. Applying unconditional replacement to 12 correct references broke 20 cells and left only seven references fully correct. A zero-revenue margin and a zero-customer count require different business decisions. [Policy ablation and data](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/blank-policy)
 
 ---
 
-## 7. Scope and reproducibility
+## 8. Scope and reproducibility
 
 The ten indicators and synthetic ledgers come from one project. Their authors also specified the contracts and reference calculations. No independent organization supplied validation ledgers. Each setting contributed one final draft per question. Shared questions, related revisions and multiple cells of one measure create dependent observations. The results support the observed paired disagreements under this particular budget.
 
-Execution tests across multiple databases have also been used to assess text-to-SQL [4]. In DAX the visual level is part of the test input. The engine establishes what a measure returned there. The independently calculated reference establishes what the reporting contract requires. Store C illustrates how a recorded disagreement can reveal an omission in that contract.
-
 ### Reproducibility
 
-Release v2.0.0 contains the prompts, ledgers, formulas, native observations and checksum manifests. From the repository root, Python 3.11 or later can replay the six settings and verify the deletion certificates offline. Fresh native evaluation requires 64-bit Windows, Windows PowerShell and Power BI Desktop.
+Python 3.11 or later can replay the released prompts, native observations, repair scores and deletion certificates offline. Fresh native runs require 64-bit Windows, Windows PowerShell and Power BI Desktop.
 
 ```console
 python lab.py replay
 python lab.py minimize
 ```
 
-[Versioned artifact and source](https://github.com/brandon672/dax-counterexamples/tree/v2.0.0) · [Interactive case and downloadable paper](https://brandon672.github.io/dax-counterexamples/)
+[Versioned artifact and source](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0) · [Interactive case and downloadable paper](https://brandon672.github.io/dax-counterexamples/)
 
 ### Acknowledgments and AI assistance
 
-The project initiator set the review priorities, selected which experiments to pursue and contributed the Store C business interpretation. OpenAI Codex assisted with implementation, test fixtures, experiment execution, analysis and manuscript preparation. The evaluated model responses retain their recorded wording. Deterministic scoring and source receipts support the numerical claims.
+The project initiator set the research priorities and contributed the Store C interpretation. OpenAI Codex assisted with implementation, fixtures, execution, analysis and manuscript preparation. The archive preserves the model responses and native receipts.
 
 ### References
 
-[1] Microsoft. [Data Analysis Expressions overview](https://learn.microsoft.com/en-us/dax/dax-overview). Context and measure evaluation in tabular models.
+[1] Microsoft. [Data Analysis Expressions overview](https://learn.microsoft.com/en-us/dax/dax-overview). Technical documentation.
 
 [2] Microsoft. [SELECTEDVALUE](https://learn.microsoft.com/en-us/dax/selectedvalue-function-dax). DAX function reference.
 
 [3] A. Zeller and R. Hildebrandt. [Simplifying and Isolating Failure-Inducing Input](https://www.st.cs.uni-saarland.de/papers/tse2002/). IEEE Transactions on Software Engineering 28(2), 183-200, 2002.
 
 [4] R. Zhong, T. Yu and D. Klein. [Semantic Evaluation for Text-to-SQL with Distilled Test Suites](https://aclanthology.org/2020.emnlp-main.29/). EMNLP, 2020.
+
+[5] M. Russo and A. Ferrari. [New and returning customers](https://www.daxpatterns.com/new-and-returning-customers/). DAX Patterns, 2nd ed., pp. 231–276, 2020.
+
+[6] M. Anatsko with SQLBI. [DAXBench methodology](https://www.daxbench.com/methodology). Benchmark v2, accessed December 2026.
+
+[7] N. F. Jiménez Campos. [dax-parity](https://pypi.org/project/dax-parity/). Software and documentation, 2026.
+
+[8] Y. Yang et al. [Automated Validating and Fixing of Text-to-SQL Translation with Execution Consistency](https://doi.org/10.1145/3725271). Proceedings of the ACM on Management of Data 3(3), 2025.
+
+[9] X. Chen, M. Lin, N. Schärli and D. Zhou. [Teaching Large Language Models to Self-Debug](https://openreview.net/forum?id=KuPixIqPiq). ICLR, 2024.

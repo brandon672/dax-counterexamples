@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 CORE = {
-    "replay": "Verify the six model settings and the original closing-balance study offline",
+    "replay": "Replay the cross-model scores, single-store outcomes, paired repairs and closing balances",
     "minimize": "Reduce a DAX failure with ddmin or replay its row-deletion certificate",
     "studio": "Start the local workbench",
     "bench": "Explore the twelve tasks, check a measure or reproduce the benchmark",
@@ -30,15 +30,25 @@ TOOLS = {
 
 
 def replay(args):
-    if args == ["--cross-model"] or not args:
-        subprocess.run([sys.executable, str(ROOT / "studies/cross-model/compare.py"), "--bundle"], check=True)
-        if args:
+    studies = {
+        "--cross-model": ("cross-model/compare.py", "--bundle"),
+        "--repair": ("repair/repair.py", "replay"),
+        "--single-store": ("minimization/single_store.py", "replay"),
+    }
+    selected = next((name for name in studies if name in args), None)
+    if selected and args != [selected]:
+        raise SystemExit(f"Use 'python lab.py replay {selected}' on its own.")
+    if not args or selected:
+        for name, (path, mode) in studies.items():
+            if selected is None or name == selected:
+                subprocess.run([sys.executable, str(ROOT / "studies" / path), mode], check=True)
+        if selected:
             return
-    if "--cross-model" in args:
-        raise SystemExit("Use 'python lab.py replay --cross-model' to replay the bundled six settings.")
     if "--help" in args or "-h" in args:
-        print("python lab.py replay                 Verify the six settings and the closing-balance study")
-        print("python lab.py replay --cross-model   Verify the six settings alone")
+        print("python lab.py replay                 Verify all four archived studies")
+        print("python lab.py replay --cross-model   Verify the 60 original drafts")
+        print("python lab.py replay --repair        Verify paired repair inputs and hidden scores")
+        print("python lab.py replay --single-store  Verify two supplementary native evaluations")
         print("\nClosing-balance replay options")
     sys.path.insert(0, str(ROOT / "studies/account-balance"))
     sys.argv = ["lab.py", "replay", *args]

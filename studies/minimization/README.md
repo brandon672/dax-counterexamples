@@ -69,3 +69,12 @@ python lab.py minimize replay --case B --archive runs/minimize/B/evidence.zip
 The ZIP has one JSON record per run and a checksum manifest. Each run contains its source input, untouched formula and reference, native receipts, every round's candidate sets and their verdicts, timing, and each final one-row deletion. A structural rejection records the reason and represented entities. A matching ledger must execute successfully, have two represented entities and retain the requested total mismatch. **1-minimal** means that removing any single remaining fact row loses the signature. The certificate applies to fact rows with the formula, dimensions and reporting period fixed.
 
 The row-search function accepts an ordered sequence of row IDs and a batch verdict callback. Cases supply their request matrix, reference calculation and requested output class. A new adapter can use the same partition search and final certificate. [Search algorithm](../../src/ddmin.py) · [Case adapters and predicates](../../src/minimize_cases.py) · [Native session](../../src/minimize_native.py)
+
+### Single-store deletions in the interactive witness
+
+The reduction skipped two subsets because only one store had transactions in the reporting period. A supplementary Tabular session evaluated both subsets with the original store and date filters. Removing line 3 leaves Cedar's returning buyer and yields a grand total of 1 in the reference and 0 in the model. Removing line 10 leaves Juniper's new buyer and yields 0 in both. The unoccupied store has no subtotal row in the native matrix. Both deletions still fail the original two-store requirement. [Requests and engine results](single-store.json)
+
+```console
+python studies/minimization/single_store.py replay
+python studies/minimization/single_store.py capture --out runs/minimize/A/single-store.json
+```

@@ -14,6 +14,7 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 .workspace{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:18px;align-items:stretch}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:23px 25px;min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h2,.card h3,.record h3{font-family:var(--serif);font-weight:500;letter-spacing:-.025em;font-size:25px}.step{font:12px var(--mono);color:var(--muted)}.scope{color:var(--muted);font-size:14px;margin:6px 0 18px}.scroll{max-width:100%;overflow:auto}.compact{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;text-align:left}.compact th,.compact td{padding:11px 7px;border-bottom:1px solid var(--line);vertical-align:middle}.compact th:first-child,.compact td:first-child{padding-left:0}.compact th:last-child,.compact td:last-child{padding-right:0}.compact thead th{color:var(--muted);font:600 12px var(--sans)}.compact tbody th{font-weight:600}.compact .num,.num{text-align:right}.ledger td:first-child{font:13px var(--mono)}.ledger .period{color:var(--muted);font-size:12px}.ledger td:last-child{text-align:right}.ledger th{white-space:nowrap}.ledger .date{white-space:nowrap}.ledger tr.inactive td:not(:last-child){color:#707d75;text-decoration:line-through}.ledger tr.inactive{background:#f2f3ee}.remove{color:var(--green);background:var(--card);border:1px solid #b4c4b8;border-radius:4px;padding:7px 9px;font-size:12px;font-weight:650;line-height:1.2;min-width:58px}.remove:hover,.remove[aria-pressed=true]{background:var(--light);border-color:var(--green)}.ledger-note{font-size:14px;color:var(--muted);margin-top:18px}.ledger-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}.restore{border:0;border-bottom:1px solid currentColor;background:none;padding:3px 0;color:var(--green);font-size:13px;font-weight:650}.restore:disabled{cursor:default;border-color:transparent;color:#747d77}.counter{font:12px var(--mono);color:var(--muted)}
 .readout{background:var(--dark);color:#f7f7eb;border-color:var(--dark)}.readout .cardhead{align-items:baseline}.readout .step,.readout .scope{color:#d0ded1}.numbers{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 13px;gap:15px}.metric{border-top:1px solid #668578;padding-top:8px}.metric small{display:block;font:12px var(--sans);color:#dce8dd}.metric output{display:block;font:500 clamp(42px,4.8vw,65px)/1.12 var(--serif);letter-spacing:-.035em}.metric:last-child output{color:#ffd7b9}.readout .compact td,.readout .compact th{border-color:#496c5f;padding-block:6px}.readout .compact thead th{color:#cfddcf}.readout table td{font-family:var(--mono)}.readout .source{font-size:12px;color:#cfddcf;line-height:1.45;margin-top:11px}.status{display:flex;align-items:center;gap:7px;font:600 12px var(--sans);color:#eee9d2}.status:before{content:"";width:8px;height:8px;flex:none;background:#f3ac75;border-radius:50%}.status[data-state=resolved]:before{background:#a4dbb0}.status[data-state=structural]:before{background:#c6cbd6}
 .record{margin-top:18px;padding:18px 22px;border:1px solid var(--line);border-left:4px solid var(--green);background:#eef2e9;border-radius:5px}.record h3{font-size:21px}.record p{font-size:15px;margin-top:5px;max-width:95ch}.detail{margin:14px 0 0;font-size:14px}.detail summary{color:var(--green);font-weight:650;width:fit-content}.detail .scroll{margin-top:8px;max-width:600px}.below{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:7px 22px}.below a,.sources a{font-size:14px;font-weight:600}
+.detail pre{max-width:100%;width:fit-content;overflow:auto;margin:10px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:5px;background:var(--card);font:13px/1.6 var(--mono);tab-size:4}.detail pre code{font:inherit}.detail mark{background:#ffe2a5;color:#30240d;font-weight:700}.detail .scope{max-width:78ch;margin-bottom:0}
 .other{padding-bottom:22px}.plain{max-width:80ch;color:var(--muted);font-size:15px;margin:10px 0}.matrixbox{padding:0;overflow:hidden}.matrix{min-width:830px}.matrix th:not(:first-child),.matrix td{text-align:center}.matrix th:first-child{padding-left:16px;max-width:230px}.matrix th:last-child,.matrix td:last-child{padding-right:15px}.matrix td{font:13px var(--mono);white-space:nowrap}.matrix th[scope=row]{font-weight:550;font-size:13px}.matrix th .id{font:11px var(--mono);color:var(--muted);margin-right:6px}.matrix thead th{background:#eef1ea;vertical-align:bottom}.matrix tr:last-child>*{border-bottom:none}.matrix .ok{color:#12523c;background:#eef6ed}.matrix .wrong{color:#87421d;background:#fcf0df}.matrix .fault{color:#505d61;background:#f0f2f0}.matrix .query{color:#6c476c;background:#f2edf1}.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px}.legend .ok{background:#6c9b75}.legend .wrong{background:#ca995d}.legend .fault{background:#94a2a2}.legend .query{background:#af86aa}
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.split .card .compact{margin-top:13px}.split h3+.plain{margin-bottom:15px}.choices{display:flex;gap:4px;flex-wrap:wrap;margin:13px 0}.choices button{border:1px solid #abb8aa;background:var(--card);color:var(--green);border-radius:4px;padding:6px 10px;font-size:14px}.choices button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}.sources{margin:23px 0 0}.fineprint{border-top:1px solid var(--line);margin-top:35px;padding:17px 0 24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px}.fineprint code{font:12px var(--mono)}
 @media(max-width:800px){.wrap{width:calc(100% - 42px)}.workspace{grid-template-columns:1fr 1fr;gap:12px}.card{padding:18px 15px}.ledger .period{display:none}.tabs{gap:22px}.intro{padding-top:30px}}
@@ -22,7 +23,7 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 @media(max-width:380px){.links>a:first-child{display:none}.ledger .period{display:none}.wrap{width:calc(100% - 24px)}.ledger td,.ledger th{padding-inline:4px}.tabs{gap:15px}}
 </style></head><body>
 <a href="#content" class="skip">Skip to evidence</a>
-<header class="topbar"><div class="mast wrap"><a href="#witness" class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DAX Counterexample Lab</a><span class="edition">v2.0.0</span><div class="links"><a href="https://github.com/brandon672/dax-counterexamples">GitHub</a><a class="paperlink" href="./dax-counterexample-lab.pdf">Read the paper <b>PDF</b></a></div></div></header>
+<header class="topbar"><div class="mast wrap"><a href="#witness" class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DAX Counterexample Lab</a><span class="edition">v2.1.0</span><div class="links"><a href="https://github.com/brandon672/dax-counterexamples">GitHub</a><a class="paperlink" href="./dax-counterexample-lab.pdf">Read the paper <b>PDF</b></a></div></div></header>
 <nav class="switch" aria-label="Study views"><div class="wrap tabs" role="tablist" aria-label="Evidence">
 <a id="tab-witness" href="#witness" role="tab" aria-controls="witness" aria-selected="true" tabindex="0">Three-row witness</a>
 <a id="tab-matrix" href="#matrix" role="tab" aria-controls="matrix" aria-selected="false" tabindex="-1">Model matrix</a>
@@ -48,8 +49,32 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 <p class="source" id="provenance">Recorded in Power BI Desktop Tabular.</p></article>
 </div>
 <div class="record" role="status" aria-live="polite" aria-atomic="true"><h3 id="verdict-title">J returns to Cedar. The total drops J.</h3><p id="verdict">The store filter uses SELECTEDVALUE. With both stores in scope it returns BLANK, so the measure finds no current buyer. The reference counts J once.</p></div>
+<details class="detail"><summary>Inspect GPT-4.1 mini DAX</summary><p class="scope">The highlighted call returns one store name at a store subtotal. At the grand total both names are in scope, so the call returns BLANK. The later store filter then finds no buyers.</p><pre tabindex="0" aria-label="Original GPT-4.1 mini formula"><code id="mini-dax">VAR CurrentStartDate = MIN(D[Date])
+VAR CurrentEntity = <mark>SELECTEDVALUE(E[Entity])</mark>
+VAR SelectedDates = VALUES(D[Date])
+VAR BuyersBefore =
+    CALCULATETABLE(
+        DISTINCT(Sales[Buyer]),
+        Sales[Buyer] &lt;&gt; BLANK(),
+        Sales[SaleDate] &lt; CurrentStartDate,
+        ALL(D),
+        ALL(E)
+    )
+VAR BuyersCurrentEntityVisibleDates =
+    CALCULATETABLE(
+        DISTINCT(Sales[Buyer]),
+        Sales[Buyer] &lt;&gt; BLANK(),
+        Sales[SaleDate] IN SelectedDates,
+        Sales[Store] = CurrentEntity
+    )
+VAR Result =
+    COUNTROWS(
+        INTERSECT(BuyersBefore, BuyersCurrentEntityVisibleDates)
+    )
+RETURN
+IF(ISINSCOPE(D[Date]), Result, Result) + 0</code></pre></details>
 <details class="detail"><summary>Inspect the occupied daily cells</summary><div class="scroll"><table class="compact"><thead><tr><th scope="col">Store and date</th><th scope="col">Reference</th><th scope="col">Model</th></tr></thead><tbody id="daily"><tr><th scope="row">Cedar · 30 Jan</th><td>1</td><td>1</td></tr><tr><th scope="row">Juniper · 28 Jan</th><td>0</td><td>0</td></tr></tbody></table></div></details>
-<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/minimization">Reduction and single-deletion proof</a><a href="#matrix">Compare all ten indicators</a></div></section>
+<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization">Reduction and single-deletion proof</a><a href="https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/studies/minimization/single-store.json">Single-store engine records</a><a href="#matrix">Compare all ten indicators</a></div></section>
 <section id="matrix" role="tabpanel" aria-labelledby="tab-matrix" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Cross-model study · 60 first drafts</p><h2>Ten indicators across six settings</h2><p class="lead">Each draft faced 27 checks across a screening ledger and two held-out ledgers. A fraction counts correct cells; an error entry identifies where native evaluation stopped.</p></div>
 <div class="legend" aria-label="Outcomes"><span><i class="ok"></i>All 27 correct</span><span><i class="wrong"></i>Wrong value</span><span><i class="fault"></i>Compile error</span><span><i class="query"></i>Matrix query error</span></div>
@@ -67,27 +92,27 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 </tbody></table></div></div>
 <p class="plain">The GPT-5.5 medium results combine five initial responses at a 4,096-token limit with five follow-ups at 16,384. Low and both GPT-4.1 settings used 16,384. Qwen and Phi used 4,096.</p>
 <div class="record"><h3>Which six cells did the reviewer check?</h3><p>On task 07 the detail-only screen accepted GPT-4.1 mini. Its six details passed, while the grand total was 0 instead of 2. The mixed screen rejected it. For Qwen on the same task, the mixed screen skipped an Ash detail where 0 became BLANK. A held-out Cedar subtotal then returned 3 instead of 2. On task 03 the mixed screen also skipped a zero-to-BLANK error from GPT-4.1. Among 11 executable drafts with held-out errors, the detail-only screen missed one and the mixed screen missed two. The three misses were different drafts.</p></div>
-<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/cross-model">Study and raw responses</a><a href="./benchmark/index.html">Earlier 12-task benchmark</a></div></section>
+<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/cross-model">Study and raw responses</a><a href="./benchmark/index.html">Earlier 12-task benchmark</a></div></section>
 <section id="balance" role="tabpanel" aria-labelledby="tab-balance" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Closing balances · Qwen2.5-Coder-7B · Wording A</p><h2>Two accounts add to 155. The total is blank.</h2><p class="lead">The reporting window closed on 31 March 2025. Neither account filed a snapshot that day. Each account’s latest balance during the period still counted.</p></div>
 <div class="split"><article class="card"><h3>Closing snapshots</h3><table class="compact"><thead><tr><th>Account</th><th>Last report</th><th class="num">Balance</th></tr></thead><tbody><tr><th scope="row">A01</th><td>25 Mar</td><td class="num">94</td></tr><tr><th scope="row">B02</th><td>29 Mar</td><td class="num">61</td></tr></tbody></table></article>
 <article class="card"><h3>Native observations</h3><table class="compact"><thead><tr><th>Coordinate</th><th class="num">Reference</th><th class="num">Qwen</th></tr></thead><tbody><tr><th scope="row">A01 subtotal</th><td class="num">94</td><td class="num">BLANK</td></tr><tr><th scope="row">B02 subtotal</th><td class="num">61</td><td class="num">BLANK</td></tr><tr><th scope="row">Grand total</th><td class="num">155</td><td class="num">BLANK</td></tr></tbody></table></article></div>
 <div class="record"><h3>The date dimension still reached month-end.</h3><p>All six occupied daily cells matched. Both account subtotals were already wrong, so this draft fails the strict “only the grand total is wrong” predicate. Keeping its original error pattern reduced nine snapshots to two. The surviving balances, 94 and −8, give 86; Qwen still returned BLANK.</p></div>
-<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/account-balance">Original measures and ledgers</a><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/minimization">Historical-signature reduction</a></div></section>
+<div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/account-balance">Original measures and ledgers</a><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization">Historical-signature reduction</a></div></section>
 <section id="huai-street" role="tabpanel" aria-labelledby="tab-huai-street" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Date-axis study · Huai Street · March 2024</p><h2>The date field changes the daily margin</h2><p class="lead">These four sales give monthly revenue of 242 and cost of 120. Switch the matrix axis to see how Qwen’s measure reads the same transactions.</p></div>
 <div class="split"><article class="card"><h3>Four sales</h3><table class="compact"><thead><tr><th>Sale</th><th>March date</th><th class="num">Revenue</th><th class="num">Cost</th></tr></thead><tbody><tr><th scope="row">1001</th><td>8</td><td class="num">4</td><td class="num">4</td></tr><tr><th scope="row">1002</th><td>8</td><td class="num">12</td><td class="num">12</td></tr><tr><th scope="row">1003</th><td>12</td><td class="num">210</td><td class="num">84</td></tr><tr><th scope="row">1004</th><td>19</td><td class="num">16</td><td class="num">20</td></tr></tbody></table></article><article class="card"><h3>Matrix date axis</h3>
 <div class="choices" role="group" aria-label="Date axis"><button id="calendar" aria-pressed="true">Calendar date</button><button id="sale-date" aria-pressed="false">Sale date</button></div>
 <table class="compact" aria-label="Huai Street gross margin"><thead><tr><th>Coordinate</th><th class="num">Reference</th><th class="num">Qwen</th></tr></thead><tbody id="axis"><tr><th scope="row">8 Mar</th><td class="num">0%</td><td class="num">0%</td></tr><tr><th scope="row">12 Mar</th><td class="num">60%</td><td class="num">60%</td></tr><tr><th scope="row">19 Mar</th><td class="num">−25%</td><td class="num">−25%</td></tr><tr><th scope="row">Grand total</th><td class="num">50.41%</td><td class="num">BLANK</td></tr></tbody></table></article></div>
 <div class="record" aria-live="polite"><h3 id="axis-label">One calendar date is visible per daily cell.</h3><p id="axis-note">The three daily margins match. At the total, all 31 calendar dates remain visible and SELECTEDVALUE returns BLANK. The reference is 122 divided by 242.</p></div>
-<div class="below"><a href="./huai-street/">Full ledger reconciliation</a><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.0.0/studies/matrix-context/frozen">Frozen date-axis study</a></div></section>
+<div class="below"><a href="./huai-street/">Full ledger reconciliation</a><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/matrix-context/frozen">Frozen date-axis study</a></div></section>
 <section id="store-c" role="tabpanel" aria-labelledby="tab-store-c" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Business review · Distinct paying customers</p><h2>Can Store C report zero customers?</h2><p class="lead">Store B and Store C both sent zero sales rows. B confirmed its submission was complete. C had not confirmed. Their daily reports should tell different stories.</p></div>
 <div class="split"><article class="card"><h3>Daily close</h3><table class="compact"><thead><tr><th>Store</th><th>Submission</th><th class="num">Buyers in rows</th><th>Report</th></tr></thead><tbody><tr><th scope="row">A</th><td>Complete</td><td class="num">2</td><td>2</td></tr><tr><th scope="row">B</th><td>Complete</td><td class="num">0</td><td>0</td></tr><tr><th scope="row">C</th><td>Unconfirmed</td><td class="num">0</td><td>Pending</td></tr><tr><th scope="row">D</th><td>Unconfirmed</td><td class="num">1</td><td>Pending</td></tr></tbody></table></article>
 <article class="card"><h3>Scoring sensitivity</h3><p class="plain">An alternative rule accepted BLANK alongside zero only when the filtered transaction table was empty and the reference count was zero.</p><table class="compact"><thead><tr><th>Held-out passes</th><th class="num">Frozen</th><th class="num">Alternative</th></tr></thead><tbody><tr><th scope="row">Initial drafts</th><td class="num">1/24</td><td class="num">2/24</td></tr><tr><th scope="row">Archived revisions</th><td class="num">0/37</td><td class="num">3/37</td></tr></tbody></table></article></div>
 <div class="record"><h3>Submission status supplies a missing fact.</h3><p>The original sales ledger contained no status field. In the daily-close example, the report displays “Pending confirmation” for both unconfirmed stores. The sensitivity counts rescore existing revisions; under the alternative rule three of those calls would never have been triggered.</p></div>
 <div class="below"><a href="./reviews/empty-store.html">Read the decision record</a><a href="./reviews/audit/audit.json">Cell-level scoring audit</a></div></section>
-</main><footer class="wrap fineprint"><span>DAX Counterexample Lab · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v2.0.0">v2.0.0</a> · <a href="https://github.com/brandon672/dax-counterexamples">Repository</a></span><span>Native engine: Microsoft Power BI Desktop Tabular 17.0.83.18</span></footer>
+</main><footer class="wrap fineprint"><span>DAX Counterexample Lab · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0">v2.1.0</a> · <a href="https://github.com/brandon672/dax-counterexamples">Repository</a></span><span>Native engine: Microsoft Power BI Desktop Tabular 17.0.83.18</span></footer>
 <noscript><style>[role=tabpanel][hidden]{display:block!important}.remove,.restore,.choices{display:none}</style><p class="wrap">Enable JavaScript to try single-row deletions and change the date axis.</p></noscript>
 <script type="application/json" id="witness-data">
 {
@@ -161,28 +186,28 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
   },
   "3": {
     "title": "Without line 3, only Cedar remains in the period.",
-    "note": "J still qualifies in Cedar. Juniper has no remaining transaction. This deletion fails the two-store requirement before a native evaluation.",
+    "note": "J still qualifies at Cedar. Both store names remain visible to the grand total, so the model still counts zero. Only Cedar has a sale in the period, which breaks the cross-store requirement.",
     "total": [
       "1",
-      "—"
+      "0"
     ],
     "subtotals": [
       [
         "Cedar",
         "1",
-        "—"
+        "1"
       ],
       [
         "Juniper",
         "No rows",
-        "—"
+        "No rows"
       ]
     ],
     "details": [
       [
         "Cedar · 30 Jan",
         "1",
-        "—"
+        "1"
       ]
     ],
     "entities": 1,
@@ -190,28 +215,28 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
   },
   "10": {
     "title": "Without line 10, only Juniper remains in the period.",
-    "note": "Cedar’s surviving transaction predates the reporting window. Juniper has one current buyer with no earlier purchase, so the ledger no longer tests a cross-store total.",
+    "note": "Cedar’s surviving transaction predates the reporting period. Juniper’s buyer has no earlier purchase, so the totals agree at zero. Juniper is the only store with an in-period sale.",
     "total": [
       "0",
-      "—"
+      "0"
     ],
     "subtotals": [
       [
         "Cedar",
         "No rows",
-        "—"
+        "No rows"
       ],
       [
         "Juniper",
         "0",
-        "—"
+        "0"
       ]
     ],
     "details": [
       [
         "Juniper · 28 Jan",
         "0",
-        "—"
+        "0"
       ]
     ],
     "entities": 1,
@@ -296,13 +321,12 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
     get("entity-count").textContent = s.entities + (s.entities === 1 ? " store" : " stores") + " in period";
     get("ref-total").textContent = s.total[0];
     get("model-total").textContent = s.total[1];
-    get("model-total").setAttribute("aria-label", s.entities === 1 ? "Not evaluated" : s.total[1]);
     get("state").textContent = s.state;
     get("state").dataset.state = s.entities === 1 ? "structural" : key === "full" ? "mismatch" : "resolved";
     fillRows(get("subtotals"), s.subtotals, true);
     fillRows(get("daily"), s.details, false);
     get("provenance").textContent = s.entities === 1
-      ? "Reference counts reconstructed from the remaining rows. No model values were recorded for this one-store deletion."
+      ? "Supplementary Power BI Desktop Tabular run. “No rows” means the matrix returned no subtotal for that store."
       : "Recorded in Power BI Desktop Tabular.";
     get("verdict-title").textContent = s.title;
     get("verdict").textContent = s.note;

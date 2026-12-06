@@ -1,6 +1,6 @@
 # Main paper
 
-**Six Checks for a DAX Measure** follows sixty draft measures through native evaluation, two six-cell screening procedures and the reduction of a wrong company total to three transactions. The release paper also gives the closing-balance, date-axis and missing-report cases, and the ablation of zero replacement. [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) · [Interactive example](https://brandon672.github.io/dax-counterexamples/)
+**Six Checks for a DAX Measure** follows sixty draft measures through native evaluation, two six-cell screening procedures and the reduction of a wrong company total to three transactions. The paired repair study follows seven of the initial drafts through one round of feedback and a fresh held-out evaluation. The release paper also gives the closing-balance, date-axis and missing-report cases, and the ablation of zero replacement. [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) · [Interactive example](https://brandon672.github.io/dax-counterexamples/)
 
 To rebuild the PDF from the repository root, use `python src/paper_render.py studies/papers/en/dax-counterexample-lab.md` with a local Chromium-based browser. The [six-setting study](../cross-model/README.md) and [row-deletion certificates](../minimization/README.md) document the inputs and recorded outcomes.
 

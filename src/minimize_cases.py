@@ -140,13 +140,9 @@ class Case:
         request["case"]["tables"][self.fact] = deepcopy(self._select(ids))
         return request
 
-    def adjudicate(self, ids, recording, predicate="strict"):
-        if predicate != "strict" and not (self.historical_subtotal_blanks and predicate == "historical"):
-            raise ValueError(f"Unknown predicate for {self.id}: {predicate}")
+    def observations(self, ids, recording):
+        """Validate the native matrix independently of any structural rejection."""
         ids = tuple(ids)
-        rejection = self.precheck(ids)
-        if rejection:
-            return rejection
         native = recording["result"]
         if (recording["input_sha256"] != input_hash(self.request(ids))
                 or native["engine"] != ENGINE or not native["version"]):
@@ -154,8 +150,7 @@ class Case:
         selected = self._select(ids)
         members = self._coordinates(selected)
         entities = sorted(e for e, day in members if e and day is None)
-        verdict = {"matches": False, "reason": "", "entity_count": len(entities),
-                   "represented_entities": entities, "cells": []}
+        verdict = {"entity_count": len(entities), "represented_entities": entities, "cells": []}
         if native["definition_error"]:
             return {**verdict, "reason": "definition_error"}
         matrix = native["axes"]["dimension"]["matrix"]
@@ -185,9 +180,22 @@ class Case:
             level = "detail" if day else "subtotal" if entity else "total"
             verdict["cells"].append({"level": level, "entity": entity, "date": day, "state": state,
                                      "expected": expected, "actual": actual})
+        total = verdict["cells"][-1]
+        verdict["total"] = {k: total[k] for k in ("expected", "actual")}
+        return verdict
+
+    def adjudicate(self, ids, recording, predicate="strict"):
+        if predicate != "strict" and not (self.historical_subtotal_blanks and predicate == "historical"):
+            raise ValueError(f"Unknown predicate for {self.id}: {predicate}")
+        ids = tuple(ids)
+        rejection = self.precheck(ids)
+        if rejection:
+            return rejection
+        verdict = self.observations(ids, recording)
+        if verdict.get("reason") == "definition_error":
+            return {**verdict, "matches": False}
         cells = verdict["cells"]
         total = cells[-1]
-        verdict["total"] = {k: total[k] for k in ("expected", "actual")}
         if any(c["state"] == "error" for c in cells):
             reason = "candidate_evaluation_error"
         elif any(c["state"] != "pass" for c in cells if c["level"] == "detail"):

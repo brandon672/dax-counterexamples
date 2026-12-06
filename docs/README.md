@@ -4,7 +4,7 @@ Use Python 3.11 or later from the repository root. Both replays use the Python s
 
 | Command | What you get |
 |---|---|
-| `python lab.py replay` | Scores for all 60 first drafts on the ten-indicator study, followed by the original closing-balance report. |
+| `python lab.py replay` | Scores for 60 first drafts and 14 revisions, the single-store deletion results and the original closing-balance report. |
 | `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
 | `python lab.py studio` | A local browser workbench for writing and evaluating DAX measures. |
 | `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
@@ -16,6 +16,8 @@ The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens 
 Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.
 
 Run `python lab.py minimize replay --case A` to see the certificate for the three-transaction ledger. Cases B and C cover the larger returning-buyer ledger and the original closing-balance error. The [reduction report](../studies/minimization/README.md) lists the exact deletion reasons and the timing of the original live runs.
+
+Run `python lab.py replay --repair` to verify the seven paired repairs from the frozen requests and held-out observations. Run `python lab.py replay --single-store` to verify both one-store outcomes shown by the [interactive ledger](https://brandon672.github.io/dax-counterexamples/).
 
 In the closing-balance study, `python lab.py replay --out runs/balance-review` writes `REPORT.md`, `summary.json` and `controls.json` to a new directory. The command also accepts the historical `--native` and `--generations` inputs.
 

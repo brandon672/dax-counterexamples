@@ -4,11 +4,11 @@ message: "If you use this software or its synthetic benchmark, please cite this 
 type: software
 authors:
   - name: DAX Counterexample Lab contributors
-version: 2.0.0
+version: 2.1.0
 repository-code: "https://github.com/brandon672/dax-counterexamples"
 date-released: 2026-12-06
 license: MIT
-abstract: "Six model settings on ten DAX indicators, paired six-cell screens, and executable row-deletion certificates for aggregation errors in Microsoft Tabular."
+abstract: "Six model settings on ten DAX indicators, paired six-cell screens, row-deletion certificates, and paired single-round repairs for aggregation errors in Microsoft Tabular."
 keywords:
   - DAX
   - Power BI
