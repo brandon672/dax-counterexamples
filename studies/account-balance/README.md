@@ -1,6 +1,6 @@
 # Closing balances by account
 
-A01 last reported 94 on March 25 and B02 last reported 61 on March 29. Their closing balance was **155**. A Qwen response selected March 31 for both accounts and returned BLANK. It passed all six account-days on that ledger. On a different ledger where both accounts reported on the last calendar day, it passed all nine cells. [Paper](../papers/en/closing-balances.pdf) · [Results by response](REPORT.md)
+A01 last reported 94 on March 25 and B02 last reported 61 on March 29. Their closing balance was **155**. A Qwen response selected March 31 for both accounts and returned BLANK. It passed all six account-days on that ledger. On a different ledger where both accounts reported on the last calendar day, it passed all nine cells. [Paper](../papers/archive/en/closing-balances.pdf) · [Results by response](REPORT.md)
 
 ## Replay
 

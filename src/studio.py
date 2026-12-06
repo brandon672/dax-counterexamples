@@ -308,7 +308,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(200,(ASSETS/name).read_bytes(),mime+"; charset=utf-8")
         if path == "/favicon.ico":
             return self._reply(204,b"","image/x-icon")
-        demos = {"/docs/index.html":ROOT/"docs/index.html",
+        demos = {"/docs/index.html":ROOT/"docs/benchmark/index.html",
+                 "/docs/benchmark/index.html":ROOT/"docs/benchmark/index.html",
                  "/docs/huai-street/index.html":ROOT/"docs/huai-street/index.html",
                  "/docs/matrix-example.html":ROOT/"studies/matrix-context/example/report.html"}
         if path in demos:

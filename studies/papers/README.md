@@ -1,12 +1,16 @@
-# Papers and results
+# Main paper
 
-Start with **Closing balances** to see how a measure passed six account-day checks and still missed a total of 155.
+**Six Checks for a DAX Measure** follows sixty draft measures through native evaluation, two six-cell screening procedures and the reduction of a wrong company total to three transactions. The release paper also gives the closing-balance, date-axis and missing-report cases, and the ablation of zero replacement. [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) · [Interactive example](https://brandon672.github.io/dax-counterexamples/)
 
-| Study | Finding | Paper | Data and replay |
-| --- | --- | --- | --- |
-| Closing balances | Two of six responses executed. The mixed-level screen caught both held-out failures. Checking only account-days missed one. | [PDF](en/closing-balances.pdf) · [Text](en/closing-balances.md) | [Account snapshots](../account-balance/README.md) |
-| Six-cell audit | Both screens caught the five measures that failed on held-out store ledgers. | [PDF](en/six-cell-audit.pdf) · [Text](en/six-cell-audit.md) | [Six business measures](../rollup-transfer/README.md) |
-| Date-axis study | Moving the same date grouping from sales to the date dimension took a Qwen draft from 3/28 correct cells to 17/28. | [PDF](en/date-axis-study.pdf) · [Text](en/date-axis-study.md) | [Four gross-margin ledgers](../matrix-context/frozen/README.md) |
-| Twelve-task benchmark | One of 24 initial responses passed all held-out checks. A follow-up compares five ways to handle BLANK on separate challenge ledgers. | [PDF](en/benchmark-study.pdf) · [Text](en/benchmark-study.md) | [Benchmark](../benchmark/README.md) · [Zero-replacement analysis](../blank-policy/README.md) |
+To rebuild the PDF from the repository root, use `python src/paper_render.py studies/papers/en/dax-counterexample-lab.md` with a local Chromium-based browser. The [six-setting study](../cross-model/README.md) and [row-deletion certificates](../minimization/README.md) document the inputs and recorded outcomes.
 
-The [original Chinese manuscripts](zh-CN/) accompany the English reading editions. The initial studies are available in the [tagged research release](https://github.com/brandon672/dax-counterexamples/releases/tag/v1.7.0). Use the current checkout to reproduce the benchmark paper's later zero-replacement analysis. [Command guide](../../docs/README.md)
+## Earlier reports
+
+The four earlier English reports and their original Chinese editions are retained as historical reading copies.
+
+| Study | English report | Chinese report |
+| --- | --- | --- |
+| Closing balances | [PDF](archive/en/closing-balances.pdf) · [Markdown](archive/en/closing-balances.md) | [PDF](archive/zh-CN/ACCOUNT-BALANCE.pdf) · [Markdown](archive/zh-CN/ACCOUNT-BALANCE.md) |
+| Six-cell audit | [PDF](archive/en/six-cell-audit.pdf) · [Markdown](archive/en/six-cell-audit.md) | [PDF](archive/zh-CN/ROLLUP-TRANSFER.pdf) · [Markdown](archive/zh-CN/ROLLUP-TRANSFER.md) |
+| Date-axis study | [PDF](archive/en/date-axis-study.pdf) · [Markdown](archive/en/date-axis-study.md) | [PDF](archive/zh-CN/MATRIX-STUDY.pdf) · [Markdown](archive/zh-CN/MATRIX-STUDY.md) |
+| Twelve-task benchmark | [PDF](archive/en/benchmark-study.pdf) · [Markdown](archive/en/benchmark-study.md) | [PDF](archive/zh-CN/STUDY.pdf) · [Markdown](archive/zh-CN/STUDY.md) |

@@ -18,7 +18,7 @@ The experiment uses 24 new synthetic ledgers across 12 tasks. Each formula is ev
 
 A fix changes a previously wrong formula-cell result to a correct one. A break changes a correct result to a wrong one. Among first drafts, always replacing BLANK gained two complete passes and lost one. Requiring evidence gained one and lost none. The rule selected nine model records, representing four distinct task-expression pairs. The 84 reference cells on the new ledgers include 20 BLANKs, 26 zeros and 38 nonzero values. Python and native reference DAX agreed on every one. The project created the ledgers and ran the experiment using archived responses.
 
-In a retrospective comparison, wording alone fixed 7 first-draft cells and broke 0. Development checks alone fixed 4 and broke 0. Requiring both fixed 3 and broke 0. The four additional wording-only fixes all came from one cumulative-receipts expression that still failed on a second ledger. The replay command below also writes `ablation.json`, with a decision for every draft, revision and reference control. [Comparison and worked example in the English paper](../papers/en/benchmark-study.md#which-part-of-the-zero-replacement-rule-matters)
+In a retrospective comparison, wording alone fixed 7 first-draft cells and broke 0. Development checks alone fixed 4 and broke 0. Requiring both fixed 3 and broke 0. The four additional wording-only fixes all came from one cumulative-receipts expression that still failed on a second ledger. The replay command below also writes `ablation.json`, with a decision for every draft, revision and reference control. [Comparison and worked example in the English paper](../papers/archive/en/benchmark-study.md#which-part-of-the-zero-replacement-rule-matters)
 
 ## Try two cells
 

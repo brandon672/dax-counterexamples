@@ -1,6 +1,6 @@
 # Date fields and gross margin
 
-Using the date from the sales table, one Qwen draft calculated **3 of 28** matrix cells correctly. Grouping the same sales by the date dimension raised that count to **17 of 28**. All four ledgers still had an incorrect subtotal or grand total. The archived Phi response passed 28/28 with either field. These observations describe one response from each model. [Paper](../../papers/en/date-axis-study.pdf) · [Results by ledger and level](REPORT.md) · [Interactive Huai Street example](https://brandon672.github.io/dax-counterexamples/)
+Using the date from the sales table, one Qwen draft calculated **3 of 28** matrix cells correctly. Grouping the same sales by the date dimension raised that count to **17 of 28**. All four ledgers still had an incorrect subtotal or grand total. The archived Phi response passed 28/28 with either field. These observations describe one response from each model. [Paper](../../papers/archive/en/date-axis-study.pdf) · [Results by ledger and level](REPORT.md) · [Interactive Huai Street example](https://brandon672.github.io/dax-counterexamples/huai-street/)
 
 ![Switching the date field adds three, two, six and three correct Qwen cells on the four ledgers.](matrix-results.png)
 

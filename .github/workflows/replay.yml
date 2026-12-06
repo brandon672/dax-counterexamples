@@ -18,6 +18,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+      - name: Replay all six model settings from the release bundle
+        run: python lab.py replay --cross-model
+      - name: Replay the reduction traces and single-row deletion certificates
+        run: python lab.py minimize
       - run: python lab.py daxlab demo --out runs/prototype
       - name: Check the published prototype report
         run: python -c "from pathlib import Path as P; assert P('runs/prototype/report.html').read_text(encoding='utf-8') == P('docs/prototype-report.html').read_text(encoding='utf-8')"
@@ -61,5 +65,7 @@ jobs:
       - run: python lab.py review_case_html --out runs/empty-store/case.html
       - name: Check the published case and scoring audit
         run: python -c "from pathlib import Path as P; assert all(P('runs/empty-store', src).read_text(encoding='utf-8') == P('docs/reviews', dst).read_text(encoding='utf-8') for src, dst in [('case.html','empty-store.html'), ('audit.md','audit/audit.md'), ('audit.json','audit/audit.json')])"
-      - name: Check the published report and manuscript
-        run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/index.html'), ('runs/rebuilt/STUDY.md','studies/papers/zh-CN/STUDY.md')])"
+      - name: Check the archived benchmark report and its original manuscript
+        run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/benchmark/index.html'), ('runs/rebuilt/STUDY.md','studies/papers/archive/zh-CN/STUDY.md')])"
+      - name: Verify the Pages manuscript is the release PDF
+        run: python -c "from pathlib import Path as P; a=P('studies/papers/en/dax-counterexample-lab.pdf').read_bytes(); assert a.startswith(b'%PDF-') and a == P('docs/dax-counterexample-lab.pdf').read_bytes()"

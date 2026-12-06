@@ -5,7 +5,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from copy import deepcopy
 import hashlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import time
+from zipfile import ZipFile
 
 import generate
 import study
@@ -23,6 +25,9 @@ SIX_LANES = {"medium": LANES["medium"], "low": LANES["low"],
 FOLLOWUP = {"01", "06", "07", "08", "10"}
 ARMS = ("detail_screen", "mixed_screen")
 ROOT = study.ROOT
+FREEZE_ID = "c7bc670abe19b7e88f467cdd21a93608ca30308a"
+FREEZE_DIGEST = "9a4db81fbdc596cceeac9bcc7338fd53355ff84358d1ac3d3c004b52f7a75fc3"
+BUNDLE_DIGEST = "34c6a88d972f76a84c38ef9c9ff1ed072a367acb8aa7588916f8a6e390b64610"
 
 
 def source_lane(lane, task):
@@ -423,10 +428,11 @@ def counterexamples(results):
     return entries
 
 
-def run(root, watch, replay, workers, six=False):
+def run(root, watch, replay, workers, six=False, progress=True):
     tasks, manifest = study.verified_inputs()
-    commit = study.verify_committed()
     freeze = fingerprint(manifest)
+    # Release archives and shallow checkouts may have no history of the freeze.
+    commit = FREEZE_ID if replay and freeze == FREEZE_DIGEST else study.verify_committed()
     profiles = generate.settings()
     jobs = generate.requests_for(study.public_prompts(), study.SYSTEM)
     lanes = SIX_LANES if six else LANES
@@ -477,7 +483,8 @@ def run(root, watch, replay, workers, six=False):
                                 if panel.get("diagnostic", {}).get("request_sha256") == digest:
                                     panel["diagnostic"]["native_sha256"] = first["sha256"]
                         persist(cache_file, native)
-                    print(f"{lane} {tid}: {result['classification']}", flush=True)
+                    if progress:
+                        print(f"{lane} {tid}: {result['classification']}", flush=True)
             complete = all(len(r) == len(tasks) for r in results.values())
             if queue or complete:
                 # Deterministic order keeps the artifact stable across parallel and offline replay.
@@ -505,10 +512,23 @@ def run(root, watch, replay, workers, six=False):
                     temp.write_text(make_report(report), encoding="utf-8")
                     temp.replace(table_file)
             if complete:
-                return
+                return report
             if not watch:
                 raise SystemExit("Generation records are still missing.")
             time.sleep(5)
+
+
+def replay_bundle():
+    path = Path(__file__).with_name("six-settings.zip")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != BUNDLE_DIGEST:
+        raise ValueError("Six-setting evidence bundle checksum mismatch.")
+    with TemporaryDirectory(prefix="dax-six-settings-") as directory:
+        with ZipFile(path) as archive:
+            archive.extractall(directory)
+        report = run(Path(directory), False, True, 2, six=True, progress=False)
+    print("Verified 60 first drafts against their archived Tabular results.")
+    for setting, counts in report["counts"].items():
+        print(f"  {SIX_LANES[setting]:<18} {counts['executable']:>2}/10 executable, {counts['exact']:>2}/10 exact")
 
 
 if __name__ == "__main__":
@@ -517,7 +537,11 @@ if __name__ == "__main__":
     cli.add_argument("--six", action="store_true", help="Include the two GPT-4.1 settings in a separate report.")
     cli.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
     mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--bundle", action="store_true", help="Replay the bundled six-setting evidence offline.")
     mode.add_argument("--watch", action="store_true", help="Score each lane as its responses arrive.")
     mode.add_argument("--replay", action="store_true", help="Verify all results without starting Tabular.")
     args = cli.parse_args()
-    run(args.root.resolve(), args.watch, args.replay, args.jobs, args.six)
+    if args.bundle:
+        replay_bundle()
+    else:
+        run(args.root.resolve(), args.watch, args.replay, args.jobs, args.six)

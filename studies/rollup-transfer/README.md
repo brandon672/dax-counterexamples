@@ -1,6 +1,6 @@
 # Six-cell checks across six business measures
 
-On June 1, East Bay had two sales of 54 and 46. Its mean daily revenue for that one trading day was **100**. A Qwen response averaged transaction amounts and returned **50**. This error shows up on a store-day before a reviewer reaches the company total. Across six measures, 18 of 36 model responses executed. Two held-out ledgers exposed five faulty responses. The detail-only and mixed-level screens caught all five, or all four after identical expressions within a task and model were counted once. [Paper](../papers/en/six-cell-audit.pdf) · [Results by response](REPORT.md)
+On June 1, East Bay had two sales of 54 and 46. Its mean daily revenue for that one trading day was **100**. A Qwen response averaged transaction amounts and returned **50**. This error shows up on a store-day before a reviewer reaches the company total. Across six measures, 18 of 36 model responses executed. Two held-out ledgers exposed five faulty responses. The detail-only and mixed-level screens caught all five, or all four after identical expressions within a task and model were counted once. [Paper](../papers/archive/en/six-cell-audit.pdf) · [Results by response](REPORT.md)
 
 ## Replay
 

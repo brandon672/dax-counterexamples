@@ -1,13 +1,97 @@
 """Regression checks on recorded engine observations, with no Power BI dependency."""
 
 import copy
+from html.parser import HTMLParser
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 if not __package__:
     import _checkout
 
 import cases
 import daxlab
+
+
+class DisplayedMatrix(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.rows = []
+        self.cell_text = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "table":
+            self.active = "matrix" in attrs.get("class", "").split()
+        if self.active and tag == "tr":
+            self.rows.append((attrs.get("data-task"), []))
+        if self.active and tag in ("th", "td"):
+            self.cell_text = []
+            self.rows[-1][1].append((attrs, self.cell_text))
+
+    def handle_data(self, data):
+        if self.cell_text is not None and data.strip():
+            self.cell_text.append(data.strip())
+
+    def handle_endtag(self, tag):
+        if tag in ("th", "td"):
+            self.cell_text = None
+        elif tag == "table":
+            self.active = False
+
+
+class ReleaseCommandTests(unittest.TestCase):
+    def command(self, *args, **kwargs):
+        return subprocess.check_output([sys.executable, str(daxlab.ROOT / "lab.py"), *args],
+                                       text=True, encoding="utf-8", **kwargs)
+
+    def test_core_help_and_historical_discovery(self):
+        help_text = self.command("--help")
+        for command in ("replay", "minimize", "studio", "bench"):
+            self.assertIn(command, help_text)
+        self.assertNotIn("pilot", help_text)
+        self.assertIn("pilot", self.command("tools"))
+
+    def test_public_matrix_matches_every_archived_draft(self):
+        page = DisplayedMatrix()
+        page.feed((daxlab.ROOT / "docs/index.html").read_text(encoding="utf-8"))
+        with ZipFile(daxlab.ROOT / "studies/cross-model/six-settings.zip") as archive:
+            study = json.loads(archive.read("six-settings/summary.json"))
+        columns = {"GPT-5.5 medium": "medium", "GPT-5.5 low": "low",
+                   "GPT-4.1": "openai-4.1-16384", "GPT-4.1 mini": "openai-4.1-mini-16384",
+                   "Qwen2.5 Coder-7B": "qwen-coder-7b", "Phi-4 mini": "phi4-mini"}
+        header, *rows = page.rows
+        self.assertEqual([" ".join(label) for attrs, label in header[1]], ["Indicator", *columns])
+        self.assertEqual([tid for tid, _ in rows], [i["id"] for i in study["indicators"]])
+        for tid, (label, *cells) in rows:
+            self.assertEqual(len(cells), len(columns))
+            self.assertEqual(" ".join(label[1]), f"{tid} {study['tasks']['medium'][tid]['name']}")
+            for lane, (attrs, displayed) in zip(columns.values(), cells):
+                with self.subTest(task=tid, setting=lane):
+                    result = study["tasks"][lane][tid]
+                    correct = sum(c["state"] == "pass" for ledger in result["native"].values()
+                                  for c in ledger["cells"])
+                    outcome = result["classification"]
+                    expected = {"compile_error": "Compile", "matrix_error": "Query"}.get(outcome, f"{correct}/27")
+                    self.assertEqual((attrs["data-outcome"], attrs["data-correct"], " ".join(displayed)),
+                                     (outcome, str(correct), expected))
+
+    def test_bundled_replay_runs_without_git_and_legacy_output_stays_reproducible(self):
+        env = dict(os.environ, PATH="", PYTHONUTF8="1")
+        output = self.command("replay", "--cross-model", env=env)
+        self.assertIn("Verified 60 first drafts", output)
+        self.assertIn("GPT-4.1 mini", output)
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "balance"
+            self.command("replay", "--out", str(out), env=env)
+            self.assertEqual((out / "REPORT.md").read_bytes(),
+                             (daxlab.ROOT / "studies/account-balance/REPORT.md").read_bytes())
 
 
 class RunTests(unittest.TestCase):

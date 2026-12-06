@@ -2,8 +2,6 @@
 
 Write down a few transactions and the value you expect a report to show. Lock your prediction, then compare it with a Python calculation, a reference DAX measure and two archived model drafts. The workbench accepts receipts by order cohort (Task 05) and weighted gross margin (Task 07).
 
-If you are taking part in the independent pilot, start with the blind participant guide and return **both** locked files before opening any example results on this page. [Participant guide](../../studies/external-pilot/AUTHOR.md)
-
 ## Write and lock a ledger
 
 1. Run `python lab.py studio` from the repository root and open `/ledgers` at the local address printed in the terminal. For receipts, enter the orders first, then record each payment against its order ID. For margin, enter the sales date, store, revenue and cost for each line.

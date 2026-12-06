@@ -1,6 +1,8 @@
-name: Publish the Huai Street case
+name: Publish the DAX Counterexample Lab
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions: {}
@@ -24,14 +26,16 @@ jobs:
           enablement: false
       - name: Verify the published case against the frozen observations
         run: python3 studies/matrix-context/frozen/showcase.py --check
-      - name: Stage the margin demo and English research papers
+      - name: Stage the interactive lab, unified paper and historical PDF links
         run: |
-          mkdir -p "$RUNNER_TEMP/huai-street/papers"
-          cp docs/huai-street/index.html "$RUNNER_TEMP/huai-street/index.html"
-          cp studies/papers/en/*.pdf "$RUNNER_TEMP/huai-street/papers/"
+          cmp studies/papers/en/dax-counterexample-lab.pdf docs/dax-counterexample-lab.pdf
+          site="$RUNNER_TEMP/dax-counterexample-lab"
+          mkdir -p "$site/papers"
+          cp -R docs/. "$site/"
+          cp studies/papers/archive/en/*.pdf "$site/papers/"
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ runner.temp }}/huai-street
+          path: ${{ runner.temp }}/dax-counterexample-lab
 
   deploy:
     needs: package
@@ -43,6 +47,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy the case
+      - name: Deploy the interactive lab
         id: deployment
         uses: actions/deploy-pages@v5

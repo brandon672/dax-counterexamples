@@ -1,8 +1,6 @@
-# Independent ledger pilot
+# Independent ledger pilot archive
 
 Can a zero replacement that helped on the project's transactions also help on ledgers written by independent report users? Each participant writes two ledgers and records their expected values before seeing either result. Each task uses one archived Qwen draft and one archived Phi draft. The candidate formulas and three treatments were fixed before collection. The v1.5 archive contains **zero external participants and zero external ledgers**. [Frozen cohort](cohort.json) · [Original protocol in Chinese](PROTOCOL.md)
-
-**Writing a ledger for the pilot?** Start with the participant guide or the blank worksheet. The rest of this page discusses the public demonstration and is for organizers and readers of the results. [Participant guide](AUTHOR.md) · [English worksheet](worksheet.txt)
 
 ## Results from the two internal calibration ledgers
 

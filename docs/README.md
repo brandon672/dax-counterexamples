@@ -1,43 +1,42 @@
-# Running the lab
+# Run the lab
 
-From the repository root, run `python lab.py replay` with Python 3.11 or later. It reads the six archived closing-balance responses and the native engine observations, then writes a fresh report. To choose the destination, use `python lab.py replay --out runs/balance-review` and open `runs/balance-review/REPORT.md`. Choose a new directory for each run. [Papers and experimental results](../studies/papers/README.md)
+Use Python 3.11 or later from the repository root. Both replays use the Python standard library and the recorded Power BI results. They work offline on Windows, macOS and Linux.
+
+| Command | What you get |
+|---|---|
+| `python lab.py replay` | Scores for all 60 first drafts on the ten-indicator study, followed by the original closing-balance report. |
+| `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
+| `python lab.py studio` | A local browser workbench for writing and evaluating DAX measures. |
+| `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
+
+The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens on the three transactions that expose the returning-buyer error. The [paper](../studies/papers/en/dax-counterexample-lab.pdf) describes the experiments and the boundaries of each result.
+
+## Reproduce the paper
+
+Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.
+
+Run `python lab.py minimize replay --case A` to see the certificate for the three-transaction ledger. Cases B and C cover the larger returning-buyer ledger and the original closing-balance error. The [reduction report](../studies/minimization/README.md) lists the exact deletion reasons and the timing of the original live runs.
+
+In the closing-balance study, `python lab.py replay --out runs/balance-review` writes `REPORT.md`, `summary.json` and `controls.json` to a new directory. The command also accepts the historical `--native` and `--generations` inputs.
 
 ## Check a new measure
 
-On Windows x64 with Power BI Desktop and Windows PowerShell installed, run `python lab.py studio`. Open the local URL printed in the terminal. Choose a task, enter a DAX expression and compare its output with the expected values on each ledger. For a command-line example, compare these two measures on task 04.
+Live scoring needs Windows x64, Windows PowerShell and Power BI Desktop. Start `python lab.py studio` and open the local URL printed in the terminal. To inspect the receipt-date example from the command line, run
 
 ```console
+python lab.py bench prompt --task 04
 python lab.py bench check --task 04 --formula examples/receipt-by-order.dax
 python lab.py bench check --task 04 --formula examples/receipt-by-deposit.dax
 ```
 
-An order worth 80 was placed in January and paid in February. The first measure follows the active order-date relationship. It returns 80 for January, although no payment arrived that month. The second follows the receipt date and returns zero. With the archived ledgers, the measures passed 8/30 and 30/30 cells respectively on Tabular 17.0.83.18. Each run saves an HTML report and the cell values. Exit code 0 means every check passed, 1 indicates a discrepancy or DAX error, and 2 indicates an input or platform problem.
+An order worth 80 was placed in January and paid in February. Counting cash on the order date puts 80 into January. Counting it on the receipt date puts zero there. Across the original native checks, these two measures passed 8/30 and 30/30 cells respectively. Each run saves its HTML report and observed values. [Ledger examples](../examples/ledgers/README.md)
 
-Use `python lab.py bench list` for the twelve task IDs and `python lab.py bench prompt --task 04` for the English contract. Add `--language original` to see the Chinese prompt used in the study. Tasks 05 and 07 also accept a ledger you supply. [Ledger examples](../examples/ledgers/README.md)
+## Earlier studies
 
-## Replay another study
+| Evidence | Offline reproduction |
+|---|---|
+| Twelve benchmark tasks, first attempts and repairs | `python lab.py bench reproduce --out runs/benchmark` |
+| Six-cell screening transfer | `python studies/rollup-transfer/run_study.py replay --out runs/six-cell` |
+| Date-axis study | `python studies/matrix-context/frozen/study.py replay --out runs/date-axis` |
 
-| Study | Command |
-| --- | --- |
-| Twelve tasks, initial answers and repairs | `python lab.py bench reproduce --out runs/benchmark` |
-| Six-cell screens across six measures | `python studies/rollup-transfer/run_study.py replay --out runs/six-cell` |
-| Gross margin with two date axes | `python studies/matrix-context/frozen/study.py replay --out runs/date-axis` |
-
-The [Huai Street example](https://brandon672.github.io/dax-counterexamples/) lets you inspect four sales and switch the date axis in your browser. For offline use, open [its HTML file](huai-street/index.html). The [Store C review](reviews/01-empty-store.md) traces how one missing reporting rule changed both a daily report and a sensitivity analysis.
-
-## Generate new responses
-
-The original models ran on Windows x64 with a Vulkan-capable GPU. Set aside about 15 GB for the pinned runtime and weights. The following PowerShell commands prepare the files and run the original benchmark jobs. [Versions and SHA-256 digests](../src/inference_manifest.json)
-
-```powershell
-$env:DAXLAB_LLM_HOME = Join-Path (Split-Path -Parent $PWD.Path) 'dax-llm-cache'
-python lab.py prepare_inference
-python lab.py inference initial-jobs --out runs/initial-jobs.json
-python lab.py inference generate --jobs runs/initial-jobs.json --out runs/generations.json
-```
-
-The collector checks file hashes and saves each raw response before DAX extraction. Rerunning the command resumes unfinished jobs. Add `--retry-errors` to retry an infrastructure failure and retain the earlier attempt. Generation uses a fresh chat per job, temperature zero, a seed of 42, an 8,192-token context and a 768-token output limit. A different GPU or driver can produce a different answer. [Archived requests and responses](../studies/benchmark/artifacts/) · [Benchmark protocol](../studies/benchmark/README.md)
-
-## Source and tests
-
-The [benchmark runner](../src/bench.py) calls the [experiment scorer](../src/experiment.py). The [workbench](../src/studio.py) serves the browser interface. Each study keeps its own runner and observations under [studies](../studies/). To run the test suite, use `python -m unittest discover -s tests -v`. For native checks, set `DAXLAB_TEST_NATIVE=1` on a Windows machine with Power BI Desktop. [Contribution guide](../.github/CONTRIBUTING.md) · [Published releases](https://github.com/brandon672/dax-counterexamples/releases)
+The historical study and collection commands remain available through `python lab.py tools`. The repository tests run with `python -m unittest discover -s tests -v`. [Contribution guide](../.github/CONTRIBUTING.md) · [Releases](https://github.com/brandon672/dax-counterexamples/releases)
