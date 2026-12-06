@@ -1,0 +1,157 @@
+{
+  "openai-4.1-16384/03": {
+    "coordinate": {
+      "entity": "Alder",
+      "date": "2024-02-02"
+    },
+    "rows": {
+      "Sales": [
+        {
+          "LineID": 6,
+          "Entity": "Alder",
+          "SaleDate": "2024-02-02",
+          "CustomerID": "C3",
+          "Status": "Void"
+        }
+      ]
+    }
+  },
+  "openai-4.1-16384/05": {
+    "coordinate": {
+      "entity": null,
+      "date": null
+    },
+    "rows": {
+      "Sales": [
+        {
+          "LineID": 1,
+          "Entity": "Alder",
+          "SaleDate": "2024-01-31",
+          "Revenue": 70
+        },
+        {
+          "LineID": 2,
+          "Entity": "Alder",
+          "SaleDate": "2024-02-02",
+          "Revenue": 19
+        }
+      ]
+    }
+  },
+  "openai-4.1-16384/09": {
+    "coordinate": {
+      "entity": "Elm",
+      "date": "2025-04-08"
+    },
+    "rows": {
+      "Orders": [
+        {
+          "LineID": 2,
+          "OrderID": 1,
+          "Store": "Elm",
+          "Opened": "2025-04-06",
+          "Delivered": "2025-04-09"
+        },
+        {
+          "LineID": 6,
+          "OrderID": 3,
+          "Store": "Elm",
+          "Opened": "2025-04-08",
+          "Delivered": null
+        }
+      ]
+    }
+  },
+  "openai-4.1-mini-16384/02": {
+    "coordinate": {
+      "entity": null,
+      "date": null
+    },
+    "rows": {
+      "Payments": [
+        {
+          "PaymentID": 1,
+          "Entity": "Alder",
+          "OrderID": 30,
+          "OrderDate": "2024-01-25",
+          "ReceiptDate": "2024-01-31",
+          "Amount": 13
+        }
+      ]
+    }
+  },
+  "openai-4.1-mini-16384/04": {
+    "coordinate": {
+      "entity": "Alder",
+      "date": "2024-01-31"
+    },
+    "rows": {
+      "Sales": [
+        {
+          "LineID": 2,
+          "Entity": "Alder",
+          "SaleDate": "2024-01-31",
+          "Revenue": 8
+        },
+        {
+          "LineID": 3,
+          "Entity": "Birch",
+          "SaleDate": "2024-01-31",
+          "Revenue": 42
+        }
+      ]
+    }
+  },
+  "openai-4.1-mini-16384/07": {
+    "coordinate": {
+      "entity": null,
+      "date": null
+    },
+    "rows": {
+      "Sales": [
+        {
+          "LineID": 1,
+          "Store": "Elm",
+          "SaleDate": "2025-04-05",
+          "Buyer": "C1"
+        },
+        {
+          "LineID": 4,
+          "Store": "Ash",
+          "SaleDate": "2025-04-08",
+          "Buyer": "C3"
+        },
+        {
+          "LineID": 5,
+          "Store": "Elm",
+          "SaleDate": "2025-04-09",
+          "Buyer": "C1"
+        }
+      ]
+    }
+  },
+  "openai-4.1-mini-16384/09": {
+    "coordinate": {
+      "entity": null,
+      "date": null
+    },
+    "rows": {
+      "Orders": [
+        {
+          "LineID": 6,
+          "OrderID": 3,
+          "Store": "Elm",
+          "Opened": "2025-04-08",
+          "Delivered": null
+        },
+        {
+          "LineID": 7,
+          "OrderID": 4,
+          "Store": "Elm",
+          "Opened": "2025-04-10",
+          "Delivered": "2025-04-13"
+        }
+      ]
+    }
+  }
+}

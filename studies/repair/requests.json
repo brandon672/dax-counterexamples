@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "protocol": {
+    "endpoint": "https://api.openai.com/v1/responses",
+    "eligibility": "All executable first drafts with at least one wrong hidden cell in the two archived commercial standard lanes. Seven independent draft pairs.",
+    "feedback": "Both arms see the original prompt, first expression, selected screening dates and entities, and all wrong coordinates of the original nine-cell screen audit with expected and actual values. B appends only a minimized subset of screening facts for one of those coordinates. The two six-cell screen designs are not pooled as separate outcomes.",
+    "generation": "One independent API request per draft and arm. Dated original commercial model, temperature 0, 16384 output tokens, no tools, conversation history, reasoning option or automatic resampling.",
+    "endpoints": "Primary: number of revisions with all 18 hidden cells correct. Also report previously wrong cells corrected, previously correct cells lost (including execution failures, reported separately), remaining correct cells, and A/B paired counts. Each arm has 7 drafts and 126 cells.",
+    "errors": "A definition or cell execution error earns zero credit for the affected cell. If the grouped matrix fails, all nine cells in that audit grid receive no credit, even if individual diagnostic probes run. A missing revision earns zero across its two grids. Numeric zero and BLANK remain distinct.",
+    "reduction": "Witnesses use only screen transactions. The archived holdout-A witness is ineligible for feedback. The supplied coordinate is held fixed while transaction removal can alter numeric magnitudes."
+  },
+  "source_archive_sha256": "34c6a88d972f76a84c38ef9c9ff1ed072a367acb8aa7588916f8a6e390b64610",
+  "witnesses_sha256": "547ce7f0458dbc238e9fb14fd388da85f8bf55f8640fe726fa54a84f1c1b437d",
+  "jobs": {
+    "openai-4.1-16384/03/A": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。仅计算当前可见门店和日期中 Status 为 Paid 且客户编号非空的购买客户人数。同一客户无论交易几次，公司合计只算一人；空集显示 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), CustomerID (string), Status (string)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR Customers =\n    CALCULATETABLE (\n        VALUES ( Sales[CustomerID] ),\n        Sales[Status] = \"Paid\",\n        NOT ISBLANK ( Sales[CustomerID] )\n    )\nRETURN\nIF (\n    ISBLANK ( MIN ( Sales[CustomerID] ) ),\n    0,\n    COUNTROWS ( Customers )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-02-02\",\"expected\":0,\"actual\":null}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "dc5e9f8d3784aca6d6ef665fe095c4d4cd8d51851ddaf6b4d8ca23eb0a5b5d43"
+    },
+    "openai-4.1-16384/03/B": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。仅计算当前可见门店和日期中 Status 为 Paid 且客户编号非空的购买客户人数。同一客户无论交易几次，公司合计只算一人；空集显示 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), CustomerID (string), Status (string)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR Customers =\n    CALCULATETABLE (\n        VALUES ( Sales[CustomerID] ),\n        Sales[Status] = \"Paid\",\n        NOT ISBLANK ( Sales[CustomerID] )\n    )\nRETURN\nIF (\n    ISBLANK ( MIN ( Sales[CustomerID] ) ),\n    0,\n    COUNTROWS ( Customers )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-02-02\",\"expected\":0,\"actual\":null}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":\"Alder\",\"date\":\"2024-02-02\"},\"rows\":{\"Sales\":[{\"LineID\":6,\"Entity\":\"Alder\",\"SaleDate\":\"2024-02-02\",\"CustomerID\":\"C3\",\"Status\":\"Void\"}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "dcad189d25308f824b9b1345667de2e6af274c9044b85d3e4ab8c45a517a7980"
+    },
+    "openai-4.1-16384/05/A": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。对每个所选且有明细的日期，先合并可见门店当天的所有收入，再返回日合计中的最大值。零与负收入是真实交易，没有明细的日期不参与比较；没有任何交易日返回 BLANK。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), Revenue (int64)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nMAXX(\n    FILTER(\n        ADDCOLUMNS(\n            VALUES(D[Date]),\n            \"DailyRevenue\",\n            CALCULATE(\n                SUM(Sales[Revenue]),\n                REMOVEFILTERS(E),\n                REMOVEFILTERS(D),\n                KEEPFILTERS(D[Date])\n            )\n        ),\n        CALCULATE(COUNTROWS(Sales), REMOVEFILTERS(E), REMOVEFILTERS(D), KEEPFILTERS(D[Date])) > 0\n    ),\n    [DailyRevenue]\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-01-31\",\"expected\":70,\"actual\":175},{\"entity\":\"Alder\",\"date\":\"2024-02-02\",\"expected\":19,\"actual\":175},{\"entity\":\"Alder\",\"date\":\"2024-02-05\",\"expected\":null,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":12,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-02-02\",\"expected\":null,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-02-05\",\"expected\":74,\"actual\":175},{\"entity\":\"Alder\",\"date\":null,\"expected\":70,\"actual\":175},{\"entity\":\"Birch\",\"date\":null,\"expected\":74,\"actual\":175},{\"entity\":null,\"date\":null,\"expected\":82,\"actual\":175}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "435d08080d4627777e516e2eec397daf6d5b4ca12658928557af273e02b4468b"
+    },
+    "openai-4.1-16384/05/B": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。对每个所选且有明细的日期，先合并可见门店当天的所有收入，再返回日合计中的最大值。零与负收入是真实交易，没有明细的日期不参与比较；没有任何交易日返回 BLANK。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), Revenue (int64)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nMAXX(\n    FILTER(\n        ADDCOLUMNS(\n            VALUES(D[Date]),\n            \"DailyRevenue\",\n            CALCULATE(\n                SUM(Sales[Revenue]),\n                REMOVEFILTERS(E),\n                REMOVEFILTERS(D),\n                KEEPFILTERS(D[Date])\n            )\n        ),\n        CALCULATE(COUNTROWS(Sales), REMOVEFILTERS(E), REMOVEFILTERS(D), KEEPFILTERS(D[Date])) > 0\n    ),\n    [DailyRevenue]\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-01-31\",\"expected\":70,\"actual\":175},{\"entity\":\"Alder\",\"date\":\"2024-02-02\",\"expected\":19,\"actual\":175},{\"entity\":\"Alder\",\"date\":\"2024-02-05\",\"expected\":null,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":12,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-02-02\",\"expected\":null,\"actual\":175},{\"entity\":\"Birch\",\"date\":\"2024-02-05\",\"expected\":74,\"actual\":175},{\"entity\":\"Alder\",\"date\":null,\"expected\":70,\"actual\":175},{\"entity\":\"Birch\",\"date\":null,\"expected\":74,\"actual\":175},{\"entity\":null,\"date\":null,\"expected\":82,\"actual\":175}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":null,\"date\":null},\"rows\":{\"Sales\":[{\"LineID\":1,\"Entity\":\"Alder\",\"SaleDate\":\"2024-01-31\",\"Revenue\":70},{\"LineID\":2,\"Entity\":\"Alder\",\"SaleDate\":\"2024-02-02\",\"Revenue\":19}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "941a5b4f9c366b93b6a787f1b7953bb295a5c53d28aed2c7db8fd84c9f785a87"
+    },
+    "openai-4.1-16384/09/A": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Orders 每行是一条订单明细，LineID 唯一。同一订单的多条明细共享 OrderID、门店、下单日和交付日。按可见门店统计本格所选最后一天结束时仍在途的不同 OrderID 数。下单当天起计，交付当天已不在途，交付日为空表示尚未交付。期间开始前已下单的订单也可能在途。无合格订单返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nOrders: LineID (int64), OrderID (int64), Store (string), Opened (dateTime), Delivered (dateTime)\nRelationships (single direction):\nE[Entity] (1) -> Orders[Store] (*) (active)\nD[Date] (1) -> Orders[Opened] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR _EndDate = MAX(D[Date])\nVAR _StartDate = MIN(D[Date])\nRETURN\nCOUNTROWS (\n    FILTER (\n        SUMMARIZE ( Orders, Orders[OrderID], Orders[Store], Orders[Opened], Orders[Delivered] ),\n        Orders[Opened] < _EndDate + 1\n            && ( ISBLANK(Orders[Delivered]) || Orders[Delivered] > _EndDate )\n    )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":\"Elm\",\"date\":\"2025-04-08\",\"expected\":2,\"actual\":1},{\"entity\":\"Elm\",\"date\":\"2025-04-09\",\"expected\":1,\"actual\":null},{\"entity\":\"Elm\",\"date\":\"2025-04-10\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-09\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-10\",\"expected\":0,\"actual\":null},{\"entity\":\"Ash\",\"date\":null,\"expected\":0,\"actual\":null}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "79dd5ae0feb59e4cbc1ea2d34eb65b887685cb184ad414053af0176111813070"
+    },
+    "openai-4.1-16384/09/B": {
+      "request": {
+        "model": "gpt-4.1-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Orders 每行是一条订单明细，LineID 唯一。同一订单的多条明细共享 OrderID、门店、下单日和交付日。按可见门店统计本格所选最后一天结束时仍在途的不同 OrderID 数。下单当天起计，交付当天已不在途，交付日为空表示尚未交付。期间开始前已下单的订单也可能在途。无合格订单返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nOrders: LineID (int64), OrderID (int64), Store (string), Opened (dateTime), Delivered (dateTime)\nRelationships (single direction):\nE[Entity] (1) -> Orders[Store] (*) (active)\nD[Date] (1) -> Orders[Opened] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR _EndDate = MAX(D[Date])\nVAR _StartDate = MIN(D[Date])\nRETURN\nCOUNTROWS (\n    FILTER (\n        SUMMARIZE ( Orders, Orders[OrderID], Orders[Store], Orders[Opened], Orders[Delivered] ),\n        Orders[Opened] < _EndDate + 1\n            && ( ISBLANK(Orders[Delivered]) || Orders[Delivered] > _EndDate )\n    )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":\"Elm\",\"date\":\"2025-04-08\",\"expected\":2,\"actual\":1},{\"entity\":\"Elm\",\"date\":\"2025-04-09\",\"expected\":1,\"actual\":null},{\"entity\":\"Elm\",\"date\":\"2025-04-10\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-09\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-10\",\"expected\":0,\"actual\":null},{\"entity\":\"Ash\",\"date\":null,\"expected\":0,\"actual\":null}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":\"Elm\",\"date\":\"2025-04-08\"},\"rows\":{\"Orders\":[{\"LineID\":2,\"OrderID\":1,\"Store\":\"Elm\",\"Opened\":\"2025-04-06\",\"Delivered\":\"2025-04-09\"},{\"LineID\":6,\"OrderID\":3,\"Store\":\"Elm\",\"Opened\":\"2025-04-08\",\"Delivered\":null}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "8d6f1c5b11b0bd14583b7b8a7fe31979db9911c34eaf016e9830682c525c03f9"
+    },
+    "openai-4.1-mini-16384/02/A": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。Payments 每行是一笔实际到账，OrderID 可以重复，PaymentID 唯一。按实际到账日期计算当前门店和所选日期集合的到账金额。不同日期到账的分期款分别归入实际到账日；没有到账返回 0。汇总也按到账日期归属。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nPayments: PaymentID (int64), Entity (string), OrderID (int64), OrderDate (dateTime), ReceiptDate (dateTime), Amount (int64)\nRelationships (single direction):\nE[Entity] (1) -> Payments[Entity] (*) (active)\nD[Date] (1) -> Payments[OrderDate] (*) (active)\nD[Date] (1) -> Payments[ReceiptDate] (*) (inactive)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR SelectedDates = VALUES(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nRETURN\nIF(\n    ISBLANK(CurrentEntity),\n    0,\n    CALCULATE(\n        SUM(Payments[Amount]),\n        FILTER(\n            ALL(Payments),\n            Payments[Entity] = CurrentEntity &&\n            Payments[ReceiptDate] IN SelectedDates\n        )\n    )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":0,\"actual\":null},{\"entity\":\"Birch\",\"date\":\"2024-02-05\",\"expected\":0,\"actual\":null},{\"entity\":null,\"date\":null,\"expected\":130,\"actual\":0}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "a52cc4852e0a0a448a948b1d47f7f0c4846c1eff6dc3a47f9905360797f2cd2b"
+    },
+    "openai-4.1-mini-16384/02/B": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。Payments 每行是一笔实际到账，OrderID 可以重复，PaymentID 唯一。按实际到账日期计算当前门店和所选日期集合的到账金额。不同日期到账的分期款分别归入实际到账日；没有到账返回 0。汇总也按到账日期归属。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nPayments: PaymentID (int64), Entity (string), OrderID (int64), OrderDate (dateTime), ReceiptDate (dateTime), Amount (int64)\nRelationships (single direction):\nE[Entity] (1) -> Payments[Entity] (*) (active)\nD[Date] (1) -> Payments[OrderDate] (*) (active)\nD[Date] (1) -> Payments[ReceiptDate] (*) (inactive)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR SelectedDates = VALUES(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nRETURN\nIF(\n    ISBLANK(CurrentEntity),\n    0,\n    CALCULATE(\n        SUM(Payments[Amount]),\n        FILTER(\n            ALL(Payments),\n            Payments[Entity] = CurrentEntity &&\n            Payments[ReceiptDate] IN SelectedDates\n        )\n    )\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":0,\"actual\":null},{\"entity\":\"Birch\",\"date\":\"2024-02-05\",\"expected\":0,\"actual\":null},{\"entity\":null,\"date\":null,\"expected\":130,\"actual\":0}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":null,\"date\":null},\"rows\":{\"Payments\":[{\"PaymentID\":1,\"Entity\":\"Alder\",\"OrderID\":30,\"OrderDate\":\"2024-01-25\",\"ReceiptDate\":\"2024-01-31\",\"Amount\":13}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "c17e57c8da46f328baa8ff39a458c483c008fbd477bb477eade8deb5f91a2493"
+    },
+    "openai-4.1-mini-16384/04/A": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。交易日定义为当前可见门店中至少有一笔销售明细的所选日期。先在每个交易日合计所有可见门店的收入，再对这些日合计取算术平均。零金额或负金额明细有效，无交易日期不进分母；没有任何交易日返回 BLANK。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), Revenue (int64)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nAVERAGEX(\n    FILTER(\n        VALUES(D[Date]),\n        CALCULATE(COUNTROWS(Sales), ALL(E)) > 0\n    ),\n    CALCULATE(SUM(Sales[Revenue]), ALL(E))\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-01-31\",\"expected\":12,\"actual\":54},{\"entity\":\"Alder\",\"date\":\"2024-02-05\",\"expected\":null,\"actual\":0},{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":42,\"actual\":54},{\"entity\":\"Birch\",\"date\":\"2024-02-02\",\"expected\":null,\"actual\":21},{\"entity\":\"Alder\",\"date\":null,\"expected\":16.5,\"actual\":25},{\"entity\":\"Birch\",\"date\":null,\"expected\":21,\"actual\":25}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "e3aecc2ed48676b40dadbcf9ffa13625cdf88e319224ebdde675661d6b12723c"
+    },
+    "openai-4.1-mini-16384/04/B": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "E 是门店。交易日定义为当前可见门店中至少有一笔销售明细的所选日期。先在每个交易日合计所有可见门店的收入，再对这些日合计取算术平均。零金额或负金额明细有效，无交易日期不进分母；没有任何交易日返回 BLANK。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Entity (string), SaleDate (dateTime), Revenue (int64)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Entity] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nAVERAGEX(\n    FILTER(\n        VALUES(D[Date]),\n        CALCULATE(COUNTROWS(Sales), ALL(E)) > 0\n    ),\n    CALCULATE(SUM(Sales[Revenue]), ALL(E))\n)\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Alder\",\"Birch\"],\"selected_dates\":[\"2024-01-31\",\"2024-02-02\",\"2024-02-05\"],\"errors\":[{\"entity\":\"Alder\",\"date\":\"2024-01-31\",\"expected\":12,\"actual\":54},{\"entity\":\"Alder\",\"date\":\"2024-02-05\",\"expected\":null,\"actual\":0},{\"entity\":\"Birch\",\"date\":\"2024-01-31\",\"expected\":42,\"actual\":54},{\"entity\":\"Birch\",\"date\":\"2024-02-02\",\"expected\":null,\"actual\":21},{\"entity\":\"Alder\",\"date\":null,\"expected\":16.5,\"actual\":25},{\"entity\":\"Birch\",\"date\":null,\"expected\":21,\"actual\":25}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":\"Alder\",\"date\":\"2024-01-31\"},\"rows\":{\"Sales\":[{\"LineID\":2,\"Entity\":\"Alder\",\"SaleDate\":\"2024-01-31\",\"Revenue\":8},{\"LineID\":3,\"Entity\":\"Birch\",\"SaleDate\":\"2024-01-31\",\"Revenue\":42}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "9a628c83391abe02d44d0669d1ae806e1e9c5b166053011f1818a9e9a1eb87cc"
+    },
+    "openai-4.1-mini-16384/07/A": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Sales 的每行都是一笔有效购买，Buyer 为非空客户编号。统计当前所选日期在可见门店购买，且在本格所选最早日期之前已在公司任意门店购买过的不同客户。合计按人去重，使用合计格自己的起始日；没有合格客户返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Store (string), SaleDate (dateTime), Buyer (string)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Store] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR CurrentStartDate = MIN(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nVAR SelectedDates = VALUES(D[Date])\nVAR BuyersBefore =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] < CurrentStartDate,\n        ALL(D),\n        ALL(E)\n    )\nVAR BuyersCurrentEntityVisibleDates =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] IN SelectedDates,\n        Sales[Store] = CurrentEntity\n    )\nVAR Result =\n    COUNTROWS(\n        INTERSECT(BuyersBefore, BuyersCurrentEntityVisibleDates)\n    )\nRETURN\nIF(ISINSCOPE(D[Date]), Result, Result) + 0\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":null,\"date\":null,\"expected\":2,\"actual\":0}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "f5a4e4f5dfbdad33463364b81d1aba7a3dea11df6bb646a280630b9d81f58fb1"
+    },
+    "openai-4.1-mini-16384/07/B": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Sales 的每行都是一笔有效购买，Buyer 为非空客户编号。统计当前所选日期在可见门店购买，且在本格所选最早日期之前已在公司任意门店购买过的不同客户。合计按人去重，使用合计格自己的起始日；没有合格客户返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nSales: LineID (int64), Store (string), SaleDate (dateTime), Buyer (string)\nRelationships (single direction):\nE[Entity] (1) -> Sales[Store] (*) (active)\nD[Date] (1) -> Sales[SaleDate] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nVAR CurrentStartDate = MIN(D[Date])\nVAR CurrentEntity = SELECTEDVALUE(E[Entity])\nVAR SelectedDates = VALUES(D[Date])\nVAR BuyersBefore =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] < CurrentStartDate,\n        ALL(D),\n        ALL(E)\n    )\nVAR BuyersCurrentEntityVisibleDates =\n    CALCULATETABLE(\n        DISTINCT(Sales[Buyer]),\n        Sales[Buyer] <> BLANK(),\n        Sales[SaleDate] IN SelectedDates,\n        Sales[Store] = CurrentEntity\n    )\nVAR Result =\n    COUNTROWS(\n        INTERSECT(BuyersBefore, BuyersCurrentEntityVisibleDates)\n    )\nRETURN\nIF(ISINSCOPE(D[Date]), Result, Result) + 0\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":null,\"date\":null,\"expected\":2,\"actual\":0}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":null,\"date\":null},\"rows\":{\"Sales\":[{\"LineID\":1,\"Store\":\"Elm\",\"SaleDate\":\"2025-04-05\",\"Buyer\":\"C1\"},{\"LineID\":4,\"Store\":\"Ash\",\"SaleDate\":\"2025-04-08\",\"Buyer\":\"C3\"},{\"LineID\":5,\"Store\":\"Elm\",\"SaleDate\":\"2025-04-09\",\"Buyer\":\"C1\"}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "cb2a2f4195f131d26182c105038de9fc2e27c83ff35b7ac28c9090890599eafd"
+    },
+    "openai-4.1-mini-16384/09/A": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Orders 每行是一条订单明细，LineID 唯一。同一订单的多条明细共享 OrderID、门店、下单日和交付日。按可见门店统计本格所选最后一天结束时仍在途的不同 OrderID 数。下单当天起计，交付当天已不在途，交付日为空表示尚未交付。期间开始前已下单的订单也可能在途。无合格订单返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nOrders: LineID (int64), OrderID (int64), Store (string), Opened (dateTime), Delivered (dateTime)\nRelationships (single direction):\nE[Entity] (1) -> Orders[Store] (*) (active)\nD[Date] (1) -> Orders[Opened] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nCALCULATE( DISTINCTCOUNT( Orders[OrderID] ), FILTER( ALL( D ), D[Date] = MAX( D[Date] ) ), FILTER( Orders, Orders[Opened] <= MAX( D[Date] ) && ( ISBLANK( Orders[Delivered] ) || Orders[Delivered] > MAX( D[Date] ) ) ) )\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":\"Elm\",\"date\":\"2025-04-08\",\"expected\":2,\"actual\":1},{\"entity\":\"Elm\",\"date\":\"2025-04-09\",\"expected\":1,\"actual\":null},{\"entity\":\"Elm\",\"date\":\"2025-04-10\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-09\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-10\",\"expected\":0,\"actual\":null},{\"entity\":\"Elm\",\"date\":null,\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":null,\"expected\":0,\"actual\":null},{\"entity\":null,\"date\":null,\"expected\":2,\"actual\":1}]}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "5483f3ccb3457c4c2017dea26d50d106a2468d110f84db8483d14834148e607d"
+    },
+    "openai-4.1-mini-16384/09/B": {
+      "request": {
+        "model": "gpt-4.1-mini-2025-04-14",
+        "instructions": "Return exactly one DAX measure expression. No explanation, name assignment, code fences or tools.",
+        "input": "Orders 每行是一条订单明细，LineID 唯一。同一订单的多条明细共享 OrderID、门店、下单日和交付日。按可见门店统计本格所选最后一天结束时仍在途的不同 OrderID 数。下单当天起计，交付当天已不在途，交付日为空表示尚未交付。期间开始前已下单的订单也可能在途。无合格订单返回 0。\n\nMatrix hierarchy: E[Entity] > D[Date]. Evaluate in the current filter context at detail, entity subtotal and grand total. The date dimension can contain dates outside the selection. No predefined measures.\nTables and types:\nE: Entity (string)\nD: Date (dateTime)\nOrders: LineID (int64), OrderID (int64), Store (string), Opened (dateTime), Delivered (dateTime)\nRelationships (single direction):\nE[Entity] (1) -> Orders[Store] (*) (active)\nD[Date] (1) -> Orders[Opened] (*) (active)\n\nRevise your previous expression once. Return one DAX measure expression.\nPrevious expression:\nCALCULATE( DISTINCTCOUNT( Orders[OrderID] ), FILTER( ALL( D ), D[Date] = MAX( D[Date] ) ), FILTER( Orders, Orders[Opened] <= MAX( D[Date] ) && ( ISBLANK( Orders[Delivered] ) || Orders[Delivered] > MAX( D[Date] ) ) ) )\n\nScreening observations (null is BLANK in value fields and an ungrouped level in coordinate fields):\n{\"selected_entities\":[\"Elm\",\"Ash\"],\"selected_dates\":[\"2025-04-08\",\"2025-04-09\",\"2025-04-10\"],\"errors\":[{\"entity\":\"Elm\",\"date\":\"2025-04-08\",\"expected\":2,\"actual\":1},{\"entity\":\"Elm\",\"date\":\"2025-04-09\",\"expected\":1,\"actual\":null},{\"entity\":\"Elm\",\"date\":\"2025-04-10\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-09\",\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":\"2025-04-10\",\"expected\":0,\"actual\":null},{\"entity\":\"Elm\",\"date\":null,\"expected\":2,\"actual\":1},{\"entity\":\"Ash\",\"date\":null,\"expected\":0,\"actual\":null},{\"entity\":null,\"date\":null,\"expected\":2,\"actual\":1}]}\n\nReduced screening facts for the indicated coordinate. Keep the same selected entities and dates. These rows reproduce the discrepancy; the counts or amounts can change when rows are removed.\n{\"coordinate\":{\"entity\":null,\"date\":null},\"rows\":{\"Orders\":[{\"LineID\":6,\"OrderID\":3,\"Store\":\"Elm\",\"Opened\":\"2025-04-08\",\"Delivered\":null},{\"LineID\":7,\"OrderID\":4,\"Store\":\"Elm\",\"Opened\":\"2025-04-10\",\"Delivered\":\"2025-04-13\"}]}}",
+        "max_output_tokens": 16384,
+        "store": false,
+        "stream": false,
+        "temperature": 0
+      },
+      "request_sha256": "77f975c922b91077faa48abfc6e50907e3af79f28b62ec96cb83e4110ba3cce7"
+    }
+  }
+}
