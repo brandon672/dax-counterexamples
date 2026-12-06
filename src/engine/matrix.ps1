@@ -80,7 +80,11 @@ function Invoke-MatrixRun($Request, $Admin, [int]$Port, [string]$Version) {
     $homeTable = $Request.task.measure_table
     $homeDefinition = $model.tables | Where-Object name -eq $homeTable
     if (-not $homeDefinition) { throw 'Expected a measure table in the matrix model.' }
-    $referenceName = if ($Request.protocol -eq 3) { 'Margin' } else { 'BalanceReference' }
+    $referenceName = switch ($Request.protocol) {
+        3 { 'Margin' }
+        4 { 'BalanceReference' }
+        5 { 'StudyReference' }
+    }
     $catalog = 'Matrix' + [guid]::NewGuid().ToString('N')
     $session = $null
     Invoke-Tmsl $Admin @{create = @{database = @{name = $catalog; compatibilityLevel = 1500; model = $model}}}
