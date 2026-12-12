@@ -1,10 +1,11 @@
 # Run the lab
 
-Use Python 3.11 or later from the repository root. Both replays use the Python standard library and the recorded Power BI results. They work offline on Windows, macOS and Linux.
+Use Python 3.11 or later from the repository root. The replay commands use the Python standard library and the recorded Power BI results. They work offline on Windows, macOS and Linux.
 
 | Command | What you get |
 |---|---|
 | `python lab.py replay` | Scores for 60 first drafts and 14 revisions, the single-store deletion results and the original closing-balance report. |
+| `python lab.py probe` | [Research branch](../studies/context-search/README.md) · Rebuild pairs of filters, verify recorded totals and check the reduced examples. |
 | `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
 | `python lab.py studio` | A local browser workbench for writing and evaluating DAX measures. |
 | `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |

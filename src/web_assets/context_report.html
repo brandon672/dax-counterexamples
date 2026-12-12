@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Filter context · DAX Counterexample Lab</title>
+<style>
+* { box-sizing: border-box }
+:root { --ink:#1b312d; --green:#15513f; --muted:#50655e; --rule:#cdd6cd; --warm:#a34120; --mono:Consolas,monospace }
+body { margin:0; font:16px/1.5 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f7f7f2 }
+main { max-width:1080px; margin:auto; padding:24px 32px 54px }
+header, .tools, .choice { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
+header { padding-bottom:16px; border-bottom:1px solid var(--rule) }
+header strong { font-size:19px; letter-spacing:-.5px }
+header span, .hint, footer, small { color:var(--muted); font-size:14px }
+h1 { font:normal clamp(34px,4.8vw,52px)/1.12 Georgia,serif; letter-spacing:-.04em; margin:28px 0 12px }
+h2 { font:normal 24px Georgia,serif; margin:0 0 12px }
+p { margin:8px 0 }
+select,button { font:inherit; color:inherit; padding:8px 12px; background:#fff; border:1px solid #aabcb2; border-radius:5px; cursor:pointer; max-width:100% }
+button[aria-pressed="true"] { background:var(--green); color:white; border-color:var(--green) }
+button:focus-visible,summary:focus-visible,select:focus-visible { outline:3px solid #327eb2; outline-offset:2px }
+.tools { margin:24px 0 16px }
+.tools label { display:grid; gap:6px; font-weight:600; flex:1; min-width:min(100%,285px) }
+select { width:100%; font-weight:400 }
+.workspace { display:grid; grid-template-columns:1.3fr 1fr; gap:18px }
+section,article { padding:22px; background:#fffefa; border:1px solid var(--rule); border-radius:9px; min-width:0 }
+table { width:100%; border-collapse:collapse; font:14px/1.45 var(--mono); font-variant-numeric:tabular-nums }
+th,td { text-align:left; border-bottom:1px solid var(--rule); padding:9px 7px; white-space:nowrap }
+th { color:var(--muted); font:600 13px "Segoe UI",sans-serif }
+tr.visible { background:#e9f2eb }
+.scroll { overflow-x:auto; margin:12px 0 }
+.choice { justify-content:start; gap:6px }
+.choice button { font-size:14px; font-weight:600 }
+.metric { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:18px 0 14px }
+.metric div { border-bottom:1px solid var(--rule); padding-bottom:8px }
+output { display:block; font:normal clamp(30px,4vw,46px)/1.25 Georgia,serif; color:var(--green); overflow-wrap:anywhere }
+.bad, .bad output { color:var(--warm) }
+details { border-top:1px solid var(--rule); padding:15px 0 }
+summary { color:var(--green); font-weight:600; cursor:pointer }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.5 var(--mono); padding:18px; background:#e9eee8 }
+#filters { min-height:3em; font-family:var(--mono); font-size:14px; padding-top:8px; overflow-wrap:anywhere }
+#filters span { display:inline-block; white-space:nowrap }
+#deletions td:last-child { white-space:normal; font:15px/1.4 "Segoe UI",sans-serif }
+#outcome { font-weight:600 }
+article { margin:18px auto }
+footer { padding:14px 0 }
+@media(max-width:780px){main{padding:18px 14px}.workspace{grid-template-columns:1fr}.tools{margin-top:14px}section,article{padding:16px}h1{margin-top:20px}.metric{padding-top:12px}header{gap:4px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>DAX Counterexample Lab</strong><span id="engine"></span></header>
+<h1>What changed the total?</h1>
+<p>Keep the ledger fixed and add one member to a filter. Under the selected business rule, both totals should agree.</p>
+<div class="tools">
+<label>Measure<select id="measure"></select></label>
+<label>Paired check<select id="trial"></select></label>
+</div>
+<div class="workspace">
+<section>
+<h2 id="ledgerTitle">Transactions</h2>
+<p id="rule"></p>
+<div id="ledger" class="scroll" tabindex="0" aria-label="Source rows"></div>
+<p class="hint" id="visible"></p>
+</section>
+<section>
+<h2>Grand total</h2>
+<div class="choice">
+<button type="button" id="left">Original selection</button>
+<button type="button" id="right">Expanded selection</button>
+</div>
+<div aria-live="polite">
+<p id="filters"></p>
+<div class="metric"><div>Reference<output id="expected"></output></div><div>Formula<output id="actual"></output></div></div>
+<p id="outcome"></p>
+</div>
+<p class="hint" id="transition"></p>
+</section>
+</div>
+<article id="proof">
+<h2>Why these inputs remain</h2>
+<p id="shrink"></p>
+<div class="scroll" id="deletions" tabindex="0" aria-label="One-at-a-time checks"></div>
+<p class="hint">Each check removes one item. Shared filters change on both sides. The dimension tables stay fixed. If a deletion breaks the rule’s assumptions, no engine call is needed.</p>
+</article>
+<p id="note" class="hint"></p>
+<details><summary>Inspect the DAX expression</summary><pre id="dax"></pre></details>
+<details id="signals"><summary>How the checks were ordered</summary><div id="hints"></div></details>
+<footer id="footer"></footer>
+</main>
+<script type="application/json" id="record">__CONTEXT_RECORD__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("record").textContent);
+const el = id => document.getElementById(id);
+const fmt = x => x === null ? "BLANK" : String(x);
+const names = {"07":"Returning buyers","03":"Distinct paying customers","01":"Closing balance"};
+const rules = {
+  empty_entity:"Add a store with no sales in the selected period.",
+  repeat_buyer:"Include another purchase by a buyer who already counts.",
+  first_time_buyer:"Include a first-time buyer with no earlier purchase.",
+  unpaid_only:"Include unpaid rows in a period with no paying customers.",
+  blank_customer:"Include a paid row without a customer ID.",
+  idle_date:"Extend the selection past the last reported balance.",
+  staggered_balance:"Add an account reporting a later closing balance of zero.",
+  earlier_snapshot:"Include a superseded balance from an earlier day."
+};
+const states = {
+  violation:"The formula changed. The correct total stayed the same.",
+  consistent:"Both totals agree with the reference.",
+  same_wrong_value:"Both outputs agree, but both are wrong.",
+  execution_error:"The formula could not return both values."
+};
+function table(id, columns, records, selected = []) {
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  for (const col of columns) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = col;
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const record of records) {
+    const row = body.insertRow();
+    if (selected.includes(record[0])) row.className = "visible";
+    for (const item of record) row.insertCell().textContent = fmt(item);
+  }
+  el(id).replaceChildren(table);
+}
+function options(id, labels) {
+  el(id).replaceChildren(...labels.map((text, i) => new Option(text, String(i))));
+}
+function current() { return data.measures[el("measure").selectedIndex]; }
+function display(side) {
+  const trial = current().checks[el("trial").selectedIndex];
+  const source = trial.case;
+  const value = trial.pair[side === "left" ? 0 : 1];
+  for (const which of ["left","right"]) el(which).setAttribute("aria-pressed", String(which === side));
+  const keys = Object.keys(source.rows[0]);
+  table("ledger", keys, source.rows.map(r => keys.map(key => r[key])), value.visible_rows);
+  el("ledgerTitle").textContent = current().task === "01" ? "Balance snapshots" : "Transactions";
+  el("rule").textContent = rules[trial.rule];
+  el("visible").textContent = value.visible_rows.length
+    ? "Highlighted rows pass the current filters. A measure can also consult prior history."
+    : "No rows pass the current filters.";
+  el("filters").replaceChildren(source[side].entities.join(" + "), document.createElement("br"));
+  source[side].dates.forEach((day, i) => {
+    const date = document.createElement("span");
+    date.textContent = day;
+    if (i) el("filters").append(", ");
+    el("filters").append(date);
+  });
+  el("expected").textContent = fmt(value.expected);
+  el("actual").textContent = value.error ? "Error" : fmt(value.actual);
+  el("actual").parentElement.classList.toggle("bad", value.error || value.actual !== value.expected);
+  el("outcome").textContent = states[trial.state];
+  el("transition").textContent = "Formula across both selections: " +
+    trial.pair.map(v => v.error ? "Error" : fmt(v.actual)).join(" → ") +
+    ". Reference: " + fmt(value.expected) + " in both.";
+  el("proof").hidden = !trial.proof;
+  if (trial.proof) {
+    el("shrink").textContent = trial.proof.caption;
+    table("deletions", ["Remove","Outcome"], trial.proof.items);
+  }
+}
+function changeMeasure() {
+  const row = current();
+  el("dax").textContent = row.expression;
+  options("trial", row.checks.map(t => t.label));
+  el("note").textContent = row.note;
+  el("signals").hidden = !row.ranking.length;
+  el("hints").replaceChildren(...row.ranking.map(item => {
+    const line = document.createElement("p");
+    line.textContent = rules[item.rule] + " " + (item.reasons.join(" ") || "No matching structural hint.");
+    return line;
+  }));
+  display("right");
+}
+options("measure", data.measures.map(r => names[r.task] + " · " + r.label));
+el("engine").textContent = "Power BI Tabular " + data.version + " · offline replay";
+el("footer").textContent = data.footer;
+el("measure").addEventListener("change", changeMeasure);
+el("trial").addEventListener("change", () => display("right"));
+for (const id of ["left","right"]) el(id).addEventListener("click", () => display(id));
+changeMeasure();
+</script>
+</body>
+</html>

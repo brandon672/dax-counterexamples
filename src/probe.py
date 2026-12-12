@@ -1,0 +1,332 @@
+"""Find DAX counterexamples by changing one filter over a fixed set of facts."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
+
+from context_native import make_request, read_pair
+from context_search import PairedChecks, coverage, relation, search
+from context_scenarios import scenarios
+from daxlab import input_hash
+from lab_paths import ROOT, fresh_name
+from minimize_cases import SIX_SETTINGS, load_cases, study
+
+
+TASKS = ("07", "03", "01")
+BUNDLE = ROOT / "studies/context-search/evidence.zip"
+BUNDLE_SHA256 = "6cedf6e6d18c2d49570f18dfae93d2ab345f02e4aa5ed4b93555ec59a7e6236e"
+DEFAULT_SEED = 1729
+MODELS = {
+    "medium": "GPT-5.5 medium", "low": "GPT-5.5 low", "openai-4.1-16384": "GPT-4.1",
+    "openai-4.1-mini-16384": "GPT-4.1 mini", "qwen-coder-7b": "Qwen2.5-Coder-7B",
+}
+
+
+def suite():
+    """Select by execution status only. The scheduler receives just the formula and task."""
+    source = ROOT / "studies/cross-model/six-settings.zip"
+    if hashlib.sha256(source.read_bytes()).hexdigest() != SIX_SETTINGS:
+        raise ValueError("The original draft archive has changed.")
+    tasks = {t["id"]: t for t in study.task_list()}
+    formulas = []
+    with ZipFile(source) as archive:
+        rows = json.loads(archive.read("six-settings/summary.json"))["tasks"]
+        for tid in TASKS:
+            for lane, records in rows.items():
+                row = records[tid]
+                if not row["executable"]:
+                    continue
+                # Resolve the five medium pilot answers by recorded identity.
+                if lane == "medium":
+                    sources = ("openai", "openai-medium-16384")
+                else:
+                    sources = ("openai-low-16384" if lane == "low" else lane,)
+                names = [f"{s}/{tid}.json" for s in sources]
+                drafts = [json.loads(archive.read(n)) for n in names if n in archive.namelist()]
+                draft, = [d for d in drafts if d["record_sha256"] == row["draft_sha256"]]
+                formulas.append({"task": tid, "label": MODELS[lane], "source": "draft",
+                                 "expression": draft["expression"], "digest": row["draft_sha256"]})
+            for kind in ("reference", "control"):
+                formulas.append({"task": tid, "label": kind.title(), "source": kind,
+                                 "expression": tasks[tid][kind]})
+    # This older study has a different schema. Preserve the operators and explicitly
+    # label the two identifier substitutions, outside the 11 unmodified drafts.
+    original = load_cases()["C"].template["formula"]
+    translated = original.replace("Balances[Amount]", "Snapshots[Balance]").replace(
+        "RELATEDTABLE(Balances)", "RELATEDTABLE(Snapshots)")
+    formulas.append({"task": "01", "label": "Qwen A (mapped)", "source": "adapted",
+                     "expression": translated, "original": original})
+    return formulas
+
+
+def historical_pair(session=None, recorded=None):
+    """Separate follow-up on the published example. Never enter it in the search pool."""
+    case = load_cases()["A"]
+    tables = case.template["case"]["tables"]
+    data = {"rows": [r for r in case.rows if r["LineID"] in (2, 10)],
+            "entities": [r["Entity"] for r in tables["E"]],
+            "calendar": [r["Date"] for r in tables["D"]],
+            "left": {"entities": ["Cedar"], "dates": list(case.dates)},
+            "right": {"entities": ["Cedar", "Juniper"], "dates": list(case.dates)}}
+    expression = case.template["formula"]
+    raw = session.evaluate(make_request("07", expression, data)) if session else recorded
+    pair = read_pair("07", expression, data, raw)
+    if any(row["error"] or row["visible_rows"] != [10] or row["expected"] != 1 for row in pair):
+        raise ValueError("The historical controls for rows 2 and 10 changed.")
+    return {"case": data, "receipt": raw, "pair": pair}
+
+
+def measure(candidate, seed, budget, session=None, recorded=None):
+    checks = PairedChecks(candidate["task"], candidate["expression"], session=session, recordings=recorded)
+    result = search(checks, seed, budget=budget)
+    return {"formula": candidate, "outcome": result, "receipts": checks.used}
+
+
+def capture(seed, custom=None, budget=None):
+    from minimize_native import NativeSession
+    candidates = [custom] if custom else suite()
+    runs = []
+    with NativeSession() as session:
+        for i, candidate in enumerate(candidates, 1):
+            print(f"[{i}/{len(candidates)}] {candidate['task']} {candidate['label']}", flush=True)
+            runs.append(measure(candidate, seed, budget, session=session))
+        followup = None if custom else historical_pair(session=session)
+    return {"format": 1, "seed": seed, "budget": budget, "custom": custom, "runs": runs,
+            "historical": followup, "engine": session.metrics}
+
+
+def verify(data):
+    """Regenerate the cases, ranking, search order, decisions and single-deletion checks."""
+    if data["format"] != 1 or type(data["seed"]) is not int:
+        raise ValueError("Unsupported context study format or seed.")
+    custom = data["custom"]
+    if custom is None:
+        if data["budget"] is not None:
+            raise ValueError("The comparison requires a complete search.")
+        planned = suite()
+        original = data["historical"]
+        if historical_pair(recorded=original["receipt"]) != original:
+            raise ValueError("Changed historical follow-up.")
+    else:
+        if (custom["source"] != "custom" or custom["task"] not in TASKS or data["historical"] is not None
+                or type(data["budget"]) is not int or not 1 <= data["budget"] <= 9):
+            raise ValueError("Invalid custom search plan.")
+        planned = [custom]
+    if len(planned) != len(data["runs"]):
+        raise ValueError("Incomplete candidate roster.")
+    receipts = [] if custom else [data["historical"]["receipt"]]
+    for candidate, row in zip(planned, data["runs"], strict=True):
+        if row["formula"] != candidate:
+            raise ValueError("Archive source or formula mismatch.")
+        recomputed = measure(candidate, data["seed"], data["budget"], recorded=row["receipts"])
+        if input_hash(recomputed["outcome"]) != input_hash(row["outcome"]):
+            raise ValueError("The search or one of its reduction certificates has changed.")
+        receipts.extend(row["receipts"].values())
+    stats = data["engine"]
+    # The worker reopens its catalog only when the task or formula changes.
+    models = [(f["task"], f["expression"]) for f in planned]
+    if not custom:
+        models.append(("07", load_cases()["A"].template["formula"]))
+    catalogs = 1 + sum(before != after for before, after in zip(models, models[1:]))
+    if (stats["engine_starts"] != 1 or stats["evaluations"] != len(receipts)
+            or stats["query_batches"] != len(receipts) or stats["catalog_sessions"] != catalogs
+            or not math.isfinite(stats["elapsed_seconds"]) or stats["elapsed_seconds"] < 0
+            or len({r["result"]["version"] for r in receipts}) != 1):
+        raise ValueError("Inconsistent paired engine inventory.")
+
+
+def persist(path, data):
+    verify(data)
+    body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        staged = Path(temp.name)
+    try:
+        with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=9) as archive:
+            archive.writestr("study.json", body)
+            archive.writestr("sha256.txt", hashlib.sha256(body).hexdigest())
+        with ZipFile(staged) as archive:
+            if archive.testzip() is not None:
+                raise ValueError("Damaged archive.")
+        # Exclusive publication prevents concurrent captures from replacing each other.
+        path.hardlink_to(staged)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def replay(path):
+    if path.resolve() == BUNDLE.resolve() and hashlib.sha256(path.read_bytes()).hexdigest() != BUNDLE_SHA256:
+        raise ValueError("The bundled context study has changed.")
+    with ZipFile(path) as archive:
+        if sorted(archive.namelist()) != ["sha256.txt", "study.json"]:
+            raise ValueError("Unexpected context archive inventory.")
+        body = archive.read("study.json")
+        if hashlib.sha256(body).hexdigest() != archive.read("sha256.txt").decode("ascii"):
+            raise ValueError("Study digest mismatch.")
+    data = json.loads(body)
+    verify(data)
+    return data
+
+
+def value(number):
+    return "BLANK" if number is None else str(number)
+
+
+def show(data):
+    print("Task  Candidate                Paired failures    First reduced witness (left -> right)")
+    for run in data["runs"]:
+        f, result = run["formula"], run["outcome"]
+        trials = result["trials"]
+        n = sum(t["state"] == "violation" for t in trials)
+        print(f"{f['task']:>4}  {f['label']:<24} {n}/{len(trials)}", end="")
+        witness = result["witness"]
+        if witness:
+            left, right = witness["result"]["pair"]
+            count = len(witness["case"]["rows"])
+            print(f"             {witness['rule']}: {value(left['actual'])} -> {value(right['actual'])}"
+                  f" (reference {value(left['expected'])} both), {count} row{'s' if count != 1 else ''}")
+        else:
+            errors = sum(t["state"] == "execution_error" for t in trials)
+            wrong = sum(t["state"] == "same_wrong_value" for t in trials)
+            print(f"             No violation. Same wrong value: {wrong}. Execution errors: {errors}.")
+    if data["historical"]:
+        pair = data["historical"]["pair"]
+        print("Historical two-row check (separate): Cedar", value(pair[0]["actual"]),
+              "-> Cedar + Juniper", value(pair[1]["actual"]), "(reference 1 both)")
+        results = [r["outcome"] for r in data["runs"] if r["formula"]["source"] == "draft"]
+        for limit in (1, 3, 6, 9):
+            scores = [coverage(r, limit) for r in results]
+            print(f"{limit} pair{'s' if limit != 1 else ''}, {len(scores)} original drafts: "
+                  f"priority {sum(s['priority'] for s in scores)}, fixed {sum(s['catalog'] for s in scores)}, "
+                  f"uniform expectation {sum(s['uniform'] for s in scores):.2f}")
+    else:
+        result = data["runs"][0]["outcome"]
+        if result["witness"]:
+            print(json.dumps(result["witness"]["case"], ensure_ascii=False, indent=2))
+    engine = data["engine"]
+    print(f"Recorded {engine['evaluations']} paired queries, {engine['engine_starts']} engine start,"
+          f" {engine['elapsed_seconds']:.2f}s including reduction.")
+
+
+def deletion_note(witness, item):
+    case, trace, rule = witness["case"], witness["trace"], witness["rule"]
+    removed = item["removed"]
+    reason = trace["evaluations"][item["evaluation"]]["verdict"]["reason"]
+    if reason != "contract_precondition_lost":
+        return reason.replace("_", " ").capitalize()
+    axis, member = removed.split(" ", 1)
+    if axis == "row":
+        if len(case["rows"]) == 1:
+            return "No balance snapshot would remain." if rule == "idle_date" else "No transactions would remain."
+        row = witness["initial"]["rows"][int(member) - 1]
+        if rule == "empty_entity" and len(case["rows"]) == 2:
+            if row["SaleDate"] < min(case["left"]["dates"]):
+                return "The buyer would have no purchase before the reporting period."
+            return "The buyer would have no purchase in the selected period."
+        if rule == "repeat_buyer":
+            return "The same qualifying buyer must appear in both the original and the added sales."
+        if rule == "staggered_balance":
+            return "The comparison needs both a prior balance and a later zero."
+        return "The remaining facts no longer meet the rule."
+    if member not in case["left"][axis]:
+        return "Both selections would be identical."
+    if len(case["left"][axis]) == 1:
+        return "The original selection would be empty."
+    return "The selected facts no longer meet the rule."
+
+
+def render_report(data):
+    """Build a portable reader containing only verified observations."""
+    entries = []
+    if data["historical"]:
+        historical = data["historical"]
+        entries.append({"label": "Cedar follow-up · GPT-4.1 mini", "task": "07",
+                        "expression": load_cases()["A"].template["formula"], "ranking": [],
+                        "note": "Separate follow-up on the published ledger. Both totals use the same two facts. "
+                                "Only line 10 is in the reporting period.",
+                        "checks": [{"case": historical["case"], "pair": historical["pair"],
+                                    "state": relation(historical["pair"]), "rule": "empty_entity",
+                                    "label": "Rows 2 and 10 · historical check"}]})
+    for run in data["runs"]:
+        formula, result = run["formula"], run["outcome"]
+        catalog = scenarios(formula["task"], data["seed"])
+        checks = []
+        witness = result["witness"]
+        if witness:
+            trace = witness["trace"]
+            caption = (f"{len(witness['initial']['rows'])} → {len(witness['case']['rows'])} facts. "
+                       f"{len(trace['initial'])} → {len(trace['minimal'])} facts and selection members combined.")
+            items = [[d["removed"], deletion_note(witness, d)] for d in trace["certificate"]]
+            checks.append({"case": witness["case"], "pair": witness["result"]["pair"],
+                           "label": "Reduced counterexample", "state": "violation", "rule": witness["rule"],
+                           "proof": {"caption": caption, "items": items}})
+        for i, trial in enumerate(result["trials"], 1):
+            rule, case = catalog[trial["index"]]
+            label = f"{i} · {rule.replace('_', ' ')} · {trial['state'].replace('_', ' ')}"
+            checks.append({"label": label, "case": case, "pair": trial["pair"],
+                           "state": trial["state"], "rule": rule})
+        n = sum(t["state"] == "violation" for t in result["trials"])
+        note = (f"{n} of {len(result['trials'])} generated pairs violated the rule. "
+                f"{result['reduction_calls']} additional native queries for reduction.")
+        entries.append({**formula, "ranking": result["ranking"], "checks": checks, "note": note})
+    receipt = next(iter(data["runs"][0]["receipts"].values()))
+    record = {"version": receipt["result"]["version"], "measures": entries,
+              "footer": f"Seed {data['seed']} · {data['engine']['evaluations']} paired queries. "
+                        "A finite search can miss errors. Model outputs are recorded, including BLANKs."}
+    template = ROOT / "src/web_assets/context_report.html"
+    # A submitted formula may contain a closing script tag or other arbitrary HTML.
+    safe = json.dumps(record, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    return template.read_text(encoding="utf-8").replace("__CONTEXT_RECORD__", safe)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
+    sub = parser.add_subparsers(dest="action")
+    offline = sub.add_parser("replay", help="Verify the archived study without Power BI (default)")
+    offline.add_argument("--archive", type=Path, default=BUNDLE)
+    live = sub.add_parser("capture", help="Run the suite or a local measure in a private Power BI session")
+    live.add_argument("--task", choices=TASKS)
+    live.add_argument("--formula", type=Path, help="UTF-8 file containing the measure expression only")
+    live.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    live.add_argument("--budget", type=int, choices=range(1, 10), help="Custom formula search budget in pairs")
+    live.add_argument("--out", type=Path, help="New ZIP file under a writable directory")
+    for command in (offline, live):
+        command.add_argument("--html", type=Path, help="Write a new self-contained report")
+    args = parser.parse_args()
+    report = getattr(args, "html", None)
+    if report and (report.exists() or report.suffix.lower() != ".html"):
+        parser.error("Provide a new .html file for the report.")
+    try:
+        if args.action == "capture":
+            if bool(args.task) != bool(args.formula) or (args.budget and not args.formula):
+                parser.error("Use --task and --formula together. --budget applies to a custom formula.")
+            custom = None
+            if args.formula:
+                custom = {"source": "custom", "task": args.task, "label": "User measure",
+                          "expression": args.formula.read_text("utf-8-sig").strip()}
+            target = args.out or fresh_name("probe").with_suffix(".zip")
+            if target.suffix.lower() != ".zip":
+                parser.error("Provide a new .zip file for the recording.")
+            if target.exists():
+                parser.error(f"Choose a new output file. {target} already exists.")
+            data = capture(args.seed, custom, (args.budget or 9) if custom else None)
+            persist(target, data)
+        else:
+            target = getattr(args, "archive", BUNDLE)
+            data = replay(target)
+        show(data)
+        print(target)
+        if report:
+            report.parent.mkdir(parents=True, exist_ok=True)
+            with report.open("x", encoding="utf-8", newline="\n") as stream:
+                stream.write(render_report(data))
+            print(report)
+    except (BadZipFile, ValueError, OSError, RuntimeError, KeyError, TypeError, IndexError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

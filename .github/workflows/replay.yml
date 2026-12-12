@@ -22,6 +22,8 @@ jobs:
         run: python lab.py replay --cross-model
       - name: Verify single-store outputs in the public demo
         run: python lab.py replay --single-store
+      - name: Verify paired contexts and joint reduction certificates offline
+        run: python lab.py probe
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates

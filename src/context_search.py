@@ -1,0 +1,179 @@
+"""Search for violations of a business invariant and minimize the triggering context pair."""
+from collections import defaultdict
+from math import comb
+
+from context_native import make_request, read_pair
+from context_risk import prioritize
+from context_scenarios import scenarios, valid_pair
+from daxlab import input_hash
+from ddmin import reduce_rows
+
+
+def components(case):
+    """A shared filter member is one deletion, applied to both contexts."""
+    ids = [f"row {i + 1}" for i in range(len(case["rows"]))]
+    for axis in ("entities", "dates"):
+        for member in dict.fromkeys(case["left"][axis] + case["right"][axis]):
+            ids.append(f"{axis} {member}")
+    return ids
+
+
+def restrict(case, keep):
+    # Physical E and D stay fixed. Removing a selection cannot delete history.
+    retained = set(keep)
+    result = {**case, "rows": [r for i, r in enumerate(case["rows"]) if f"row {i+1}" in retained]}
+    for side in ("left", "right"):
+        result[side] = {
+            axis: [x for x in case[side][axis] if f"{axis} {x}" in retained]
+            for axis in ("entities", "dates")
+        }
+    return result
+
+
+def value_class(value):
+    if value is None:
+        return "blank"
+    if value == 0:
+        return "zero"
+    return "negative" if value < 0 else "positive"
+
+
+def relation(pair):
+    """These three contracts have integral targets. Compare exactly, including BLANK."""
+    a, b = pair
+    if a["expected"] != b["expected"]:
+        raise ValueError("The reference does not preserve this business invariant.")
+    if a["error"] or b["error"]:
+        return "execution_error"
+    if a["actual"] != b["actual"]:
+        return "violation"
+    if a["actual"] != a["expected"]:
+        return "same_wrong_value"
+    return "consistent"
+
+
+def signature(pair):
+    """Keep both the mismatch class and which side(s) were already correct."""
+    def side(cell):
+        expected, actual = cell["expected"], cell["actual"]
+        if actual == expected:
+            status = "correct"
+        elif expected is None or actual is None:
+            status = "blank_mismatch"
+        else:
+            status = "under" if actual < expected else "over"
+        return [value_class(expected), value_class(actual), status]
+
+    left, right = pair
+    a, b = left["actual"], right["actual"]
+    direction = "blank_transition" if a is None or b is None else ("increase" if b > a else "decrease")
+    return [side(left), side(right), direction]
+
+
+class PairedChecks:
+    """Cache by the complete Tabular request, with identical validation during offline replay."""
+
+    def __init__(self, task_id, expression, *, session=None, recordings=None):
+        if (session is None) == (recordings is None):
+            raise ValueError("Choose a native session or an offline recording.")
+        self.task_id = task_id
+        self.expression = expression
+        self.session = session
+        self.recordings = recordings
+        self.used = {}
+
+    def run(self, case):
+        request = make_request(self.task_id, self.expression, case)
+        key = input_hash(request)
+        if key not in self.used:
+            if self.session is not None:
+                receipt = self.session.evaluate(request)
+            else:
+                if key not in self.recordings:
+                    raise ValueError("An expected native context pair is missing.")
+                receipt = self.recordings[key]
+            self.used[key] = receipt
+        pair = read_pair(self.task_id, self.expression, case, self.used[key])
+        return {"request": key, "pair": pair, "state": relation(pair)}
+
+
+def minimize(checks, rule, original, failure):
+    target = signature(failure["pair"])
+
+    def decide(keep):
+        reduced = restrict(original, keep)
+        if not valid_pair(checks.task_id, rule, reduced):
+            return {"matches": False, "reason": "contract_precondition_lost"}
+        observation = checks.run(reduced)
+        if observation["state"] != "violation":
+            reason = observation["state"]
+        elif signature(observation["pair"]) != target:
+            reason = "changed_failure_signature"
+        else:
+            reason = "preserved"
+        return {"matches": reason == "preserved", "reason": reason, **observation}
+
+    trace = reduce_rows(components(original), lambda candidates: [decide(k) for k in candidates])
+    # Durations are properties of the capture, never part of a reproducible decision.
+    for field in ("elapsed_seconds", "batch_seconds"):
+        del trace["metrics"][field]
+    final = restrict(original, trace["minimal"])
+    return {"case": final, "result": checks.run(final), "signature": target, "trace": trace}
+
+
+def ordered_catalog(task_id, expression, seed):
+    catalog = scenarios(task_id, seed)
+    if not catalog or len({input_hash(c) for _, c in catalog}) != len(catalog):
+        raise ValueError("Generated pairs are missing or duplicated.")
+    groups = defaultdict(list)
+    for index, (rule, case) in enumerate(catalog):
+        if not valid_pair(task_id, rule, case):
+            raise ValueError(f"Generator violated its own contract for {task_id}/{rule}.")
+        groups[rule].append(index)
+    ranking = prioritize(task_id, expression, list(groups))
+    # Diversify across relations before spending a second check on a variant.
+    order = [groups[r["rule"]][turn] for turn in range(max(map(len, groups.values())))
+             for r in ranking if turn < len(groups[r["rule"]])]
+    if sorted(order) != list(range(len(catalog))):
+        raise ValueError("The priority order must include every pair exactly once.")
+    return catalog, ranking, order
+
+
+def search(checks, seed, *, budget=None):
+    """Suite mode exhausts the catalog. A bounded custom search stops at the first hit."""
+    catalog, ranking, order = ordered_catalog(checks.task_id, checks.expression, seed)
+    trials = []
+    first = None
+    for index in order[:budget]:
+        rule, case = catalog[index]
+        observation = checks.run(case)
+        trials.append({"index": index, "rule": rule, **observation})
+        if observation["state"] == "violation" and first is None:
+            first = trials[-1]
+            if budget is not None:
+                break
+
+    witnesses = None
+    calls = len(checks.used)
+    if first is not None:
+        rule, case = catalog[first["index"]]
+        witnesses = minimize(checks, rule, case, first)
+        witnesses.update(rule=rule, initial=case)
+    if checks.recordings is not None and checks.used.keys() != checks.recordings.keys():
+        raise ValueError("Unexpected recordings outside the replayed search and reduction.")
+    return {"catalog_digest": input_hash(catalog), "catalog_size": len(catalog),
+            "ranking": ranking, "trials": trials, "witness": witnesses,
+            "search_calls": calls, "reduction_calls": len(checks.used) - calls}
+
+
+def coverage(result, budget):
+    """Compare permutations of the same fully evaluated catalog at a fixed pair budget."""
+    trials = result["trials"]
+    n = result["catalog_size"]
+    if len(trials) != n or not 0 < budget <= n:
+        raise ValueError("Coverage requires the complete catalog and an in-range budget.")
+    hits = [i for i, item in enumerate(trials) if item["state"] == "violation"]
+    # Uniform sampling without replacement. The expectation needs no random seeds.
+    return {"priority": int(any(i < budget for i in hits)),
+            "catalog": int(any(trials[i]["index"] < budget for i in hits)),
+            "uniform": 1 - comb(n - len(hits), budget) / comb(n, budget)}
