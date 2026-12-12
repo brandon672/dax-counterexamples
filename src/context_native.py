@@ -8,17 +8,30 @@ from matrix_queries import _quote, _result_columns
 from minimize_cases import ENGINE, _numeric, study
 
 
-# Reuse the task contracts, never the source ledgers or their answers.
-_TASKS = {
+# The static projection excludes ledgers and answers, including the native reference.
+_MODELS = {
     task["id"]: {k: task[k] for k in ("schema", "relationships", "measure_table", "reference")}
-    for task in study.task_list() if task["id"] in {"01", "03", "07"}
+    for task in study.task_list()
 }
+_TASKS = {key: _MODELS[key] for key in ("01", "03", "07")}
 _COLUMNS = {
     "01": ("SnapshotID", "Entity", "SnapshotDate"),
     "03": ("LineID", "Entity", "SaleDate"),
     "07": ("LineID", "Store", "SaleDate"),
 }
 _SIDES = ("left", "right")
+
+
+def schema_contract(task_id):
+    """Expose only the same physical metadata and filter axes used by _total."""
+    spec = _MODELS[task_id]
+    links = deepcopy(spec["relationships"])
+    for link in links:
+        if "direction" not in link:
+            link.setdefault("crossFilteringBehavior", "oneDirection")
+    return {"schema": deepcopy(spec["schema"]), "measure_table": spec["measure_table"],
+            "relationships": links,
+            "axes": [("E", "Entity"), ("D", "Date")]}
 
 
 def _members(values):

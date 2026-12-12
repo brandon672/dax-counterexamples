@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 from zipfile import ZipFile
 
@@ -123,7 +124,7 @@ class SearchStudyTests(unittest.TestCase):
         self.assertEqual(result["outcome"]["witness"], run["outcome"]["witness"])
         stats = dict(self.study["engine"], catalog_sessions=1, evaluations=len(recording),
                      query_batches=len(recording))
-        data = dict(self.study, custom=formula, runs=[result], engine=stats, historical=None, budget=3)
+        data = dict(self.study, format=2, custom=formula, runs=[result], engine=stats, historical=None, budget=3)
         with TemporaryDirectory() as folder:
             archive = Path(folder) / "study.zip"
             probe.persist(archive, data)
@@ -131,6 +132,66 @@ class SearchStudyTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 probe.persist(archive, data)
             self.assertEqual(probe.replay(archive), data)
+            result["outcome"]["ranking"][0]["reasons"].append("invented")
+            with self.assertRaisesRegex(ValueError, "certificate"):
+                probe.verify(data)
+
+    def test_archived_order_is_replay_only_and_rejects_nonpermutations(self):
+        self.assertEqual(self.study["format"], 1)
+        with patch("context_search.prioritize", side_effect=AssertionError("legacy replay ranked anew")):
+            probe.verify(self.study)
+        first = self.runs[0]
+        schedule = first["outcome"]["ranking"]
+        with self.assertRaisesRegex(ValueError, "only valid during replay"):
+            probe.measure(first["formula"], self.study["seed"], None, session=object(), archived=schedule)
+        for ranking in (schedule[::-1], schedule[:-1], [schedule[0]] * 3,
+                        [dict(schedule[0], score=True), *schedule[1:]]):
+            with self.assertRaisesRegex(ValueError, "archived priority"):
+                probe.measure(first["formula"], self.study["seed"], None,
+                              recorded=first["receipts"], archived=ranking)
+
+    def test_every_new_order_is_recomputed_for_the_same_operator_inventory(self):
+        from context_search import ordered_catalog
+        for run in self.runs:
+            formula, outcome = run["formula"], run["outcome"]
+            catalog, ranking, order = ordered_catalog(formula["task"], formula["expression"], self.study["seed"])
+            self.assertEqual(sorted(order), list(range(9)))
+            self.assertEqual({r["rule"] for r in ranking}, {r for r, _ in catalog})
+            self.assertEqual({r["rule"] for r in ranking}, {r["rule"] for r in outcome["ranking"]})
+            self.assertTrue(all(bool(r["score"]) == bool(r["reasons"]) for r in ranking))
+
+    def test_format_two_recomputes_the_full_schedule_using_existing_receipts(self):
+        # A replay fixture only. Never relabel the original capture as a new experiment.
+        rebuilt = []
+        for run in self.runs:
+            row = probe.measure(run["formula"], self.study["seed"], None, recorded=run["receipts"])
+            previous = run["outcome"]
+            self.assertEqual(row["outcome"]["witness"], previous["witness"])
+            self.assertEqual({t["request"] for t in row["outcome"]["trials"]},
+                             {t["request"] for t in previous["trials"]})
+            rebuilt.append(row)
+        self.assertTrue(any(x["outcome"]["ranking"] != y["outcome"]["ranking"]
+                            for x, y in zip(rebuilt, self.runs)))
+        probe.verify(dict(self.study, format=2, runs=rebuilt))
+
+    def test_prior_report_needs_no_outcomes_or_native_probes(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        formulas = probe.original_drafts(t["id"] for t in probe.study.task_list())
+        self.assertEqual(len(formulas), 35)
+        with patch("probe.capture", side_effect=AssertionError("captured")), \
+                patch("probe.replay", side_effect=AssertionError("read a paired outcome")), \
+                patch("probe.prioritize", wraps=probe.prioritize) as analyzer, redirect_stdout(StringIO()) as text:
+            probe.show_priors(formulas)
+        self.assertEqual(analyzer.call_count, 35)
+        self.assertIn("draft (n=35)", text.getvalue())
+        for args, kwargs in analyzer.call_args_list:
+            self.assertEqual(set(args[0]), {"schema", "measure_table", "relationships", "axes"})
+            self.assertEqual(len(args), 2)
+            self.assertFalse(kwargs)
+        for family in probe.FAMILIES:
+            line, = [line for line in text.getvalue().splitlines() if line.strip().startswith(family)]
+            self.assertEqual(sum(map(int, line.split(maxsplit=1)[1].split("/"))), 35)
 
     def test_modified_certificates_and_missing_receipts_are_rejected(self):
         altered = deepcopy(self.study)

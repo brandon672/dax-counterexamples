@@ -42,4 +42,6 @@ An order worth 80 was placed in January and paid in February. Counting cash on t
 | Six-cell screening transfer | `python studies/rollup-transfer/run_study.py replay --out runs/six-cell` |
 | Date-axis study | `python studies/matrix-context/frozen/study.py replay --out runs/date-axis` |
 
+To check a fresh copy of committed HEAD, run `python -B tests/verify_checkout.py`. Add `--native` on Windows with Power BI Desktop installed. The helper exports tracked files, runs the tests and the offline checks in the replay workflow, then removes its checkout and temporary outputs even on failure. Uncommitted changes are excluded.
+
 The historical study and collection commands remain available through `python lab.py tools`. The repository tests run with `python -m unittest discover -s tests -v`. [Contribution guide](../.github/CONTRIBUTING.md) · [Releases](https://github.com/brandon672/dax-counterexamples/releases)

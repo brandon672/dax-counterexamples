@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
-from context_native import make_request, read_pair
+from context_native import make_request, read_pair, schema_contract
+from context_risk import FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import scenarios
 from daxlab import input_hash
@@ -25,16 +26,15 @@ MODELS = {
 }
 
 
-def suite():
-    """Select by execution status only. The scheduler receives just the formula and task."""
+def original_drafts(task_ids):
+    """Read eligible expressions by frozen identity, without providing outcomes to the scorer."""
     source = ROOT / "studies/cross-model/six-settings.zip"
     if hashlib.sha256(source.read_bytes()).hexdigest() != SIX_SETTINGS:
         raise ValueError("The original draft archive has changed.")
-    tasks = {t["id"]: t for t in study.task_list()}
     formulas = []
     with ZipFile(source) as archive:
         rows = json.loads(archive.read("six-settings/summary.json"))["tasks"]
-        for tid in TASKS:
+        for tid in task_ids:
             for lane, records in rows.items():
                 row = records[tid]
                 if not row["executable"]:
@@ -49,9 +49,18 @@ def suite():
                 draft, = [d for d in drafts if d["record_sha256"] == row["draft_sha256"]]
                 formulas.append({"task": tid, "label": MODELS[lane], "source": "draft",
                                  "expression": draft["expression"], "digest": row["draft_sha256"]})
-            for kind in ("reference", "control"):
-                formulas.append({"task": tid, "label": kind.title(), "source": kind,
-                                 "expression": tasks[tid][kind]})
+    return formulas
+
+
+def suite():
+    tasks = {t["id"]: t for t in study.task_list()}
+    drafts = original_drafts(TASKS)
+    formulas = []
+    for tid in TASKS:
+        formulas.extend(f for f in drafts if f["task"] == tid)
+        for kind in ("reference", "control"):
+            formulas.append({"task": tid, "label": kind.title(), "source": kind,
+                             "expression": tasks[tid][kind]})
     # This older study has a different schema. Preserve the operators and explicitly
     # label the two identifier substitutions, outside the 11 unmodified drafts.
     original = load_cases()["C"].template["formula"]
@@ -79,9 +88,9 @@ def historical_pair(session=None, recorded=None):
     return {"case": data, "receipt": raw, "pair": pair}
 
 
-def measure(candidate, seed, budget, session=None, recorded=None):
+def measure(candidate, seed, budget, session=None, recorded=None, *, archived=None):
     checks = PairedChecks(candidate["task"], candidate["expression"], session=session, recordings=recorded)
-    result = search(checks, seed, budget=budget)
+    result = search(checks, seed, budget=budget, archived=archived)
     return {"formula": candidate, "outcome": result, "receipts": checks.used}
 
 
@@ -94,13 +103,13 @@ def capture(seed, custom=None, budget=None):
             print(f"[{i}/{len(candidates)}] {candidate['task']} {candidate['label']}", flush=True)
             runs.append(measure(candidate, seed, budget, session=session))
         followup = None if custom else historical_pair(session=session)
-    return {"format": 1, "seed": seed, "budget": budget, "custom": custom, "runs": runs,
+    return {"format": 2, "seed": seed, "budget": budget, "custom": custom, "runs": runs,
             "historical": followup, "engine": session.metrics}
 
 
 def verify(data):
-    """Regenerate the cases, ranking, search order, decisions and single-deletion checks."""
-    if data["format"] != 1 or type(data["seed"]) is not int:
+    """Verify both capture formats. Only format 2 regenerates the structural priors."""
+    if type(data["format"]) is not int or data["format"] not in (1, 2) or type(data["seed"]) is not int:
         raise ValueError("Unsupported context study format or seed.")
     custom = data["custom"]
     if custom is None:
@@ -121,7 +130,13 @@ def verify(data):
     for candidate, row in zip(planned, data["runs"], strict=True):
         if row["formula"] != candidate:
             raise ValueError("Archive source or formula mismatch.")
-        recomputed = measure(candidate, data["seed"], data["budget"], recorded=row["receipts"])
+        archived = None
+        if data["format"] == 1:
+            archived = row["outcome"]["ranking"]
+            if archived is None:
+                raise ValueError("Missing format 1 schedule.")
+        recomputed = measure(candidate, data["seed"], data["budget"], recorded=row["receipts"],
+                             archived=archived)
         if input_hash(recomputed["outcome"]) != input_hash(row["outcome"]):
             raise ValueError("The search or one of its reduction certificates has changed.")
         receipts.extend(row["receipts"].values())
@@ -175,7 +190,25 @@ def value(number):
     return "BLANK" if number is None else str(number)
 
 
+def show_priors(formulas):
+    """Describe the current static scores separately from any archived outcomes."""
+    print("Current structural priors by formula. Scores are ordinal, 0 to 3.")
+    print("Columns:", " | ".join(FAMILIES))
+    groups = {}
+    for f in formulas:
+        ranking = prioritize(schema_contract(f["task"]), f["expression"])
+        scores = {row["family"]: row["score"] for row in ranking}
+        print(f"{f['task']} {f['label']:<24}", " ".join(str(scores[k]) for k in FAMILIES))
+        groups.setdefault(f["source"], []).append(scores)
+    for name, rows in groups.items():
+        print(f"{name} (n={len(rows)})   scores 0 / 1 / 2 / 3")
+        for family in FAMILIES:
+            counts = [sum(row[family] == n for row in rows) for n in range(4)]
+            print(f"  {family:<36}", " / ".join(map(str, counts)))
+
+
 def show(data):
+    print("Recorded format 1 order (historical)" if data["format"] == 1 else "Schema-based order (format 2)")
     print("Task  Candidate                Paired failures    First reduced witness (left -> right)")
     for run in data["runs"]:
         f, result = run["formula"], run["outcome"]
@@ -285,6 +318,9 @@ def render_report(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
     sub = parser.add_subparsers(dest="action")
+    priors = sub.add_parser("priors", help="Print static family scores without running any DAX")
+    priors.add_argument("--all-drafts", action="store_true",
+                        help="Score all executable originals from the ten-indicator archive")
     offline = sub.add_parser("replay", help="Verify the archived study without Power BI (default)")
     offline.add_argument("--archive", type=Path, default=BUNDLE)
     live = sub.add_parser("capture", help="Run the suite or a local measure in a private Power BI session")
@@ -300,6 +336,10 @@ def main():
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "priors":
+            formulas = original_drafts(t["id"] for t in study.task_list()) if args.all_drafts else suite()
+            show_priors(formulas)
+            return
         if args.action == "capture":
             if bool(args.task) != bool(args.formula) or (args.budget and not args.formula):
                 parser.error("Use --task and --formula together. --budget applies to a custom formula.")

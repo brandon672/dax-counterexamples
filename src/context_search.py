@@ -2,8 +2,8 @@
 from collections import defaultdict
 from math import comb
 
-from context_native import make_request, read_pair
-from context_risk import prioritize
+from context_native import make_request, read_pair, schema_contract
+from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
 from context_scenarios import scenarios, valid_pair
 from daxlab import input_hash
 from ddmin import reduce_rows
@@ -121,7 +121,50 @@ def minimize(checks, rule, original, failure):
     return {"case": final, "result": checks.run(final), "signature": target, "trace": trace}
 
 
-def ordered_catalog(task_id, expression, seed):
+# Operator semantics belong to the catalog. The analyzer never sees these names.
+_PROBE_FAMILIES = {
+    "empty_entity": (IDLE,),
+    "idle_date": (IDLE, DATE),
+    "repeat_buyer": (ENTITY, DATE, GRAIN),
+    "first_time_buyer": (WINDOW,),
+    "unpaid_only": (EMPTY,),
+    "blank_customer": (EMPTY,),
+    "staggered_balance": (ENTITY, DATE),
+    "earlier_snapshot": (GRAIN,),
+}
+
+
+def rank_probes(priors, rules):
+    """Project a family score onto every relevant probe. Ties keep catalog order."""
+    scores = {item["family"]: item for item in priors}
+    ranking = []
+    for rule in rules:
+        matches = [scores[family] for family in _PROBE_FAMILIES[rule]]
+        peak = max(item["score"] for item in matches)
+        reasons = dict.fromkeys(reason for item in matches if item["score"] == peak
+                                for reason in item["reasons"])
+        ranking.append({"rule": rule, "score": peak, "reasons": list(reasons)})
+    return sorted(ranking, key=lambda item: -item["score"])
+
+
+def _recorded_order(rows, rules):
+    """Format 1 stored the old heuristic. Treat its schedule as a historical input."""
+    if not isinstance(rows, list) or len(rows) != len(rules):
+        raise ValueError("Incomplete archived priority order.")
+    for row in rows:
+        if (not isinstance(row, dict) or set(row) != {"rule", "score", "reasons"}
+                or not isinstance(row["rule"], str) or row["rule"] not in rules
+                or type(row["score"]) is not int or row["score"] not in range(4)
+                or not isinstance(row["reasons"], list) or bool(row["score"]) != bool(row["reasons"])
+                or not all(isinstance(x, str) and x for x in row["reasons"])):
+            raise ValueError("Invalid archived priority entry.")
+    scores = {row["rule"]: row["score"] for row in rows}
+    if len(scores) != len(rules) or list(scores) != sorted(rules, key=lambda r: -scores[r]):
+        raise ValueError("Invalid archived priority order.")
+    return rows
+
+
+def ordered_catalog(task_id, expression, seed, *, archived=None):
     catalog = scenarios(task_id, seed)
     if not catalog or len({input_hash(c) for _, c in catalog}) != len(catalog):
         raise ValueError("Generated pairs are missing or duplicated.")
@@ -130,7 +173,10 @@ def ordered_catalog(task_id, expression, seed):
         if not valid_pair(task_id, rule, case):
             raise ValueError(f"Generator violated its own contract for {task_id}/{rule}.")
         groups[rule].append(index)
-    ranking = prioritize(task_id, expression, list(groups))
+    if archived is None:
+        ranking = rank_probes(prioritize(schema_contract(task_id), expression), groups)
+    else:
+        ranking = _recorded_order(archived, groups)
     # Diversify across relations before spending a second check on a variant.
     order = [groups[r["rule"]][turn] for turn in range(max(map(len, groups.values())))
              for r in ranking if turn < len(groups[r["rule"]])]
@@ -139,9 +185,11 @@ def ordered_catalog(task_id, expression, seed):
     return catalog, ranking, order
 
 
-def search(checks, seed, *, budget=None):
+def search(checks, seed, *, budget=None, archived=None):
     """Suite mode exhausts the catalog. A bounded custom search stops at the first hit."""
-    catalog, ranking, order = ordered_catalog(checks.task_id, checks.expression, seed)
+    if archived is not None and checks.recordings is None:
+        raise ValueError("An archived order is only valid during replay.")
+    catalog, ranking, order = ordered_catalog(checks.task_id, checks.expression, seed, archived=archived)
     trials = []
     first = None
     for index in order[:budget]:

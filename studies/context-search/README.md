@@ -42,9 +42,33 @@ The paired check alone flags two drafts. The reference catches a third. The Qwen
 
 Three deliberately faulty controls each produced a violation. Three reference measures passed all 27 checks. A separate older Qwen A balance formula violated six of nine pairs. We mapped `Balances[Amount]` to `Snapshots[Balance]` and `RELATEDTABLE(Balances)` to `RELATEDTABLE(Snapshots)`. Its first reduced example goes from 95 to BLANK when a later date with no snapshot is selected. This adaptation is outside the eleven originals.
 
-### Does reading the formula help?
+### Current static priors
 
-The [priority rules](../../src/context_risk.py) inspect function calls and simple variable bindings. For example, a single-store lookup puts an idle store high on the list. Each ordering visits a variant of every rule before the next variant. The fixed baseline follows the table above. Both orderings use the same nine observed pairs per draft.
+```console
+python lab.py probe priors
+python lab.py probe priors --all-drafts
+```
+
+The first command shows the three-indicator suite, with controls, references and the mapped formula reported separately. The second uses all 35 executable first drafts from the original ten indicators. Neither command runs DAX or calls a model. The eleven originals in the first set are included in the 35.
+
+The [analyzer](../../src/context_risk.py) takes `prioritize(schema_contract, expression, families=None)`. The contract contains a `schema` mapping table names to typed columns, a `measure_table`, the external `axes` as table-column pairs, and `relationships`. Each relationship gives its foreign and primary endpoints, active state and cross-filter direction. The caller projects this information before scoring. Only the [catalog adapter](../../src/context_search.py) knows which business probes are available.
+
+Counts in each column follow **score 0 / 1 / 2 / 3**. A zero means no matching signal. One marks a weak or guarded pattern, two a direct structural signal, and three a high-priority check. Each family takes its strongest signal. A probe takes the maximum of its linked families and keeps the catalog order on ties.
+
+| Family | Example signal | 11 drafts | 35 drafts |
+|---|---|---:|---:|
+| `idle_dimension_extension` | Reading one selected member or anchoring on the calendar | 6 / 3 / 0 / 2 | 10 / 16 / 0 / 9 |
+| `cross_entity_consolidation` | Iterating entity members or anchoring on a fact date | 3 / 2 / 2 / 4 | 19 / 6 / 4 / 6 |
+| `cross_date_consolidation` | Iterating selected dates or replacing a date filter | 3 / 2 / 6 / 0 | 8 / 6 / 13 / 8 |
+| `empty_or_filtered_out_scope` | Testing a local minimum for BLANK before counting another set | 0 / 3 / 6 / 2 | 0 / 7 / 26 / 2 |
+| `out_of_window_or_inactive_relation` | Multiple fact dates, competing keys, or a filter path override | 3 / 3 / 5 / 0 | 6 / 3 / 22 / 4 |
+| `superseded_or_duplicate_grain` | Iterating physical facts or aggregating duplicate keys | 3 / 2 / 6 / 0 | 4 / 11 / 18 / 2 |
+
+Scores describe where to look. A correct calculation can receive a high score, for example when it explicitly overrides a filter path. The analyzer follows grouped calls and lexical variable assignments. It does not resolve arbitrary virtual columns or prove correctness. The rules were designed with knowledge of these studies, so these counts alone cannot establish transfer to unseen workloads.
+
+### Historical comparison of search orders
+
+The original capture used task-specific hints. The following comparison belongs to that archived order. Each ordering visits a variant of every rule before the next variant. The fixed baseline follows the table above. Both orderings use the same nine observed pairs per draft.
 
 | Pairs per draft | Drafts flagged by priority | By fixed order | Uniform random order, expected |
 |---:|---:|---:|---:|
@@ -61,7 +85,7 @@ The [reducer](../../src/context_search.py) takes the first violation per formula
 
 Six reductions passed all 32 final single-deletion checks. In this capture every final deletion broke a rule prerequisite. Those checks required no further native query. This is 1-minimality under the stated edits. Other edit operations or another search order may yield smaller examples.
 
-The [archive](evidence.zip) contains the study JSON and its digest. One Power BI Desktop Tabular 17.0.83.18 process ran 162 search batches, 30 additional reduction batches and the separate historical pair in 112.62 seconds. Replay regenerates requests and rankings, verifies the native observations against the Python answers, then repeats the reduction and certificate checks. The bundled ZIP digest is pinned in [probe.py](../../src/probe.py).
+The [archive](evidence.zip) contains the study JSON and its digest. One Power BI Desktop Tabular 17.0.83.18 process ran 162 search batches, 30 additional reduction batches and the separate historical pair in 112.62 seconds. The bundled ZIP digest is pinned in [probe.py](../../src/probe.py). Format 1 replay checks the stored order for valid scores, coverage and tie handling. It uses that historical schedule to reconstruct requests, check the native observations against Python and repeat every reduction and certificate check. New captures use format 2, which recomputes the static ranking at replay. A regression test also verifies the new ordering with the existing receipts. No new measurements are attributed to that test.
 
 ## Try a measure locally
 
