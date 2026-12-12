@@ -24,6 +24,8 @@ jobs:
         run: python lab.py replay --single-store
       - name: Verify paired contexts and joint reduction certificates offline
         run: python lab.py probe
+      - name: Audit the ten native axiom contracts without Power BI
+        run: python lab.py probe axioms
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates

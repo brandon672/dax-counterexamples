@@ -2,7 +2,8 @@
 from collections import defaultdict
 from math import comb
 
-from context_native import make_request, read_pair, schema_contract
+from context_axioms import CONTRACTS, DUPLICATE, IRRELEVANT, PAIRS, SPLIT, Law, check, equal, prepare
+from context_native import make_request, read_contexts, read_pair, schema_contract
 from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
 from context_scenarios import scenarios, valid_pair
 from daxlab import input_hash
@@ -38,18 +39,57 @@ def value_class(value):
     return "negative" if value < 0 else "positive"
 
 
-def relation(pair):
-    """These three contracts have integral targets. Compare exactly, including BLANK."""
-    a, b = pair
-    if a["expected"] != b["expected"]:
+def classify(law, cells, *, calibrate):
+    """Run the candidate-only check first. A calibrated run also audits its own law."""
+    values = [cell["actual"] for cell in cells]
+    errors = [cell["error"] for cell in cells]
+    decision = check(law, values, errors)
+    if not calibrate:
+        return {"state": decision, "metamorphic": decision}
+    targets = [cell["expected"] for cell in cells]
+    if check(law, targets, [False] * len(cells)) != "self_consistent":
         raise ValueError("The reference does not preserve this business invariant.")
-    if a["error"] or b["error"]:
-        return "execution_error"
-    if a["actual"] != b["actual"]:
-        return "violation"
-    if a["actual"] != a["expected"]:
-        return "same_wrong_value"
-    return "consistent"
+    wrong = [i for i, (v, expected) in enumerate(zip(values, targets))
+             if not errors[i] and not equal(v, expected, law.tolerance)]
+    state = decision
+    if state == "self_consistent":
+        state = "oracle_only_discrepancy" if wrong else "consistent_and_exact"
+    return {"state": state, "metamorphic": decision, "different": wrong}
+
+
+def relation(pair):
+    """Keep the four historical labels and the original integral comparison."""
+    state = classify(Law("pair_invariance"), pair, calibrate=True)["state"]
+    return {"runtime_error": "execution_error", "metamorphic_violation": "violation",
+            "oracle_only_discrepancy": "same_wrong_value", "consistent_and_exact": "consistent"}[state]
+
+
+def evaluate_axiom(task_id, expression, case, evaluate, *, calibrate=False):
+    """Evaluate one legal transformation, using the same session for both physical states."""
+    name = case["axiom"]
+    if name not in CONTRACTS.get(task_id, ()):
+        raise ValueError("Unsupported measure and axiom combination.")
+    sides = ("left", "right") if name in PAIRS else ("a", "b", "union")
+    physical = name in (DUPLICATE, IRRELEVANT, SPLIT)
+    keys = {"axiom", "tables", *sides}
+    if physical:
+        keys.add("right_tables")
+    if set(case) != keys:
+        raise ValueError("The observation shape does not match its axiom.")
+    if physical:
+        views = [{"tables": case["tables"], "left": case["left"]},
+                 {"tables": case["right_tables"], "right": case["right"]}]
+    else:
+        views = [{"tables": case["tables"], **{s: case[s] for s in sides}}]
+    # Reject mismatched unions, unsupported weights and invalid row edits before dispatch.
+    requests = [make_request(task_id, expression, view, calibrate=calibrate) for view in views]
+    law = prepare(task_id, case)
+    cells = []
+    for view, request in zip(views, requests):
+        receipt = evaluate(request)
+        cells.extend(read_contexts(task_id, expression, view, receipt, calibrate=calibrate))
+    return {**classify(law, cells, calibrate=calibrate), "axiom": name, "weights": list(law.weights),
+            "cells": cells, "requests": [input_hash(r) for r in requests]}
 
 
 def signature(pair):

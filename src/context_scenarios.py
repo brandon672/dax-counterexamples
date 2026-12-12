@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 from random import Random
 
-from context_native import expected_value, validate_case, visible_rows
+from context_native import validate_case, visible_rows
 
 
 RULES = {
@@ -87,12 +87,11 @@ def valid_pair(task_id, rule_name, case):
         legal = _paying_customers(rule_name, before, extra)
     else:
         legal = _returning_buyers(rule_name, case, delta, before, extra)
-    if not legal:
-        return False
-    expected = expected_value(task_id, case, "left")
-    if rule_name == "staggered_balance" and expected == 0:
-        return False
-    return expected == expected_value(task_id, case, "right")
+    if legal and rule_name == "staggered_balance":
+        # The original generator selects one account before the zero-balance extension.
+        return (len(case["left"]["entities"]) == 1
+                and max(before, key=lambda r: r["SnapshotDate"])["Balance"] != 0)
+    return legal
 
 
 def _snapshots(rule, rng, variant, case):

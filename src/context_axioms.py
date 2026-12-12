@@ -1,0 +1,233 @@
+"""Metamorphic contracts. This module has no access to measures, engines or answers."""
+from dataclasses import dataclass
+import math
+
+
+IDLE = "idle_member_invariance"
+IRRELEVANT = "irrelevant_row_invariance"
+COUNT = "non_negative_subadditivity"
+ADD = "additive_partition"
+BOUNDS = "convex_combination_bounds"
+WEIGHTED = "weighted_partition_identity"
+PEAK = "peak_partition"
+UPPER = "peak_upper_bound"
+DUPLICATE = "duplicate_buyer_invariance"
+SPLIT = "line_split_invariance"
+CUTOFF = "cutoff_invariance"
+CONTRACTS = {
+    "01": (IDLE, ADD),
+    "02": (IDLE, ADD, IRRELEVANT),
+    "03": (IDLE, COUNT, DUPLICATE, IRRELEVANT),
+    "04": (IDLE, BOUNDS, SPLIT),
+    "05": (IDLE, PEAK, UPPER),
+    "06": (IDLE, BOUNDS, WEIGHTED),
+    "07": (IDLE, COUNT, DUPLICATE, IRRELEVANT),
+    "08": (IDLE, BOUNDS, WEIGHTED),
+    "09": (IDLE, COUNT, CUTOFF),
+    "10": (ADD, IRRELEVANT),
+}
+PAIRS = {IDLE, IRRELEVANT, DUPLICATE, SPLIT, CUTOFF}
+TOLERANCE = 1e-8
+
+
+@dataclass(frozen=True)
+class Law:
+    name: str
+    weights: tuple = ()
+    tolerance: float = 0
+
+
+def _require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def partition_axis(a, b, union):
+    axes = []
+    for axis in ("entities", "dates"):
+        x, y, merged = set(a[axis]), set(b[axis]), set(union[axis])
+        _require(x and y and merged == x | y, "Each union must cover exactly both nonempty parts.")
+        if x != y:
+            _require(x.isdisjoint(y), "A partition cannot overlap.")
+            axes.append(axis)
+    _require(len(axes) == 1, "Split exactly one axis and keep the other fixed.")
+    return axes[0]
+
+
+def _selected(rows, choice, entity="Store", day="SaleDate"):
+    return [r for r in rows if r[entity] in choice["entities"] and r[day] in choice["dates"]]
+
+
+def _eligible(tables, choice):
+    open_days = {(r["Store"], r["WindowName"]) for r in tables["TradingStatus"] if r["OpenFull"]}
+    return {s for s in choice["entities"] if (s, "Prior") in open_days and (s, "Current") in open_days}
+
+
+def _weight(tid, tables, choice):
+    """Only the input denominator is needed. Never compute the reported metric."""
+    if tid == "04":
+        return len({r["SaleDate"] for r in _selected(tables["Sales"], choice, "Entity")})
+    if tid == "06":
+        return sum(r["Revenue"] for r in _selected(tables["Sales"], choice))
+    # A comparison day contributes its reported *prior* sales, including a zero
+    # for a complete report with no transaction. No current revenue is read.
+    previous = {r["Date"]: r["PriorDate"] for r in tables["D"]}
+    complete = {(r["Store"], r["ReportDate"]) for r in tables["Reports"] if r["Complete"] == 1}
+    return sum(r["Revenue"] for store in choice["entities"] for d in choice["dates"]
+               if (store, d) in complete and (store, previous[d]) in complete
+               for r in tables["Sales"] if r["Store"] == store and r["SaleDate"] == previous[d])
+
+
+def _triad(tid, name, case):
+    a, b, union = case["a"], case["b"], case["union"]
+    tables = case["tables"]
+    axis = partition_axis(a, b, union)
+    if name == COUNT:
+        _require(axis == "entities", "Counting requires a common date window.")
+    elif name == ADD:
+        if tid == "01":
+            _require(axis == "entities" and all(_selected(tables["Snapshots"], p, "Entity", "SnapshotDate")
+                                                for p in (a, b)), "Each account part needs an observation.")
+        if tid == "10":
+            _require(all(_eligible(tables, p) for p in (a, b)), "Each part needs an eligible store.")
+    elif name in (BOUNDS, WEIGHTED):
+        _require(tid != "04" or axis == "dates", "Daily means require disjoint dates.")
+        weights = tuple(_weight(tid, tables, p) for p in (a, b))
+        _require(min(weights) > 0, "Both partition weights must be positive.")
+        return weights
+    elif name in (PEAK, UPPER):
+        _require(axis == ("dates" if name == PEAK else "entities"), "Wrong peak partition axis.")
+        parts = [_selected(tables["Sales"], p, "Entity") for p in (a, b)]
+        _require(all(parts), "Both parts need observed trading days.")
+        if name == UPPER:
+            # A missing store-day contributes zero to a daily sum, which can
+            # exceed a negative store peak. Signed disjoint support is unsafe.
+            support = [{r["SaleDate"] for r in rows} for rows in parts]
+            _require(support[0] == support[1] or all(r["Revenue"] >= 0 for rows in parts for r in rows),
+                     "Signed peak bounds need identical trading-day support.")
+    return ()
+
+
+def _idle(tid, tables, left, right):
+    changes = []
+    for axis in ("entities", "dates"):
+        a, b = set(left[axis]), set(right[axis])
+        _require(a <= b, "An extension cannot remove a member.")
+        changes.extend((axis, m) for m in b - a)
+    _require(len(changes) == 1, "Add exactly one idle member.")
+    axis, member = changes[0]
+    keys = ({"Entity", "Store"} if axis == "entities" else
+            {"SnapshotDate", "OrderDate", "ReceiptDate", "SaleDate", "ReportDate", "Opened", "Delivered"})
+    for table, rows in tables.items():
+        if table not in ("E", "D"):
+            _require(not any(row[k] == member for row in rows for k in keys & row.keys()),
+                     "The added member has a fact or report.")
+    if tid == "07":
+        _require(min(left["dates"]) == min(right["dates"]), "Keep the history boundary fixed.")
+    if tid == "09":
+        _require(max(left["dates"]) == max(right["dates"]), "Keep the closing day fixed.")
+
+
+def _mutation(tid, name, case):
+    before, after, choice = case["tables"], case["right_tables"], case["left"]
+    _require(choice == case["right"], "A physical mutation requires identical selections.")
+    table = "Payments" if tid == "02" else "Sales"
+    _require(before.keys() == after.keys() and all(before[k] == after[k] for k in before if k != table),
+             "A mutation may only edit the designated fact table.")
+    rows, new = before[table], after[table]
+    _require(len(new) == len(rows) + 1, "Append one fact.")
+    extra = new[-1]
+    if name == SPLIT:
+        edits = [(x, y) for x, y in zip(rows, new) if x != y]
+        _require(len(edits) == 1, "A split must change exactly one source line.")
+        old, part = edits[0]
+        _require(_selected([old], choice, "Entity") and part == dict(old, Revenue=part["Revenue"])
+                 and extra == dict(old, LineID=extra["LineID"], Revenue=extra["Revenue"])
+                 and part["Revenue"] and extra["Revenue"]
+                 and part["Revenue"] + extra["Revenue"] == old["Revenue"],
+                 "A line split must conserve store, date and amount.")
+        return
+    _require(new[:-1] == rows, "Existing facts must remain unchanged.")
+    if name == DUPLICATE:
+        if tid == "03":
+            existing = _selected(rows, choice, "Entity")
+            _require(_selected([extra], choice, "Entity") and extra["Status"] == "Paid"
+                     and extra["CustomerID"] is not None
+                     and any(r["Status"] == "Paid" and r["CustomerID"] == extra["CustomerID"]
+                             for r in existing), "Add a paid purchase by an already counted buyer.")
+        else:
+            _require(_selected([extra], choice)
+                     and any(r["Buyer"] == extra["Buyer"] for r in _selected(rows, choice))
+                     and any(r["Buyer"] == extra["Buyer"] and r["SaleDate"] < min(choice["dates"])
+                             for r in rows), "A returning buyer needs current and company-wide earlier sales.")
+        return
+    if tid == "02":
+        safe = extra["ReceiptDate"] not in choice["dates"] and extra["OrderDate"] in choice["dates"]
+    elif tid == "03":
+        safe = extra["Status"].casefold() != "paid" or extra["CustomerID"] is None
+    elif tid == "07":
+        safe = extra["SaleDate"] > max(choice["dates"])
+    else:
+        safe = extra["SaleDate"] not in choice["dates"] or extra["Store"] not in _eligible(before, choice)
+    _require(safe, "The injected fact can affect this measure.")
+
+
+def prepare(tid, case):
+    """Validate applicability before evaluation, on already schema-checked inputs."""
+    name = case["axiom"]
+    _require(name in CONTRACTS.get(tid, ()), "Unsupported measure and axiom combination.")
+    weights = ()
+    if name == IDLE:
+        _idle(tid, case["tables"], case["left"], case["right"])
+    elif name == CUTOFF:
+        left, right = case["left"], case["right"]
+        _require(set(left["entities"]) == set(right["entities"]) and set(left["dates"]) != set(right["dates"])
+                 and max(left["dates"]) == max(right["dates"]), "Change dates but preserve the closing day.")
+    elif name in PAIRS:
+        _mutation(tid, name, case)
+    else:
+        weights = _triad(tid, name, case)
+    return Law(name, weights, TOLERANCE if tid in ("04", "06", "08") else 0)
+
+
+def equal(x, y, tolerance):
+    if x is None or y is None:
+        return x is y
+    return x == y if not tolerance else abs(x - y) <= tolerance
+
+
+def check(law, values, errors):
+    """First layer. The only observations allowed here are candidate scalars and error bits."""
+    name, eps = law.name, law.tolerance
+    pair = name in PAIRS or name == "pair_invariance"
+    _require(name in PAIRS | {"pair_invariance", COUNT, ADD, BOUNDS, WEIGHTED, PEAK, UPPER}, "Unknown axiom.")
+    _require(len(values) == len(errors) == (2 if pair else 3), "Incorrect number of observations.")
+    for value, error in zip(values, errors):
+        _require(type(error) is bool and (not error or value is None)
+                 and (value is None or (type(value) in (int, float) and math.isfinite(value))),
+                 "Expected finite numeric observations, BLANK, or an explicit cell error.")
+    if any(errors):
+        return "runtime_error"
+    if pair:
+        ok = equal(*values, eps)
+    elif None in values:
+        # Counts require zero for empty sets. All other triads already proved
+        # nonempty support and, for ratios, strictly positive denominators.
+        ok = False
+    else:
+        a, b, union = values
+        if name == COUNT:
+            ok = min(a, b) >= 0 and max(a, b) <= union <= a + b and all(int(x) == x for x in values)
+        elif name == ADD:
+            ok = equal(union, a + b, eps)
+        elif name == BOUNDS:
+            ok = min(a, b) - eps <= union <= max(a, b) + eps
+        elif name == WEIGHTED:
+            x, y = law.weights
+            _require(min(x, y) > 0, "Positive weights are required.")
+            ok = equal(union, (a * x + b * y) / (x + y), eps)
+        elif name == PEAK:
+            ok = union == max(a, b)
+        else:
+            ok = union <= a + b
+    return "self_consistent" if ok else "metamorphic_violation"

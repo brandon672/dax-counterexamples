@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
+from context_axioms import CONTRACTS
 from context_native import make_request, read_pair, schema_contract
 from context_risk import FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
@@ -318,6 +319,12 @@ def render_report(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
     sub = parser.add_subparsers(dest="action")
+    laws = sub.add_parser("axioms", help="Verify the native pair and partition contracts for ten indicators")
+    modes = laws.add_mutually_exclusive_group()
+    modes.add_argument("--capture", type=Path, help="Run native calibration and save to a new ZIP")
+    modes.add_argument("--archive", type=Path, help="Replay an alternate axiom recording offline")
+    modes.add_argument("--task", choices=sorted(CONTRACTS), help="Check a local expression without references")
+    laws.add_argument("--formula", type=Path, help="Local UTF-8 DAX expression for --task")
     priors = sub.add_parser("priors", help="Print static family scores without running any DAX")
     priors.add_argument("--all-drafts", action="store_true",
                         help="Score all executable originals from the ten-indicator archive")
@@ -336,6 +343,25 @@ def main():
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "axioms":
+            import axiom_study
+            if bool(args.task) != bool(args.formula):
+                parser.error("Use --task and --formula together for an uncalibrated check.")
+            if args.task:
+                from minimize_native import NativeSession
+                expression = args.formula.read_text("utf-8-sig").strip()
+                with NativeSession() as session:
+                    rows = axiom_study.custom(args.task, expression, axiom_study.Receipts(session=session))
+                print("Candidate only. Self-consistency does not establish accuracy.")
+                for row in rows:
+                    outcomes = ["ERROR" if c["error"] else value(c["actual"]) for c in row["cells"]]
+                    print(row["source"], row["axiom"], row["state"], " / ".join(outcomes))
+            else:
+                path = args.capture or args.archive or axiom_study.BUNDLE
+                data = axiom_study.capture(path) if args.capture else axiom_study.replay(path)
+                axiom_study.show(data)
+                print(path)
+            return
         if args.action == "priors":
             formulas = original_drafts(t["id"] for t in study.task_list()) if args.all_drafts else suite()
             show_priors(formulas)

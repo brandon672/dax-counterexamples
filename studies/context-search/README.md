@@ -15,6 +15,61 @@ python lab.py probe replay --html runs/filters.html
 
 Open the HTML file and switch between **Original selection** and **Expanded selection**. Choose **Returning buyers · GPT-4.1 mini** for a newly generated example and its deletion checks. Each export needs a fresh filename.
 
+## Axiom calibration across ten indicators
+
+Run `python lab.py probe axioms` to replay the [native audit](axioms.zip) offline. This audit holds the search strategy fixed. It checks each declared law once on an example based on the original screening ledger and once on a separate hand-built small ledger. It uses no held-out outcomes to choose examples. A test unit is one law on one ledger, even when two laws share the same three observations.
+
+| Indicator | Bound laws | Reference exact | Control violates law | Control wrong only by comparison |
+|---|---|---:|---:|---:|
+| 01 · Closing balance | Idle, **Add** | 4/4 | 2 | 2 |
+| 02 · Cash received | Idle, Add, **Irrelevant** | 6/6 | 2 | 4 |
+| 03 · Paying customers | Idle, Count, **Duplicate**, Irrelevant | 8/8 | 2 | 6 |
+| 04 · Daily mean | Idle, Bounds, **Split** | 6/6 | 2 | 4 |
+| 05 · Daily peak | Idle, **Peak**, Upper | 6/6 | 2 | 4 |
+| 06 · Gross margin | Idle, Bounds, **Weighted** | 6/6 | 2 | 4 |
+| 07 · Returning buyers | Idle, Count, **Duplicate**, Irrelevant | 8/8 | 2 | 6 |
+| 08 · Comparable year-over-year growth | Idle, Bounds, **Weighted** | 6/6 | 2 | 4 |
+| 09 · Open orders | Idle, Count, **Cutoff** | 6/6 | 2 | 4 |
+| 10 · Comparable stores | Add, **Irrelevant** | 4/4 | 2 | 2 |
+| **Total** | | **60/60** | **20** | **40** |
+
+Bold marks the law that caught each deliberately faulty control on both ledgers. No control triggered a runtime error or passed the differential check. These are targeted calibration examples. Zero false alarms on the 60 reference checks does not prove soundness on arbitrary data or estimate recall on model drafts.
+
+### What each law requires
+
+The [contract layer](../../src/context_axioms.py) checks applicability before dispatch. A pair compares two observations. A partition compares A, B and their union. The two parts must be disjoint on one axis and identical on the other. All three selections must be nonempty. A missing required precondition rejects the case.
+
+| Short name | Contract | Domain and assertion |
+|---|---|---|
+| Idle | `idle_member_invariance` | Adding one member absent from all associated facts and reports preserves the value, including BLANK. Keep the cohort start or order cutoff fixed. |
+| Irrelevant | `irrelevant_row_invariance` | A new row cannot change the result if it hits only the order date, fails the paid filter, falls after the purchase window, or cannot contribute to comparable-store revenue. |
+| Duplicate | `duplicate_buyer_invariance` | An extra qualifying purchase by a customer already counted leaves the distinct count unchanged. |
+| Split | `line_split_invariance` | Two lines with the same combined amount, store and day preserve the daily mean. |
+| Cutoff | `cutoff_invariance` | The closing stock depends on the last selected date. Changing earlier selections preserves it. |
+| Count | `non_negative_subadditivity` | For a common date window, counts are nonnegative integers. The union is at least the larger part and at most the sum. BLANK violates the count contract. |
+| Add | `additive_partition` | The union equals the sum. Split balances by entity only. Each balance part needs a snapshot and each comparable-store part needs an eligible store. |
+| Bounds | `convex_combination_bounds` | The union lies between the parts. Daily means partition trading dates. Ratios require positive revenue or comparable prior sales in each part. |
+| Weighted | `weighted_partition_identity` | The union equals the weighted mean of the two candidate results. Weights come from input denominators only. |
+| Peak | `peak_partition` | Over disjoint observed date sets the combined peak equals the larger peak, including signed values. |
+| Upper | `peak_upper_bound` | Across stores the combined peak is at most the sum of peaks. Require nonnegative rows or identical trading-day support. |
+
+**Why the stronger check matters.** On 08 the control returns 50% and 4.35% for the two parts. Its combined 27.17% lies between them. The prior amounts are 30 and 23. Weighting the two results by those amounts gives 30.19%, exposing the error without consulting an answer.
+
+### Two independent decisions
+
+1. The candidate-only check receives a law, input weights when needed, candidate scalars and cell-error flags. It produces `metamorphic_violation`, `runtime_error` or `self_consistent`. The absolute tolerance is 1e−8 for means and ratios. Other comparisons are exact. BLANK and zero remain distinct.
+2. Calibration verifies the native `StudyReference` against the Python business rule at each coordinate. A disagreement or a law failure on the reference aborts verification. A self-consistent result becomes `oracle_only_discrepancy` if any coordinate differs, otherwise `consistent_and_exact`. Errors and direct violations retain their original labels.
+
+The [native adapter](../../src/context_native.py) preserves active and inactive date roles. For 08 it loads the explicit prior-date mapping and unique store-day reports. Unmapped days and incomplete pairs drop out. For 10 it requires exactly one status for each store in each fixed window and restricts selections to Current dates. Physical row changes use two real table imports in the same catalog so a measure that clears filters still sees the correct ledger. Pure filter pairs and triads use one batch each.
+
+Power BI Desktop Tabular 17.0.83.18 ran 172 distinct requests in 184 batches across 32 catalogs in one process (80.08 seconds). The [fixture builder](../../src/axiom_cases.py) and [audit](../../src/axiom_study.py) reconstruct all checks from the archived receipts. All 30 screening checks on controls were also run with no reference installed. Their candidate values and first-layer decisions matched calibration.
+
+A separate GPT-4.1 draft on 07 aborted the combined query despite `IFERROR`. Both modes confirmed a text-to-Boolean conversion failure on A, B and the union. Each isolated candidate failed while its candidate-free twin succeeded. Unknown batch failures and infrastructure errors abort the audit. This regression is outside both control columns.
+
+### Native commands
+
+On Windows with Power BI Desktop, use `python lab.py probe axioms --task 08 --formula growth.dax` for a candidate-only check of a UTF-8 measure expression. All ten indicators are supported. The output makes no claim about exactness. Rebuild the calibration with `python lab.py probe axioms --capture runs/new-axioms.zip` and replay it with `python lab.py probe axioms --archive runs/new-axioms.zip`. Only a fresh output path is accepted.
+
 ## Search design
 
 The [generator](../../src/context_scenarios.py) starts with three rules per task and makes three variants of each with seed 1729. It varies dates, customers, fact values and the location of purchase history. These are structured tests designed after inspecting the older study. They are exploratory. They do not estimate how often errors occur in production.

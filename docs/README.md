@@ -12,6 +12,8 @@ Use Python 3.11 or later from the repository root. The replay commands use the P
 
 The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens on the three transactions that expose the returning-buyer error. The [paper](../studies/papers/en/dax-counterexample-lab.pdf) describes the experiments and the boundaries of each result.
 
+Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe`.
+
 ## Reproduce the paper
 
 Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.

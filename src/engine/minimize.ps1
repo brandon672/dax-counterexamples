@@ -80,10 +80,44 @@ function Open-Model($Admin, $Port, $Request, $Model, $Catalog) {
             $issue = 'The Tabular engine could not compile the supplied DAX measure.'
         }
         if ($issue) { $candidate = @{name='Candidate'; expression='BLANK()'} }
-        $homeDef.measures = @(@{name=$refName; expression=[string]$Request.reference}, $candidate)
-        Send-Tmsl $Admin @{createOrReplace=@{object=$object; table=$homeDef}}
+        # In a candidate-only run no reference measure is installed, even on refresh.
+        if ($null -ne $Request.reference) {
+            $homeDef.measures = @(@{name=$refName; expression=[string]$Request.reference}, $candidate)
+        } else {
+            $homeDef.measures = @($candidate)
+        }
+        if ($issue -or $null -ne $Request.reference) {
+            Send-Tmsl $Admin @{createOrReplace=@{object=$object; table=$homeDef}}
+        }
         return @{query=$query; issue=$issue; measures=$homeDef.measures}
     } catch { $query.Dispose(); throw }
+}
+
+function Resolve-ContextFailure($Connection, $Cases) {
+    # Some conversions abort the whole rowset before IFERROR can tag the cell.
+    # Require an isolated Candidate conversion error AND a successful twin
+    # without the candidate. Never save provider messages or infer from timeout.
+    $rows = New-Object 'System.Collections.Generic.List[object]'
+    $failures = New-Object 'System.Collections.Generic.List[int]'
+    for ($i = 0; $i -lt $Cases.Count; $i++) {
+        try {
+            $data = @(Read-MatrixRows $Connection $Cases[$i].isolated)
+        } catch {
+            $ex = $_.Exception.GetBaseException()
+            if ($ex.GetType().Name -cne 'AdomdErrorResponseException' -or
+                $ex.Message -notmatch '\[Candidate\]' -or
+                $ex.Message -notmatch '\b(Text|String)\b' -or
+                $ex.Message -notmatch 'True/False|Boolean') {
+                throw 'A context failed without an identifiable candidate conversion error.'
+            }
+            $data = @(Read-MatrixRows $Connection $Cases[$i].baseline)
+            $failures.Add($i)
+        }
+        if ($data.Count -ne 1) { throw 'Expected exactly one diagnostic context.' }
+        $rows.Add($data[0])
+    }
+    if ($failures.Count -eq 0) { throw 'A failed batch could not be attributed to a candidate cell.' }
+    return @{rows=$rows.ToArray(); failures=$failures.ToArray(); reason='candidate_boolean_conversion'}
 }
 
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -167,6 +201,11 @@ try {
                 $queries = $axis.Value.$kind
                 if ($queries -isnot [array]) { throw 'Expected a list of native queries.' }
                 $views[$kind] = Invoke-MatrixBatches $query $queries
+                if ($request.context_diagnostics -and $kind -ceq 'matrix' -and $views[$kind].errors.Count) {
+                    $diagnostic = Resolve-ContextFailure $query $request.context_diagnostics
+                    $views[$kind].diagnostic = $diagnostic
+                    $batchCount += $diagnostic.rows.Count + $diagnostic.failures.Count
+                }
                 $batchCount += $queries.Count
             }
             $axes[$axis.Name] = $views
