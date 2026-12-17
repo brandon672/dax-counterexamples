@@ -6,21 +6,10 @@ from random import Random
 
 from context_axioms import POOL_CONTRACTS, partition_axis
 from context_native import validate_case, visible_rows
-from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW
+from context_policy import OPERATORS
 from daxlab import input_hash
 import scenario_advanced
 import scenario_core
-
-
-# Metadata only. The generator never calls the risk scorer.
-OPERATORS = {
-    "F1_idle_entity": (IDLE, ENTITY),
-    "F2_idle_date": (IDLE, DATE),
-    "F3_entity_split_merge": (ENTITY, GRAIN),
-    "F4_date_split_merge": (DATE, GRAIN),
-    "F5_empty_and_zero_boundary": (EMPTY,),
-    "F6_relation_and_window_decoy": (WINDOW, GRAIN),
-}
 
 
 def scenario_hash(case, *, structural=False):

@@ -22,12 +22,12 @@ DIGEST = "3593a762970ca799c2b615f2a632b7dcb9528a6e617a394aade4e2ed9ea1929c"
 FORMAT = "dax-pool-v1"
 
 
-def _prefetch(tid, expression, pool, receipts):
+def _prefetch(tid, expression, pool, receipts, *, calibrate=True):
     """Group imports by physical ledger. The audit still checks each exact request."""
     groups = defaultdict(dict)
     for _, case in pool:
         for view in axiom_views(tid, case):
-            request = make_request(tid, expression, view)
+            request = make_request(tid, expression, view, calibrate=calibrate)
             groups[input_hash(view["tables"])][input_hash(request)] = request
     for group in groups.values():
         for request in group.values():

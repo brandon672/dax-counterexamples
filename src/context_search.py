@@ -4,10 +4,35 @@ from math import comb
 
 from context_axioms import Law, check, equal, prepare
 from context_native import axiom_views, make_request, read_contexts, read_pair, schema_contract
+from context_policy import Scheduler
 from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
 from context_scenarios import legacy_pairs, valid_pair
 from daxlab import input_hash
 from ddmin import reduce_rows
+
+
+def online_search(strategy, descriptors, laws, observe, seed, priors=None, *, budget=None):
+    """Yield one decision at a time. Only ask for the next observation on demand.
+
+    observe(index) returns candidate values, error bits and visible row ID sequences.
+    A caller can stop on the first hit. Exhaustive replay continues for inventory,
+    without giving a failed or violating probe any near-miss reward.
+    """
+    n = len(descriptors)
+    if len(laws) != n or any(law.name != item.law for law, item in zip(laws, descriptors)):
+        raise ValueError("Each case needs a matching contract.")
+    if budget is not None and (type(budget) is not int or not 0 <= budget <= n):
+        raise ValueError("Invalid probe budget.")
+    policy = Scheduler(strategy, descriptors, seed, priors)
+    for _ in range(n if budget is None else budget):
+        index = policy.ask()
+        values, errors, visible = observe(index)
+        decision = check(laws[index], values, errors)
+        yield index, decision
+        if decision == "self_consistent":
+            policy.tell(values, visible)
+        else:
+            policy.skip()
 
 
 def components(case):
