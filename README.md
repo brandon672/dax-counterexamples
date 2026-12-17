@@ -10,7 +10,7 @@ Three transactions are enough to make a Power BI report contradict itself. From 
 
 The measure filters current purchases to a single selected store. The grand total has two stores in scope. Remove line 2 and J has no earlier purchase. Remove line 3 and only Cedar has a purchase in the period. Its subtotal is still 1 and the company total still reads 0. Remove line 10 instead and both the reference and the measure give 0. [Try the three deletions](https://brandon672.github.io/dax-counterexamples/) · [Read the paper (PDF)](https://brandon672.github.io/dax-counterexamples/dax-counterexample-lab.pdf) · [Paper in Markdown](studies/papers/en/dax-counterexample-lab.md)
 
-**Research branch** · Keep just lines 2 and 10. Selecting Cedar gives 1. Adding Juniper to the filter changes the total to 0, even though the same purchase is visible. [Reproduce this check and search new ledgers](studies/context-search/README.md) with `python lab.py probe`.
+**Research branch** · Keep just lines 2 and 10. Selecting Cedar gives 1. Adding Juniper to the filter changes the total to 0, even though the same purchase is visible. [Reproduce this check and search new ledgers](studies/context-search/README.md) with `python lab.py probe`. Replay [684 pairs and partitions across ten indicators](studies/context-search/README.md#unranked-scenario-pool) with `python lab.py probe pool`.
 
 ## Six settings, ten business questions
 

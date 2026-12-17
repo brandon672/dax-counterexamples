@@ -7,15 +7,15 @@ if not __package__:
     import _checkout
 
 from context_native import expected_value, visible_rows
-from context_scenarios import RULES, scenarios, valid_pair
+from context_scenarios import RULES, legacy_pairs, valid_pair
 
 
 class ContextScenarioTests(unittest.TestCase):
     def test_seeded_catalog_is_reproducible_and_invariant(self):
         for task, rules in RULES.items():
-            cases = scenarios(task, 17)
-            self.assertEqual(cases, scenarios(task, 17))
-            self.assertNotEqual(cases, scenarios(task, 18))
+            cases = legacy_pairs(task, 17)
+            self.assertEqual(cases, legacy_pairs(task, 17))
+            self.assertNotEqual(cases, legacy_pairs(task, 18))
             self.assertEqual(Counter(rule for rule, _ in cases), Counter({r: 3 for r in rules}))
             for rule, case in cases:
                 with self.subTest(task=task, rule=rule):
@@ -26,7 +26,7 @@ class ContextScenarioTests(unittest.TestCase):
 
     def test_invalid_filters_and_broken_fact_keys_are_rejected(self):
         for task in RULES:
-            rule, case = scenarios(task, 2)[0]
+            rule, case = legacy_pairs(task, 2)[0]
             invalid = deepcopy(case)
             invalid["right"] = deepcopy(invalid["left"])
             self.assertFalse(valid_pair(task, rule, invalid))
@@ -45,7 +45,7 @@ class ContextScenarioTests(unittest.TestCase):
 
     def test_company_history_survives_a_single_store_filter(self):
         # In the final variant, the prior purchase is in the newly selected shop.
-        rule, case = scenarios("07", 25)[6]
+        rule, case = legacy_pairs("07", 25)[6]
         case["rows"] = case["rows"][:2]
         self.assertNotIn(case["rows"][0]["Store"], case["left"]["entities"])
         for side in ("left", "right"):
@@ -57,7 +57,7 @@ class ContextScenarioTests(unittest.TestCase):
         self.assertFalse(valid_pair("07", rule, case))
 
     def test_paid_customer_rules_distinguish_identical_numeric_results(self):
-        (rule, case), (_, repeated), (_, blank) = scenarios("03", 25)[:3]
+        (rule, case), (_, repeated), (_, blank) = legacy_pairs("03", 25)[:3]
         case["rows"] = [case["rows"][-1]]
         self.assertTrue(valid_pair("03", rule, case))
         self.assertFalse(valid_pair("03", "blank_customer", case))
@@ -70,7 +70,7 @@ class ContextScenarioTests(unittest.TestCase):
         self.assertFalse(valid_pair("03", "blank_customer", blank))
 
     def test_balance_rules_require_appropriate_snapshot_order(self):
-        (_, idle), (_, staggered), (_, earlier) = scenarios("01", 25)[:3]
+        (_, idle), (_, staggered), (_, earlier) = legacy_pairs("01", 25)[:3]
         idle["rows"] = [idle["rows"][-1]]
         self.assertTrue(valid_pair("01", "idle_date", idle))
         staggered["rows"][-1]["Balance"] = 1

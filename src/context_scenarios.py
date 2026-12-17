@@ -1,11 +1,113 @@
-"""Generate pairs of total contexts whose business value must stay the same."""
+"""Deterministic, unranked context pools and the historical pair replay adapter."""
 
+from copy import deepcopy
 from datetime import date, timedelta
 from random import Random
 
+from context_axioms import POOL_CONTRACTS, partition_axis
 from context_native import validate_case, visible_rows
+from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW
+from daxlab import input_hash
+import scenario_advanced
+import scenario_core
 
 
+# Metadata only. The generator never calls the risk scorer.
+OPERATORS = {
+    "F1_idle_entity": (IDLE, ENTITY),
+    "F2_idle_date": (IDLE, DATE),
+    "F3_entity_split_merge": (ENTITY, GRAIN),
+    "F4_date_split_merge": (DATE, GRAIN),
+    "F5_empty_and_zero_boundary": (EMPTY,),
+    "F6_relation_and_window_decoy": (WINDOW, GRAIN),
+}
+
+
+def scenario_hash(case, *, structural=False):
+    """Ignore law labels, row/selection order and exchange of the two parts.
+
+    The second fingerprint also abstracts identifiers by their ledger roles,
+    dates by calendar position and amounts by sign. Preserve repeat purchases,
+    flags, nulls, history, both physical states and all selected memberships.
+    """
+    tables = case["tables"]
+    # Assign roles by first fact occurrence, independent of the E row order.
+    grain = ("LineID", "PaymentID", "SnapshotID")
+    rows = next((rs for rs in tables.values() if rs and any(k in rs[0] for k in grain)), [])
+    ordered = sorted(rows, key=lambda r: tuple(r.get(k) for k in grain))
+    active = [r.get("Entity", r.get("Store")) for r in ordered]
+    members = sorted(r["Entity"] for r in tables["E"])
+    stores = {s: i for i, s in enumerate(dict.fromkeys(active + members))}
+    dates = {d: i for i, d in enumerate(sorted(r["Date"] for r in tables["D"]))}
+    identifiers = {}
+
+    def encode(key, value):
+        if not structural or value is None:
+            return value
+        if key in ("Entity", "Store"):
+            return stores[value]
+        if key.endswith("Date") or key in ("Opened", "Delivered"):
+            return dates[value]
+        if key in ("Balance", "Amount", "Revenue", "Cost"):
+            return (value > 0) - (value < 0)
+        if key in ("Buyer", "CustomerID", "OrderID"):
+            return identifiers.setdefault((key, value), len(identifiers))
+        return value
+
+    def normalize(data):
+        result = {}
+        for table, rows in data.items():
+            ordered = sorted(rows, key=lambda r: tuple(r.get(k) for k in grain))
+            records = [{k: encode(k, v) for k, v in r.items() if not structural or k not in grain}
+                       for r in ordered]
+            result[table] = sorted(records, key=lambda r: tuple((k, str(r[k])) for k in sorted(r)))
+        return result
+
+    def choice(side):
+        view = case[side]
+        return (sorted(encode("Entity", s) for s in view["entities"]),
+                sorted(encode("Date", d) for d in view["dates"]))
+
+    payload = {"tables": normalize(tables)}
+    if "right_tables" in case:
+        payload["right_tables"] = normalize(case["right_tables"])
+    if "union" in case:
+        payload["parts"] = sorted((choice("a"), choice("b")))
+        payload["union"] = choice("union")
+    else:
+        payload["pair"] = [choice("left"), choice("right")]
+    return input_hash(payload)
+
+
+def scenarios(task_id, seed):
+    """Return independent (operator, case) pairs. No formula or observed value is an input."""
+    if task_id not in POOL_CONTRACTS or type(seed) is not int:
+        raise ValueError("Expected a supported indicator and an integer seed.")
+    generate = scenario_core.proposals if task_id <= "05" else scenario_advanced.proposals
+    result, inputs, shapes = [], set(), set()
+    for number, case in generate(task_id, seed):
+        validate_case(task_id, case)
+        if number not in range(1, len(OPERATORS) + 1):
+            raise ValueError("Unknown operator.")
+        if "union" in case:
+            axis = partition_axis(case["a"], case["b"], case["union"])
+            if number != (3 if axis == "entities" else 4):
+                raise ValueError("Operator and partition axis disagree.")
+        elif number in (3, 4):
+            raise ValueError("A split operator needs a triad.")
+        key = scenario_hash(case)
+        shape = scenario_hash(case, structural=True)
+        if key in inputs or shape in shapes:
+            continue
+        inputs.add(key)
+        shapes.add(shape)
+        result.append((tuple(OPERATORS)[number - 1], deepcopy(case)))
+    if not 60 <= len(result) <= 90:
+        raise ValueError(f"Unexpected pool size for {task_id}: {len(result)} distinct inputs.")
+    return result
+
+
+# Frozen compact pairs for the original search traces and deletion predicate.
 RULES = {
     "01": ("idle_date", "staggered_balance", "earlier_snapshot"),
     "03": ("unpaid_only", "repeat_buyer", "blank_customer"),
@@ -146,7 +248,7 @@ def _sales(task_id, rule, rng, variant, case):
             for i, (store, day, customer) in enumerate(records, 1)]
 
 
-def scenarios(task_id, seed):
+def legacy_pairs(task_id, seed):
     """Generate nine legal trials without reading ledger rows or candidate outcomes."""
     if task_id not in RULES:
         raise ValueError("Expected a task ID of 01, 03 or 07.")

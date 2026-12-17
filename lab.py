@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 CORE = {
     "replay": "Replay the cross-model scores, single-store outcomes, paired repairs and closing balances",
-    "probe": "Search for DAX errors by changing one filter over the same transactions",
+    "probe": "Check DAX measures across filter contexts, partitions and ledger changes",
     "minimize": "Reduce a DAX failure with ddmin or replay its row-deletion certificate",
     "studio": "Start the local workbench",
     "bench": "Explore the twelve tasks, check a measure or reproduce the benchmark",

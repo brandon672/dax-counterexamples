@@ -17,7 +17,7 @@ from axiom_cases import cases
 import context_axioms as laws
 import context_native
 from context_search import classify, evaluate_axiom
-from context_scenarios import scenarios
+from context_scenarios import legacy_pairs
 from daxlab import input_hash
 
 
@@ -178,7 +178,7 @@ class LawTests(unittest.TestCase):
                 patch.object(context_native.study.advanced_tasks, "oracle", side_effect=deny), \
                 patch.object(context_native, "_reference", side_effect=deny):
             for tid in ("01", "03", "07"):
-                self.assertEqual(len(scenarios(tid, 1729)), 9)
+                self.assertEqual(len(legacy_pairs(tid, 1729)), 9)
             for tid, tags in laws.CONTRACTS.items():
                 for source in audit.SOURCES:
                     guards = [laws.prepare(tid, case).name for case in cases(tid, source)]

@@ -26,6 +26,14 @@ CONTRACTS = {
     "09": (IDLE, COUNT, CUTOFF),
     "10": (ADD, IRRELEVANT),
 }
+# Keep the original fixture inventory fixed. Generated probes can also use
+# these transformations when their input preconditions hold.
+POOL_CONTRACTS = {
+    **CONTRACTS,
+    **{tid: CONTRACTS[tid] + (IRRELEVANT,) for tid in ("01", "05", "06", "08", "09")},
+    "04": CONTRACTS["04"] + (IRRELEVANT, WEIGHTED),
+    "10": CONTRACTS["10"] + (IDLE,),
+}
 PAIRS = {IDLE, IRRELEVANT, DUPLICATE, SPLIT, CUTOFF}
 TOLERANCE = 1e-8
 
@@ -78,12 +86,26 @@ def _weight(tid, tables, choice):
                for r in tables["Sales"] if r["Store"] == store and r["SaleDate"] == previous[d])
 
 
+def _cohort_partition(rows, a, b):
+    """A later start cannot promote a new buyer to returning in part B."""
+    first, split = min(a["dates"]), min(b["dates"])
+    _require(max(a["dates"]) < split, "The first date window must precede the second.")
+    # History is company-wide, including other stores and unselected gap days.
+    before = {r["Buyer"] for r in rows if r["SaleDate"] < first}
+    between = {r["Buyer"] for r in rows if first <= r["SaleDate"] < split}
+    _require(all(r["Buyer"] not in between or r["Buyer"] in before for r in _selected(rows, b)),
+             "The date split changes a buyer's cohort.")
+
+
 def _triad(tid, name, case):
     a, b, union = case["a"], case["b"], case["union"]
     tables = case["tables"]
     axis = partition_axis(a, b, union)
-    if name == COUNT:
-        _require(axis == "entities", "Counting requires a common date window.")
+    if name == COUNT and axis == "dates":
+        if tid == "07":
+            _cohort_partition(tables["Sales"], a, b)
+        else:
+            _require(tid == "03", "Open-order counts require a common cutoff.")
     elif name == ADD:
         if tid == "01":
             _require(axis == "entities" and all(_selected(tables["Snapshots"], p, "Entity", "SnapshotDate")
@@ -91,7 +113,11 @@ def _triad(tid, name, case):
         if tid == "10":
             _require(all(_eligible(tables, p) for p in (a, b)), "Each part needs an eligible store.")
     elif name in (BOUNDS, WEIGHTED):
-        _require(tid != "04" or axis == "dates", "Daily means require disjoint dates.")
+        if tid == "04" and axis == "entities":
+            # A trading day shared by both partitions counts once in the union.
+            support = [{r["SaleDate"] for r in _selected(tables["Sales"], p, "Entity")}
+                       for p in (a, b)]
+            _require(support[0].isdisjoint(support[1]), "Daily means require disjoint trading days.")
         weights = tuple(_weight(tid, tables, p) for p in (a, b))
         _require(min(weights) > 0, "Both partition weights must be positive.")
         return weights
@@ -128,10 +154,36 @@ def _idle(tid, tables, left, right):
         _require(max(left["dates"]) == max(right["dates"]), "Keep the closing day fixed.")
 
 
+def _irrelevant(tid, tables, choice, extra):
+    days = choice["dates"]
+    if tid == "01":
+        # Only a later observation for the same selected account supersedes this one.
+        return (extra["Entity"] in choice["entities"] and extra["SnapshotDate"] in days
+                and any(r["Entity"] == extra["Entity"] and r["SnapshotDate"] in days
+                        and r["SnapshotDate"] > extra["SnapshotDate"] for r in tables["Snapshots"]))
+    if tid == "02":
+        return extra["ReceiptDate"] not in days and extra["OrderDate"] in days
+    if tid == "03":
+        return extra["Status"].casefold() != "paid" or extra["CustomerID"] is None
+    if tid in ("04", "05", "06"):
+        return extra["SaleDate"] not in days
+    if tid == "07":
+        return extra["SaleDate"] > max(days)
+    if tid == "08":
+        prior = {r["PriorDate"] for r in tables["D"] if r["Date"] in days}
+        return extra["SaleDate"] not in days and extra["SaleDate"] not in prior
+    if tid == "09":
+        end = max(days)
+        return extra["Opened"] > end or (extra["Delivered"] is not None and extra["Delivered"] <= end)
+    if tid == "10":
+        return extra["SaleDate"] not in days or extra["Store"] not in _eligible(tables, choice)
+    return False
+
+
 def _mutation(tid, name, case):
     before, after, choice = case["tables"], case["right_tables"], case["left"]
     _require(choice == case["right"], "A physical mutation requires identical selections.")
-    table = "Payments" if tid == "02" else "Sales"
+    table = {"01": "Snapshots", "02": "Payments", "09": "Orders"}.get(tid, "Sales")
     _require(before.keys() == after.keys() and all(before[k] == after[k] for k in before if k != table),
              "A mutation may only edit the designated fact table.")
     rows, new = before[table], after[table]
@@ -161,21 +213,13 @@ def _mutation(tid, name, case):
                      and any(r["Buyer"] == extra["Buyer"] and r["SaleDate"] < min(choice["dates"])
                              for r in rows), "A returning buyer needs current and company-wide earlier sales.")
         return
-    if tid == "02":
-        safe = extra["ReceiptDate"] not in choice["dates"] and extra["OrderDate"] in choice["dates"]
-    elif tid == "03":
-        safe = extra["Status"].casefold() != "paid" or extra["CustomerID"] is None
-    elif tid == "07":
-        safe = extra["SaleDate"] > max(choice["dates"])
-    else:
-        safe = extra["SaleDate"] not in choice["dates"] or extra["Store"] not in _eligible(before, choice)
-    _require(safe, "The injected fact can affect this measure.")
+    _require(_irrelevant(tid, before, choice, extra), "The injected fact can affect this measure.")
 
 
 def prepare(tid, case):
     """Validate applicability before evaluation, on already schema-checked inputs."""
     name = case["axiom"]
-    _require(name in CONTRACTS.get(tid, ()), "Unsupported measure and axiom combination.")
+    _require(name in POOL_CONTRACTS.get(tid, ()), "Unsupported measure and axiom combination.")
     weights = ()
     if name == IDLE:
         _idle(tid, case["tables"], case["left"], case["right"])

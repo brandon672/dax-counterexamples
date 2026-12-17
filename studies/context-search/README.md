@@ -15,6 +15,59 @@ python lab.py probe replay --html runs/filters.html
 
 Open the HTML file and switch between **Original selection** and **Expanded selection**. Choose **Returning buyers · GPT-4.1 mini** for a newly generated example and its deletion checks. Each export needs a fresh filename.
 
+## Unranked scenario pool
+
+Run `python lab.py probe pool` to verify the [native observations](pool.zip) offline. The [generator](../../src/context_scenarios.py) takes only an indicator and an integer seed. It builds the entire pool before the audit loads a formula. No ranking, stopping rule or reduction is applied.
+
+The default seed, 1729, produces **468 pairs and 216 triads**. A pair compares two filter selections or two physical ledgers. A triad compares two disjoint selections and their union. We reuse the same physical ledger across several selections, so these cases are related probes. They are not independent draws from a production workload.
+
+| Indicator | F1 | F2 | F3 | F4 | F5 | F6 | Reference exact | Control violates law | Control wrong only by comparison |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 01 · Closing balance | 12 | 12 | 12 | — | 12 | 12 | 60/60 | 12 | 12 |
+| 02 · Cash received | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 12 | 45 |
+| 03 · Paying customers | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 12 | 24 |
+| 04 · Daily mean | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 14 | 10 |
+| 05 · Daily peak | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 9 | 28 |
+| 06 · Gross margin | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 17 | 25 |
+| 07 · Returning buyers | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 2 | 38 |
+| 08 · Comparable growth | 12 | 12 | 12 | 12 | 12 | 12 | 72/72 | 15 | 27 |
+| 09 · Open orders | 12 | 12 | 12 | — | 12 | 12 | 60/60 | 6 | 24 |
+| 10 · Comparable stores | — | 12 | 12 | 12 | 12 | 12 | 60/60 | 24 | 24 |
+| **Total** | **108** | **120** | **120** | **96** | **120** | **120** | **684/684** | **123** | **257** |
+
+All ten deliberately faulty measures violated a law at least once. The controls also returned correct results on 304 cases. No control failed at runtime. Across 1,584 reference observations, including 156 blanks, Tabular and Python agreed exactly. The audit allows an absolute tolerance of 1e-8 for 04, 06 and 08. These results establish coverage on the recorded inputs only.
+
+### What varies
+
+- **F1 and F2** extend a selection by one idle entity or date. We check all facts, inactive keys and reporting tables. A returning-buyer window keeps its first day. An open-order window keeps its cutoff. Indicator 10 requires two status rows per store, so no store can be entirely idle.
+- **F3** splits stores or accounts. We vary customer overlap and transaction signs. For a daily mean, the two parts must trade on disjoint days. Signed peak comparisons require identical trading-day support.
+- **F4** splits the selected dates. The two halves of a period cannot be added to recover the closing stock in 01 or 09. In 07, the guard checks company-wide history, including unselected stores and gap days, to rule out a buyer changing cohort at the split.
+- **F5** compares boundary selections under an idle extension or irrelevant row insertion. These include booked zeros, reversals, no activity, invalid statuses, zero denominators and orders already delivered. A pair of identical wrong blanks can pass an invariance law.
+- **F6** exercises competing dates, cutoff changes, superseded snapshots, revisits, split lines and irrelevant facts. For 08, a sale outside the current dates can still affect a mapped prior day. The guard excludes both windows.
+
+The [core](../../src/scenario_core.py) and [advanced](../../src/scenario_advanced.py) builders use three ledgers per indicator. The seed varies window width or spacing, history, row multiplicity, overlap and amounts. Every probe passes schema and law checks before inclusion. One digest ignores labels, row order, ordering of selected members and exchange of partition sides. A second also abstracts stores and buyers by role, dates by position and amounts by sign. Both physical states are part of the input. The generator rejects duplicates within an indicator. These checks distinguish ledger structure without claiming that every probe exposes a different error.
+
+### A missed draft on returning buyers
+
+The frozen Qwen2.5-Coder-7B draft passed all nine original pairs. Here it fails on **24 of 72** cases. Three entity partitions produce a direct violation. For example, on June 27, 2031, stores A, C and their union yield `1, BLANK, 1`. The count contract requires a number even for a store without a sale.
+
+The other 21 failures need a reference. On June 27 a new buyer visits A, then visits C on June 29. With only C selected over both dates, the draft uses the first visible transaction as its history boundary and counts that buyer as returning. Both the original selection and an idle-date extension return 1 instead of 0.
+
+The daily-sum **control** has a different failure. One returning buyer visits A on both days. Its two daily counts and combined count are `1, 1, 2`. This satisfies the subadditivity bound even though the correct combined count is 1. A separate revisit probe catches it without a reference when adding another purchase by the same buyer changes the count from 2 to 3.
+
+### Reproduce the capture
+
+The [audit](../../src/pool_study.py) regenerates each case, reconstructs the native request, verifies the selected members and visible row IDs, and recomputes both verdicts. One private Power BI Desktop Tabular 17.0.83.18 process evaluated the 20 references and controls plus the original Qwen draft in 21 catalogs. It ran 1,716 native requests in 183.46 seconds. Requests sharing one physical state are grouped to avoid repeated imports.
+
+For a new local run on Windows with Power BI Desktop, choose an unused archive path.
+
+```console
+python lab.py probe pool --capture runs/pool-1729.zip --seed 1729
+python lab.py probe pool --archive runs/pool-1729.zip
+```
+
+The earlier calibration and nine-pair search below retain their original fixtures and replay commands.
+
 ## Axiom calibration across ten indicators
 
 Run `python lab.py probe axioms` to replay the [native audit](axioms.zip) offline. This audit holds the search strategy fixed. It checks each declared law once on an example based on the original screening ledger and once on a separate hand-built small ledger. It uses no held-out outcomes to choose examples. A test unit is one law on one ledger, even when two laws share the same three observations.

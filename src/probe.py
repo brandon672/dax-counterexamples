@@ -1,4 +1,4 @@
-"""Find DAX counterexamples by changing one filter over a fixed set of facts."""
+"""Check DAX measures across filter contexts and controlled ledger changes."""
 import argparse
 import hashlib
 import json
@@ -11,7 +11,7 @@ from context_axioms import CONTRACTS
 from context_native import make_request, read_pair, schema_contract
 from context_risk import FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
-from context_scenarios import scenarios
+from context_scenarios import legacy_pairs
 from daxlab import input_hash
 from lab_paths import ROOT, fresh_name
 from minimize_cases import SIX_SETTINGS, load_cases, study
@@ -286,7 +286,7 @@ def render_report(data):
                                     "label": "Rows 2 and 10 · historical check"}]})
     for run in data["runs"]:
         formula, result = run["formula"], run["outcome"]
-        catalog = scenarios(formula["task"], data["seed"])
+        catalog = legacy_pairs(formula["task"], data["seed"])
         checks = []
         witness = result["witness"]
         if witness:
@@ -319,6 +319,11 @@ def render_report(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
     sub = parser.add_subparsers(dest="action")
+    pool = sub.add_parser("pool", help="Verify the unranked ten-indicator scenario pool")
+    mode = pool.add_mutually_exclusive_group()
+    mode.add_argument("--capture", type=Path, help="Evaluate the entire pool in one private Tabular session")
+    mode.add_argument("--archive", type=Path, help="Replay an alternate pool recording offline")
+    pool.add_argument("--seed", type=int, help=f"Generation seed for --capture (default {DEFAULT_SEED})")
     laws = sub.add_parser("axioms", help="Verify the native pair and partition contracts for ten indicators")
     modes = laws.add_mutually_exclusive_group()
     modes.add_argument("--capture", type=Path, help="Run native calibration and save to a new ZIP")
@@ -330,7 +335,7 @@ def main():
                         help="Score all executable originals from the ten-indicator archive")
     offline = sub.add_parser("replay", help="Verify the archived study without Power BI (default)")
     offline.add_argument("--archive", type=Path, default=BUNDLE)
-    live = sub.add_parser("capture", help="Run the suite or a local measure in a private Power BI session")
+    live = sub.add_parser("capture", help="Run the historical nine-pair search in a private Power BI session")
     live.add_argument("--task", choices=TASKS)
     live.add_argument("--formula", type=Path, help="UTF-8 file containing the measure expression only")
     live.add_argument("--seed", type=int, default=DEFAULT_SEED)
@@ -343,6 +348,16 @@ def main():
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "pool":
+            import pool_study
+            if args.seed is not None and not args.capture:
+                parser.error("Use --seed with --capture. Replay reads the recorded seed.")
+            path = args.capture or args.archive or pool_study.BUNDLE
+            seed = DEFAULT_SEED if args.seed is None else args.seed
+            data = pool_study.capture(path, seed) if args.capture else pool_study.replay(path)
+            pool_study.show(data)
+            print(path)
+            return
         if args.action == "axioms":
             import axiom_study
             if bool(args.task) != bool(args.formula):

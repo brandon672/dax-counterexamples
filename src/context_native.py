@@ -9,7 +9,7 @@ from copy import deepcopy
 from datetime import date
 from functools import lru_cache
 
-from context_axioms import partition_axis
+from context_axioms import DUPLICATE, IRRELEVANT, PAIRS, POOL_CONTRACTS, SPLIT, partition_axis, prepare
 from daxlab import input_hash
 from matrix_queries import _quote, _result_columns
 from minimize_cases import ENGINE, _numeric, study
@@ -139,7 +139,30 @@ def _validate_grain(task_id, tables, calendar, entities):
             raise ValueError("Each store requires exactly one status for each fixed window.")
 
 
+def axiom_views(task_id, case):
+    """Separate physical mutations before checking the schema of each state."""
+    name = case["axiom"]
+    if name not in POOL_CONTRACTS.get(task_id, ()):
+        raise ValueError("Unsupported measure and axiom combination.")
+    sides = _PAIR if name in PAIRS else _TRIAD
+    physical = name in (DUPLICATE, IRRELEVANT, SPLIT)
+    keys = {"axiom", "tables", *sides}
+    if physical:
+        keys.add("right_tables")
+    if set(case) != keys:
+        raise ValueError("The observation shape does not match its axiom.")
+    if physical:
+        return [{"tables": case["tables"], "left": case["left"]},
+                {"tables": case["right_tables"], "right": case["right"]}]
+    return [{"tables": case["tables"], **{s: case[s] for s in sides}}]
+
+
 def validate_case(task_id, case):
+    if isinstance(case, dict) and "axiom" in case:
+        for view in axiom_views(task_id, case):
+            validate_case(task_id, view)
+        prepare(task_id, case)
+        return
     if task_id not in _MODELS:
         raise ValueError("Unknown native contract.")
     sides = _sides(case)

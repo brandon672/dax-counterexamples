@@ -2,10 +2,10 @@
 from collections import defaultdict
 from math import comb
 
-from context_axioms import CONTRACTS, DUPLICATE, IRRELEVANT, PAIRS, SPLIT, Law, check, equal, prepare
-from context_native import make_request, read_contexts, read_pair, schema_contract
+from context_axioms import Law, check, equal, prepare
+from context_native import axiom_views, make_request, read_contexts, read_pair, schema_contract
 from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
-from context_scenarios import scenarios, valid_pair
+from context_scenarios import legacy_pairs, valid_pair
 from daxlab import input_hash
 from ddmin import reduce_rows
 
@@ -66,21 +66,7 @@ def relation(pair):
 
 def evaluate_axiom(task_id, expression, case, evaluate, *, calibrate=False):
     """Evaluate one legal transformation, using the same session for both physical states."""
-    name = case["axiom"]
-    if name not in CONTRACTS.get(task_id, ()):
-        raise ValueError("Unsupported measure and axiom combination.")
-    sides = ("left", "right") if name in PAIRS else ("a", "b", "union")
-    physical = name in (DUPLICATE, IRRELEVANT, SPLIT)
-    keys = {"axiom", "tables", *sides}
-    if physical:
-        keys.add("right_tables")
-    if set(case) != keys:
-        raise ValueError("The observation shape does not match its axiom.")
-    if physical:
-        views = [{"tables": case["tables"], "left": case["left"]},
-                 {"tables": case["right_tables"], "right": case["right"]}]
-    else:
-        views = [{"tables": case["tables"], **{s: case[s] for s in sides}}]
+    views = axiom_views(task_id, case)
     # Reject mismatched unions, unsupported weights and invalid row edits before dispatch.
     requests = [make_request(task_id, expression, view, calibrate=calibrate) for view in views]
     law = prepare(task_id, case)
@@ -88,7 +74,7 @@ def evaluate_axiom(task_id, expression, case, evaluate, *, calibrate=False):
     for view, request in zip(views, requests):
         receipt = evaluate(request)
         cells.extend(read_contexts(task_id, expression, view, receipt, calibrate=calibrate))
-    return {**classify(law, cells, calibrate=calibrate), "axiom": name, "weights": list(law.weights),
+    return {**classify(law, cells, calibrate=calibrate), "axiom": law.name, "weights": list(law.weights),
             "cells": cells, "requests": [input_hash(r) for r in requests]}
 
 
@@ -205,7 +191,7 @@ def _recorded_order(rows, rules):
 
 
 def ordered_catalog(task_id, expression, seed, *, archived=None):
-    catalog = scenarios(task_id, seed)
+    catalog = legacy_pairs(task_id, seed)
     if not catalog or len({input_hash(c) for _, c in catalog}) != len(catalog):
         raise ValueError("Generated pairs are missing or duplicated.")
     groups = defaultdict(list)
