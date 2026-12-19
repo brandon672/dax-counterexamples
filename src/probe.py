@@ -9,6 +9,7 @@ from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
 from context_axioms import CONTRACTS
 from context_native import make_request, read_pair, schema_contract
+from context_policy import STRATEGIES
 from context_risk import FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import legacy_pairs
@@ -316,9 +317,67 @@ def render_report(data):
     return template.read_text(encoding="utf-8").replace("__CONTEXT_RECORD__", safe)
 
 
+def budget_search(args, parser):
+    import search_report
+    import search_study
+
+    if args.task:
+        if not args.formula or args.report or args.traces or args.check:
+            parser.error("Use --task with --formula, without study output options.")
+        from context_search import search_candidate
+        from minimize_native import NativeSession
+
+        expression = args.formula.read_text("utf-8-sig").strip()
+        with NativeSession() as session:
+            run = search_candidate(args.task, expression, session.evaluate, strategy=args.strategy or "adaptive",
+                                   seed=args.seed if args.seed is not None else 0,
+                                   budget=args.budget or 5, pool_seed=search_study.POOL_SEED)
+            for step, event in enumerate(run, 1):
+                print(step, event["index"], event["operator"], event["state"], flush=True)
+                if event["state"] == "metamorphic_violation":
+                    print(json.dumps(event, ensure_ascii=False, indent=2))
+        print(f"{session.metrics['evaluations']} native requests. Candidate only.")
+        return
+    if args.formula or args.strategy or args.seed is not None or args.budget is not None:
+        parser.error("Study seeds and budgets are fixed. Use --task and --formula for a live candidate.")
+    for target, suffix in ((args.report, ".md"), (args.traces, ".json")):
+        if target and (target.exists() or target.suffix.lower() != suffix):
+            parser.error(f"Choose a fresh {suffix} path.")
+    if args.check and (args.archive or args.capture):
+        parser.error("--check compares the bundled study only.")
+    source = args.capture or args.archive or search_study.BUNDLE
+    run = search_study.capture(source) if args.capture else search_study.replay(source)
+    result = search_study.experiment(*run)
+    text = search_report.render(result)
+    if args.check and text != search_report.REPORT.read_text("utf-8"):
+        raise ValueError("The checked-in budget report has changed.")
+    for target in (args.report, args.traces):
+        if target:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("x", encoding="utf-8", newline="\n") as f:
+                if target == args.report:
+                    f.write(text)
+                else:
+                    json.dump(result, f, ensure_ascii=False, allow_nan=False)
+            print(target)
+    search_report.show(result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
     sub = parser.add_subparsers(dest="action")
+    budgets = sub.add_parser("search", help="Replay the four scheduling policies or search a local measure")
+    source = budgets.add_mutually_exclusive_group()
+    source.add_argument("--capture", type=Path, help="Capture the 55 formulas in one new session")
+    source.add_argument("--archive", type=Path, help="Replay an alternate native archive")
+    source.add_argument("--task", choices=sorted(CONTRACTS), help="Run a candidate without a reference")
+    budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task")
+    budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")
+    budgets.add_argument("--seed", type=int, help="Live order seed (default 0)")
+    budgets.add_argument("--budget", type=int, choices=range(1, 73), metavar="K", help="Live probe limit (default 5)")
+    budgets.add_argument("--report", type=Path, help="Write the budget tables to a fresh Markdown file")
+    budgets.add_argument("--traces", type=Path, help="Write all policy trajectories to a fresh JSON file")
+    budgets.add_argument("--check", action="store_true", help="Verify the committed budget report")
     pool = sub.add_parser("pool", help="Verify the unranked ten-indicator scenario pool")
     mode = pool.add_mutually_exclusive_group()
     mode.add_argument("--capture", type=Path, help="Evaluate the entire pool in one private Tabular session")
@@ -348,6 +407,8 @@ def main():
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "search":
+            return budget_search(args, parser)
         if args.action == "pool":
             import pool_study
             if args.seed is not None and not args.capture:

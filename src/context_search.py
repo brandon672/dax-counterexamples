@@ -4,9 +4,9 @@ from math import comb
 
 from context_axioms import Law, check, equal, prepare
 from context_native import axiom_views, make_request, read_contexts, read_pair, schema_contract
-from context_policy import Scheduler
+from context_policy import Scheduler, descriptors, priors as structural_priors
 from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
-from context_scenarios import legacy_pairs, valid_pair
+from context_scenarios import legacy_pairs, scenarios, valid_pair
 from daxlab import input_hash
 from ddmin import reduce_rows
 
@@ -33,6 +33,34 @@ def online_search(strategy, descriptors, laws, observe, seed, priors=None, *, bu
             policy.tell(values, visible)
         else:
             policy.skip()
+
+
+def project_observation(cells):
+    """An immutable allowlist for live observations and recordings alike."""
+    return (tuple(c["actual"] for c in cells), tuple(c["error"] for c in cells),
+            tuple(tuple(c["visible_rows"]) for c in cells))
+
+
+def search_candidate(task_id, expression, evaluate, *, strategy, seed, budget, pool_seed):
+    """Live adapter. The first semantic counterexample terminates native dispatch."""
+    pool = scenarios(task_id, pool_seed)
+    laws = [prepare(task_id, case) for _, case in pool]
+    prior = (structural_priors(schema_contract(task_id), expression)
+             if strategy in ("static_ast", "adaptive") else None)
+    queried = {}
+
+    def observe(index):
+        _, case = pool[index]
+        result = evaluate_axiom(task_id, expression, case, evaluate, calibrate=False)
+        queried[index] = result
+        return project_observation(result["cells"])
+
+    for index, decision in online_search(strategy, descriptors(pool), laws, observe, seed, prior,
+                                         budget=budget):
+        op, case = pool[index]
+        yield {"index": index, "operator": op, "case": case, **queried.pop(index)}
+        if decision == "metamorphic_violation":
+            return
 
 
 def components(case):

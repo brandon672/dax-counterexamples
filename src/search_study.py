@@ -10,15 +10,18 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from axiom_study import Receipts
 from context_axioms import POOL_CONTRACTS, equal, prepare
 from context_scenarios import scenarios
-from context_search import evaluate_axiom
+from context_native import schema_contract
+from context_policy import STRATEGIES, descriptors, priors
+from context_search import evaluate_axiom, online_search, project_observation
 from daxlab import input_hash
 from lab_paths import ROOT
-from minimize_cases import study
+from minimize_cases import SIX_SETTINGS, study
+from search_metrics import SEEDS, per_formula, summarize
 from pool_study import _prefetch
 
 
 BUNDLE = ROOT / "studies/context-search/search.zip"
-DIGEST = "PENDING"
+DIGEST = "73fc815acdf1041bcbfb8697ca1a7aa7f5a6a0a8cdf2eb499ac98dd3dc9a3284"
 FORMAT = "dax-budget-v1"
 POOL_SEED = 1729
 
@@ -137,3 +140,82 @@ def capture(path):
         replay(tmp)
         path.hardlink_to(tmp)
     return pools, records, session.metrics
+
+
+def _orders(pool, schema, expression, observations):
+    """Replay one projection online. No task labels, calibration, or future verdicts."""
+    items = descriptors(pool)
+    laws = [prepare_law for prepare_law, _ in observations]
+    samples = [sample for _, sample in observations]
+    prior = priors(schema, expression)
+    for strategy in STRATEGIES:
+        scores = prior if strategy in ("static_ast", "adaptive") else None
+        for seed in SEEDS:
+            stream = online_search(strategy, items, laws, samples.__getitem__, seed, scores)
+            steps = list(stream)
+            if sorted(i for i, _ in steps) != list(range(len(pool))):
+                raise ValueError("A traversal omitted or repeated a probe.")
+            yield strategy, seed, steps
+
+
+def _score(formula, strategy, seed, steps):
+    """Read comparison labels only after the full order has been sealed."""
+    trace = {k: formula[k] for k in ("group", "task", "label")}
+    trace.update(strategy=strategy, seed=seed, law=None, combined=None, runtime=None,
+                 probes=len(steps), requests=0, order=[])
+    for position, (index, verdict) in enumerate(steps, 1):
+        row = formula["rows"][index]
+        if verdict != row["metamorphic"]:
+            raise ValueError("Online and offline law checks disagree.")
+        trace["order"].append(index)
+        trace["requests"] += len(row["requests"])
+        event = {"probes": position, "requests": trace["requests"]}
+        if verdict == "runtime_error":
+            trace["runtime"] = trace["runtime"] or event
+            continue
+        if verdict == "metamorphic_violation":
+            trace["law"] = trace["law"] or event
+        if row["different"]:
+            trace["combined"] = trace["combined"] or event
+    return trace
+
+
+def frozen_status():
+    """Join the original 27-cell labels by draft digest only for reporting."""
+    path = ROOT / "studies/cross-model/six-settings.zip"
+    if sha256(path.read_bytes()).hexdigest() != SIX_SETTINGS:
+        raise ValueError("Changed six-setting archive.")
+    with ZipFile(path) as archive:
+        groups = json.loads(archive.read("six-settings/summary.json"))["tasks"]
+    return {r["draft_sha256"]: r["all_27_correct"] for group in groups.values()
+            for r in group.values() if r["executable"]}
+
+
+def experiment(pools, records, engine):
+    schedules = []
+    for formula in records:
+        tid = formula["task"]
+        pool = pools[tid]
+        inputs = [(prepare(tid, case), project_observation(row["cells"]))
+                  for (_, case), row in zip(pool, formula["rows"], strict=True)]
+        schedules.append(list(_orders(pool, schema_contract(tid), formula["expression"], inputs)))
+
+    # From this point on there are no more scheduling decisions.
+    calibrate(pools, records)
+    status = frozen_status()
+    traces, inventory = [], []
+    for formula, orders in zip(records, schedules, strict=True):
+        traces.extend(_score(formula, *order) for order in orders)
+        item = {k: formula[k] for k in ("group", "task", "label")}
+        if item["group"] == "draft":
+            item["original_exact"] = status[formula["digest"]]
+        rows = formula["rows"]
+        item["cases"] = len(rows)
+        item["cells"] = sum(len(r["cells"]) for r in rows)
+        item["law"] = sum(r["state"] == "metamorphic_violation" for r in rows)
+        item["oracle_only"] = sum(r["state"] == "oracle_only_discrepancy" for r in rows)
+        item["runtime"] = sum(r["state"] == "runtime_error" for r in rows)
+        inventory.append(item)
+    return {"engine": engine, "inventory": inventory, "traces": traces,
+            "summary": [r for unit in ("probes", "requests") for r in summarize(traces, unit)],
+            "detail": per_formula(traces)}

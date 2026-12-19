@@ -28,6 +28,8 @@ jobs:
         run: python lab.py probe axioms
       - name: Verify the unranked scenario pool and its native receipts
         run: python lab.py probe pool
+      - name: Verify the four policy trajectories and paired budget tables
+        run: python lab.py probe search --check
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates
