@@ -30,6 +30,8 @@ jobs:
         run: python lab.py probe pool
       - name: Verify the four policy trajectories and paired budget tables
         run: python lab.py probe search --check
+      - name: Verify bounded coverage and replay every joint deletion certificate
+        run: python lab.py probe verify
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates

@@ -14,6 +14,10 @@ The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens 
 
 Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe`.
 
+Run `python lab.py probe search --check` to reconstruct the [four-policy comparison](../studies/context-search/budgets.md). Run `python lab.py probe verify` to replay the [bounded checks and joint deletion certificates](../studies/context-search/README.md#joint-reduction-and-bounded-verification). Both work offline.
+
+For a live check on Windows with Power BI Desktop, try `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1`. The input is a measure expression without the measure name. The custom path needs no reference formula or API key.
+
 ## Reproduce the paper
 
 Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.

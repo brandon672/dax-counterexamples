@@ -4,6 +4,66 @@ Customer J bought from Cedar twice. Only the second purchase falls in the report
 
 This follow-up uses lines 2 and 10 from the [published example](../minimization/README.md). The earlier study required two stores with current transactions. The new check requires one added filter member and an unchanged business answer. Both minimality claims depend on their own rules.
 
+## Joint reduction and bounded verification
+
+Run `python lab.py probe verify` offline to check the [bounded certificates](bounded.zip) and [joint deletion proofs](minimal.zip). The verifier reconstructs the search inputs from [native observations](search.zip). Run `python lab.py probe search --check` to reproduce the [budget comparison](budgets.md) under the [frozen protocol](protocol.md).
+
+### Try a local measure
+
+On Windows with Power BI Desktop installed, start with the [frozen GPT-4.1 draft for 03](../../examples/empty-paid-set.dax). Choose a fresh output path.
+
+```console
+python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1 --out runs/paid.zip
+python lab.py probe --replay-custom runs/paid.zip
+```
+
+The custom path takes a DAX expression without a measure name. It scores structural risks, asks for one probe at a time and reduces the first law violation. It installs no reference measure and reads no Python answers. The ZIP stores the expression, observations and deletion trace locally. The second command works offline. For all options, use `python lab.py probe search --help`.
+
+With an empty ledger the draft returns 0. Adding one voided sale should leave the paid-customer count unchanged. Instead the result becomes BLANK. The draft checks for a customer ID before it filters for paid sales. One voided line suffices to expose the contradiction. The live command above and its offline replay both reproduced the failure.
+
+### What the bound covers
+
+The [enumerator](../../src/context_bounded.py) covers multisets of 0–3 sales lines, including repetitions, with two stores and two non-null buyers. Task 03 uses one date and two statuses (Paid and Void). Task 07 uses two ordered dates, so an earlier purchase may precede a later singleton selection. Null customer IDs, other dates and larger domains lie outside this bound.
+
+Each schema has eight possible row types. Independent store and buyer permutations produce **45 representatives from 165 labeled multisets**. For exactly 0, 1, 2 and 3 lines the orbit counts are 1, 2, 12 and 30. The engine evaluates every nonempty combination of entity and date filters in a batch per ledger. For an insertion, both endpoints use the same renaming. The audit imports extra right-hand states when the appended ledger differs from a canonical representative.
+
+| Task | Canonical selections | Idle | Count partitions | Irrelevant rows | Repeat buyers | Total law checks | Physical imports per formula |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 03 | 135 | 20 | 45 | 135 | 26 | 226 | 71 |
+| 07 | 405 | 93 | 237 | 135 | 6 | 471 | 60 |
+
+A pass certifies only the stated representatives and admissible transitions. Extending it to every labeling assumes the formula is invariant to renaming stores, buyers and surrogate line IDs. Literal names, lexical ordering and dependencies on line numbers can invalidate this assumption. Self-consistency alone cannot establish accuracy. The recorded benchmark also checks each cell against Python and the official native measure.
+
+One Tabular 17.0.83.18 session checked 13 formulas in 857 native requests (405.97 seconds). The 4,106 observed cells include the extra transition states. The 4,408 law checks reuse these cells. Seven formulas earned pass certificates, including both official references. Each certificate binds the scope, formula digest, contract inventory, engine version and receipt digest. No runtime errors occurred.
+
+| Draft | Task | Law violations in 72 ordinary probes | Law violations in bounded scope | Example |
+|---|---|---:|---:|---|
+| GPT-4.1 | 03 | 0 | 38 | Excluded row changed the result |
+| Qwen2.5-Coder-7B | 03 | 0 | 36 | A required count was BLANK |
+| GPT-4.1 mini | 07 | 15 | 21 | Adding an idle store changed the count |
+| Qwen2.5-Coder-7B | 07 | 3 | 236 | A required count was BLANK |
+
+Both drafts missed by the ordinary laws in this panel now violate a law. The reference-assisted endpoint already detected all four faulty drafts. The other five executable drafts passed. This comparison covers two count tasks. In the separate artificial controls, the store-sum error on 03 violated eight laws. On 07 the daily-sum control was wrong on 33 observed cells but violated no law inside this bound. Its larger revisit probe remains useful.
+
+### What a deletion proves
+
+The [joint reducer](../../src/context_reduce.py) starts from the first law violation in the adaptive seed-0 order for each detected draft. Only when the full pool has no such violation does it take the first differential discrepancy. Separate proofs cover four bounded witnesses and the multi-table controls for 08 and 10.
+
+The deletion domain contains each fact or reporting row, each selected entity and each selected date. A member is removed wherever it occurs, including the union. Both sides of a physical edit share existing row IDs. The appended row has its own ID. Physical E and D stay intact, preserving key relationships and history. Surviving views must satisfy the schema and law preconditions. A law witness retains the axiom and failure subtype, including blank positions or the direction of a bound violation. A differential witness retains each coordinate's error direction. Runtime errors never qualify.
+
+| Mean size per faulty draft | Initial | 1-minimal |
+|---|---:|---:|
+| Rows | 11.09 | 1.09 |
+| Selected entities | 2.45 | 1.73 |
+| Selected dates | 2.91 | 1.27 |
+| All selected members | 5.36 | 3.00 |
+
+These means use one witness per draft across all 11 faulty originals. Three witnesses require no fact rows because the measure already fails on an empty scope. The independent multi-table controls shrank from 45 to 7 rows for 08 and from 21 to 12 for 10.
+
+The 11 primary proofs contain 45 final deletion checks. Of these, 32 would break the input contract, eight change the failure subtype and five remove the required failure. Across all 17 certificates, 84 single deletions were checked. This establishes 1-minimality for the stated predicate, with no claim of global minimum size. The joint run used 263 requests. Its 423.61 seconds include waiting for upstream observations while the captures overlapped.
+
+To repeat verification locally, run `python lab.py probe verify --capture runs/proofs.zip`. This writes `runs/proofs-bounded.zip` and `runs/proofs.zip`. Replay the pair with `python lab.py probe verify --archive runs/proofs.zip`.
+
 ## Inspect the evidence
 
 From the repository root, use Python 3.11 or later. The replay runs offline and leaves the evidence untouched.

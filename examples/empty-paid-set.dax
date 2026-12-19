@@ -1,0 +1,12 @@
+VAR Customers =
+    CALCULATETABLE (
+        VALUES ( Sales[CustomerID] ),
+        Sales[Status] = "Paid",
+        NOT ISBLANK ( Sales[CustomerID] )
+    )
+RETURN
+IF (
+    ISBLANK ( MIN ( Sales[CustomerID] ) ),
+    0,
+    COUNTROWS ( Customers )
+)

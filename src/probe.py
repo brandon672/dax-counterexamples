@@ -3,10 +3,12 @@ import argparse
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
+import context_axioms as lawspec
 from context_axioms import CONTRACTS
 from context_native import make_request, read_pair, schema_contract
 from context_policy import STRATEGIES
@@ -157,6 +159,10 @@ def verify(data):
 
 def persist(path, data):
     verify(data)
+    _write_zip(path, data)
+
+
+def _write_zip(path, data):
     body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
@@ -177,15 +183,19 @@ def persist(path, data):
 def replay(path):
     if path.resolve() == BUNDLE.resolve() and hashlib.sha256(path.read_bytes()).hexdigest() != BUNDLE_SHA256:
         raise ValueError("The bundled context study has changed.")
+    data = _read_zip(path)
+    verify(data)
+    return data
+
+
+def _read_zip(path):
     with ZipFile(path) as archive:
         if sorted(archive.namelist()) != ["sha256.txt", "study.json"]:
             raise ValueError("Unexpected context archive inventory.")
         body = archive.read("study.json")
         if hashlib.sha256(body).hexdigest() != archive.read("sha256.txt").decode("ascii"):
             raise ValueError("Study digest mismatch.")
-    data = json.loads(body)
-    verify(data)
-    return data
+    return json.loads(body)
 
 
 def value(number):
@@ -317,29 +327,171 @@ def render_report(data):
     return template.read_text(encoding="utf-8").replace("__CONTEXT_RECORD__", safe)
 
 
+CUSTOM_FORMAT = "dax-custom-search-v1"
+
+
+def _custom(plan, evaluate, *, progress=False):
+    """Rebuild both the search and the deletion proof from candidate observations."""
+    from context_search import search_candidate
+    tid, expression = plan["task"], plan["expression"]
+    bound = plan["bounded"]
+    if bound is not None and (type(bound) is not int or bound not in (1, 2, 3) or tid not in ("03", "07")):
+        raise ValueError("Bounded checks support tasks 03 and 07 with 1 to 3 rows.")
+    ranking = prioritize(schema_contract(tid), expression)
+    if progress:
+        _show_risks(ranking)
+    steps, case, scope, reduced = [], None, None, None
+    for event in search_candidate(tid, expression, evaluate, strategy=plan["strategy"],
+                                  seed=plan["seed"], budget=plan["budget"], pool_seed=DEFAULT_SEED):
+        steps.append({k: v for k, v in event.items() if k != "case"})
+        if event["state"] == "metamorphic_violation":
+            case = event["case"]
+            break
+    if case is None and bound is not None:
+        from bounded_native import audit_scope
+        if progress:
+            print(f"Checking canonical representatives with up to {bound} rows...", flush=True)
+        scope = audit_scope(tid, expression, evaluate, m=bound, calibrate=False)
+        if scope["status"] == "violation":
+            case = scope["case"]
+            if case is None:
+                raise ValueError("Missing bounded witness.")
+    if case is not None:
+        from context_reduce import minimize_context
+        if progress:
+            print(f"Reducing {case['axiom']}...", flush=True)
+        reduced = minimize_context(tid, expression, case, evaluate, calibrate=False)
+    return {"format": CUSTOM_FORMAT, "plan": plan, "ranking": ranking, "steps": steps,
+            "scope": scope, "reduction": reduced, "receipts": evaluate.used}
+
+
+def _verify_custom(data):
+    from axiom_study import Receipts
+    if data["format"] != CUSTOM_FORMAT:
+        raise ValueError("Expected a custom search archive.")
+    replayed = _custom(data["plan"], Receipts(recorded=data["receipts"]))
+    if input_hash(replayed) != input_hash(data):
+        raise ValueError("Custom search order, receipts or certificate changed.")
+
+
+def _show_risks(ranking):
+    print("Candidate-only search. Structural risk scores range from 0 to 3.")
+    for item in ranking:
+        if item["score"]:
+            print(f"  {item['score']}  {item['family']}  {item['reasons'][0]}")
+    if not any(item["score"] for item in ranking):
+        print("  No static signals. Context checks still apply.")
+
+
+def _explain(row):
+    name = row["axiom"]
+    if name in lawspec.PAIRS:
+        return {
+            lawspec.IRRELEVANT: "An excluded row cannot change the result, even between zero and BLANK.",
+            lawspec.DUPLICATE: "Another purchase by an already counted buyer cannot change the distinct count.",
+            lawspec.SPLIT: "Splitting a line on the same day preserves revenue and the number of trading days.",
+            lawspec.CUTOFF: "The orders open at the same cutoff must have the same count.",
+            lawspec.IDLE: "Adding a member with no facts or reports must preserve the value, including BLANK.",
+        }[name]
+    if any(c["actual"] is None for c in row["cells"]):
+        return "This partition requires three numbers, but the measure returned BLANK."
+    if name == lawspec.WEIGHTED:
+        a, b = row["weights"]
+        return f"The union must equal the weighted mean of A and B with weights {a} and {b}."
+    return {
+        lawspec.ADD: "The union must equal A + B for these disjoint parts.",
+        lawspec.COUNT: "Counts must be nonnegative integers with max(A, B) <= union <= A + B.",
+        lawspec.BOUNDS: "The combined result must lie between A and B.",
+        lawspec.PEAK: "The peak across both periods must equal the larger of A and B.",
+        lawspec.UPPER: "The combined peak cannot exceed the sum of the two peaks.",
+    }[name]
+
+
+def _show_counterexample(reduced):
+    case, row = reduced["case"], reduced["after"]
+    trace = reduced["trace"]
+    print(f"1-minimal counterexample for {case['axiom']} "
+          f"({len(trace['certificate'])} single deletions checked)")
+    for name, records in case["tables"].items():
+        if name in ("E", "D"):
+            continue
+        other = case.get("right_tables", case["tables"])[name]
+        versions = [(name, records)] if records == other else [(f"{name} (left)", records),
+                                                               (f"{name} (right)", other)]
+        for title, rows in versions:
+            print(f"  {title} ({len(rows)} rows)")
+            if rows:
+                print("    " + " | ".join(rows[0]))
+                for record in rows:
+                    print("    " + " | ".join(value(record[k]) for k in rows[0]))
+    sides = ("a", "b", "union") if "union" in case else ("left", "right")
+    for side, cell in zip(sides, row["cells"], strict=True):
+        pick = case[side]
+        print(f"  {side.upper():5}  {', '.join(pick['entities'])}  {', '.join(pick['dates'])}"
+              f"  -> {value(cell['actual'])}")
+    print(_explain(row))
+
+
+def _show_custom(data):
+    steps, scope = data["steps"], data["scope"]
+    errors = sum(s["state"] == "runtime_error" for s in steps)
+    print(f"{len(steps)} search probes, {errors} runtime errors, "
+          f"{len(data['receipts'])} total recorded native requests.")
+    if scope:
+        counts = scope["counts"]
+        print(f"Bounded {scope['status']} on canonical representatives only "
+              f"({counts['ledgers']} ledgers, {counts['selections']} selections, {counts['laws']} law checks).")
+        if scope["certificate"]:
+            cert = scope["certificate"]
+            print(f"Verified bound: {cert['scope']['max_rows']} rows. Tabular {cert['version']}.")
+            print(f"Receipt digest: {cert['receipts_sha256']}")
+        if counts["errors"]:
+            print(f"Runtime errors in {counts['errors']} bounded cells. No pass certificate.")
+    if data["reduction"]:
+        _show_counterexample(data["reduction"])
+    else:
+        print("No semantic violation found in the checked cases. Unchecked inputs may still fail.")
+        print("Self-consistency alone does not establish that a formula computes the intended measure.")
+
+
 def budget_search(args, parser):
+    if args.task or args.replay_custom:
+        if args.report or args.traces or args.check:
+            parser.error("Study output options do not apply to a custom search.")
+        if args.replay_custom:
+            if any(v is not None for v in (args.formula, args.seed, args.budget, args.strategy,
+                                            args.bounded, args.out)):
+                parser.error("A custom replay uses only the recorded plan.")
+            data = _read_zip(args.replay_custom)
+            _verify_custom(data)
+            _show_risks(data["ranking"])
+        else:
+            from axiom_study import Receipts
+            from minimize_native import NativeSession
+            if not args.formula:
+                parser.error("Use --task and --formula together.")
+            if args.bounded and args.task not in ("03", "07"):
+                parser.error("--bounded supports 03 and 07. Omit it for the online search alone.")
+            if args.out and (args.out.exists() or args.out.suffix.lower() != ".zip"):
+                parser.error("Choose a fresh .zip path.")
+            expression = args.formula.read_text("utf-8-sig").strip()
+            if not expression:
+                parser.error("The DAX expression is empty.")
+            plan = dict(task=args.task, expression=expression, seed=args.seed if args.seed is not None else 0,
+                        strategy=args.strategy or "adaptive", budget=args.budget or 5, bounded=args.bounded)
+            with NativeSession() as session:
+                data = _custom(plan, Receipts(session=session), progress=True)
+            if args.out:
+                _verify_custom(data)
+                _write_zip(args.out, data)
+                print(f"Saved the formula and evidence in {args.out}")
+        _show_custom(data)
+        return
+    if any(v is not None for v in (args.formula, args.strategy, args.seed, args.budget,
+                                    args.bounded, args.out)):
+        parser.error("Study seeds and budgets are fixed. Use --task and --formula for a live candidate.")
     import search_report
     import search_study
-
-    if args.task:
-        if not args.formula or args.report or args.traces or args.check:
-            parser.error("Use --task with --formula, without study output options.")
-        from context_search import search_candidate
-        from minimize_native import NativeSession
-
-        expression = args.formula.read_text("utf-8-sig").strip()
-        with NativeSession() as session:
-            run = search_candidate(args.task, expression, session.evaluate, strategy=args.strategy or "adaptive",
-                                   seed=args.seed if args.seed is not None else 0,
-                                   budget=args.budget or 5, pool_seed=search_study.POOL_SEED)
-            for step, event in enumerate(run, 1):
-                print(step, event["index"], event["operator"], event["state"], flush=True)
-                if event["state"] == "metamorphic_violation":
-                    print(json.dumps(event, ensure_ascii=False, indent=2))
-        print(f"{session.metrics['evaluations']} native requests. Candidate only.")
-        return
-    if args.formula or args.strategy or args.seed is not None or args.budget is not None:
-        parser.error("Study seeds and budgets are fixed. Use --task and --formula for a live candidate.")
     for target, suffix in ((args.report, ".md"), (args.traces, ".json")):
         if target and (target.exists() or target.suffix.lower() != suffix):
             parser.error(f"Choose a fresh {suffix} path.")
@@ -364,13 +516,23 @@ def budget_search(args, parser):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe")
+    parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe",
+                                     epilog="Local example: python lab.py probe --task 03 "
+                                            "--formula count.dax --budget 5 --bounded 3")
     sub = parser.add_subparsers(dest="action")
+    certificates = sub.add_parser("verify", help="Verify joint reductions and bounded certificates")
+    action = certificates.add_mutually_exclusive_group()
+    action.add_argument("--capture", type=Path, help="Run a new native verification and write a fresh ZIP")
+    action.add_argument("--archive", type=Path, help="Replay another verification archive offline")
     budgets = sub.add_parser("search", help="Replay the four scheduling policies or search a local measure")
     source = budgets.add_mutually_exclusive_group()
     source.add_argument("--capture", type=Path, help="Capture the 55 formulas in one new session")
     source.add_argument("--archive", type=Path, help="Replay an alternate native archive")
     source.add_argument("--task", choices=sorted(CONTRACTS), help="Run a candidate without a reference")
+    source.add_argument("--replay-custom", type=Path, help="Verify a local custom search ZIP offline")
+    budgets.add_argument("--bounded", nargs="?", type=int, choices=(1, 2, 3), const=2, metavar="M",
+                         help="After a miss, check canonical ledgers up to M rows (03/07, default 2)")
+    budgets.add_argument("--out", type=Path, help="Save the local expression and custom evidence to a new ZIP")
     budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task")
     budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")
     budgets.add_argument("--seed", type=int, help="Live order seed (default 0)")
@@ -402,11 +564,23 @@ def main():
     live.add_argument("--out", type=Path, help="New ZIP file under a writable directory")
     for command in (offline, live):
         command.add_argument("--html", type=Path, help="Write a new self-contained report")
-    args = parser.parse_args()
+    argv = sys.argv[1:]
+    if argv and argv[0].startswith("--") and any(
+            item.split("=")[0] in ("--task", "--formula", "--replay-custom") for item in argv):
+        argv.insert(0, "search")
+    args = parser.parse_args(argv)
     report = getattr(args, "html", None)
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "verify":
+            import verification_study
+            if args.capture:
+                data = verification_study.capture(args.capture)
+            else:
+                data = verification_study.replay(args.archive) if args.archive else verification_study.replay()
+            verification_study.show(data)
+            return
         if args.action == "search":
             return budget_search(args, parser)
         if args.action == "pool":

@@ -1,4 +1,4 @@
-"""Validate and evaluate one ledger under one, two or three external selections.
+"""Validate pairs, triads, single views and bounded grids of up to nine selections.
 
 The original compact pair shape remains a replay format. Full-table cases keep
 every auxiliary table and relationship in the physical model. A before/after
@@ -62,6 +62,11 @@ def _sides(case):
         for sides in (_PAIR, _TRIAD, ("left",), ("right",)):
             if set(case) == {"tables", *sides}:
                 return sides
+        # A bounded ledger is imported once for all its nonempty selections.
+        # Fixed-width labels keep DAX ORDER BY consistent with positional replay.
+        grid = tuple(f"v{i:03d}" for i in range(len(case) - 1))
+        if 1 <= len(grid) <= 9 and set(case) == {"tables", *grid}:
+            return grid
     elif set(case) == {"rows", "entities", "calendar", *_PAIR}:
         return _PAIR
     raise ValueError("Expected a left/right selection, a pair or an a/b/union triad.")
@@ -336,7 +341,7 @@ def read_contexts(task_id, expression, case, receipt, *, calibrate=True):
         matrix = axis["matrix"]
         rows, failures = _rows(matrix, len(sides), "context_diagnostics" in request)
         if not isinstance(rows, list) or len(rows) != len(sides):
-            count = {1: "one", 2: "two", 3: "three"}[len(sides)]
+            count = {1: "one", 2: "two", 3: "three"}.get(len(sides), str(len(sides)))
             raise ValueError(f"Expected {count} native total rows.")
         return [_read_total(task_id, case, side, rows[i], calibrate, i in failures)
                 for i, side in enumerate(sides)]
