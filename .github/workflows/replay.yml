@@ -24,6 +24,8 @@ jobs:
         run: python lab.py replay --single-store
       - name: Replay all studies, including the sealed context evidence
         run: python lab.py replay
+      - name: Check the default context command without flags
+        run: python lab.py probe
       - name: Rebuild and verify the five context tables and the standalone laboratory
         run: python lab.py probe replay --out runs/context-tables --html runs/context-search.html
       - name: Check the historical nine-pair pilot
