@@ -1,12 +1,68 @@
-# When can a filter change the total?
+# Finding counterexamples to DAX measures under a query budget
 
-Customer J bought from Cedar twice. Only the second purchase falls in the reporting period. With Cedar selected, GPT-4.1 mini counts one returning buyer. Add Juniper to the store filter and the count drops to zero. The same transaction is visible in both selections. The formula uses `SELECTEDVALUE(E[Entity])` to select one store even at the grand total.
+An empty store has zero paying customers. Record one voided sale and the number of paying customers should stay at zero. A GPT-4.1 draft instead changes its answer from 0 to BLANK. All 72 ordinary probes for this indicator missed the contradiction. A check over tiny ledgers exposed it with one row.
 
-This follow-up uses lines 2 and 10 from the [published example](../minimization/README.md). The earlier study required two stores with current transactions. The new check requires one added filter member and an unchanged business answer. Both minimality claims depend on their own rules.
+We asked two questions. How quickly can a search find contradictions without a reference answer? Which failures remain invisible even after it exhausts the available probes?
+
+## Reproduce the study
+
+Use Python 3.11 or later from the repository root. The commands below need only the checkout and the standard library. Choose fresh output paths.
+
+```console
+python lab.py probe verify
+python lab.py probe replay --html runs/context-search.html --out runs/context-tables
+```
+
+Open the HTML file locally. In **Witnesses**, select a task and a draft. Switch between the two ledger states or between A, B and their union. The highlighted rows show filter visibility. A formula can change this scope internally. Inspect the expression and static signals alongside the deletion checks. Tasks 01 and 06 have no reduced witnesses in this panel. **Budgets**, **Outcomes** and **Bounded checks** report different units of analysis.
+
+The [sealed archive](evidence.zip) contains the three native runs and five derived tables. Its SHA-256 is `68df19b4a3e98f11a2d0417462055468a2f7bbd2129f7e99def02258a45ff126`. The [replayer](../../src/context_evidence.py) checks the digest and file inventory, regenerates the requests from the fixed task definitions and [original expressions](../cross-model/six-settings.zip), and consumes exactly the recorded receipts. It recomputes all five UTF-8 JSON files before comparing their bytes with the archive.
+
+| Export | What to check |
+|---|---|
+| `budgets.json` | Probe and physical request budgets, paired deciles, queries to first counterexample (QFC) and normalized area |
+| `trajectories.json` | All 4,400 orderings, costs and first hits |
+| `quadrants.json` | Four mutually exclusive outcomes for each formula |
+| `minimal.json` | Initial and final ledgers, failure signatures, ddmin trials and single deletions |
+| `bounded.json` | Scope, representative counts, law checks and certificate digests |
+
+The final capture used Power BI Desktop Tabular 17.0.83.18 in three private sessions. Search used 4,512 native requests (619.63 s), bounded checks used 857 (499.10 s) and reductions used 263 (128.37 s). Search and verification overlapped. These timings include model loading and are descriptive. The recapture reproduced the earlier search observation digest and all policy orders. Receipt times change on a fresh run. The byte comparison concerns results rebuilt from a fixed recording.
+
+To repeat the native work on Windows with Power BI Desktop, use `python lab.py probe seal --out runs/recapture.zip` and then `python lab.py probe verify --archive runs/recapture.zip`. The original [search](search.zip), [bounded](bounded.zip) and [reduction](minimal.zip) recordings remain available for independent checks.
+
+## Outcomes on the frozen panel
+
+The [six-setting study](../cross-model/README.md) contained 60 drafts across ten indicators. This study includes the 35 executable drafts. Eleven failed at least one coordinate in the earlier 27-cell evaluation. The other 24 passed that grid, including all 20 GPT-5.5 drafts. We kept the ten official references and ten deliberately faulty controls separate.
+
+We generated 684 contexts (468 pairs and 216 triads) before scheduling. Each formula received only the probes for its indicator. The 3,768 formula–probe evaluations produced 8,724 cell observations. A law violation uses only candidate outputs and declared preconditions. A differential-only error satisfies that law but disagrees with the calibrated reference. Execution failures have their own category. Each entry below counts a probe once, even if several of its cells are wrong.
+
+| Panel | Formulas | Law violation | Differential only | Runtime error | Consistent and exact | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Original drafts | 35 | 118 | 410 | 0 | 1,872 | 2,400 |
+| Deliberate controls | 10 | 123 | 257 | 0 | 304 | 684 |
+| Official references | 10 | 0 | 0 | 0 | 684 | 684 |
+
+At the **draft** level, the ordinary laws detected 8 of 11 known failures. Adding the reference comparison detected all 11. Neither endpoint flagged any of the 24 previously exact drafts. Both endpoints detected all ten controls. Zero observed false alarms on this panel cannot establish soundness beyond the tested contexts.
+
+## Search under a fixed budget
+
+Each policy traversed the same pool without replacement for 20 paired scheduling seeds. One logical probe evaluates one pair or triad. A change to the ledger requires two physical requests. The scheduler sees the schema, structural signals and past candidate observations. Reference labels enter after the order is fixed. The [protocol](protocol.md) gives the update rule and the [complete tables](budgets.md) include deciles and physical request costs.
+
+| Endpoint | Policy | Mean drafts at 5 | At 12 | All | Mean QFC | Median QFC | Normalized area |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Laws | Random | 6.30 | 7.35 | 8 | 5.17 | 3 | 0.9407 |
+| Laws | Round robin | 5.80 | 7.35 | 8 | 5.42 | 3 | 0.9361 |
+| Laws | Static AST | 1.80 | 2.00 | 8 | 24.44 | 25 | 0.6447 |
+| Laws | Adaptive | 6.05 | 8.00 | 8 | 4.43 | 3 | 0.9478 |
+| Laws and reference | Random | 10.25 | 10.85 | 11 | 1.98 | 1 | 0.9864 |
+| Laws and reference | Round robin | 10.75 | 11.00 | 11 | 1.69 | 1 | 0.9904 |
+| Laws and reference | Static AST | 9.90 | 10.00 | 11 | 3.45 | 1 | 0.9660 |
+| Laws and reference | Adaptive | 9.45 | 9.75 | 11 | 3.58 | 1 | 0.9642 |
+
+At five probes, random search found more law violations per panel than adaptive search. By twelve probes, adaptive search reached all eight detectable drafts in every replicate. With a reference, round robin had the lowest mean QFC. No policy led at every budget. QFC and area condition on drafts reachable at the stated endpoint. The seeds vary order only. The cases share ledgers, and some failure patterns were known before the protocol was fixed. These comparisons cannot estimate performance on unseen business tasks.
 
 ## Joint reduction and bounded verification
 
-Run `python lab.py probe verify` offline to check the [bounded certificates](bounded.zip) and [joint deletion proofs](minimal.zip). The verifier reconstructs the search inputs from [native observations](search.zip). Run `python lab.py probe search --check` to reproduce the [budget comparison](budgets.md) under the [frozen protocol](protocol.md).
+The finite check covered tasks 03 and 07. It caught both task 03 drafts missed by the ordinary laws, taking law-based coverage from **8/11 to 10/11** across the original panel. The remaining discrepancy, GPT-4.1 mini on the daily mean (04), lies outside this finite domain. Reference-assisted coverage stayed at 11/11.
 
 ### Try a local measure
 
@@ -34,7 +90,7 @@ Each schema has eight possible row types. Independent store and buyer permutatio
 
 A pass certifies only the stated representatives and admissible transitions. Extending it to every labeling assumes the formula is invariant to renaming stores, buyers and surrogate line IDs. Literal names, lexical ordering and dependencies on line numbers can invalidate this assumption. Self-consistency alone cannot establish accuracy. The recorded benchmark also checks each cell against Python and the official native measure.
 
-One Tabular 17.0.83.18 session checked 13 formulas in 857 native requests (405.97 seconds). The 4,106 observed cells include the extra transition states. The 4,408 law checks reuse these cells. Seven formulas earned pass certificates, including both official references. Each certificate binds the scope, formula digest, contract inventory, engine version and receipt digest. No runtime errors occurred.
+The 13 formulas produced 4,106 observed cells including the extra transition states. The 4,408 law checks reuse these cells. Seven formulas earned pass certificates, including both official references. Each certificate binds the scope, formula digest, contract inventory, engine version and receipt digest. No runtime errors occurred.
 
 | Draft | Task | Law violations in 72 ordinary probes | Law violations in bounded scope | Example |
 |---|---|---:|---:|---|
@@ -60,20 +116,17 @@ The deletion domain contains each fact or reporting row, each selected entity an
 
 These means use one witness per draft across all 11 faulty originals. Three witnesses require no fact rows because the measure already fails on an empty scope. The independent multi-table controls shrank from 45 to 7 rows for 08 and from 21 to 12 for 10.
 
-The 11 primary proofs contain 45 final deletion checks. Of these, 32 would break the input contract, eight change the failure subtype and five remove the required failure. Across all 17 certificates, 84 single deletions were checked. This establishes 1-minimality for the stated predicate, with no claim of global minimum size. The joint run used 263 requests. Its 423.61 seconds include waiting for upstream observations while the captures overlapped.
+The 11 primary proofs contain 45 final deletion checks. Of these, 32 would break the input contract, eight change the failure subtype and five remove the required failure. Across all 17 certificates, 84 single deletions were checked. This establishes 1-minimality for the stated predicate, with no claim of global minimum size.
 
 To repeat verification locally, run `python lab.py probe verify --capture runs/proofs.zip`. This writes `runs/proofs-bounded.zip` and `runs/proofs.zip`. Replay the pair with `python lab.py probe verify --archive runs/proofs.zip`.
 
-## Inspect the evidence
+## Proposed repair experiment
 
-From the repository root, use Python 3.11 or later. The replay runs offline and leaves the evidence untouched.
+In the [earlier paired repair study](../repair/README.md), numeric feedback gained 19 held-out cells and lost 24. A single failed matrix evaluation accounted for 16 losses. The [offline protocol](cegis.md) compares two rounds of numeric feedback, full ledgers and reduced counterexamples with a regression guard. It freezes all final expressions before opening either held-out ledger. Run `python studies/context-search/cegis_repair.py dry-run` for the planned budget. No new model responses or held-out repair scores enter this report.
 
-```console
-python lab.py probe
-python lab.py probe replay --html runs/filters.html
-```
+## Supporting audits
 
-Open the HTML file and switch between **Original selection** and **Expanded selection**. Choose **Returning buyers · GPT-4.1 mini** for a newly generated example and its deletion checks. Each export needs a fresh filename.
+The following audits retain their earlier evidence and timings. Their probes overlap with the final evaluation and should not be added to its denominators.
 
 ## Unranked scenario pool
 
@@ -183,7 +236,13 @@ A separate GPT-4.1 draft on 07 aborted the combined query despite `IFERROR`. Bot
 
 On Windows with Power BI Desktop, use `python lab.py probe axioms --task 08 --formula growth.dax` for a candidate-only check of a UTF-8 measure expression. All ten indicators are supported. The output makes no claim about exactness. Rebuild the calibration with `python lab.py probe axioms --capture runs/new-axioms.zip` and replay it with `python lab.py probe axioms --archive runs/new-axioms.zip`. Only a fresh output path is accepted.
 
-## Search design
+## Historical nine-pair pilot
+
+Run `python lab.py probe replay --archive studies/context-search/pilot.zip --html runs/pilot.html` to inspect the pilot. Its counts and schedule are separate from the four-policy comparison above.
+
+Customer J bought from Cedar twice. Only the second purchase falls in the reporting period. With Cedar selected, GPT-4.1 mini counts one returning buyer. Add Juniper to the store filter and the count drops to zero. The same transaction is visible in both selections. The formula uses `SELECTEDVALUE(E[Entity])` to select one store even at the grand total.
+
+This follow-up uses lines 2 and 10 from the [published example](../minimization/README.md). The earlier study required two stores with current transactions. The paired check requires one added filter member and an unchanged business answer. Both minimality claims depend on their own rules.
 
 The [generator](../../src/context_scenarios.py) starts with three rules per task and makes three variants of each with seed 1729. It varies dates, customers, fact values and the location of purchase history. These are structured tests designed after inspecting the older study. They are exploratory. They do not estimate how often errors occur in production.
 
@@ -195,7 +254,7 @@ The [generator](../../src/context_scenarios.py) starts with three rules per task
 
 Each pair uses identical tables. One filter gains one member. A single Tabular batch reads both grand totals, their scope, selected members and visible row IDs. The Python business rule and the native DAX reference must agree on both answers. A difference in the candidate's numeric outputs, including a change to or from BLANK, violates the rule. Two identical wrong outputs are tracked separately. A failed evaluation cannot serve as a counterexample.
 
-## What the search found
+### What the pilot found
 
 All 11 executable first drafts for these three tasks in the [frozen comparison](../cross-model/README.md) received nine checks each. No new model responses were collected. New ledgers were generated independently of the historical two-row follow-up.
 
@@ -253,9 +312,9 @@ The [reducer](../../src/context_search.py) takes the first violation per formula
 
 Six reductions passed all 32 final single-deletion checks. In this capture every final deletion broke a rule prerequisite. Those checks required no further native query. This is 1-minimality under the stated edits. Other edit operations or another search order may yield smaller examples.
 
-The [archive](evidence.zip) contains the study JSON and its digest. One Power BI Desktop Tabular 17.0.83.18 process ran 162 search batches, 30 additional reduction batches and the separate historical pair in 112.62 seconds. The bundled ZIP digest is pinned in [probe.py](../../src/probe.py). Format 1 replay checks the stored order for valid scores, coverage and tie handling. It uses that historical schedule to reconstruct requests, check the native observations against Python and repeat every reduction and certificate check. New captures use format 2, which recomputes the static ranking at replay. A regression test also verifies the new ordering with the existing receipts. No new measurements are attributed to that test.
+The [pilot archive](pilot.zip) contains the original study JSON and its digest. One Power BI Desktop Tabular 17.0.83.18 process ran 162 search batches, 30 additional reduction batches and the separate historical pair in 112.62 seconds. The bundled ZIP digest is pinned in [probe.py](../../src/probe.py). Format 1 replay checks the stored order for valid scores, coverage and tie handling. It uses that historical schedule to reconstruct requests, check the native observations against Python and repeat every reduction and certificate check. New pilot captures use format 2, which recomputes the static ranking at replay.
 
-## Try a measure locally
+### Reproduce a pilot search locally
 
 Live capture requires Windows x64, Windows PowerShell and Power BI Desktop. Use a UTF-8 file with just the expression. For example, save the following as `balance.dax` to test a measure that assumes the last selected day always has a snapshot.
 

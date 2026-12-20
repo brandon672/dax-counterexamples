@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "src"
 CORE = {
-    "replay": "Replay the cross-model scores, single-store outcomes, paired repairs and closing balances",
+    "replay": "Verify the context study, cross-model scores, single-store outcomes, repairs and balances",
     "probe": "Check DAX measures across filter contexts, partitions and ledger changes",
     "minimize": "Reduce a DAX failure with ddmin or replay its row-deletion certificate",
     "studio": "Start the local workbench",
@@ -31,6 +31,11 @@ TOOLS = {
 
 
 def replay(args):
+    if not args or args == ["--context"]:
+        import context_evidence
+        context_evidence.show(context_evidence.replay())
+        if args:
+            return
     studies = {
         "--cross-model": ("cross-model/compare.py", "--bundle"),
         "--repair": ("repair/repair.py", "replay"),
@@ -46,7 +51,8 @@ def replay(args):
         if selected:
             return
     if "--help" in args or "-h" in args:
-        print("python lab.py replay                 Verify all four archived studies")
+        print("python lab.py replay                 Verify all five archived studies")
+        print("python lab.py replay --context       Rebuild the five integrated context tables")
         print("python lab.py replay --cross-model   Verify the 60 original drafts")
         print("python lab.py replay --repair        Verify paired repair inputs and hidden scores")
         print("python lab.py replay --single-store  Verify two supplementary native evaluations")

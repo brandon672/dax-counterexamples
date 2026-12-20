@@ -22,16 +22,22 @@ jobs:
         run: python lab.py replay --cross-model
       - name: Verify single-store outputs in the public demo
         run: python lab.py replay --single-store
-      - name: Verify paired contexts and joint reduction certificates offline
-        run: python lab.py probe
+      - name: Replay all studies, including the sealed context evidence
+        run: python lab.py replay
+      - name: Rebuild and verify the five context tables and the standalone laboratory
+        run: python lab.py probe replay --out runs/context-tables --html runs/context-search.html
+      - name: Check the historical nine-pair pilot
+        run: python lab.py probe replay --archive studies/context-search/pilot.zip
       - name: Audit the ten native axiom contracts without Power BI
         run: python lab.py probe axioms
       - name: Verify the unranked scenario pool and its native receipts
         run: python lab.py probe pool
       - name: Verify the four policy trajectories and paired budget tables
         run: python lab.py probe search --check
-      - name: Verify bounded coverage and replay every joint deletion certificate
-        run: python lab.py probe verify
+      - name: Verify the original bounded and joint certificate pair independently
+        run: python lab.py probe verify --archive studies/context-search/minimal.zip
+      - name: Estimate two-round repair costs without a client or credentials
+        run: python studies/context-search/cegis_repair.py dry-run
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates

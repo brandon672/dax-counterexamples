@@ -44,13 +44,14 @@ def _bounded(receipts):
     return results
 
 
-def _verify(data, kind, run):
+def reconstruct(data, kind, run):
+    """Rebuild the result solely from requests and receipts."""
     if data["format"] != kind:
         raise ValueError("Incorrect certificate format.")
     evaluator = Receipts(recorded=data["receipts"])
     rows = run(evaluator)
-    if evaluator.used.keys() != data["receipts"].keys() or input_hash(rows) != input_hash(data["results"]):
-        raise ValueError("Certificate, trajectory or receipt inventory mismatch.")
+    if evaluator.used.keys() != data["receipts"].keys():
+        raise ValueError("Certificate receipt inventory mismatch.")
     stats = data["engine"]
     versions = set()
     batches = len(evaluator.used)
@@ -63,7 +64,14 @@ def _verify(data, kind, run):
             or stats["evaluations"] != len(evaluator.used) or stats["query_batches"] != batches
             or not math.isfinite(stats["elapsed_seconds"]) or stats["elapsed_seconds"] <= 0):
         raise ValueError("Invalid verification session inventory.")
-    return data
+    return dict(data, results=rows)
+
+
+def _verify(data, kind, run):
+    rebuilt = reconstruct(data, kind, run)
+    if input_hash(rebuilt["results"]) != input_hash(data["results"]):
+        raise ValueError("Certificate or trajectory mismatch.")
+    return rebuilt
 
 
 def _read(path, kind, run):
@@ -173,21 +181,27 @@ def _scope_path(path):
     return BOUNDED if path.resolve() == BUNDLE.resolve() else path.with_name(path.stem + "-bounded.zip")
 
 
-def _joint(path, bounded, *, live):
-    pools, records, _ = search_study.replay()
+def joint_runner(pools, records, bounded):
+    """Bind witness selection to the supplied observation run, never a sibling ZIP."""
     jobs = [*_pool_jobs(pools, records), *_scope_jobs(bounded)]
 
     def run(receipts):
         return [_prove(job, receipts) for job in jobs]
 
+    return run
+
+
+def _joint(path, bounded, *, live, search_path=search_study.BUNDLE):
+    pools, records, _ = search_study.replay(search_path)
+    run = joint_runner(pools, records, bounded)
     run_archive = _capture if live else _read
     return {"bounded": bounded, "minimal": run_archive(path, "joint-native-v1", run)}
 
 
-def capture(path):
+def capture(path, *, search_path=search_study.BUNDLE):
     if path.exists() or path.suffix.lower() != ".zip":
         raise ValueError("Choose an unused ZIP path for the joint certificates.")
-    return _joint(path, capture_bounded(_scope_path(path)), live=True)
+    return _joint(path, capture_bounded(_scope_path(path)), live=True, search_path=search_path)
 
 
 def replay(path=BUNDLE):

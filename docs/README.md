@@ -4,15 +4,17 @@ Use Python 3.11 or later from the repository root. The replay commands use the P
 
 | Command | What you get |
 |---|---|
-| `python lab.py replay` | Scores for 60 first drafts and 14 revisions, the single-store deletion results and the original closing-balance report. |
-| `python lab.py probe` | [Research branch](../studies/context-search/README.md) · Rebuild pairs of filters, verify recorded totals and check the reduced examples. |
+| `python lab.py replay` | The context study, scores for 60 first drafts and 14 revisions, single-store deletions and the original closing-balance report. |
+| `python lab.py probe` | [Context study](../studies/context-search/README.md) · Rebuild four search policies, classify native outcomes and verify the deletion proofs and bounded checks. |
 | `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
 | `python lab.py studio` | A local browser workbench for writing and evaluating DAX measures. |
 | `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
 
 The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens on the three transactions that expose the returning-buyer error. The [paper](../studies/papers/en/dax-counterexample-lab.pdf) describes the experiments and the boundaries of each result.
 
-Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe`.
+Run `python lab.py probe replay --html runs/context-search.html` to create the interactive lab in a fresh file. Add `--out runs/context-tables` to export the five verified JSON tables. The [two-round repair plan](../studies/context-search/cegis.md) has a local cost estimator only.
+
+Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe replay --archive studies/context-search/pilot.zip`.
 
 Run `python lab.py probe search --check` to reconstruct the [four-policy comparison](../studies/context-search/budgets.md). Run `python lab.py probe verify` to replay the [bounded checks and joint deletion certificates](../studies/context-search/README.md#joint-reduction-and-bounded-verification). Both work offline.
 

@@ -1,0 +1,80 @@
+{
+  "tasks": {
+    "02": {"id":"02","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Payments":{"PaymentID":"int64","Entity":"string","OrderID":"int64","OrderDate":"dateTime","ReceiptDate":"dateTime","Amount":"int64"}},"relationships":[{"fromTable":"Payments","fromColumn":"Entity","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Payments","fromColumn":"OrderDate","toTable":"D","toColumn":"Date","active":true},{"fromTable":"Payments","fromColumn":"ReceiptDate","toTable":"D","toColumn":"Date","active":false}],"measure_table":"Payments","reference":"COALESCE(CALCULATE(SUM('Payments'[Amount]), USERELATIONSHIP('Payments'[ReceiptDate], 'D'[Date])), 0)","screen":{"id":"screen","entities":["Alder","Birch"],"dates":["2024-01-31","2024-02-02","2024-02-05"],"tables":{"E":[{"Entity":"Alder"},{"Entity":"Birch"}],"D":[{"Date":"2024-01-25"},{"Date":"2024-01-26"},{"Date":"2024-01-27"},{"Date":"2024-01-28"},{"Date":"2024-01-29"},{"Date":"2024-01-30"},{"Date":"2024-01-31"},{"Date":"2024-02-01"},{"Date":"2024-02-02"},{"Date":"2024-02-03"},{"Date":"2024-02-04"},{"Date":"2024-02-05"},{"Date":"2024-02-06"},{"Date":"2024-02-07"},{"Date":"2024-02-08"},{"Date":"2024-02-09"}],"Payments":[{"PaymentID":1,"Entity":"Alder","OrderID":30,"OrderDate":"2024-01-25","ReceiptDate":"2024-01-31","Amount":13},{"PaymentID":2,"Entity":"Alder","OrderID":30,"OrderDate":"2024-01-25","ReceiptDate":"2024-02-02","Amount":29},{"PaymentID":3,"Entity":"Alder","OrderID":31,"OrderDate":"2024-01-31","ReceiptDate":"2024-02-05","Amount":51},{"PaymentID":4,"Entity":"Birch","OrderID":32,"OrderDate":"2024-02-01","ReceiptDate":"2024-02-02","Amount":37},{"PaymentID":5,"Entity":"Birch","OrderID":33,"OrderDate":"2024-02-05","ReceiptDate":"2024-02-09","Amount":22}]}},"expected":[13,29,51,0,37,0,93,37,130]},
+    "03": {"id":"03","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Sales":{"LineID":"int64","Entity":"string","SaleDate":"dateTime","CustomerID":"string","Status":"string"}},"relationships":[{"fromTable":"Sales","fromColumn":"Entity","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Sales","fromColumn":"SaleDate","toTable":"D","toColumn":"Date","active":true}],"measure_table":"Sales","reference":"COALESCE(\n    CALCULATE(DISTINCTCOUNT('Sales'[CustomerID]), 'Sales'[Status] = \"Paid\",\n              NOT ISBLANK('Sales'[CustomerID])), 0)","screen":{"id":"screen","entities":["Alder","Birch"],"dates":["2024-01-31","2024-02-02","2024-02-05"],"tables":{"E":[{"Entity":"Alder"},{"Entity":"Birch"}],"D":[{"Date":"2024-01-31"},{"Date":"2024-02-01"},{"Date":"2024-02-02"},{"Date":"2024-02-03"},{"Date":"2024-02-04"},{"Date":"2024-02-05"}],"Sales":[{"LineID":1,"Entity":"Alder","SaleDate":"2024-01-31","CustomerID":"C1","Status":"Paid"},{"LineID":2,"Entity":"Alder","SaleDate":"2024-01-31","CustomerID":"C1","Status":"Paid"},{"LineID":3,"Entity":"Birch","SaleDate":"2024-02-02","CustomerID":"C1","Status":"Paid"},{"LineID":4,"Entity":"Birch","SaleDate":"2024-02-05","CustomerID":"C2","Status":"Paid"},{"LineID":5,"Entity":"Alder","SaleDate":"2024-02-05","CustomerID":null,"Status":"Paid"},{"LineID":6,"Entity":"Alder","SaleDate":"2024-02-02","CustomerID":"C3","Status":"Void"}]}},"expected":[1,0,0,0,1,1,1,2,2]},
+    "04": {"id":"04","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Sales":{"LineID":"int64","Entity":"string","SaleDate":"dateTime","Revenue":"int64"}},"relationships":[{"fromTable":"Sales","fromColumn":"Entity","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Sales","fromColumn":"SaleDate","toTable":"D","toColumn":"Date","active":true}],"measure_table":"Sales","reference":"AVERAGEX(VALUES('Sales'[SaleDate]), CALCULATE(SUM('Sales'[Revenue])))","screen":{"id":"screen","entities":["Alder","Birch"],"dates":["2024-01-31","2024-02-02","2024-02-05"],"tables":{"E":[{"Entity":"Alder"},{"Entity":"Birch"}],"D":[{"Date":"2024-01-31"},{"Date":"2024-02-01"},{"Date":"2024-02-02"},{"Date":"2024-02-03"},{"Date":"2024-02-04"},{"Date":"2024-02-05"}],"Sales":[{"LineID":1,"Entity":"Alder","SaleDate":"2024-01-31","Revenue":4},{"LineID":2,"Entity":"Alder","SaleDate":"2024-01-31","Revenue":8},{"LineID":3,"Entity":"Birch","SaleDate":"2024-01-31","Revenue":42},{"LineID":4,"Entity":"Alder","SaleDate":"2024-02-02","Revenue":21},{"LineID":5,"Entity":"Birch","SaleDate":"2024-02-05","Revenue":0}]}},"expected":[12.0,21.0,null,42.0,null,0.0,16.5,21.0,25.0]},
+    "05": {"id":"05","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Sales":{"LineID":"int64","Entity":"string","SaleDate":"dateTime","Revenue":"int64"}},"relationships":[{"fromTable":"Sales","fromColumn":"Entity","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Sales","fromColumn":"SaleDate","toTable":"D","toColumn":"Date","active":true}],"measure_table":"Sales","reference":"MAXX(VALUES('Sales'[SaleDate]), CALCULATE(SUM('Sales'[Revenue])))","screen":{"id":"screen","entities":["Alder","Birch"],"dates":["2024-01-31","2024-02-02","2024-02-05"],"tables":{"E":[{"Entity":"Alder"},{"Entity":"Birch"}],"D":[{"Date":"2024-01-31"},{"Date":"2024-02-01"},{"Date":"2024-02-02"},{"Date":"2024-02-03"},{"Date":"2024-02-04"},{"Date":"2024-02-05"}],"Sales":[{"LineID":1,"Entity":"Alder","SaleDate":"2024-01-31","Revenue":70},{"LineID":2,"Entity":"Alder","SaleDate":"2024-02-02","Revenue":19},{"LineID":3,"Entity":"Birch","SaleDate":"2024-01-31","Revenue":12},{"LineID":4,"Entity":"Birch","SaleDate":"2024-02-05","Revenue":63},{"LineID":5,"Entity":"Birch","SaleDate":"2024-02-05","Revenue":11}]}},"expected":[70,19,null,12,null,74,70,74,82]},
+    "07": {"id":"07","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Sales":{"LineID":"int64","Store":"string","SaleDate":"dateTime","Buyer":"string"}},"relationships":[{"fromTable":"Sales","fromColumn":"Store","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Sales","fromColumn":"SaleDate","toTable":"D","toColumn":"Date","active":true}],"measure_table":"Sales","reference":"VAR PeriodStart = MIN('D'[Date])\nVAR CurrentBuyers = VALUES('Sales'[Buyer])\nVAR EarlierBuyers = CALCULATETABLE(VALUES('Sales'[Buyer]), REMOVEFILTERS('E'),\n    FILTER(ALL('D'), 'D'[Date] < PeriodStart))\nRETURN COALESCE(COUNTROWS(INTERSECT(CurrentBuyers, EarlierBuyers)), 0)","screen":{"id":"screen","entities":["Elm","Ash"],"dates":["2025-04-08","2025-04-09","2025-04-10"],"tables":{"E":[{"Entity":"Elm"},{"Entity":"Ash"}],"D":[{"Date":"2025-04-05"},{"Date":"2025-04-06"},{"Date":"2025-04-08"},{"Date":"2025-04-09"},{"Date":"2025-04-10"}],"Sales":[{"LineID":1,"Store":"Elm","SaleDate":"2025-04-05","Buyer":"C1"},{"LineID":2,"Store":"Ash","SaleDate":"2025-04-06","Buyer":"C2"},{"LineID":3,"Store":"Elm","SaleDate":"2025-04-08","Buyer":"C2"},{"LineID":4,"Store":"Ash","SaleDate":"2025-04-08","Buyer":"C3"},{"LineID":5,"Store":"Elm","SaleDate":"2025-04-09","Buyer":"C1"},{"LineID":6,"Store":"Ash","SaleDate":"2025-04-09","Buyer":"C2"},{"LineID":7,"Store":"Ash","SaleDate":"2025-04-10","Buyer":"C3"},{"LineID":8,"Store":"Elm","SaleDate":"2025-04-10","Buyer":"C2"},{"LineID":9,"Store":"Elm","SaleDate":"2025-04-10","Buyer":"C4"}]}},"expected":[1,1,1,0,1,1,2,1,2]},
+    "09": {"id":"09","schema":{"E":{"Entity":"string"},"D":{"Date":"dateTime"},"Orders":{"LineID":"int64","OrderID":"int64","Store":"string","Opened":"dateTime","Delivered":"dateTime"}},"relationships":[{"fromTable":"Orders","fromColumn":"Store","toTable":"E","toColumn":"Entity","active":true},{"fromTable":"Orders","fromColumn":"Opened","toTable":"D","toColumn":"Date","active":true}],"measure_table":"Orders","reference":"VAR Cutoff = MAX('D'[Date])\nVAR AllStoreLines = CALCULATETABLE('Orders', REMOVEFILTERS('D'))\nVAR OpenLines = FILTER(AllStoreLines, 'Orders'[Opened] <= Cutoff &&\n    (ISBLANK('Orders'[Delivered]) || 'Orders'[Delivered] > Cutoff))\nRETURN COALESCE(COUNTROWS(SUMMARIZE(OpenLines, 'Orders'[OrderID])), 0)","screen":{"id":"screen","entities":["Elm","Ash"],"dates":["2025-04-08","2025-04-09","2025-04-10"],"tables":{"E":[{"Entity":"Elm"},{"Entity":"Ash"}],"D":[{"Date":"2025-04-06"},{"Date":"2025-04-07"},{"Date":"2025-04-08"},{"Date":"2025-04-09"},{"Date":"2025-04-10"},{"Date":"2025-04-11"},{"Date":"2025-04-13"}],"Orders":[{"LineID":1,"OrderID":1,"Store":"Elm","Opened":"2025-04-06","Delivered":"2025-04-09"},{"LineID":2,"OrderID":1,"Store":"Elm","Opened":"2025-04-06","Delivered":"2025-04-09"},{"LineID":3,"OrderID":2,"Store":"Elm","Opened":"2025-04-08","Delivered":"2025-04-08"},{"LineID":4,"OrderID":3,"Store":"Elm","Opened":"2025-04-08","Delivered":null},{"LineID":5,"OrderID":3,"Store":"Elm","Opened":"2025-04-08","Delivered":null},{"LineID":6,"OrderID":3,"Store":"Elm","Opened":"2025-04-08","Delivered":null},{"LineID":7,"OrderID":4,"Store":"Elm","Opened":"2025-04-10","Delivered":"2025-04-13"},{"LineID":8,"OrderID":5,"Store":"Ash","Opened":"2025-04-07","Delivered":"2025-04-08"},{"LineID":9,"OrderID":6,"Store":"Ash","Opened":"2025-04-08","Delivered":"2025-04-10"},{"LineID":10,"OrderID":7,"Store":"Ash","Opened":"2025-04-09","Delivered":"2025-04-10"},{"LineID":11,"OrderID":7,"Store":"Ash","Opened":"2025-04-09","Delivered":"2025-04-10"},{"LineID":12,"OrderID":8,"Store":"Ash","Opened":"2025-04-11","Delivered":null}]}},"expected":[2,1,2,1,2,0,2,0,2]}
+  },
+  "targets": {
+    "61afa1a652b309a5a4dfcc372b44937fe5d28182a97f041cdc1bb33fac72dcc3": [
+      71,
+      71
+    ],
+    "6a299919cfea2256921b92e8ac1fe4a6e81201ea36563dd44e2c37185d73119c": [
+      71,
+      71
+    ],
+    "afef56a1c67173637f383b60f91a049ed160d76b6bb1c2cbe7e860a232fca00c": [
+      0,
+      0
+    ],
+    "420d110aa150be15462860b1538bc3ad4a707126f2c0ee1c248052c2f9f50a4c": [
+      0,
+      0
+    ],
+    "268c51c74a80fda6a4d3cf66035137d54ffd16600be7cc6ea736616cc8163067": [
+      -25.0,
+      -25.0
+    ],
+    "a8c0695494aa44eebc9b1e90d3d08e80c99adf28fb5667bdf33d7ac4a76c8278": [
+      0.0,
+      0.0
+    ],
+    "549824bb6fe99fe847d3b9b9caea7bd14d04a0d41b1561bb17e8c3f2b8317e79": [
+      111,
+      111
+    ],
+    "c9dc44fc21a6f5496c34b049b118215ff7dc621cb79ae06e8516fb72670c7ff1": [
+      null,
+      null
+    ],
+    "a697f0d99852f2f98fe5c1dc995468a2337d71756f8a9f78d387c3b4db9ac25f": [
+      1,
+      1
+    ],
+    "3d160edfa04ef39e6d73055d082a89499232320e5ea039f440715aa4c91e7c4e": [
+      1,
+      1
+    ],
+    "fc618819624804be94b511eb8d6a047c8bfb9a53251ce1778cc29598ae7c7891": [
+      1,
+      1,
+      2
+    ],
+    "88e4ca48db02a36d7b94ec9843619dba951dc5c9736f370e7ca2352a2de75d95": [
+      0,
+      1,
+      1
+    ],
+    "21a69eef2e9c28cdfcbc271874e02ecb6fc8ac9bc5c931e81d29652293857cfc": [
+      1,
+      1,
+      2
+    ],
+    "ce6e4cb15bf1280a3b8672ea9f20d56208c42c5e85dc620c3466f5aab585183d": [
+      0,
+      0,
+      0
+    ],
+    "9b1ac0071d04f1ae9b42ab4bb2e7c186b4b712cea4a3a6a2e1c73234db72c4ff": [
+      0,
+      0
+    ],
+    "b216e5bfaab477c7a13515acab57e7a37af661c2bd86add2561a7b5cb3932f5a": [
+      1,
+      1
+    ]
+  }
+}

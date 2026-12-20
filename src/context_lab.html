@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Context search · DAX Counterexample Lab</title>
+<style>
+:root{--ink:#132d3a;--sub:#506574;--line:#d4dfe2;--mint:#e0f5ee;--teal:#00695f;--sand:#fbf4e9;--rust:#964915;--pale:#f5f8f9;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:var(--ink);font:15px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select{color:inherit;font:inherit;cursor:pointer}
+button{border:0;background:transparent;padding:0;text-align:left}
+select{max-width:100%;border:1px solid #b7c9cd;border-radius:7px;background:white;padding:8px 27px 8px 10px;font-size:14px;font-weight:550}
+:focus-visible{outline:3px solid #d4772a;outline-offset:2px}
+h1,h2,h3,p,figure,pre{margin:0}
+h1{font-size:clamp(23px,2.1vw,31px);line-height:1.2;letter-spacing:-.034em}
+h2{font-size:18px;letter-spacing:-.017em}
+h3{font-size:15px}
+code,pre,.num{font-family:var(--mono)}
+small,.note{color:var(--sub);font-size:13px}
+.note{max-width:96ch}
+.wrap{width:min(1250px,94%);margin:auto}
+header{background:#102d38;color:#fff}
+.brand,.between,.row,.legend,.filters,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.brand{padding:20px 0 14px;font-size:19px;letter-spacing:-.02em;font-weight:650;gap:10px}
+.brand svg{width:31px;color:#67dec2}
+.brand span{color:#aac4cc;font-weight:450;padding-left:13px;border-left:1px solid #4b6670}
+.status{font-size:13px;color:#b8d8d6;display:flex;gap:7px;align-items:center}
+.status:before,.dot{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;background:#62d3b8}
+nav{gap:24px}
+nav button{padding:10px 0 12px;font-size:14px;font-weight:600;color:#bed2d9;border-bottom:3px solid transparent}
+nav button:hover,nav button[aria-pressed=true]{color:white;border-bottom-color:#64d6ba}
+main{margin:26px 0 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #123d4605}
+.pad{padding:23px}
+.stack>*+*{margin-top:18px}
+.kicker,.field span,.tiny{font-size:11px;font-weight:700;letter-spacing:.095em;text-transform:uppercase;color:var(--sub)}
+.kicker{color:var(--teal);margin-bottom:5px}
+.field{display:grid;gap:5px;min-width:0}
+.field select{width:100%}
+.witness{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;gap:24px}
+#rail{padding:5px}
+#rail .kicker{margin:12px 11px 9px;display:flex;justify-content:space-between}
+#rail button{width:100%;display:grid;grid-template-columns:22px 1fr 17px;align-items:center;gap:7px;padding:12px 10px;border-radius:8px;line-height:1.3;font-size:14px}
+#rail .num{font-size:12px;color:var(--sub)}
+#rail button:hover{background:var(--pale)}
+#rail button[aria-pressed=true]{background:#d9f3ea;font-weight:650;color:#075a50}
+#rail .count{font:12px var(--mono);text-align:right;color:var(--sub)}
+#rail .note{padding:12px 10px;border-top:1px solid var(--line);margin-top:8px}
+.mobile{display:none}
+.title{display:grid;grid-template-columns:1fr minmax(235px,auto);gap:16px;align-items:end}
+.title>*{min-width:0}
+.cardHead{margin-bottom:15px}
+.pill{display:inline-flex;align-items:center;border-radius:6px;background:var(--sand);color:var(--rust);font-size:12px;font-weight:650;padding:5px 9px}
+.good{background:var(--mint);color:var(--teal)}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.steps button{border:1px solid var(--line);padding:12px 16px;border-radius:9px;background:#fafcfc}
+.steps button:hover{border-color:#69a99c}
+.steps button[aria-pressed=true]{border-color:var(--teal);background:#eefaf7;box-shadow:inset 0 0 0 1px var(--teal);color:#005b51}
+.steps .row{gap:7px;font-size:13px;font-weight:600}
+.steps .row:before{content:"";border-radius:100%;border:1px solid #819398;width:11px;height:11px;background:white}
+.steps [aria-pressed=true] .row:before{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 2px white}
+.value{display:block;font-size:clamp(23px,2.45vw,34px);letter-spacing:-.04em;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.callout{border-left:3px solid #c9742e;color:#744015;background:#fcf5ea;border-radius:0 6px 6px 0;padding:12px 15px;font-size:14px}
+.filters{gap:5px 24px;margin:18px 0 10px}
+.filters code{font-size:13px}
+.filters b{color:var(--sub);font-size:13px;font-weight:550;margin-right:6px}
+.tables{margin:8px 0}
+.tables+.tables{margin-top:18px}
+.tables h3{font-family:var(--mono)}
+.tables .between{margin-bottom:8px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}
+td,th{border-bottom:1px solid #dce6e8;padding:10px 13px}
+th{font-weight:600;font-size:12px;color:var(--sub);background:var(--pale)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--pale)}
+tr.total{font-weight:700;background:var(--pale)}
+.tables tbody{color:#62737c;font-family:var(--mono)}
+.tables tr.visible{background:var(--mint);color:#154f46}
+.visible td:first-child{box-shadow:inset 3px 0 var(--teal)}
+.empty{padding:17px;text-align:center;background:var(--pale)}
+.dot{margin-right:6px;background:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.metrics div{display:grid;gap:2px}
+.metrics b{font-size:23px;letter-spacing:-.025em}
+details summary{cursor:pointer;font-weight:620;font-size:15px}
+details[open] summary{margin-bottom:14px}
+.detail{padding:18px 22px}
+.detail p{margin:9px 0}
+.signal{padding:11px 0}
+.signal+.signal{border-top:1px solid var(--line)}
+.signal ul{padding-left:18px;margin:6px 0;font-size:14px}
+pre{padding:16px;background:#142e39;color:#ecf7f7;border-radius:8px;overflow:auto;font-size:13px}
+.signals{overflow-wrap:anywhere}
+.proof td{white-space:normal;vertical-align:top;min-width:105px}
+.proof td:first-child{font-family:var(--mono)}
+.proof small{display:block}
+.legend{font-size:13px;gap:8px 18px}
+.legend span{white-space:nowrap}
+.chart{display:block;width:100%;height:auto;max-height:335px}
+.chart text{font-family:system-ui,sans-serif;fill:var(--sub)}
+.feature{display:grid;grid-template-columns:1fr minmax(210px,auto);align-items:end;gap:14px}
+.stats table td:not(:first-child),.stats table th:not(:first-child){text-align:right}
+.digest{overflow-wrap:anywhere;font:13px/1.45 var(--mono)}
+footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+@media(max-width:1000px){
+ .witness{grid-template-columns:205px minmax(0,1fr);gap:15px}
+ .title{grid-template-columns:1fr}
+ .pad{padding:18px}
+ #rail button{font-size:13px}
+}
+@media(max-width:760px){
+ .wrap{width:92%}
+ .brand{padding:14px 0 8px;font-size:17px}
+ .brand svg{width:26px}
+ .brand span,.status,#rail{display:none}
+ nav{justify-content:space-between;gap:0}
+ nav button{font-size:clamp(11px,3.15vw,14px);padding:9px 0 10px}
+ main{margin:15px 0 24px}
+ .mobile{display:grid}
+ .witness,.feature{grid-template-columns:minmax(0,1fr);gap:13px}
+ .title{display:block}
+ .title h1,.title .kicker{display:none}
+ .pad,.detail{padding:14px}
+ .stack>*+*{margin-top:13px}
+ .steps{gap:6px}
+ .steps button{padding:9px}
+ .steps .row{font-size:12px;gap:4px}
+ .steps.triad .value{font-size:clamp(15px,4.9vw,21px)}
+ .steps small{font-size:11px}
+ .callout{font-size:13px;padding:9px}
+ .filters{margin:13px 0 9px}
+ .filters code{overflow-wrap:anywhere;white-space:normal}
+ .cardHead{gap:6px}
+ .cardHead h2{font-size:16px}
+ .note{font-size:12px}
+ th,td{padding:9px 10px}
+ .tables :is(th,td){padding:9px 5px;font-size:12px}
+ .tables th{font-size:11px}
+ .stats thead,.proof thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .stats :is(table,tbody),.proof :is(table,tbody){display:block}
+ .stats tr,.proof tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);padding:9px 12px;gap:6px 12px}
+ .stats tr:last-child,.proof tr:last-child{border:0}
+ .stats table tr td,.proof table tr td{padding:0;min-width:0;text-align:left;border:0;white-space:normal;overflow-wrap:anywhere}
+ .stats td:first-child,.proof td:first-child{grid-column:1/-1;font-weight:650}
+ .stats td:not(:first-child)::before,.proof td:not(:first-child)::before{content:attr(data-field);display:block;color:var(--sub);font-size:11px}
+ .metrics{grid-template-columns:repeat(2,1fr);gap:8px 15px}
+ .metrics b{font-size:20px}
+ .row .field{flex:auto}
+ .legend{gap:4px 11px;font-size:12px}
+ .digest{font-size:11px}
+ .mobile select{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="between">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+          <path d="M3 8 16 2l13 6-13 6zM3 15l13 6 13-6M3 22l13 6 13-6"/>
+        </svg>
+        DAX Counterexample Lab <span>Context search</span>
+      </div>
+      <div class="status">Offline replay</div>
+    </div>
+    <nav id="nav" aria-label="Research views">
+      <button data-page="witnesses">Witnesses</button>
+      <button data-page="budgets">Budgets</button>
+      <button data-page="outcomes">Outcomes</button>
+      <button data-page="bounded">Bounded checks</button>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <main id="main"><noscript>This local report needs JavaScript to switch contexts.</noscript></main>
+  <footer class="between"><span>Recorded Power BI Desktop Tabular results</span><code>python lab.py probe verify</code></footer>
+</div>
+<script id="evidence" type="application/json">__LAB_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("evidence").textContent);
+const ids = Object.keys(data.tasks).sort();
+const h = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const title = s => h(s.replaceAll("_"," ").replace(/^./, ch => ch.toUpperCase()));
+const val = n => n === null ? "BLANK" : typeof n === "number" ? String(+n.toFixed(6)) : h(n);
+const pretty = name => ({reference:"Reference", control:"Control"})[name] || h(name);
+const sides = {left:"Left",right:"Right",a:"Part A",b:"Part B",union:"A ∪ B"};
+const labels = {draft:"Model drafts",reference:"References",control:"Controls"};
+const axes = ["metamorphic_violation","oracle_only_discrepancy","runtime_error","consistent_and_exact"];
+const pages = {witnesses, budgets, outcomes, bounded};
+const short = {"01":"Closing balance","02":"Cash received","03":"Paying customers","04":"Daily mean","05":"Daily peak","06":"Gross margin","07":"Returning buyers","08":"Comparable growth","09":"Open orders","10":"Comparable stores"};
+const state = {page:"witnesses", task:"03", pick:0, side:0, group:"draft", unit:"probes", budgetMode:"law", k:"5", outcomeGroup:"draft", outcomeTask:"all", boundTask:"03", boundPick:0};
+const task = () => data.tasks[state.task];
+
+function field(id, label, choices, current, css=""){
+  return `<label class="field ${css}"><span>${h(label)}</span><select id="${id}">${choices.map(([key,text]) =>
+    `<option value="${h(key)}"${String(current)===String(key)?" selected":""}>${h(text)}</option>`).join("")}</select></label>`;
+}
+function table(headers, rows, cls=""){
+  return `<div class="scroll ${cls}"><table><thead><tr>${headers.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+const tr = (cells,cls="") => `<tr class="${cls}">${cells.map(x=>`<td>${x}</td>`).join("")}</tr>`;
+const metrics = pairs => `<div class="metrics">${pairs.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join("")}</div>`;
+const dot = color => `<i class="dot" style="background:${color}"></i>`;
+const fmt = n => n===null ? "—" : n.toFixed(2);
+const pane = body => `<section class="panel pad stack">${body}</section>`;
+function focusTask(key){
+  state.task = key;
+  const preferred = task().witnesses.findIndex(w=>w.source==="bounded" && w.label==="GPT-4.1");
+  state.pick = Math.max(preferred,0);
+  state.side = preferred>=0 ? 1 : 0;
+}
+
+function why(w){
+  const law = w.signature.axiom;
+  if(w.signature.state==="oracle_only_discrepancy"){
+    return "The outputs agree with one another. The reference comparison reveals an error in both selections.";
+  }
+  if(law==="idle_member_invariance") return "Adding a member with no records must preserve the measure. The same facts now produce a different answer.";
+  if(law==="irrelevant_row_invariance"){
+    return state.task==="03" ? "A voided sale adds no paying customer. The count changes from zero to BLANK even though paid sales remain empty." :
+      "An unrelated transaction outside the selected scope changes the measure. Both ledgers should produce the same value.";
+  }
+  if(law==="weighted_partition_identity"){
+    const [x,y] = w.weights, [a,b] = w.views;
+    return `With weights ${val(x)} and ${val(y)}, the two parts imply a union of ${val((a.actual*x+b.actual*y)/(x+y))}. The reported union differs.`;
+  }
+  if(law==="additive_partition") return "Each part must return a number and the union must equal their sum. A BLANK breaks this contract.";
+  return "Each count must be a nonnegative integer. The union must lie between the larger count and the sum. An empty count must return zero.";
+}
+function ledger(v){
+  return `<div class="filters">
+    <span><b>Entities</b><code>${h(v.entities.join(", "))}</code></span>
+    <span><b>Dates</b><code>${h(v.dates.join(", "))}</code></span>
+    </div>${v.grids.map(g=>{
+      const n=g.visible.filter(Boolean).length;
+      const head=`<div class="between"><h3>${h(g.name)}</h3><small>${dot("#00695f")}${n} of ${g.rows.length} visible</small></div>`;
+      const rows=g.rows.map((r,i)=>tr(r.map(val), g.visible[i]?"visible":""));
+      return `<div class="tables">${head}${rows.length?table(g.columns.map(h),rows):'<div class="empty note">No rows in this table.</div>'}</div>`;
+    }).join("")}
+    <p class="note">Highlighting follows the outer filters, before the measure changes context. ${v.grids.length>1?"Auxiliary tables use the active relationships. ":""}A visible row can still be excluded by the formula.</p>`;
+}
+function proof(w){
+  const reasons={changed_failure_signature:"Different failure",contract_precondition_lost:"Invalid context",self_consistent:"Law holds",consistent_and_exact:"Exact"};
+  const rows=w.checks.map(c=>tr([h(c.removed),reasons[c.reason] || title(c.reason),
+    c.outputs.length?c.outputs.map(val).join(" · "):`<small>${h(c.detail || "No query required.")}</small>`]));
+  return `<details class="panel detail" id="proof"><summary>1-minimal certificate · ${w.checks.length} deletion checks</summary>
+    ${metrics(["rows","entities","dates"].map((key,i)=>[["Records","Selected entities","Selected dates"][i],w.before[key]+" → "+w.after[key]]))}
+    <p class="note">Removing any one remaining record or shared filter member loses the required failure. Other deletion orders may give smaller witnesses.</p>
+    ${table(["Removed","Result","Outputs or precondition"],rows,"proof")}</details>`;
+}
+function formula(label){
+  const f=task().formulas[label];
+  return `<section class="panel detail signals"><div class="between"><h2>Structural risks</h2><small>${pretty(label)}</small></div>
+    <p class="note">Schema and expression only. Scores from 0 to 3 guide search order and do not establish a defect.</p>
+    ${f.risks.map(r=>`<div class="signal"><div class="row"><span class="pill good">${r.score} / 3</span><h3>${title(r.family)}</h3></div>
+    <ul>${r.reasons.map(s=>`<li>${h(s)}</li>`).join("")}</ul></div>`).join("")||"<p>No positive risk signals.</p>"}
+    <details id="formula"><summary>Inspect DAX</summary><pre>${h(f.expression)}</pre></details></section>`;
+}
+function witnesses(){
+  const t=task(), w=t.witnesses[state.pick], formulaIds=Object.keys(t.formulas);
+  const opts=w?t.witnesses.map((x,i)=>[i,`${pretty(x.label)} · ${x.source==="pool"?"Search":"Bounded"} · ${x.views.length===3?"Triad":"Pair"}`]):
+    formulaIds.map((name,i)=>[i,pretty(name)]);
+  const rail=`<aside id="rail" class="panel"><div class="kicker"><span>Task</span><span>Cases</span></div>
+    ${ids.map(id=>`<button data-task="${id}" aria-pressed="${state.task===id}"><span class="num">${id}</span>
+      <span>${short[id]}</span><span class="count">${data.tasks[id].witnesses.length}</span></button>`).join("")}
+    <p class="note">Counts include separate bounded witnesses. Tasks 08 and 10 show calibration controls.</p></aside>`;
+  const head=`<div class="title"><div><div class="kicker">Task ${state.task}</div><h1>${h(t.name)}</h1></div>
+    ${field("pick",w?"Formula and witness":"Formula",opts,state.pick)}</div>`;
+  let content;
+  if(!w){
+    content=pane(`<h2>No reduced witness</h2><p>This task has no certified 1-minimal example in the archive. The ordinary search results are shown below.</p>
+      ${outcomeTable(data.quadrants.filter(r=>r.task===state.task),false)}`)+formula(formulaIds[state.pick]);
+  }else{
+    const law=w.signature.state==="metamorphic_violation";
+    content=pane(`<div class="between cardHead"><h2>${title(w.signature.axiom)}</h2>
+      <span class="pill">${law?"Law violation":"Reference only"}</span></div>
+      <div class="steps ${w.views.length===3?"triad":""}" role="group" aria-label="Filter context">
+      ${w.views.map((v,i)=>`<button data-side="${v.side}" aria-pressed="${i===state.side}">
+        <span class="row">${sides[v.side]}</span><span class="value">${val(v.actual)}</span>
+        <small>${"expected" in v ? "Expected "+val(v.expected):"Model output"}</small></button>`).join("")}
+      </div><p class="callout">${why(w)}</p>
+      <div id="ledger" aria-live="polite">${ledger(w.views[state.side])}</div>`)+proof(w)+formula(w.label);
+  }
+  return `<div class="witness">${rail}${field("task","Task",ids.map(id=>[id,id+" · "+data.tasks[id].name]),state.task,"mobile")}
+    <div class="stack">${head}${content}</div></div>`;
+}
+
+const colors={random:"#406ac6",round_robin:"#a24a1b",static_ast:"#8344ae",adaptive:"#007265"};
+const strategies={random:"Random",round_robin:"Round robin",static_ast:"Static AST",adaptive:"Adaptive"};
+const curves = () => data.curves.filter(r=>r.mode===state.budgetMode && r.unit===state.unit && r.group===state.group);
+function chart(rows){
+  const narrow=window.innerWidth<=760, width=narrow ? 340 : 940, height=narrow ? 236 : 268;
+  const max=Math.max(1,...rows.map(r=>r.reachable));
+  const x=i=>26+i*(width-52)/(rows[0].curve.length-1), y=v=>height-31-(height-46)*v/max;
+  const axis=rows[0].curve.map((p,i)=>`<text x="${x(i)}" y="${height-8}" text-anchor="middle">${p.budget}</text>
+    ${String(p.budget)===state.k ? `<line x1="${x(i)}" x2="${x(i)}" y1="9" y2="${height-30}" stroke="#879fa5" stroke-dasharray="3 3"/>`:""}`).join("");
+  const grid=Array.from({length:max+1},(_,i)=>i).filter(i=>i===0||i===max||i%2===0).map(i=>`
+    <line x1="26" x2="${width-26}" y1="${y(i)}" y2="${y(i)}" stroke="#d9e5e8"/>
+    <text x="17" y="${y(i)+4}" text-anchor="end">${i}</text>`).join("");
+  const lines=rows.map((r,j)=>{
+    const color=colors[r.strategy];
+    const pts=r.curve.map((p,i)=>`${x(i)},${y(p.mean)}`).join(" ");
+    return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${j===3?3:2}" stroke-dasharray="${["4 3","8 3","2 2","none"][j]}" />
+      ${r.curve.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.mean)}" r="${String(p.budget)===state.k?4:2.5}" fill="${color}"><title>${strategies[r.strategy]} · ${p.budget} · ${fmt(p.mean)}</title></circle>`).join("")}`;
+  }).join("");
+  return `<svg class="chart" role="img" aria-label="Mean formulas detected across ordered budget levels" viewBox="0 0 ${width} ${height}" font-size="12">${grid}${axis}${lines}</svg>`;
+}
+function budgets(){
+  const rows=curves(), first=rows[0];
+  const controls=field("group","Formulas",Object.entries(labels),state.group)+
+    field("budgetMode","Detection",[["law","Laws only"],["combined","Laws + reference"]],state.budgetMode)+
+    field("unit","Budget unit",[["probes","Logical probes"],["requests","Native requests"]],state.unit)+
+    field("k","Budget",first.curve.map(p=>[p.budget,p.budget]),state.k);
+  const series=rows.map(r=>`${dot(colors[r.strategy])}${strategies[r.strategy]}`);
+  const values=rows.map((r,i)=>{
+    const p=r.curve.find(p=>String(p.budget)===state.k);
+    return tr([series[i],fmt(p.mean),fmt(p.p10)+" – "+fmt(p.p90),fmt(r.mean_qfc),fmt(r.median_qfc),r.auc===null?"—":r.auc.toFixed(4)]);
+  });
+  return pane(`<div><div class="kicker">${data.seeds} paired scheduling seeds</div><h1>Detection under a fixed budget</h1></div>
+    <div class="row">${controls}</div>
+    <div class="between"><h2>Mean formulas detected</h2><div class="legend">${series.map(s=>`<span>${s}</span>`).join("")}</div></div>
+    <figure id="chart">${chart(rows)}</figure>
+    <p class="note">Budget levels are evenly spaced for comparison. All exhausts the pool. ${first.reachable} of ${first.formulas} formulas trigger this endpoint at full budget.</p>
+    ${table(["Strategy","Mean at "+state.k,"P10 – P90","Mean QFC","Median QFC","Area"],values,"stats")}
+    <p class="note">The interval describes variation across seeds. Queries to first counterexample (QFC) and normalized area use the full sequence for reachable formulas only. A physical edit costs two native requests. A shared ledger costs one.</p>`);
+}
+function outcomeTable(rows, aggregate=true){
+  const totals=axes.map(k=>rows.reduce((a,r)=>a+r[k],0));
+  const body=rows.map(r=>tr([h(r.task)+" · "+pretty(r.label),...axes.map(k=>r[k])]));
+  if(aggregate) body.push(tr(["Total",...totals],"total"));
+  return table(["Task · Formula","Law","Reference only","Runtime error","Exact"],body,"stats");
+}
+function outcomes(){
+  const rows=data.quadrants.filter(r=>r.group===state.outcomeGroup && (state.outcomeTask==="all" || r.task===state.outcomeTask));
+  const totals=axes.map(k=>rows.reduce((a,r)=>a+r[k],0));
+  return pane(`<div><div class="kicker">Ordinary search pool</div><h1>Four outcomes per probe</h1></div>
+    <div class="row">${field("outcomeGroup","Formulas",Object.entries(labels),state.outcomeGroup)}
+       ${field("outcomeTask","Task",[["all","All tasks"],...ids.map(id=>[id,id+" · "+short[id]])],state.outcomeTask)}</div>
+    ${metrics(["Law violations","Reference only","Runtime errors","Consistent and exact"].map((l,i)=>[l,totals[i]]))}
+    <p class="note">${rows.length} formulas across ${totals.reduce((a,b)=>a+b,0)} formula–probe combinations. Counts are mutually exclusive. A law violation takes priority over a reference discrepancy. Runtime errors are separate.</p>
+    ${outcomeTable(rows)}`);
+}
+function bounded(){
+  const rows=data.bounds.filter(r=>r.task===state.boundTask);
+  const r=rows[state.boundPick], scope=r.scope, c=r.counts, cert=r.certificate;
+  const count=data.bounds.filter(b=>b.certificate).length;
+  const status={verified:"Verified in scope",violation:"Law violation",oracle_only_discrepancy:"Reference only",runtime_error:"Runtime error"};
+  const inventory=rows.map(x=>tr([pretty(x.label),status[x.status],x.verdicts.metamorphic_violation||0,x.counts.different,x.counts.errors]));
+  return pane(`<div><div class="kicker">${count} certificates · ${data.bounds.length} formulas</div><h1>Bounded native checks</h1></div>
+    <div class="row">${field("boundTask","Task",["03","07"].map(k=>[k,k+" · "+short[k]]),state.boundTask)}
+      ${field("boundPick","Formula",rows.map((x,i)=>[i,pretty(x.label)]),state.boundPick)}
+    </div>
+    ${metrics([["Labeled ledgers",scope.raw_ledgers],["Canonical ledgers",scope.canonical_ledgers],["Filter combinations",c.selections],["Law checks",c.laws]])}
+    <p class="note">Up to ${scope.max_rows} rows, ${scope.entities.length} stores, ${scope.buyers.length} non-null buyers, ${scope.dates.length} date${scope.dates.length>1?"s":""}${scope.statuses.length?" and "+h(scope.statuses.join(" / ")):""}. Each ledger includes all nonempty filter combinations. Extra physical states preserve buyer identity across insertions.</p>
+    <div class="between"><h2>${pretty(r.label)}</h2><span class="pill ${cert?"good":""}">${status[r.status]}</span></div>
+    ${cert?`<div class="stack"><p>${h(cert.engine)} ${h(cert.version)} · ${c.native_cells} observed cells</p>
+        <div><small>Receipt SHA-256</small><div class="digest">${h(cert.receipts_sha256)}</div></div>
+        <details><summary>Formula and contract digests</summary><div class="digest">${h(cert.formula_sha256)}<br>${h(cert.contracts_sha256)}</div></details></div>`:
+      `<p class="callout">No certificate. ${r.verdicts.metamorphic_violation||0} law violations and ${c.different} incorrect cells in this scope. Each law may reuse multiple cells.</p>`}
+    ${table(["Formula","Outcome","Law violations","Wrong cells","Errors"],inventory,"stats")}
+    <p class="note">${h(scope.assumption)} The certificate covers only the declared representatives and transitions. Larger ledgers can still fail. Across both tasks, ${data.engine.evaluations} native requests took ${fmt(data.engine.elapsed_seconds)} seconds.</p>`);
+}
+function draw(){
+  const active=document.activeElement;
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.page===state.page));
+  $("main").innerHTML=pages[state.page]();
+  document.querySelectorAll(".stats table,.proof table").forEach(table=>{
+    const fields=Array.from(table.querySelectorAll("th"),cell=>cell.textContent);
+    table.querySelectorAll("tbody tr").forEach(row=>{
+      Array.from(row.cells).forEach((cell,i)=>cell.dataset.field=fields[i]);
+    });
+  });
+  if(active.id && $(active.id)) $(active.id).focus({preventScroll:true});
+  if(active.dataset.task) document.querySelector("#rail [aria-pressed=true]")?.focus({preventScroll:true});
+}
+$("nav").onclick=e=>{
+  const b=e.target.closest("button");
+  if(b){state.page=b.dataset.page;draw();}
+};
+$("main").onclick=e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  if(b.dataset.task){focusTask(b.dataset.task);draw();}
+  if(b.dataset.side){
+    const views=task().witnesses[state.pick].views;
+    state.side=views.findIndex(v=>v.side===b.dataset.side);
+    document.querySelectorAll(".steps button").forEach(el=>el.setAttribute("aria-pressed",el===b));
+    $("ledger").innerHTML=ledger(views[state.side]);
+  }
+};
+$("main").onchange=e=>{
+  const {id,value}=e.target;
+  if(id==="task") focusTask(value);
+  else if(id==="pick"){state.pick=Number(value);state.side=0;}
+  else if(id==="boundTask"){state.boundTask=value;state.boundPick=0;}
+  else if(id==="boundPick") state.boundPick=Number(value);
+  else state[id]=value;
+  draw();
+};
+window.addEventListener("resize",()=>{if($("chart"))$("chart").innerHTML=chart(curves());});
+focusTask("03");
+draw();
+</script>
+</body>
+</html>

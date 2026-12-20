@@ -22,7 +22,7 @@ from context_scenarios import valid_pair
 class SearchStudyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.study = probe.replay(probe.BUNDLE)
+        cls.study = probe.replay(probe.PILOT)
         cls.runs = cls.study["runs"]
         cls.drafts = [r for r in cls.runs if r["formula"]["source"] == "draft"]
 
@@ -221,7 +221,8 @@ class SearchStudyTests(unittest.TestCase):
     def test_cli_offline_from_another_working_directory(self):
         env = dict(os.environ, PATH="", PYTHONUTF8="1")
         with TemporaryDirectory() as folder:
-            cmd = [sys.executable, "-B", str(probe.ROOT / "lab.py"), "probe", "replay", "--html", "demo.html"]
+            cmd = [sys.executable, "-B", str(probe.ROOT / "lab.py"), "probe", "replay",
+                   "--archive", str(probe.PILOT), "--html", "demo.html"]
             output = subprocess.check_output(cmd, env=env, cwd=folder, text=True, encoding="utf-8")
             self.assertIn("Recorded 193 paired queries", output)
             report = Path(folder) / "demo.html"

@@ -111,7 +111,11 @@ def replay(path=BUNDLE):
         body = archive.read("search.json")
         if sha256(body).hexdigest() != archive.read("sha256.txt").decode("ascii"):
             raise ValueError("Invalid native archive digest.")
-    data = json.loads(body)
+    return reconstruct(json.loads(body))
+
+
+def reconstruct(data):
+    """Regenerate all probes and observations directly from a native receipt map."""
     if data["format"] != FORMAT or data["seed"] != POOL_SEED:
         raise ValueError("Unexpected budget study format or pool seed.")
     receipts = Receipts(recorded=data["receipts"])

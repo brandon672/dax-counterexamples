@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
 import context_axioms as lawspec
+import context_evidence
 from context_axioms import CONTRACTS
 from context_native import make_request, read_pair, schema_contract
 from context_policy import STRATEGIES
@@ -21,8 +22,9 @@ from minimize_cases import SIX_SETTINGS, load_cases, study
 
 
 TASKS = ("07", "03", "01")
-BUNDLE = ROOT / "studies/context-search/evidence.zip"
-BUNDLE_SHA256 = "6cedf6e6d18c2d49570f18dfae93d2ab345f02e4aa5ed4b93555ec59a7e6236e"
+BUNDLE = context_evidence.BUNDLE
+PILOT = BUNDLE.with_name("pilot.zip")
+PILOT_SHA256 = "6cedf6e6d18c2d49570f18dfae93d2ab345f02e4aa5ed4b93555ec59a7e6236e"
 DEFAULT_SEED = 1729
 MODELS = {
     "medium": "GPT-5.5 medium", "low": "GPT-5.5 low", "openai-4.1-16384": "GPT-4.1",
@@ -180,8 +182,21 @@ def _write_zip(path, data):
         staged.unlink(missing_ok=True)
 
 
-def replay(path):
-    if path.resolve() == BUNDLE.resolve() and hashlib.sha256(path.read_bytes()).hexdigest() != BUNDLE_SHA256:
+def _integrated(path):
+    if path.resolve() == BUNDLE.resolve():
+        return True
+    if path.resolve() == PILOT.resolve():
+        return False
+    with ZipFile(path) as archive:
+        return "manifest.json" in archive.namelist()
+
+
+def replay(path=BUNDLE, *, out=None):
+    if _integrated(path):
+        return context_evidence.replay(path, out=out)
+    if out:
+        raise ValueError("Only the integrated study has five export tables.")
+    if path.resolve() == PILOT.resolve() and hashlib.sha256(path.read_bytes()).hexdigest() != PILOT_SHA256:
         raise ValueError("The bundled context study has changed.")
     data = _read_zip(path)
     verify(data)
@@ -220,6 +235,8 @@ def show_priors(formulas):
 
 
 def show(data):
+    if "verification" in data:
+        return context_evidence.show(data)
     print("Recorded format 1 order (historical)" if data["format"] == 1 else "Schema-based order (format 2)")
     print("Task  Candidate                Paired failures    First reduced witness (left -> right)")
     for run in data["runs"]:
@@ -285,6 +302,9 @@ def deletion_note(witness, item):
 
 def render_report(data):
     """Build a portable reader containing only verified observations."""
+    if "verification" in data:
+        from context_lab import render
+        return render(data)
     entries = []
     if data["historical"]:
         historical = data["historical"]
@@ -520,10 +540,12 @@ def main():
                                      epilog="Local example: python lab.py probe --task 03 "
                                             "--formula count.dax --budget 5 --bounded 3")
     sub = parser.add_subparsers(dest="action")
-    certificates = sub.add_parser("verify", help="Verify joint reductions and bounded certificates")
+    certificates = sub.add_parser("verify", help="Rebuild the integrated study or verify a separate proof pair")
     action = certificates.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, help="Run a new native verification and write a fresh ZIP")
     action.add_argument("--archive", type=Path, help="Replay another verification archive offline")
+    seal = sub.add_parser("seal", help="Recapture all three native studies and verify one fresh ZIP")
+    seal.add_argument("--out", type=Path, required=True)
     budgets = sub.add_parser("search", help="Replay the four scheduling policies or search a local measure")
     source = budgets.add_mutually_exclusive_group()
     source.add_argument("--capture", type=Path, help="Capture the 55 formulas in one new session")
@@ -556,6 +578,7 @@ def main():
                         help="Score all executable originals from the ten-indicator archive")
     offline = sub.add_parser("replay", help="Verify the archived study without Power BI (default)")
     offline.add_argument("--archive", type=Path, default=BUNDLE)
+    offline.add_argument("--out", type=Path, help="Export the five recomputed JSON tables to a new directory")
     live = sub.add_parser("capture", help="Run the historical nine-pair search in a private Power BI session")
     live.add_argument("--task", choices=TASKS)
     live.add_argument("--formula", type=Path, help="UTF-8 file containing the measure expression only")
@@ -573,12 +596,18 @@ def main():
     if report and (report.exists() or report.suffix.lower() != ".html"):
         parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "seal":
+            context_evidence.show(context_evidence.capture(args.out))
+            print(args.out, hashlib.sha256(args.out.read_bytes()).hexdigest())
+            return
         if args.action == "verify":
             import verification_study
             if args.capture:
                 data = verification_study.capture(args.capture)
+            elif args.archive is None or _integrated(args.archive):
+                return context_evidence.show(context_evidence.replay(args.archive or BUNDLE))
             else:
-                data = verification_study.replay(args.archive) if args.archive else verification_study.replay()
+                data = verification_study.replay(args.archive)
             verification_study.show(data)
             return
         if args.action == "search":
@@ -632,7 +661,7 @@ def main():
             persist(target, data)
         else:
             target = getattr(args, "archive", BUNDLE)
-            data = replay(target)
+            data = replay(target, out=getattr(args, "out", None))
         show(data)
         print(target)
         if report:
