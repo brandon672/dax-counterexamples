@@ -1,4 +1,4 @@
-"""Offline two-round repair protocol. The only command estimates a budget."""
+"""Two-turn paired DAX repair. Dry runs and archive replay require no model or engine."""
 import argparse
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -12,9 +12,10 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from context_axioms import check, prepare
 
 
-ARMS = ("numeric", "unreduced", "guarded")
+ARMS = ("numeric", "unreduced", "reduced", "guarded")
 ROUNDS = 2
 INPUT_LIMIT, FRAMING, OUTPUT_LIMIT = 16384, 1024, 1024
+BUDGET_NUSD = 800_000_000
 FULL = "gpt-4.1-2025-04-14"
 MINI = "gpt-4.1-mini-2025-04-14"
 LOCAL = "local:qwen2.5-coder-7b"
@@ -153,23 +154,27 @@ def feedback(job, arm, actual):
     result = {"screen_scope": [grid["entities"], grid["dates"]],
               "errors": [_describe(job, k, actual) for k in job["targets"]
                          if k.startswith("screen.") and k not in passed]}
-    if arm == "unreduced" and result["errors"]:
-        result["screen_tables"] = _ledger(grid["tables"])
+    # Keep the screen identical across arms. Only the synthetic ledger changes.
+    if arm not in ARMS:
+        raise ValueError("Unknown feedback arm.")
     for name, case in job["cases"].items():
-        if name.endswith(".case") != (arm == "guarded"):
+        if name.endswith(".case") != (arm in ("reduced", "guarded")):
             continue
-        keys = [f"{name}.{s}" for s in sides(case)]
+        label = name.split(".")[0]
+        views = []
+        for side in sides(case):
+            key = f"{name}.{side}"
+            if arm != "numeric" or key not in passed:
+                view = _describe(job, key, actual)
+                view[0] = f"{label}.{side}"
+                views.append(view)
         if arm == "numeric":
-            result["errors"].extend(_describe(job, k, actual) for k in keys if k not in passed)
+            result["errors"].extend(views)
             continue
-        if arm == "unreduced" and all(k in passed for k in keys):
-            continue
-        item = {"views": [_describe(job, k, actual) for k in keys], "tables": _ledger(case["tables"])}
+        item = {"views": views, "law": case["axiom"], "tables": _ledger(case["tables"])}
         if "right_tables" in case:
             item["right_tables"] = _ledger(case["right_tables"])
-        if arm == "guarded":
-            item["law"] = case["axiom"]
-        result[name] = item
+        result[label] = item
     return result
 
 
@@ -305,9 +310,9 @@ def _public_values(job, expression, session):
     return values
 
 
-def _lock(trials):
-    """Recheck all histories and freeze all 21 endpoints before opening a private ledger."""
-    jobs = panel()
+def _lock(trials, *, jobs=None):
+    """Recheck all histories and freeze the complete panel before private scoring."""
+    jobs = panel() if jobs is None else jobs
     if set(trials) != {(key, arm) for key in jobs for arm in ARMS}:
         raise ValueError("Final scoring requires the complete paired panel.")
     snapshots = {m for m in [*RATES, "original"] if all(
@@ -346,11 +351,11 @@ def _heldout_evaluator(session):
     return evaluate
 
 
-def final_scores(trials, session):
-    frozen = _lock(trials)
+def final_scores(trials, session, *, jobs=None):
+    frozen = _lock(trials, jobs=jobs)
     evaluate = _heldout_evaluator(session)
     by_arm = {arm: {} for arm in ARMS}
-    originals = {}
+    originals, transitions = {}, {}
     for (key, arm), (tid, original, selected) in frozen.items():
         if key not in originals:
             originals[key] = evaluate(tid, original)
@@ -358,6 +363,7 @@ def final_scores(trials, session):
         if (len(before) != 18 or len(after) != 18 or set(before) - {"pass", "wrong"}
                 or set(after) - {"pass", "wrong", "error"}):
             raise ValueError("Unexpected final score grid.")
+        transitions.setdefault(key, {"before": before})[arm] = after
         by_arm[arm][key] = {
             "exact_solved": int(after.count("pass") == 18),
             "gained_cells": sum(x != "pass" and y == "pass" for x, y in zip(before, after)),
@@ -365,7 +371,8 @@ def final_scores(trials, session):
             "correct_cells": after.count("pass"), "errors": after.count("error")}
     totals = {a: {k: sum(r[k] for r in rows.values()) for k in next(iter(rows.values()))}
               for a, rows in by_arm.items()}
-    return {"selection_sha256": digest(sorted(frozen.items())), "drafts": by_arm, "totals": totals}
+    return {"selection_sha256": digest(sorted(frozen.items())), "drafts": by_arm, "totals": totals,
+            "transitions": transitions}
 
 
 def reserved(instructions, text):
@@ -373,8 +380,8 @@ def reserved(instructions, text):
     return len((instructions + text).encode()) + FRAMING
 
 
-def dry_run(model=MINI):
-    jobs = panel()
+def dry_run(model=MINI, *, jobs=None):
+    jobs = panel() if jobs is None else jobs
     summary = {}
     for arm in ARMS:
         row = dict(calls=0, estimated_input=0, estimated_output=0, input_limit=0, output_limit=0,
@@ -403,13 +410,31 @@ def dry_run(model=MINI):
     return summary
 
 
+def check_budget(model, jobs):
+    quote = dry_run(model, jobs=jobs)["total"]
+    if quote["reserved_nusd"] > BUDGET_NUSD:
+        raise ValueError("Reservation exceeds the $0.80 ceiling. No requests allowed.")
+    return quote
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["dry-run"])
+    parser.add_argument("command", choices=["dry-run", "collect", "lock", "score", "replay"])
+    parser.add_argument("--panel", choices=["commercial", "qwen"], default="commercial")
+    parser.add_argument("--workspace", type=Path, default=HERE.parents[1] / "runs/cegis")
+    parser.add_argument("--archive", type=Path, default=HERE / "cegis-results.zip")
     parser.add_argument("--model", choices=[*RATES, "original"], default=MINI)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    report = dry_run(args.model)
+    if args.command != "dry-run":
+        from cegis_study import run
+        run(args)
+        return
+    if args.panel == "qwen":
+        from cegis_qwen import jobs
+        report = dry_run(args.model, jobs=jobs())
+    else:
+        report = dry_run(args.model)
     if args.json:
         print(compact(report))
         return
@@ -419,6 +444,8 @@ def main():
         print(f"{arm:<11} {r['calls']:>5} {r['estimated_input']:>9} {r['estimated_output']:>10} "
               f"{r['input_limit']:>8} {r['output_limit']:>9} "
               f"{r['estimated_nusd'] / 1e9:>10.6f} {r['reserved_nusd'] / 1e9:>14.6f}")
+    print("Reservation gate:", "BLOCKED" if report["total"]["reserved_nusd"] > BUDGET_NUSD else "OK",
+          "| hard ceiling $0.80 | live transport is local only")
     print("Historical length projection and uncached rates. Limits include a framing allowance.")
     print("Local estimates use the same length proxy and exclude hardware cost.")
 

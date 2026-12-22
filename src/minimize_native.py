@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from daxlab import input_hash
+from request_identity import input_hash
 
 
 WORKER = Path(__file__).resolve().parent / "engine" / "minimize.ps1"
