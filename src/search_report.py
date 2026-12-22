@@ -78,11 +78,11 @@ def render(result):
     stats, inventory = result["engine"], result["inventory"]
     lines = [
         "# Budgeted counterexample search", "",
-        "The [protocol](protocol.md) fixes the policies, signals, budgets and estimands before the "
-        "new capture (commit `a5f2264`). The pool and some of its outcomes were already known from "
-        "[the preceding audit](README.md#unranked-scenario-pool). The comparison measures ordering "
-        "on these inputs. It does not estimate performance on unseen tasks.", "",
-        "Run `python lab.py probe search` to verify [the native recording](search.zip) and replay "
+        "The [revised protocol](protocol.md) freezes axis routing and seeded tie handling "
+        "at commit `7fc09b4`. We reran the schedulers on the same observations after inspecting "
+        "the first comparison. This measures order on a known panel. Generalization to unseen "
+        "tasks remains untested.", "",
+        "Run `python lab.py probe search` to verify [the native recording](evidence.zip) and replay "
         "the four policies. Add `--traces runs/orders.json` to export zero-based pool indices and "
         "one-based first-hit costs. Each formula uses its own pool in the order returned by "
         "`scenarios(task_id, 1729)`.", "",

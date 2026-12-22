@@ -2,16 +2,18 @@
 from collections import Counter
 from copy import deepcopy
 import inspect
+import json
 import random
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 if not __package__:
     import _checkout
 
 import context_native as native
 from context_axioms import POOL_CONTRACTS, check, prepare
-from context_risk import FAMILIES
+from context_risk import AXIS_FAMILIES
 from context_scenarios import OPERATORS, scenario_hash, scenarios
 from daxlab import input_hash
 import pool_study
@@ -36,7 +38,7 @@ class ScenarioPoolTests(unittest.TestCase):
         self.assertEqual(state, random.getstate())
 
     def test_schema_laws_size_and_uniqueness_across_seeds(self):
-        self.assertEqual(set().union(*OPERATORS.values()), set(FAMILIES))
+        self.assertEqual(set().union(*OPERATORS.values()), set(AXIS_FAMILIES))
         for seed in (-37, 0, 1, 1729, 2**80):
             for tid in POOL_CONTRACTS:
                 with self.subTest(tid=tid, seed=seed):
@@ -121,6 +123,29 @@ class RecordedPoolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = pool_study.replay()
+
+    def test_delta_reconstructs_full_original_calibration_including_timestamps(self):
+        import context_evidence
+        with ZipFile(pool_study.BUNDLE) as z:
+            delta = json.loads(z.read("pool.json"))
+        with ZipFile(context_evidence.BUNDLE) as z:
+            search = json.loads(z.read("native/search.json"))["receipts"]
+        self.assertEqual(input_hash(self.data), "80f5b15e180818627aa29b784593185c67b19eac4344ba8d1f5574c33c9fc096")
+        self.assertEqual(delta, pool_study._delta(self.data, search))
+        self.assertEqual((len(delta["receipts"]), len(delta["search_clocks"])), (900, 816))
+        self.assertTrue(delta["receipts"].keys().isdisjoint(search))
+        self.assertNotIn("results", delta)
+        key = next(iter(delta["search_clocks"]))
+        del search[key]
+        with self.assertRaisesRegex(ValueError, "shared pool receipt"):
+            pool_study._restore(delta, search)
+
+    def test_same_input_different_result_keeps_the_independent_recording(self):
+        sample = {"seed": 1, "engine": {}, "receipts": {"x": {"recorded_utc": "t", "result": 0}}}
+        unchanged = {"x": {"recorded_utc": "later", "result": 0}}
+        changed = {"x": {"recorded_utc": "later", "result": False}}
+        self.assertEqual(pool_study._delta(sample, unchanged)["search_clocks"], {"x": "t"})
+        self.assertEqual(pool_study._delta(sample, changed)["receipts"], sample["receipts"])
 
     def test_reference_and_control_inventory(self):
         data = self.data

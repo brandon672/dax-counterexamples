@@ -21,7 +21,6 @@ from pool_study import _prefetch
 
 
 BUNDLE = ROOT / "studies/context-search/search.zip"
-DIGEST = "73fc815acdf1041bcbfb8697ca1a7aa7f5a6a0a8cdf2eb499ac98dd3dc9a3284"
 FORMAT = "dax-budget-v1"
 POOL_SEED = 1729
 
@@ -103,8 +102,11 @@ def _validate(data, receipts, pools, records):
 
 
 def replay(path=BUNDLE):
-    if path.resolve() == BUNDLE.resolve() and sha256(path.read_bytes()).hexdigest() != DIGEST:
-        raise ValueError("The budget study archive has changed.")
+    import context_evidence
+    if path.resolve() == context_evidence.BUNDLE.resolve():
+        return reconstruct(context_evidence.component("search"))
+    if path.resolve() == BUNDLE.resolve():
+        return reconstruct(context_evidence.component("search", index=path))
     with ZipFile(path) as archive:
         if sorted(archive.namelist()) != ["search.json", "sha256.txt"]:
             raise ValueError("Unexpected budget study archive inventory.")

@@ -6,7 +6,6 @@ import json
 from math import ceil, isclose, isfinite
 from pathlib import Path
 import sys
-from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
@@ -27,8 +26,7 @@ PANEL = {
     "openai-4.1-mini-16384": ("GPT-4.1 mini", ("02", "04", "07", "09")),
 }
 REQUEST_PIN = "67f634ea738790889fd7227ee776f4c1efc2da232d49fcd6d91b30ba1ee95521"
-SCREEN_PIN = "c54d39149297ff2675d77a51a37c24e8ab7065c746150accedf6ba87ea5b2eee"
-PROOF_PIN = "7145a38924ebc6e8cd4bf4fd17f0dad95d00f9737caa16399b1b50eaf398f9e8"
+SCREEN_PIN = "49a0e34bcac14a9a80d4a7d5e68e29e3ea347b04679afabff08cd0d36aecbbb3"
 ERROR = "execution_error"
 
 
@@ -74,13 +72,6 @@ def panel():
     """Read only public screening inputs and synthetic cases, never full task factories."""
     public = pinned(HERE / "cegis-screens.json", SCREEN_PIN)
     requests = pinned(HERE.parent / "repair/requests.json", REQUEST_PIN)["jobs"]
-    if sha256((HERE / "minimal.zip").read_bytes()).hexdigest() != PROOF_PIN:
-        raise ValueError("The frozen reduction bundle changed.")
-    with ZipFile(HERE / "minimal.zip") as archive:
-        body = archive.read("certificates.json")
-        if sha256(body).hexdigest() != archive.read("sha256.txt").decode():
-            raise ValueError("Invalid reduction archive digest.")
-        records = json.loads(body)["results"]
     jobs = {}
     for lane, (label, tids) in PANEL.items():
         for tid in tids:
@@ -92,13 +83,13 @@ def panel():
             coords, initial = _screen(task, json.loads(obs.split("\n", 1)[1]))
             targets = dict(zip(initial, task["expected"], strict=True))
             cases = {}
-            for r in records:
-                if (r["group"], r["task"], r["label"]) != ("draft", tid, label):
+            for r in public["witnesses"]:
+                if (r["task"], r["label"]) != (tid, label):
                     continue
-                if digest(expr) != r["formula_sha256"] or not r["trace"]["one_minimal"]:
-                    raise ValueError("Wrong original formula or unverified witness.")
+                if digest(expr) != r["formula_sha256"]:
+                    raise ValueError("Wrong original formula for the frozen witness.")
                 for version, state in (("initial", "before"), ("case", "after")):
-                    case, cells = r[version], r[state]["cells"]
+                    case, cells = r[version], r[state]
                     name = f"{r['source']}.{version}"
                     expected = public["targets"][digest([tid, case, cells])]
                     cases[name] = case

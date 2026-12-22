@@ -4,7 +4,6 @@ import inspect
 import json
 import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
 
 if not __package__:
     import _checkout
@@ -12,6 +11,7 @@ if not __package__:
 from axiom_study import Receipts
 from context_axioms import IDLE, Law
 import context_native
+import context_evidence
 from context_policy import Descriptor, OPERATORS, STRATEGIES
 from context_search import online_search, project_observation, search_candidate
 from search_metrics import SEEDS
@@ -79,8 +79,7 @@ class RecordedSearchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         pools, cls.records, engine = study.replay()
-        with ZipFile(study.BUNDLE) as archive:
-            cls.receipts = json.loads(archive.read("search.json"))["receipts"]
+        cls.receipts = context_evidence.component("search", index=study.BUNDLE)["receipts"]
         # The simulation and post hoc grading operate on checked observations only.
         deny = AssertionError("Native or reference call during schedule replay")
         with patch.object(context_native, "expected_value", side_effect=deny), \

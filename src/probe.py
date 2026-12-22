@@ -11,9 +11,10 @@ from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 import context_axioms as lawspec
 import context_evidence
 from context_axioms import CONTRACTS
+from context_bounded import DATES as BOUNDED_TASKS
 from context_native import make_request, read_pair, schema_contract
 from context_policy import STRATEGIES
-from context_risk import FAMILIES, prioritize
+from context_risk import AXIS_FAMILIES, FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import legacy_pairs
 from daxlab import input_hash
@@ -347,17 +348,27 @@ def render_report(data):
     return template.read_text(encoding="utf-8").replace("__CONTEXT_RECORD__", safe)
 
 
-CUSTOM_FORMAT = "dax-custom-search-v1"
+CUSTOM_FORMAT = "dax-custom-search-v2"
 
 
-def _custom(plan, evaluate, *, progress=False):
+def _custom(plan, evaluate, *, progress=False, version=CUSTOM_FORMAT):
     """Rebuild both the search and the deletion proof from candidate observations."""
-    from context_search import search_candidate
+    if version == CUSTOM_FORMAT:
+        from context_search import search_candidate
+        from bounded_native import audit_scope
+        families = AXIS_FAMILIES
+    elif version == "dax-custom-search-v1":
+        from custom_v1 import search_candidate, audit_scope
+        families = FAMILIES
+        if plan["bounded"] is not None and plan["task"] not in ("03", "07"):
+            raise ValueError("Legacy bounded checks supported 03 and 07 only.")
+    else:
+        raise ValueError("Expected a custom search archive.")
     tid, expression = plan["task"], plan["expression"]
     bound = plan["bounded"]
-    if bound is not None and (type(bound) is not int or bound not in (1, 2, 3) or tid not in ("03", "07")):
-        raise ValueError("Bounded checks support tasks 03 and 07 with 1 to 3 rows.")
-    ranking = prioritize(schema_contract(tid), expression)
+    if bound is not None and (type(bound) is not int or bound not in (1, 2, 3) or tid not in BOUNDED_TASKS):
+        raise ValueError("Bounded checks support tasks 01, 03, 04 and 07 with 1 to 3 rows.")
+    ranking = prioritize(schema_contract(tid), expression, families)
     if progress:
         _show_risks(ranking)
     steps, case, scope, reduced = [], None, None, None
@@ -368,7 +379,6 @@ def _custom(plan, evaluate, *, progress=False):
             case = event["case"]
             break
     if case is None and bound is not None:
-        from bounded_native import audit_scope
         if progress:
             print(f"Checking canonical representatives with up to {bound} rows...", flush=True)
         scope = audit_scope(tid, expression, evaluate, m=bound, calibrate=False)
@@ -381,15 +391,13 @@ def _custom(plan, evaluate, *, progress=False):
         if progress:
             print(f"Reducing {case['axiom']}...", flush=True)
         reduced = minimize_context(tid, expression, case, evaluate, calibrate=False)
-    return {"format": CUSTOM_FORMAT, "plan": plan, "ranking": ranking, "steps": steps,
+    return {"format": version, "plan": plan, "ranking": ranking, "steps": steps,
             "scope": scope, "reduction": reduced, "receipts": evaluate.used}
 
 
 def _verify_custom(data):
     from axiom_study import Receipts
-    if data["format"] != CUSTOM_FORMAT:
-        raise ValueError("Expected a custom search archive.")
-    replayed = _custom(data["plan"], Receipts(recorded=data["receipts"]))
+    replayed = _custom(data["plan"], Receipts(recorded=data["receipts"]), version=data["format"])
     if input_hash(replayed) != input_hash(data):
         raise ValueError("Custom search order, receipts or certificate changed.")
 
@@ -490,8 +498,8 @@ def budget_search(args, parser):
             from minimize_native import NativeSession
             if not args.formula:
                 parser.error("Use --task and --formula together.")
-            if args.bounded and args.task not in ("03", "07"):
-                parser.error("--bounded supports 03 and 07. Omit it for the online search alone.")
+            if args.bounded and args.task not in BOUNDED_TASKS:
+                parser.error("--bounded supports 01, 03, 04 and 07. Omit it for the online search alone.")
             if args.out and (args.out.exists() or args.out.suffix.lower() != ".zip"):
                 parser.error("Choose a fresh .zip path.")
             expression = args.formula.read_text("utf-8-sig").strip()
@@ -553,7 +561,7 @@ def main():
     source.add_argument("--task", choices=sorted(CONTRACTS), help="Run a candidate without a reference")
     source.add_argument("--replay-custom", type=Path, help="Verify a local custom search ZIP offline")
     budgets.add_argument("--bounded", nargs="?", type=int, choices=(1, 2, 3), const=2, metavar="M",
-                         help="After a miss, check canonical ledgers up to M rows (03/07, default 2)")
+                         help="After a miss, check canonical ledgers up to M rows (01/03/04/07, default 2)")
     budgets.add_argument("--out", type=Path, help="Save the local expression and custom evidence to a new ZIP")
     budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task")
     budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")

@@ -1,4 +1,4 @@
-"""Validate pairs, triads, single views and bounded grids of up to nine selections.
+"""Validate pairs, triads, single views and bounded grids of up to 21 selections.
 
 The original compact pair shape remains a replay format. Full-table cases keep
 every auxiliary table and relationship in the physical model. A before/after
@@ -65,7 +65,7 @@ def _sides(case):
         # A bounded ledger is imported once for all its nonempty selections.
         # Fixed-width labels keep DAX ORDER BY consistent with positional replay.
         grid = tuple(f"v{i:03d}" for i in range(len(case) - 1))
-        if 1 <= len(grid) <= 9 and set(case) == {"tables", *grid}:
+        if 1 <= len(grid) <= 21 and set(case) == {"tables", *grid}:
             return grid
     elif set(case) == {"rows", "entities", "calendar", *_PAIR}:
         return _PAIR

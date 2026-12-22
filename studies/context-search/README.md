@@ -15,7 +15,7 @@ python lab.py probe replay --html runs/context-search.html --out runs/context-ta
 
 Open the HTML file locally. In **Witnesses**, select a task and a draft. Switch between the two ledger states or between A, B and their union. The highlighted rows show filter visibility. A formula can change this scope internally. Inspect the expression and static signals alongside the deletion checks. Tasks 01 and 06 have no reduced witnesses in this panel. **Budgets**, **Outcomes** and **Bounded checks** report different units of analysis.
 
-The [sealed archive](evidence.zip) contains the three native runs and five derived tables. Its SHA-256 is `68df19b4a3e98f11a2d0417462055468a2f7bbd2129f7e99def02258a45ff126`. The [replayer](../../src/context_evidence.py) checks the digest and file inventory, regenerates the requests from the fixed task definitions and [original expressions](../cross-model/six-settings.zip), and consumes exactly the recorded receipts. It recomputes all five UTF-8 JSON files before comparing their bytes with the archive.
+The [sealed archive](evidence.zip) contains three stages of native evidence and five derived tables. Its SHA-256 is `646de4d4aef07239194df671a85639fb7e45286e1df1022c08ca02b72a6b360b`. The [replayer](../../src/context_evidence.py) checks the digest and file inventory, regenerates the requests from the fixed task definitions and [original expressions](../cross-model/six-settings.zip), and consumes exactly the recorded receipts. It recomputes all five UTF-8 JSON files before comparing their bytes with the archive.
 
 | Export | What to check |
 |---|---|
@@ -25,9 +25,11 @@ The [sealed archive](evidence.zip) contains the three native runs and five deriv
 | `minimal.json` | Initial and final ledgers, failure signatures, ddmin trials and single deletions |
 | `bounded.json` | Scope, representative counts, law checks and certificate digests |
 
-The final capture used Power BI Desktop Tabular 17.0.83.18 in three private sessions. Search used 4,512 native requests (619.63 s), bounded checks used 857 (499.10 s) and reductions used 263 (128.37 s). Search and verification overlapped. These timings include model loading and are descriptive. The recapture reproduced the earlier search observation digest and all policy orders. Receipt times change on a fresh run. The byte comparison concerns results rebuilt from a fixed recording.
+The original search recording comes from Power BI Desktop Tabular 17.0.83.18. We reused all 4,512 requests (619.63 s) and verified that the recording and the four-way outcomes were byte-identical to the previous release of this study. One new private session of the same engine ran all four bounded domains (700 imports, 3,979 query batches, 650.97 s) and continued with the reductions (255 requests, 100.27 s). Times include loading. Timestamps can change on recapture. The byte comparison concerns results rebuilt from a fixed recording.
 
-To repeat the native work on Windows with Power BI Desktop, use `python lab.py probe seal --out runs/recapture.zip` and then `python lab.py probe verify --archive runs/recapture.zip`. The original [search](search.zip), [bounded](bounded.zip) and [reduction](minimal.zip) recordings remain available for independent checks.
+The small [search](search.zip), [bounded](bounded.zip) and [minimal](minimal.zip) archives pin one component and the digest of `evidence.zip`. Historical commands still read those names. The [earlier pool audit](pool.zip) stores its 900 independent receipts and the original timing metadata for 816 observations shared with the main recording. Replay reconstructs and checks the original payload. The pilot and axiom audits have their own inputs.
+
+To repeat the native work on Windows with Power BI Desktop, use `python lab.py probe seal --out runs/recapture.zip` and then `python lab.py probe verify --archive runs/recapture.zip`.
 
 ## Outcomes on the frozen panel
 
@@ -47,22 +49,26 @@ At the **draft** level, the ordinary laws detected 8 of 11 known failures. Addin
 
 Each policy traversed the same pool without replacement for 20 paired scheduling seeds. One logical probe evaluates one pair or triad. A change to the ledger requires two physical requests. The scheduler sees the schema, structural signals and past candidate observations. Reference labels enter after the order is fixed. The [protocol](protocol.md) gives the update rule and the [complete tables](budgets.md) include deciles and physical request costs.
 
+A date anchor such as `MAX('D'[Date])` now raises the idle-date prior without raising the idle-entity prior. Only a single-member signal on an external entity axis raises the latter. Each seed supplies a separate permutation of the six families. Round robin starts on this ring. Static AST visits equally ranked families in turn before taking a second probe from one of them. Adaptive uses the ring for ties and keeps the original update rule. Random search retains all 1,100 original orders.
+
 | Endpoint | Policy | Mean drafts at 5 | At 12 | All | Mean QFC | Median QFC | Normalized area |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Laws | Random | 6.30 | 7.35 | 8 | 5.17 | 3 | 0.9407 |
-| Laws | Round robin | 5.80 | 7.35 | 8 | 5.42 | 3 | 0.9361 |
-| Laws | Static AST | 1.80 | 2.00 | 8 | 24.44 | 25 | 0.6447 |
-| Laws | Adaptive | 6.05 | 8.00 | 8 | 4.43 | 3 | 0.9478 |
+| Laws | Round robin | 6.45 | 7.35 | 8 | 4.91 | 3 | 0.9439 |
+| Laws | Static AST | 3.75 | 4.00 | 8 | 10.04 | 11 | 0.8600 |
+| Laws | Adaptive | 6.40 | 8.00 | 8 | 3.59 | 3 | 0.9601 |
 | Laws and reference | Random | 10.25 | 10.85 | 11 | 1.98 | 1 | 0.9864 |
-| Laws and reference | Round robin | 10.75 | 11.00 | 11 | 1.69 | 1 | 0.9904 |
-| Laws and reference | Static AST | 9.90 | 10.00 | 11 | 3.45 | 1 | 0.9660 |
-| Laws and reference | Adaptive | 9.45 | 9.75 | 11 | 3.58 | 1 | 0.9642 |
+| Laws and reference | Round robin | 10.65 | 11.00 | 11 | 1.88 | 1 | 0.9878 |
+| Laws and reference | Static AST | 11.00 | 11.00 | 11 | 1.44 | 1 | 0.9938 |
+| Laws and reference | Adaptive | 9.75 | 9.75 | 11 | 3.80 | 1 | 0.9609 |
 
-At five probes, random search found more law violations per panel than adaptive search. By twelve probes, adaptive search reached all eight detectable drafts in every replicate. With a reference, round robin had the lowest mean QFC. No policy led at every budget. QFC and area condition on drafts reachable at the stated endpoint. The seeds vary order only. The cases share ledgers, and some failure patterns were known before the protocol was fixed. These comparisons cannot estimate performance on unseen business tasks.
+With laws alone, round robin led at one and five probes. Random search led at two and three. Adaptive reached all eight detectable drafts by twelve probes in every replicate. Against the original block order, static mean QFC fell from 24.44 to 10.04 and its median from 25 to 11. Lower-ranked families can still wait behind an entire higher tier. Adaptive mean QFC fell from 4.43 to 3.59 on laws alone but rose from 3.58 to 3.80 with a reference. Static AST led on the combined endpoint.
+
+QFC and area condition on drafts reachable at each endpoint. Seeds vary only the order. The [revision](protocol.md) was fixed at `7fc09b4` after reviewing this panel. We changed axis routing and tie handling together. These paired comparisons do not isolate their individual effects or estimate generalization to unseen tasks.
 
 ## Joint reduction and bounded verification
 
-The finite check covered tasks 03 and 07. It caught both task 03 drafts missed by the ordinary laws, taking law-based coverage from **8/11 to 10/11** across the original panel. The remaining discrepancy, GPT-4.1 mini on the daily mean (04), lies outside this finite domain. Reference-assisted coverage stayed at 11/11.
+The bounded check recovered both missed drafts on 03 and the daily mean on 04. Across the 35 original drafts, ordinary probes plus bounded laws detected **11 of 11 known failures**, up from 8 with ordinary laws alone and 10 with the earlier two count domains. The reference-assisted endpoint already detected all eleven. The additional finite work lies outside the search budgets above.
 
 ### Try a local measure
 
@@ -73,50 +79,53 @@ python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 -
 python lab.py probe --replay-custom runs/paid.zip
 ```
 
-The custom path takes a DAX expression without a measure name. It scores structural risks, asks for one probe at a time and reduces the first law violation. It installs no reference measure and reads no Python answers. The ZIP stores the expression, observations and deletion trace locally. The second command works offline. For all options, use `python lab.py probe search --help`.
+The custom path takes a DAX expression without a measure name. It scores structural risks, asks for one probe at a time and reduces the first law violation. It installs no reference measure and reads no Python answers. The ZIP stores the expression, observations and deletion trace locally. The second command works offline. New custom captures use v2. The [v1 reader](../../src/custom_v1.py) reconstructs the original order and non-null count domains when replaying earlier private captures. For all options, use `python lab.py probe search --help`.
 
 With an empty ledger the draft returns 0. Adding one voided sale should leave the paid-customer count unchanged. Instead the result becomes BLANK. The draft checks for a customer ID before it filters for paid sales. One voided line suffices to expose the contradiction. The live command above and its offline replay both reproduced the failure.
 
 ### What the bound covers
 
-The [enumerator](../../src/context_bounded.py) covers multisets of 0–3 sales lines, including repetitions, with two stores and two non-null buyers. Task 03 uses one date and two statuses (Paid and Void). Task 07 uses two ordered dates, so an earlier purchase may precede a later singleton selection. Null customer IDs, other dates and larger domains lie outside this bound.
+The [enumerator](../../src/context_bounded.py) considers zero to three rows, two entities and every nonempty combination of entity and date selections. Repeated rows are allowed except on 01, where account and day form a key. Entity names and nonblank buyer IDs are exchangeable. A blank customer is fixed. Only the daily mean treats dates as exchangeable. The snapshot and returning-buyer domains preserve date order.
 
-Each schema has eight possible row types. Independent store and buyer permutations produce **45 representatives from 165 labeled multisets**. For exactly 0, 1, 2 and 3 lines the orbit counts are 1, 2, 12 and 30. The engine evaluates every nonempty combination of entity and date filters in a batch per ledger. For an insertion, both endpoints use the same renaming. The audit imports extra right-hand states when the appended ledger differs from a canonical representative.
+| Task | Row values | Labeled ledgers | Representatives | Selections | Laws per formula | Imports | Formulas |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 01 · Closing balance | Two days, balance 0 or 1 | 65 | 35 | 315 | 154 | 55 | 4 |
+| 03 · Paying customers | One day, X, Y or BLANK, Paid or Void | 455 | 131 | 393 | 823 | 237 | 7 |
+| 04 · Daily mean | Three days, revenue −1, 0 or 1 | 1,330 | 147 | 3,087 | 6,681 | 348 | 5 |
+| 07 · Returning buyers | Two days, X or Y | 165 | 45 | 405 | 471 | 60 | 6 |
 
-| Task | Canonical selections | Idle | Count partitions | Irrelevant rows | Repeat buyers | Total law checks | Physical imports per formula |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 03 | 135 | 20 | 45 | 135 | 26 | 226 | 71 |
-| 07 | 405 | 93 | 237 | 135 | 6 | 471 | 60 |
+The 358 representatives give 4,200 base selections before multiplying by formula counts. An insertion uses a common renaming at both endpoints. On 04 a zero line may split into −1 and +1 at the same store on the same day, in either order. Additional imports cover the resulting physical ledgers. Each import serves all formulas for the task, with a separate query per formula. We checked 34,141 cells and 42,608 law instances across 14 drafts, four controls and four references. All four references agreed with Python and satisfied every law. No execution errors occurred. Thirteen formulas earned pass certificates.
 
-A pass certifies only the stated representatives and admissible transitions. Extending it to every labeling assumes the formula is invariant to renaming stores, buyers and surrogate line IDs. Literal names, lexical ordering and dependencies on line numbers can invalidate this assumption. Self-consistency alone cannot establish accuracy. The recorded benchmark also checks each cell against Python and the official native measure.
-
-The 13 formulas produced 4,106 observed cells including the extra transition states. The 4,408 law checks reuse these cells. Seven formulas earned pass certificates, including both official references. Each certificate binds the scope, formula digest, contract inventory, engine version and receipt digest. No runtime errors occurred.
-
-| Draft | Task | Law violations in 72 ordinary probes | Law violations in bounded scope | Example |
+| Draft | Task | Violations in ordinary probes | Violations in bounded scope | Bounded law |
 |---|---|---:|---:|---|
-| GPT-4.1 | 03 | 0 | 38 | Excluded row changed the result |
-| Qwen2.5-Coder-7B | 03 | 0 | 36 | A required count was BLANK |
-| GPT-4.1 mini | 07 | 15 | 21 | Adding an idle store changed the count |
-| Qwen2.5-Coder-7B | 07 | 3 | 236 | A required count was BLANK |
+| GPT-4.1 | 03 | 0 | 116 | Irrelevant row, count partition |
+| Qwen2.5-Coder-7B | 03 | 0 | 118 | Count partition |
+| GPT-4.1 mini | 04 | 0 | 28 | Weighted partition |
+| GPT-4.1 mini | 07 | 15 | 21 | Idle member, count partition |
+| Qwen2.5-Coder-7B | 07 | 3 | 236 | Count partition |
 
-Both drafts missed by the ordinary laws in this panel now violate a law. The reference-assisted endpoint already detected all four faulty drafts. The other five executable drafts passed. This comparison covers two count tasks. In the separate artificial controls, the store-sum error on 03 violated eight laws. On 07 the daily-sum control was wrong on 33 observed cells but violated no law inside this bound. Its larger revisit probe remains useful.
+**Why three days matter.** The reduced 04 witness selects only store A. Store A records −1 on each of the first two days. Store B records zero on the third. The draft clears the entity filter with `ALL(E)` when finding trading days and summing revenue. It returns −1 for day one and −1/2 for days two and three. Each part has one trading day for A. Those outputs therefore imply a union of −3/4. The draft returns −2/3. That value is within the convex interval but violates the weighted identity. The contradiction uses the draft's own outputs and the visible day counts. A reference is unnecessary.
+
+On 03 each formula faced 165 insertions of a paid line with a blank buyer under the irrelevant-row law. None failed those particular checks. The two count drafts already failed in the earlier domain. The artificial controls violated six laws on 01, twelve on 03 and 292 on 04 (72 splits and 220 weighted partitions). The 07 control differed from the reference on 33 cells without violating a bounded law. A larger revisit probe caught it in the ordinary pool.
+
+A certificate binds the scope, formula, contracts, engine version and receipt digest. It covers representatives and admitted transitions only. Extending a pass to all labelings requires invariance to the specified permutations and to surrogate row IDs. A formula sensitive to names, line order or calendar order on 04 may break those assumptions. We designed this extension after observing the missed draft. The recovery rate describes this panel only.
 
 ### What a deletion proves
 
-The [joint reducer](../../src/context_reduce.py) starts from the first law violation in the adaptive seed-0 order for each detected draft. Only when the full pool has no such violation does it take the first differential discrepancy. Separate proofs cover four bounded witnesses and the multi-table controls for 08 and 10.
+The [joint reducer](../../src/context_reduce.py) starts from the first law violation in the adaptive seed-0 order for each detected draft. Only when the full pool has no such violation does it take the first differential discrepancy. Separate proofs cover five bounded witnesses and the multi-table controls for 08 and 10.
 
 The deletion domain contains each fact or reporting row, each selected entity and each selected date. A member is removed wherever it occurs, including the union. Both sides of a physical edit share existing row IDs. The appended row has its own ID. Physical E and D stay intact, preserving key relationships and history. Surviving views must satisfy the schema and law preconditions. A law witness retains the axiom and failure subtype, including blank positions or the direction of a bound violation. A differential witness retains each coordinate's error direction. Runtime errors never qualify.
 
 | Mean size per faulty draft | Initial | 1-minimal |
 |---|---:|---:|
-| Rows | 11.09 | 1.09 |
-| Selected entities | 2.45 | 1.73 |
-| Selected dates | 2.91 | 1.27 |
-| All selected members | 5.36 | 3.00 |
+| Rows | 11.09 | 1.27 |
+| Selected entities | 2.27 | 1.73 |
+| Selected dates | 2.64 | 1.18 |
+| All selected members | 4.91 | 2.91 |
 
-These means use one witness per draft across all 11 faulty originals. Three witnesses require no fact rows because the measure already fails on an empty scope. The independent multi-table controls shrank from 45 to 7 rows for 08 and from 21 to 12 for 10.
+These means use one ordinary witness per draft across the 11 faulty originals. Two witnesses need no fact rows. The multi-table controls shrank from 45 to 7 rows on 08 and from 26 to 12 on 10.
 
-The 11 primary proofs contain 45 final deletion checks. Of these, 32 would break the input contract, eight change the failure subtype and five remove the required failure. Across all 17 certificates, 84 single deletions were checked. This establishes 1-minimality for the stated predicate, with no claim of global minimum size.
+Of the 46 single deletions in the 11 primary proofs, 35 break the input contract, seven change the failure subtype and four remove the failure. The 18 certificates record 91 final deletion checks, including all seven deletions for the daily mean above. They establish 1-minimality for the stated predicate. Smaller examples under other edit sequences may exist.
 
 To repeat verification locally, run `python lab.py probe verify --capture runs/proofs.zip`. This writes `runs/proofs-bounded.zip` and `runs/proofs.zip`. Replay the pair with `python lab.py probe verify --archive runs/proofs.zip`.
 
@@ -269,7 +278,7 @@ The paired check alone flags two drafts. The reference catches a third. The Qwen
 
 Three deliberately faulty controls each produced a violation. Three reference measures passed all 27 checks. A separate older Qwen A balance formula violated six of nine pairs. We mapped `Balances[Amount]` to `Snapshots[Balance]` and `RELATEDTABLE(Balances)` to `RELATEDTABLE(Snapshots)`. Its first reduced example goes from 95 to BLANK when a later date with no snapshot is selected. This adaptation is outside the eleven originals.
 
-### Current static priors
+### Static priors in the historical pilot
 
 ```console
 python lab.py probe priors
@@ -280,7 +289,7 @@ The first command shows the three-indicator suite, with controls, references and
 
 The [analyzer](../../src/context_risk.py) takes `prioritize(schema_contract, expression, families=None)`. The contract contains a `schema` mapping table names to typed columns, a `measure_table`, the external `axes` as table-column pairs, and `relationships`. Each relationship gives its foreign and primary endpoints, active state and cross-filter direction. The caller projects this information before scoring. Only the [catalog adapter](../../src/context_search.py) knows which business probes are available.
 
-Counts in each column follow **score 0 / 1 / 2 / 3**. A zero means no matching signal. One marks a weak or guarded pattern, two a direct structural signal, and three a high-priority check. Each family takes its strongest signal. A probe takes the maximum of its linked families and keeps the catalog order on ties.
+Counts in each column follow **score 0 / 1 / 2 / 3**. A zero means no matching signal. One marks a weak or guarded pattern, two a direct structural signal, and three a high-priority check. Each family takes its strongest signal. The pilot takes the maximum of the linked families and retains catalog order on ties. Its six-family view merges both idle axes for compatibility. The [current scheduler](../../src/context_policy.py) requests separate `idle_entity_extension` and `idle_date_extension` scores and uses the seeded ring described above.
 
 | Family | Example signal | 11 drafts | 35 drafts |
 |---|---|---:|---:|

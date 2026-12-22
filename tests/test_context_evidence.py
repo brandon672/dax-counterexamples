@@ -37,8 +37,8 @@ class EvidenceTests(unittest.TestCase):
                 self.assertNotIn("traces", raw)
                 self.assertEqual(len(raw["receipts"]), raw["engine"]["evaluations"])
         self.assertEqual(len(json.loads(self.rebuilt["trajectories"])), 4400)
-        self.assertEqual(len(json.loads(self.rebuilt["minimal"])), 17)
-        self.assertEqual(len(json.loads(self.rebuilt["bounded"])), 13)
+        self.assertEqual(len(json.loads(self.rebuilt["minimal"])), 18)
+        self.assertEqual(len(json.loads(self.rebuilt["bounded"])), 22)
 
     def test_disjoint_counts_agree_with_per_formula_inventory(self):
         rows = self.result["quadrants"]
@@ -84,3 +84,28 @@ class EvidenceTests(unittest.TestCase):
             evidence.capture(evidence.BUNDLE)
         with self.assertRaisesRegex(ValueError, "fresh"):
             evidence.seal(evidence.BUNDLE, None, None)
+
+
+    def test_historical_aliases_bind_exactly_one_authoritative_component(self):
+        for key in evidence.RUNS:
+            path = evidence.BUNDLE.with_name(key + ".zip")
+            with ZipFile(path) as z:
+                self.assertEqual(z.namelist(), ["index.json"])
+            self.assertLess(path.stat().st_size, 512)
+            data = evidence.component(key, index=path)
+            self.assertEqual(data["engine"]["evaluations"], len(data["receipts"]))
+            other = "minimal" if key == "search" else "search"
+            with self.assertRaisesRegex(ValueError, "index"):
+                evidence.component(other, index=path)
+
+    def test_native_panels_keep_reference_sound_and_use_one_session(self):
+        verification = self.result["verification"]
+        rows = verification["bounded"]["results"]
+        refs = {row["task"]: row for row in rows if row["group"] == "reference"}
+        for tid, n in {"01": 35, "03": 131, "04": 147, "07": 45}.items():
+            row = refs[tid]
+            self.assertEqual(row["status"], "verified")
+            self.assertEqual(row["certificate"]["scope"]["canonical_ledgers"], n)
+            self.assertEqual(row["verdicts"], {"consistent_and_exact": row["counts"]["laws"]})
+        self.assertEqual(sum(x["engine"]["engine_starts"] for x in verification.values()), 1)
+        self.assertEqual(verification["minimal"]["engine"]["continued_from"], "bounded")

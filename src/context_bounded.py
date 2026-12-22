@@ -1,61 +1,85 @@
-"""Finite count ledgers modulo store and buyer bijections.
+"""Small multiset domains with explicit renaming groups and finite transitions.
 
-A scope contains multisets, including empty and repeated lines. Dates and status
-are colors, never renamed. Only formulas invariant under both name permutations
-and surrogate LineID reassignment inherit a result for the full labeled space.
-A name-sensitive expression has been tested on the representatives only.
+Permuting days is sound for a trading-day mean but not for ordered snapshots
+or returning buyers. A blank customer is a fixed color, never a new buyer.
 """
-from copy import deepcopy
+from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
-from math import comb
 
-from context_axioms import COUNT, DUPLICATE, IDLE, IRRELEVANT, POOL_CONTRACTS, prepare
+from context_axioms import (ADD, BOUNDS, COUNT, DUPLICATE, IDLE, IRRELEVANT,
+                            POOL_CONTRACTS, SPLIT, WEIGHTED, prepare)
 from context_native import validate_case
 from scenario_common import facts, idle, mutate, pick, triad
 
 
 ENTITIES = ("A", "B")
 BUYERS = ("X", "Y")
-DATES = {"03": ("2031-01-01",), "07": ("2031-01-01", "2031-01-02")}
+DAYS = ("2031-01-01", "2031-01-02", "2031-01-03")
+DATES = {"01": DAYS[:2], "03": DAYS[:1], "04": DAYS, "07": DAYS[:2]}
 STATUS = ("Paid", "Void")
-FIELDS = {"03": "LineID Entity SaleDate CustomerID Status",
+VALUES = {"01": (0, 1), "03": (*BUYERS, None), "04": (-1, 0, 1), "07": BUYERS}
+FIELDS = {"01": "SnapshotID Entity SnapshotDate Balance",
+          "03": "LineID Entity SaleDate CustomerID Status",
+          "04": "LineID Entity SaleDate Revenue",
           "07": "LineID Store SaleDate Buyer"}
+PARTITIONS = {"01": (ADD,), "03": (COUNT,), "04": (BOUNDS, WEIGHTED), "07": (COUNT,)}
 
 
 def _bounds(tid, m):
     if tid not in DATES or type(m) is not int or m not in range(1, 4):
-        raise ValueError("Use 03 or 07 and an integer row bound from 1 to 3.")
+        raise ValueError("Use 01, 03, 04 or 07 and an integer row bound from 1 to 3.")
 
 
+def _table(tid):
+    return "Snapshots" if tid == "01" else "Sales"
+
+
+@lru_cache(maxsize=None)
 def _atoms(tid):
-    axes = [ENTITIES, DATES[tid], BUYERS]
+    axes = [ENTITIES, DATES[tid], VALUES[tid]]
     if tid == "03":
         axes.append(STATUS)
     return tuple(product(*axes))
 
 
-def _orbit(rows):
-    """Enumerate all four bijections on whole ledgers, retaining multiplicity."""
-    for stores, buyers in product(permutations(ENTITIES), permutations(BUYERS)):
-        entity = dict(zip(ENTITIES, stores))
-        buyer = dict(zip(BUYERS, buyers))
-        images = tuple(sorted((entity[s], d, buyer[b], *rest) for s, d, b, *rest in rows))
-        yield images, entity, buyer
-
-
-def _representatives(tid, m):
-    _bounds(tid, m)
+@lru_cache(maxsize=None)
+def _actions(tid):
+    """Permutations act on atom indices. No sorting of None against strings."""
     atoms = _atoms(tid)
+    rank = {row: i for i, row in enumerate(atoms)}
+    days = permutations(DAYS) if tid == "04" else (DATES[tid],)
+    buyers = permutations(BUYERS) if tid in ("03", "07") else (BUYERS,)
+    actions = []
+    for e, d, b in product(permutations(ENTITIES), days, buyers):
+        stores, dates, ids = dict(zip(ENTITIES, e)), dict(zip(DATES[tid], d)), dict(zip(BUYERS, b))
+        actions.append(tuple(rank[stores[s], dates[t], ids.get(v, v), *rest]
+                             for s, t, v, *rest in atoms))
+    return tuple(actions)
+
+
+def _image(indices, action):
+    return tuple(sorted(action[i] for i in indices))
+
+
+def _normal(tid, indices):
+    return min(_image(indices, p) for p in _actions(tid))
+
+
+def _valid(tid, indices):
+    return tid != "01" or len({_atoms(tid)[i][:2] for i in indices}) == len(indices)
+
+
+def _states(tid, m):
     for n in range(m + 1):
-        for rows in combinations_with_replacement(atoms, n):
-            if rows == min(image for image, _, _ in _orbit(rows)):
-                yield rows
+        for indices in combinations_with_replacement(range(len(_atoms(tid))), n):
+            if _valid(tid, indices):
+                yield indices
 
 
-def _tables(tid, rows):
+def _tables(tid, indices):
     return {"E": [{"Entity": s} for s in ENTITIES],
             "D": [{"Date": d} for d in DATES[tid]],
-            "Sales": facts(FIELDS[tid], rows)}
+            _table(tid): facts(FIELDS[tid], (_atoms(tid)[i] for i in indices))}
 
 
 def canonical(tid, tables):
@@ -64,26 +88,34 @@ def canonical(tid, tables):
     entities = [r["Entity"] for r in tables["E"]]
     dates = [r["Date"] for r in tables["D"]]
     validate_case(tid, {"tables": tables, "left": pick(entities, dates)})
-    if len(entities) != len(ENTITIES) or sorted(dates) != list(DATES[tid]) or len(tables["Sales"]) > 3:
+    records = tables[_table(tid)]
+    if len(entities) != 2 or sorted(dates) != list(DATES[tid]) or len(records) > 3:
         raise ValueError("Ledger dimensions or row count outside the bounded domain.")
     fields = FIELDS[tid].split()[1:]
-    rows = [tuple(r[k] for k in fields) for r in tables["Sales"]]
-    buyers = {r[2] for r in rows}
-    if None in buyers or len(buyers) > len(BUYERS) or any(r[3] not in STATUS for r in rows if tid == "03"):
-        raise ValueError("Customer or status outside the bounded domain.")
-    store_map = dict(zip(sorted(entities), ENTITIES))
-    buyer_map = dict(zip(sorted(buyers), BUYERS))
-    normalized = [(store_map[s], d, buyer_map[b], *rest) for s, d, b, *rest in rows]
-    return _tables(tid, min(image for image, _, _ in _orbit(normalized)))
+    rows = [tuple(r[k] for k in fields) for r in records]
+    buyers = {}
+    if tid in ("03", "07"):
+        labels = {r[2] for r in rows if r[2] is not None}
+        if len(labels) > len(BUYERS):
+            raise ValueError("Too many customer labels.")
+        buyers = dict(zip(sorted(labels), BUYERS))
+    stores = dict(zip(sorted(entities), ENTITIES))
+    normalized = [(stores[s], d, buyers.get(v, v), *rest) for s, d, v, *rest in rows]
+    return _tables(tid, _normal(tid, [_atoms(tid).index(row) for row in normalized]))
+
+
+def _representatives(tid, m):
+    _bounds(tid, m)
+    return (state for state in _states(tid, m) if state == _normal(tid, state))
 
 
 def ledgers(tid, m=2):
-    """Exactly one sorted physical ledger per multiset orbit."""
-    return tuple(_tables(tid, rows) for rows in _representatives(tid, m))
+    return tuple(_tables(tid, indices) for indices in _representatives(tid, m))
 
 
 def _subsets(axis):
-    return [subset for size in range(1, len(axis) + 1) for subset in combinations(axis, size)]
+    for size in range(1, len(axis) + 1):
+        yield from combinations(axis, size)
 
 
 def selections(tid):
@@ -93,59 +125,89 @@ def selections(tid):
 
 def scope(tid, m=2):
     _bounds(tid, m)
-    atoms = len(_atoms(tid))
+    axes = ["entities", "row IDs"]
+    if tid in ("03", "07"):
+        axes.append("nonblank customer IDs")
+    if tid == "04":
+        axes.append("trading dates")
     return {"task": tid, "max_rows": m, "entities": list(ENTITIES), "dates": list(DATES[tid]),
-            "buyers": list(BUYERS), "statuses": list(STATUS) if tid == "03" else [],
-            "row_types": atoms, "raw_ledgers": comb(atoms + m, m),
+            "buyers": list(BUYERS) if tid in ("03", "07") else [], "nullable_customer": tid == "03",
+            "amounts": list(VALUES[tid]) if tid in ("01", "04") else [],
+            "statuses": list(STATUS) if tid == "03" else [], "row_types": len(_atoms(tid)),
+            "raw_ledgers": sum(1 for _ in _states(tid, m)),
             "canonical_ledgers": sum(1 for _ in _representatives(tid, m)),
             "selections_per_ledger": len(selections(tid)),
-            "symmetry": "Independent store and buyer permutations. Fixed dates and statuses.",
-            "line_ids": "Multiset of 0 to max_rows facts. Assign LineID from 1 in canonical order.",
-            "assumption": "Labeled coverage requires invariance to store, buyer and LineID renaming."}
+            "symmetry": axes, "group_order": len(_actions(tid)),
+            "line_ids": "One snapshot per account-day." if tid == "01" else "Repeated facts allowed.",
+            "assumption": "Labeled coverage requires invariance to renaming " + ", ".join(axes) + "."}
 
 
-def _extensions(tid, rows):
-    # Parent and child must share one relabeling. Independently canonicalizing
-    # the child could turn an existing buyer into an unrelated new buyer.
-    stabilizer = [(entities, buyers) for image, entities, buyers in _orbit(rows) if image == rows]
-    for atom in _atoms(tid):
-        s, day, b, *rest = atom
-        if atom == min((e[s], day, c[b], *rest) for e, c in stabilizer):
-            yield dict(zip(FIELDS[tid].split(), (len(rows) + 1, *atom), strict=True))
+def _extensions(tid, indices):
+    # Parent and child share a relabeling. Quotient the appended row by the
+    # stabilizer of the parent, then check every selection on the same labels.
+    stable = [p for p in _actions(tid) if _image(indices, p) == indices]
+    for i, row in enumerate(_atoms(tid)):
+        if _valid(tid, (*indices, i)) and i == min(p[i] for p in stable):
+            yield dict(zip(FIELDS[tid].split(), (len(indices) + 1, *row), strict=True))
 
 
-def _proposals(tid, rows, m):
-    tables = _tables(tid, rows)
+def _splits(tables):
+    """Both halves are nonzero domain values. Keep the original row ID on one."""
+    rows = tables["Sales"]
+    for i, row in enumerate(rows):
+        for amount in VALUES["04"]:
+            second = row["Revenue"] - amount
+            if not amount or not second or second not in VALUES["04"]:
+                continue
+            parts = rows.copy()
+            parts[i] = dict(row, Revenue=amount)
+            parts.append(dict(row, Revenue=second, LineID=len(rows) + 1))
+            yield dict(tables, Sales=parts)
+
+
+def _proposals(tid, indices, m):
+    tables = _tables(tid, indices)
     choices = selections(tid)
-    for axis, members in (("entities", ENTITIES), ("dates", DATES[tid])):
-        if len(members) < 2:
-            continue
+    for axis, domain in (("entities", ENTITIES), ("dates", DATES[tid])):
         for choice in choices:
-            if len(choice[axis]) == 1:
-                extra, = set(members) - set(choice[axis])
-                yield idle(tables, choice, axis, extra)
-            else:
-                # Every axis has at most two members. Orient dates chronologically.
-                fixed = choice["dates" if axis == "entities" else "entities"]
-                yield triad(tables, COUNT, axis, members[:1], members[1:], fixed)
-    if len(rows) < m:
-        for extra in _extensions(tid, rows):
+            members = choice[axis]
+            for extra in domain:
+                if extra not in members:
+                    yield idle(tables, choice, axis, extra)
+            fixed = choice["dates" if axis == "entities" else "entities"]
+            for a in _subsets(members):
+                # One orientation per unordered bipartition.
+                if members[0] in a and len(a) < len(members):
+                    b = [v for v in members if v not in a]
+                    for law in PARTITIONS[tid]:
+                        yield triad(tables, law, axis, a, b, fixed)
+    if len(indices) == m:
+        return
+    for extra in _extensions(tid, indices):
+        for choice in choices:
+            if tid in ("03", "07"):
+                yield mutate(tables, DUPLICATE, choice, "Sales", extra)
+            yield mutate(tables, IRRELEVANT, choice, _table(tid), extra)
+    if tid == "04":
+        for after in _splits(tables):
             for choice in choices:
-                for law in (DUPLICATE, IRRELEVANT):
-                    yield mutate(tables, law, choice, "Sales", extra)
+                yield {"axiom": SPLIT, "tables": tables, "right_tables": after,
+                       "left": choice, "right": choice}
 
 
 def cases(tid, m=2):
-    """Every admissible law instance on each ledger and one-line extension orbit."""
+    """Only the existing contracts decide which proposed transformations apply."""
     _bounds(tid, m)
-    if set(POOL_CONTRACTS[tid]) != {IDLE, COUNT, DUPLICATE, IRRELEVANT}:
-        raise ValueError("The bounded enumerator needs to account for the new contract.")
-    for rows in _representatives(tid, m):
-        for case in _proposals(tid, rows, m):
+    laws = {IDLE, IRRELEVANT, *PARTITIONS[tid]}
+    if tid != "01":
+        laws.add(SPLIT if tid == "04" else DUPLICATE)
+    if set(POOL_CONTRACTS[tid]) != laws:
+        raise ValueError("Unaccounted law in bounded scope.")
+    for indices in _representatives(tid, m):
+        for case in _proposals(tid, indices, m):
             try:
                 prepare(tid, case)
             except ValueError:
-                # For example, the split could change the returning-buyer cohort.
                 continue
             validate_case(tid, case)
-            yield deepcopy(case)
+            yield case

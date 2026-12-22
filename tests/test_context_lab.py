@@ -1,5 +1,6 @@
 """Exercise the offline renderer against the actual sealed tabular results."""
 from copy import deepcopy
+from collections import Counter
 import json
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,9 @@ if not __package__:
 
 import context_evidence as evidence
 import context_lab as lab
+from context_axioms import BOUNDS, COUNT, IRRELEVANT, SPLIT, WEIGHTED
+from context_bounded import DATES
+from context_risk import AXIS_FAMILIES
 
 
 class LabTests(unittest.TestCase):
@@ -35,35 +39,88 @@ class LabTests(unittest.TestCase):
     def test_all_study_groups_and_proofs_are_available(self):
         self.assertEqual(len(self.tasks), 10)
         self.assertEqual(len(self.data["quadrants"]), 55)
-        self.assertEqual(len(self.data["bounds"]), 13)
-        self.assertEqual(sum(bool(r["certificate"]) for r in self.data["bounds"]), 7)
+        raw = self.source["verification"]
+        self.assertEqual(self.data["bounds"], [{k: v for k, v in r.items() if k != "case"}
+                                               for r in raw["bounded"]["results"]])
         self.assertEqual(self.data["curves"], self.source["report"]["summary"])
         self.assertEqual(len(self.data["curves"]), 3 * 2 * 2 * 4)
         self.assertEqual(self.data["seeds"], 20)
-        self.assertEqual({tid for tid, t in self.tasks.items() if not t["witnesses"]}, {"01", "06"})
         witnesses = [w for t in self.tasks.values() for w in t["witnesses"]]
-        self.assertEqual((len(witnesses), sum(len(w["checks"]) for w in witnesses)), (17, 84))
+        self.assertEqual(Counter((tid, w["label"], w["source"], len(w["checks"]))
+                                 for tid, t in self.tasks.items() for w in t["witnesses"]),
+                         Counter((r["task"], r["label"], r["source"], len(r["trace"]["certificate"]))
+                                 for r in raw["minimal"]["results"]))
+        self.assertTrue(all(w["checks"] and w["explanation"] for w in witnesses))
+        self.assertEqual({len(w["views"]) for w in witnesses}, {2, 3})
+
+    def test_bounded_summaries_match_their_own_scope(self):
+        rows = self.data["bounds"]
+        ids = {r["task"] for r in rows}
+        if any("group_order" in r["scope"] for r in rows):
+            self.assertEqual(ids, set(DATES))
+        self.assertEqual(Counter((r["task"], r["label"]) for r in rows),
+                         Counter((r["task"], r["label"]) for r in self.data["quadrants"]
+                                 if r["task"] in ids))
+        for r in rows:
+            scope, counts = r["scope"], r["counts"]
+            self.assertEqual(scope["task"], r["task"])
+            self.assertEqual(scope["canonical_ledgers"] * scope["selections_per_ledger"], counts["selections"])
+            self.assertEqual(sum(counts["law_counts"].values()), counts["laws"])
+            if "violations" in r:
+                self.assertEqual(sum(r["violations"].values()), r["verdicts"].get("metamorphic_violation", 0))
+                self.assertEqual(scope["nullable_customer"], r["task"] == "03")
+                self.assertEqual("trading dates" in scope["symmetry"], r["task"] == "04")
+            self.assertEqual(bool(r["certificate"]), r["status"] == "verified")
+            if r["group"] == "reference":
+                self.assertTrue(r["certificate"])
+
+    def test_axis_specific_risks_and_operator_priors_are_visible(self):
+        for tid, task in self.tasks.items():
+            for f in task["formulas"].values():
+                self.assertTrue(all(r["family"] in AXIS_FAMILIES for r in f["risks"]))
+                self.assertEqual(f["priors"], lab.priors(lab.schema_contract(tid), f["expression"]))
+        self.assertIn("Idle entity", self.html)
+        self.assertIn("Idle date", self.html)
 
     def test_physical_edit_and_blank_are_distinct_from_zero(self):
-        w = next(w for w in self.tasks["03"]["witnesses"]
-                 if w["label"] == "GPT-4.1" and w["source"] == "bounded")
-        left, right = w["views"]
-        self.assertEqual((left["actual"], right["actual"]), (0, None))
-        self.assertEqual(left["grids"][0]["rows"], [])
-        self.assertEqual(right["grids"][0]["visible"], [True])
-        self.assertIn("Void", right["grids"][0]["rows"][0])
-        self.assertTrue(self.tasks["03"]["formulas"]["GPT-4.1"]["risks"])
+        result = {"axiom": IRRELEVANT, "state": "metamorphic_violation",
+                  "cells": [{"actual": 0}, {"actual": None}]}
+        for extra, message in (({"CustomerID": "X", "Status": "Void"}, "voided sale"),
+                               ({"CustomerID": None, "Status": "Paid"}, "blank customer ID")):
+            text = lab._explain(result, {"right_tables": {"Sales": [extra]}})
+            self.assertIn(message, text)
+            self.assertIn("from 0 to BLANK", text)
+
+    def test_mean_and_count_explanations_follow_the_observed_law(self):
+        def explain(law, values, **fields):
+            return lab._explain(dict(axiom=law, cells=[dict(actual=v) for v in values],
+                                     state="metamorphic_violation", **fields), {})
+        self.assertIn("weighted mean of the parts is 3", explain(WEIGHTED, [1, 4, 2.5], weights=[1, 2]))
+        self.assertIn("outside the interval [-1, 0]", explain(BOUNDS, [-1, 0, 1]))
+        self.assertIn("Splitting", explain(SPLIT, [0, 1]))
+        self.assertIn("BLANK appeared in Part B", explain(COUNT, [2, None, 2]))
+        self.assertIn("Part A returned -1", explain(COUNT, [-1, 2, 2]))
+        self.assertIn("numeric outputs", explain(WEIGHTED, [1, None, 0], weights=[1, 2]))
+        diff = {"state": "oracle_only_discrepancy", "axiom": BOUNDS, "different": [2],
+                "cells": [{"actual": 1}, {"actual": 5}, {"actual": 2, "expected": 3}]}
+        self.assertIn("Union returned 2 instead of 3", lab._explain(diff, {}))
 
     def test_partition_and_auxiliary_table_visibility(self):
-        triad = next(w for w in self.tasks["07"]["witnesses"]
-                     if w["source"] == "pool" and len(w["views"]) == 3)
-        self.assertEqual([v["side"] for v in triad["views"]], ["a", "b", "union"])
-        self.assertEqual([v["grids"][0]["visible"] for v in triad["views"]],
-                         [[False, True], [False, False], [False, True]])
-        for view in self.tasks["10"]["witnesses"][0]["views"]:
-            status = next(g for g in view["grids"] if not g["primary"])
-            store = status["columns"].index("Store")
-            self.assertEqual(status["visible"], [r[store] in view["entities"] for r in status["rows"]])
+        seen = set()
+        for t in self.tasks.values():
+            for w in t["witnesses"]:
+                sides = ["a", "b", "union"] if len(w["views"]) == 3 else ["left", "right"]
+                self.assertEqual([v["side"] for v in w["views"]], sides)
+                for view in w["views"]:
+                    for g in view["grids"]:
+                        seen.add(g["name"])
+                        if g["primary"]:
+                            key, = [i for i, k in enumerate(g["columns"]) if k in ("LineID", "PaymentID", "SnapshotID")]
+                            self.assertEqual(g["visible"], [row[key] in view["visible_rows"] for row in g["rows"]])
+                        elif g["name"] == "TradingStatus":
+                            store = g["columns"].index("Store")
+                            self.assertEqual(g["visible"], [r[store] in view["entities"] for r in g["rows"]])
+        self.assertTrue({"TradingStatus", "Sales"}.issubset(seen))
 
     def test_digest_and_deletion_checks_are_enforced_before_rendering(self):
         source = deepcopy(self.source)

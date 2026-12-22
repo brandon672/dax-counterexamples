@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,7 @@ if not __package__:
     import _checkout
 
 import context_native as native
+from axiom_study import Receipts
 from daxlab import input_hash
 import probe
 
@@ -27,7 +29,7 @@ def fake_native(request):
         side = re.search(r'ROW\("PairSide", "(\w+)"', query).group(1)
         entities, days = [re.findall(r'"([^"]+)"', text) for text in re.findall(r'TREATAS\(\{([^}]+)', query)]
         view = {**request["case"], side: {"entities": entities, "dates": days}}
-        ids = sorted(r["LineID"] for r in native.visible_rows(tid, view, side))
+        ids = sorted(r["SnapshotID" if tid == "01" else "LineID"] for r in native.visible_rows(tid, view, side))
         expression = request["formula"]
         result = (len(ids) or None) if expression == "COUNTROWS(Sales)" else int(expression)
         rows.append({"PairSide": side, "ScopeValue": 0, "EntityMembers": "|".join(sorted(entities)),
@@ -99,6 +101,7 @@ class CustomProbeTests(unittest.TestCase):
     def test_default_adaptive_miss_checks_canonical_representatives_only(self):
         text = self.search("07", "0", "--budget", 1, "--bounded")
         data = probe._read_zip(self.bundle)
+        self.assertEqual(data["format"], "dax-custom-search-v2")
         self.assertEqual(data["plan"]["strategy"], "adaptive")
         self.assertEqual(data["plan"]["bounded"], 2)
         self.assertFalse(data["scope"]["certificate"]["calibrated"])
@@ -106,17 +109,51 @@ class CustomProbeTests(unittest.TestCase):
         self.assertIn("Bounded verified", self.replay())
         self.native.assert_called_once()
 
+    def test_offline_v1_replay_reconstructs_historical_orders_and_certificates(self):
+        # Whole-transcript digests from 014574e with the same fake_native transport.
+        archives = (
+            ("03", "0", "adaptive", 5, 8, 3, "135780fe555418f91233aad3b3fa21a8b614f1944b96c25b13ea1e6d4653a695"),
+            ("07", "0", "static_ast", 9, 16, 3, "45d34e315f5086b87fd5da65722ae9367a75f57d0277e593ebc88abce3b37acf"),
+            ("03", "-1", "round_robin", 9, 1, 1, "5235a874346e00971c17eb988cee75c6b8bf7db61a93c2f124735d2de27183c8"),
+            ("07", "0", "random", 1, 5, None, "e5a47b0f13721b943b017e98852f3289f1f2a82b2e1f351dc3868aac66f61831"),
+        )
+        for tid, formula, strategy, seed, budget, bound, digest in archives:
+            with self.subTest(strategy=strategy):
+                plan = dict(task=tid, expression=formula, strategy=strategy, seed=seed,
+                            budget=budget, bounded=bound)
+                mock = Receipts(session=SimpleNamespace(evaluate=fake_native))
+                data = probe._custom(plan, mock, version="dax-custom-search-v1")
+                self.assertEqual(input_hash(data), digest)
+                self.bundle = self.path.with_name(strategy + ".zip")
+                probe._write_zip(self.bundle, data)
+                self.assertIn("search probes", self.replay())
+                data["steps"][0]["index"] += 1
+                with self.assertRaisesRegex(ValueError, "certificate changed"):
+                    probe._verify_custom(data)
+        self.native.assert_not_called()
+
     def test_bounded_witness_enters_the_same_reducer(self):
-        text = self.search("03", "-1", "--strategy", "round_robin", "--budget", 1, "--bounded", 1)
+        # The seeded ring starts with F1 here, so a constant passes the first
+        # pair and must be caught by the count partition in the finite check.
+        text = self.search("03", "-1", "--strategy", "round_robin", "--seed", 9, "--budget", 1, "--bounded", 1)
         self.assertIn("Bounded violation", text)
         self.assertIn("1-minimal", self.replay())
         self.native.assert_called_once()
 
     def test_invalid_scope_and_existing_archive_fail_before_engine_start(self):
         with self.assertRaises(SystemExit):
-            self.search("01", "1", "--bounded")
+            self.search("02", "1", "--bounded")
         self.bundle.write_bytes(b"existing")
         with self.assertRaises(SystemExit):
             self.search("03", "1")
         self.assertEqual(self.bundle.read_bytes(), b"existing")
         self.native.assert_not_called()
+
+    def test_daily_mean_and_snapshots_can_run_without_a_reference(self):
+        for tid, views in (("01", 9), ("04", 21)):
+            with self.subTest(task=tid):
+                self.bundle = self.path.with_name(tid + ".zip")
+                self.assertIn("Bounded verified", self.search(tid, "0", "--budget", 1, "--bounded", 1))
+                scope = probe._read_zip(self.bundle)["scope"]
+                self.assertEqual(scope["scope"]["selections_per_ledger"], views)
+                self.assertFalse(scope["certificate"]["calibrated"])

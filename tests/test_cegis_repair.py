@@ -26,7 +26,7 @@ def audit(event, args):
     if event.startswith(("socket.", "subprocess.")):
         raise AssertionError(event)
     if event == "open" and str(args[0]).lower().endswith((".json", ".zip", ".dax")):
-        if Path(args[0]).name not in ("cegis-screens.json", "requests.json", "minimal.zip"):
+        if Path(args[0]).name not in ("cegis-screens.json", "requests.json"):
             raise AssertionError(args)
 sys.addaudithook(audit)
 sys.argv = sys.argv[1:]
@@ -40,6 +40,20 @@ assert not set(sys.modules).intersection(("study", "context_native", "core_tasks
             self.assertEqual(result, protocol.dry_run())
             bad = subprocess.run(cmd[:-2] + ["send"], capture_output=True, cwd=tmp)
             self.assertEqual(bad.returncode, 2)
+
+    def test_screen_projection_preserves_all_original_planned_prompts(self):
+        # Fingerprints from the protocol before the joint proof archive was consolidated.
+        planned = []
+        for arm in protocol.ARMS:
+            for job in self.jobs.values():
+                trial = protocol.Trial(job, arm, protocol.MINI)
+                for _ in range(protocol.ROUNDS):
+                    planned.append(trial.request())
+                    trial.advance(job["original"], lambda j, _: j["initial"])
+        self.assertEqual(protocol.digest(self.jobs),
+                         "38edf0723db7b983258c7283f9f107782074f12ab4591b6b2e6f923611ed1d75")
+        self.assertEqual(protocol.digest(planned),
+                         "36573cab4a38b4d470b349854b8c3c4c6cae04fefea55cfe87b8fadad90e5020")
 
     def test_quote_and_caps(self):
         q = protocol.dry_run()

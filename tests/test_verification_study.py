@@ -1,17 +1,16 @@
 """Offline checks on actual Tabular batches, failure subtypes and deletion proofs."""
 from collections import Counter
 from copy import deepcopy
-import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
 
 if not __package__:
     import _checkout
 
 from axiom_study import Receipts
-from bounded_native import audit_scope
+from bounded_native import _panel_request, audit_panel
+from context_evidence import component
 from context_bounded import ledgers, selections
 import context_native
 from context_reduce import components, failure_signature, restrict
@@ -19,48 +18,46 @@ from daxlab import input_hash
 import verification_study as evidence
 
 
-def load(path):
-    with ZipFile(path) as archive:
-        return json.loads(archive.read("certificates.json"))
-
-
 class NativeCertificateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bounded = load(evidence.BOUNDED)
-        cls.minimal = load(evidence.BUNDLE)
+        cls.bounded = component("bounded", index=evidence.BOUNDED)
+        cls.minimal = component("minimal", index=evidence.BUNDLE)
         cls.formulas = {(f["task"], f["label"]): f for f in evidence.search_study.formulas()}
 
     def test_real_batch_disallows_lost_selection_or_moved_row(self):
         choices = selections("07")
         view = {"tables": ledgers("07", 3)[0], **{f"v{i:03d}": c for i, c in enumerate(choices)}}
-        expr = self.formulas["07", "reference"]["expression"]
-        key = input_hash(context_native.make_request("07", expr, view))
-        for change in ("remove", "swap"):
+        panel = [f for f in self.formulas.values() if f["task"] == "07"]
+        key = input_hash(_panel_request("07", panel, view))
+        for change in ("remove", "swap", "formula"):
             receipt = deepcopy(self.bounded["receipts"][key])
             rows = receipt["result"]["axes"]["dimension"]["matrix"]["rows"]
-            self.assertEqual(len(rows), 9)
+            self.assertEqual(len(rows), 9 * len(panel))
             if change == "remove":
                 rows.pop()
+            elif change == "formula":
+                rows[0], rows[9] = rows[9], rows[0]
             else:
-                rows[1], rows[7] = rows[7], rows[1]
+                rows[0], rows[1] = rows[1], rows[0]
+            altered = {**self.bounded["receipts"], key: receipt}
             with self.assertRaises(ValueError):
-                context_native.read_contexts("07", expr, view, receipt)
+                audit_panel("07", panel, Receipts(recorded=altered))
 
     def test_reference_scope_and_digest_are_reconstructed(self):
-        sample = self.bounded["results"][0]
-        f = self.formulas[sample["task"], sample["label"]]
-        self.assertEqual(f["group"], "reference")
+        sample = next(r for r in self.bounded["results"] if r["task"] == "03" and r["group"] == "reference")
+        panel = [f for f in self.formulas.values() if f["task"] == "03"]
         observed = Receipts(recorded=self.bounded["receipts"])
-        row = audit_scope(f["task"], f["expression"], observed, m=3, calibrate=True)
+        row = audit_panel("03", panel, observed)[0]
         self.assertEqual(row["certificate"], sample["certificate"])
-        self.assertEqual(row["certificate"]["counts"]["laws"], 226)
-        self.assertEqual(row["certificate"]["scope"]["raw_ledgers"], 165)
-        self.assertEqual(row["certificate"]["scope"]["canonical_ledgers"], 45)
+        self.assertEqual(row["certificate"]["counts"]["laws"], 823)
+        self.assertEqual(row["certificate"]["scope"]["raw_ledgers"], 455)
+        self.assertEqual(row["certificate"]["scope"]["canonical_ledgers"], 131)
+        self.assertTrue(row["certificate"]["scope"]["nullable_customer"])
         first = next(iter(observed.used))
         altered = observed.used.copy()
         altered[first] = dict(altered[first], recorded_utc="changed")
-        modified = audit_scope(f["task"], f["expression"], Receipts(recorded=altered), m=3, calibrate=True)
+        modified = audit_panel("03", panel, Receipts(recorded=altered))[0]
         self.assertNotEqual(modified["certificate"]["receipts_sha256"],
                             row["certificate"]["receipts_sha256"])
 
@@ -81,6 +78,26 @@ class NativeCertificateTests(unittest.TestCase):
             job = evidence._job(f, "bounded", bounded["initial"], "metamorphic_violation")
             replayed = evidence._prove(job, Receipts(recorded=self.minimal["receipts"]))
         self.assertEqual(replayed, bounded)
+
+    def test_unselected_store_breaks_daily_weight_identity_in_bounded_triad(self):
+        rows = {r["source"]: r for r in self.minimal["results"]
+                if r["task"] == "04" and r["label"] == "GPT-4.1 mini"}
+        self.assertEqual(rows["pool"]["signature"]["state"], "oracle_only_discrepancy")
+        witness = rows["bounded"]
+        self.assertEqual(witness["signature"], dict(state="metamorphic_violation",
+                                                     axiom="weighted_partition_identity", kind="above"))
+        after, case = witness["after"], witness["case"]
+        self.assertEqual(case["union"]["entities"], ["A"])
+        self.assertEqual([(r["Entity"], r["Revenue"]) for r in case["tables"]["Sales"]],
+                         [("A", -1), ("A", -1), ("B", 0)])
+        self.assertEqual(after["weights"], [1, 1])
+        a, b, combined = [c["actual"] for c in after["cells"]]
+        self.assertEqual((a, b), (-1, -0.5))
+        self.assertAlmostEqual(combined, -2 / 3)
+        self.assertLessEqual(a, combined)
+        self.assertLessEqual(combined, b)
+        self.assertGreater(combined, (a + b) / 2)
+        self.assertEqual(len(witness["trace"]["certificate"]), 7)
 
     def test_every_certificate_excludes_each_single_deletion(self):
         kinds = Counter()

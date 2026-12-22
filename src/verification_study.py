@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from axiom_study import Receipts
-from bounded_native import audit_scope
+from bounded_native import audit_panel
+from context_bounded import DATES
 from context_axioms import prepare
 from context_native import schema_contract
 from context_policy import descriptors, priors
@@ -23,24 +24,18 @@ import search_study
 BASE = ROOT / "studies/context-search"
 BOUNDED = BASE / "bounded.zip"
 BUNDLE = BASE / "minimal.zip"
-PINS = {
-    BOUNDED: "12cb6fab950c077b9b10634d98bfaf572a71835d7b80a9d9ed60c051f896c55e",
-    BUNDLE: "7145a38924ebc6e8cd4bf4fd17f0dad95d00f9737caa16399b1b50eaf398f9e8",
-}
 
 
 def _bounded(receipts):
     results = []
-    for f in search_study.formulas():
-        tid = f["task"]
-        if tid not in ("03", "07"):
-            continue
-        if receipts.session is not None:
-            print("Scope", tid, f["label"], flush=True)
-        row = audit_scope(tid, f["expression"], receipts, m=3, calibrate=True)
-        if f["group"] == "reference" and not row["certificate"]:
-            raise ValueError("The official measure failed its bounded audit.")
-        results.append(dict(task=tid, group=f["group"], label=f["label"], **row))
+    formulas = list(search_study.formulas())
+    for tid in DATES:
+        members = [f for f in formulas if f["task"] == tid]
+        panel = audit_panel(tid, members, receipts)
+        for f, row in zip(members, panel, strict=True):
+            if f["group"] == "reference" and not row["certificate"]:
+                raise ValueError("The official measure failed its bounded audit.")
+            results.append(dict(task=tid, group=f["group"], label=f["label"], **row))
     return results
 
 
@@ -54,13 +49,15 @@ def reconstruct(data, kind, run):
         raise ValueError("Certificate receipt inventory mismatch.")
     stats = data["engine"]
     versions = set()
-    batches = len(evaluator.used)
+    batches = (sum(r["counts"]["physical_states"] for r in rows)
+               if kind == "bounded-native-v1" else len(evaluator.used))
     for raw in evaluator.used.values():
         versions.add(raw["result"]["version"])
         extra = raw["result"]["axes"]["dimension"]["matrix"].get("diagnostic")
         if extra:
             batches += len(extra["rows"]) + len(extra["failures"])
-    if (stats["engine_starts"] != 1 or len(versions) != 1
+    starts = 0 if kind == "joint-native-v1" and stats.get("continued_from") == "bounded" else 1
+    if (stats["engine_starts"] != starts or len(versions) != 1
             or stats["evaluations"] != len(evaluator.used) or stats["query_batches"] != batches
             or not math.isfinite(stats["elapsed_seconds"]) or stats["elapsed_seconds"] <= 0):
         raise ValueError("Invalid verification session inventory.")
@@ -75,8 +72,10 @@ def _verify(data, kind, run):
 
 
 def _read(path, kind, run):
-    if path.resolve() in PINS and sha256(path.read_bytes()).hexdigest() != PINS[path.resolve()]:
-        raise ValueError("Modified verification bundle.")
+    if path.resolve() in (BOUNDED.resolve(), BUNDLE.resolve()):
+        from context_evidence import component
+        which = "bounded" if kind == "bounded-native-v1" else "minimal"
+        return _verify(component(which, index=path), kind, run)
     with ZipFile(path) as archive:
         if sorted(archive.namelist()) != ["certificates.json", "sha256.txt"]:
             raise ValueError("Incorrect verification archive inventory.")
@@ -86,14 +85,9 @@ def _read(path, kind, run):
     return _verify(json.loads(body), kind, run)
 
 
-def _capture(path, kind, run):
-    from minimize_native import NativeSession
+def _persist(path, data):
     if path.exists() or path.suffix.lower() != ".zip":
         raise ValueError("Provide a fresh ZIP path.")
-    with NativeSession() as session:
-        evaluator = Receipts(session=session)
-        results = run(evaluator)
-    data = {"format": kind, "engine": session.metrics, "results": results, "receipts": evaluator.used}
     body = json.dumps(data, separators=(",", ":"), allow_nan=False).encode()
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent, prefix=".verification-") as folder:
@@ -101,13 +95,7 @@ def _capture(path, kind, run):
         with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=9) as archive:
             archive.writestr("certificates.json", body)
             archive.writestr("sha256.txt", sha256(body).hexdigest())
-        _read(tmp, kind, run)
         path.hardlink_to(tmp)
-    return data
-
-
-def capture_bounded(path=BOUNDED):
-    return _capture(path, "bounded-native-v1", _bounded)
 
 
 def replay_bounded(path=BOUNDED):
@@ -191,21 +179,39 @@ def joint_runner(pools, records, bounded):
     return run
 
 
-def _joint(path, bounded, *, live, search_path=search_study.BUNDLE):
-    pools, records, _ = search_study.replay(search_path)
-    run = joint_runner(pools, records, bounded)
-    run_archive = _capture if live else _read
-    return {"bounded": bounded, "minimal": run_archive(path, "joint-native-v1", run)}
+def capture_panel(pools, records):
+    """Collect the extended grid and the newly selected reductions in one session."""
+    from minimize_native import NativeSession
+    with NativeSession() as session:
+        grid = Receipts(session=session)
+        results = _bounded(grid)
+        first = session.metrics.copy()
+        bounded = dict(format="bounded-native-v1", results=results, receipts=grid.used, engine=first)
+        checks = Receipts(session=session)
+        witnesses = joint_runner(pools, records, bounded)(checks)
+    elapsed = {k: v - first[k] for k, v in session.metrics.items()}
+    minimal = dict(format="joint-native-v1", results=witnesses, receipts=checks.used,
+                   engine=dict(elapsed, continued_from="bounded"))
+    return bounded, minimal
 
 
 def capture(path, *, search_path=search_study.BUNDLE):
-    if path.exists() or path.suffix.lower() != ".zip":
+    if path.exists() or path.suffix.lower() != ".zip" or _scope_path(path).exists():
         raise ValueError("Choose an unused ZIP path for the joint certificates.")
-    return _joint(path, capture_bounded(_scope_path(path)), live=True, search_path=search_path)
+    pools, records, _ = search_study.replay(search_path)
+    bounded, minimal = capture_panel(pools, records)
+    _verify(bounded, "bounded-native-v1", _bounded)
+    _verify(minimal, "joint-native-v1", joint_runner(pools, records, bounded))
+    _persist(_scope_path(path), bounded)
+    _persist(path, minimal)
+    return {"bounded": bounded, "minimal": minimal}
 
 
 def replay(path=BUNDLE):
-    return _joint(path, replay_bounded(_scope_path(path)), live=False)
+    pools, records, _ = search_study.replay()
+    bounded = replay_bounded(_scope_path(path))
+    run = joint_runner(pools, records, bounded)
+    return {"bounded": bounded, "minimal": _read(path, "joint-native-v1", run)}
 
 
 def deletion_reasons(row):
@@ -224,12 +230,12 @@ def aggregate(rows):
 
 
 def rescue_counts(data, endpoint):
-    """Use the fixed original fault labels and restrict to the two supported tasks."""
+    """Use the original fault labels, restricted to the supported finite domains."""
     if endpoint not in ("law", "combined"):
         raise ValueError("Unknown detection endpoint.")
     status = search_study.frozen_status()
     faulty = {_identity(f) for f in search_study.formulas() if f["group"] == "draft"
-              and f["task"] in ("03", "07") and not status[f["digest"]]}
+              and f["task"] in DATES and not status[f["digest"]]}
     pooled = {_identity(r) for r in data["minimal"]["results"]
               if r["source"] == "pool" and r["group"] == "draft"
               and (endpoint == "combined" or r["signature"]["state"] == "metamorphic_violation")}
@@ -258,8 +264,8 @@ def show(data):
         if eligible:
             print(f"Bounded {label}: {len(rescued)} of {len(eligible)} missed drafts recovered: {rescued}")
         else:
-            print(f"Bounded {label}: no missed faulty drafts in the two-task panel.")
+            print(f"Bounded {label}: no missed faulty drafts in the bounded panel.")
     for key in ("bounded", "minimal"):
         stats = data[key]["engine"]
-        print(f"{key}: {stats['evaluations']} requests, {stats['elapsed_seconds']:.2f}s, "
-              f"{stats['engine_starts']} engine start.")
+        print(f"{key}: {stats['evaluations']} imports, {stats['query_batches']} query batches, "
+              f"{stats['elapsed_seconds']:.2f}s, {stats['engine_starts']} new engine starts.")

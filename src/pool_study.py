@@ -18,8 +18,9 @@ from minimize_cases import study
 
 
 BUNDLE = ROOT / "studies/context-search/pool.zip"
-DIGEST = "3593a762970ca799c2b615f2a632b7dcb9528a6e617a394aade4e2ed9ea1929c"
+DIGEST = "9e9300fb77de087c458f0fbc693ecb894900474cc82e636798e117d7bae59ff7"
 FORMAT = "dax-pool-v1"
+DELTA = "dax-pool-delta-v1"
 
 
 def _prefetch(tid, expression, pool, receipts, *, calibrate=True):
@@ -65,13 +66,11 @@ def audit(seed, receipts):
     return results
 
 
-def verify(data):
-    if set(data) != {"format", "seed", "engine", "results", "receipts"} or data["format"] != FORMAT:
-        raise ValueError("Unknown pool recording.")
+def _rebuild(data):
     receipts = Receipts(recorded=data["receipts"])
     results = audit(data["seed"], receipts)
-    if receipts.used.keys() != data["receipts"].keys() or input_hash(results) != input_hash(data["results"]):
-        raise ValueError("The observations, decisions or case inventory changed.")
+    if receipts.used.keys() != data["receipts"].keys():
+        raise ValueError("The recorded case inventory changed.")
     stats = data["engine"]
     versions = {raw["result"]["version"] for raw in receipts.used.values()}
     catalogs = 2 * len(results) + 1
@@ -80,6 +79,44 @@ def verify(data):
             or not math.isfinite(stats["elapsed_seconds"]) or stats["elapsed_seconds"] <= 0):
         raise ValueError("Inconsistent pool session inventory.")
     return results
+
+
+def verify(data):
+    if set(data) != {"format", "seed", "engine", "results", "receipts"} or data["format"] != FORMAT:
+        raise ValueError("Unknown pool recording.")
+    results = _rebuild(data)
+    if input_hash(results) != input_hash(data["results"]):
+        raise ValueError("The observations or decisions changed.")
+    return results
+
+
+def _delta(data, search):
+    """Keep the original clock for each shared request. Only identical results qualify."""
+    own, clocks = {}, {}
+    for key, receipt in data["receipts"].items():
+        if (key in search and
+                input_hash(dict(search[key], recorded_utc=receipt["recorded_utc"])) == input_hash(receipt)):
+            clocks[key] = receipt["recorded_utc"]
+        else:
+            own[key] = receipt
+    return {"format": DELTA, "seed": data["seed"], "engine": data["engine"],
+            "receipts": own, "search_clocks": clocks, "original_sha256": input_hash(data)}
+
+
+def _restore(delta, search):
+    """Reconstruct the original calibrated pool, including all 1,716 receipt identities."""
+    if set(delta) != {"format", "seed", "engine", "receipts", "search_clocks", "original_sha256"}:
+        raise ValueError("Unexpected pool delta inventory.")
+    own, clocks = delta["receipts"], delta["search_clocks"]
+    if clocks.keys() & own.keys() or not clocks.keys() <= search.keys():
+        raise ValueError("Missing or ambiguous shared pool receipt.")
+    shared = {k: dict(search[k], recorded_utc=t) for k, t in clocks.items()}
+    data = {"format": FORMAT, "seed": delta["seed"], "engine": delta["engine"],
+            "receipts": {**own, **shared}}
+    data["results"] = _rebuild(data)
+    if input_hash(data) != delta["original_sha256"]:
+        raise ValueError("Restored pool differs from the original recording.")
+    return data
 
 
 def capture(path, seed):
@@ -113,6 +150,11 @@ def replay(path=BUNDLE):
         if sha256(body).hexdigest() != archive.read("sha256.txt").decode("ascii"):
             raise ValueError("Pool recording digest mismatch.")
     data = json.loads(body)
+    if data.get("format") == DELTA:
+        # Local imports avoid the search_study -> pool_study prefetch dependency.
+        import context_evidence
+        files = context_evidence._read(context_evidence.BUNDLE)
+        return _restore(data, json.loads(files["native/search.json"])["receipts"])
     verify(data)
     return data
 

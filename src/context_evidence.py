@@ -1,4 +1,4 @@
-"""Seal three native runs and recompute every derived byte without Power BI."""
+"""Seal three stages of native evidence and recompute every derived byte offline."""
 from collections import Counter
 from hashlib import sha256
 import json
@@ -12,7 +12,7 @@ import verification_study as proof
 
 
 BUNDLE = ROOT / "studies/context-search/evidence.zip"
-DIGEST = "68df19b4a3e98f11a2d0417462055468a2f7bbd2129f7e99def02258a45ff126"
+DIGEST = "646de4d4aef07239194df671a85639fb7e45286e1df1022c08ca02b72a6b360b"
 FORMAT = "context-evidence-v3"
 RUNS = ("search", "bounded", "minimal")
 TABLES = ("budgets", "trajectories", "quadrants", "bounded", "minimal")
@@ -62,6 +62,27 @@ def _manifest(files):
     return encode({"format": FORMAT, "sha256": {k: sha256(v).hexdigest() for k, v in files.items()}})
 
 
+def index_entry(kind, digest):
+    """Legacy filenames identify a fixed component, never an arbitrary file path."""
+    if kind not in RUNS:
+        raise ValueError("Unknown evidence component.")
+    return encode(dict(format="context-index-v1", bundle=BUNDLE.name, sha256=digest, component=kind))
+
+
+def component(kind, *, index=None):
+    """Restore a component from the pinned archive for a historical CLI entry."""
+    expected = index_entry(kind, DIGEST)
+    if index is not None:
+        with ZipFile(index) as archive:
+            if archive.namelist() != ["index.json"] or archive.read("index.json") != expected:
+                raise ValueError("Invalid context evidence index.")
+    files = _read(BUNDLE)
+    data = json.loads(files[f"native/{kind}.json"])
+    if kind != "search":
+        data["results"] = json.loads(files[f"derived/{kind}.json"])
+    return data
+
+
 def _read(path):
     expected = {f"native/{k}.json" for k in RUNS} | {f"derived/{k}.json" for k in TABLES}
     if path.resolve() == BUNDLE.resolve() and sha256(path.read_bytes()).hexdigest() != DIGEST:
@@ -104,7 +125,8 @@ def seal(path, search, minimal):
     """Preserve native metadata. Never trust derived verdicts from a staging ZIP."""
     if path.exists() or path.suffix.lower() != ".zip":
         raise ValueError("Choose a fresh ZIP for the final evidence.")
-    source = {"search": _load(search, "search.json"),
+    source = {"search": (component("search") if search.resolve() == search_study.BUNDLE.resolve()
+                         else _load(search, "search.json")),
               "bounded": _load(proof._scope_path(minimal), "certificates.json"),
               "minimal": _load(minimal, "certificates.json")}
     staged = {k: encode(source[k].pop("results")) for k in ("bounded", "minimal")}

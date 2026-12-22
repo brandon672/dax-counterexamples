@@ -86,6 +86,9 @@ tr.total{font-weight:700;background:var(--pale)}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
 .metrics div{display:grid;gap:2px}
 .metrics b{font-size:23px;letter-spacing:-.025em}
+.priors{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.priors div{display:grid;gap:4px;font-size:12px;background:var(--pale);border-radius:6px;padding:9px}
+.priors b{font-size:15px;font-weight:650;color:var(--teal)}
 details summary{cursor:pointer;font-weight:620;font-size:15px}
 details[open] summary{margin-bottom:14px}
 .detail{padding:18px 22px}
@@ -186,6 +189,7 @@ footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(
 const $ = id => document.getElementById(id);
 const data = JSON.parse($("evidence").textContent);
 const ids = Object.keys(data.tasks).sort();
+const boundedIds = [...new Set(data.bounds.map(r=>r.task))].sort();
 const h = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const title = s => h(s.replaceAll("_"," ").replace(/^./, ch => ch.toUpperCase()));
 const val = n => n === null ? "BLANK" : typeof n === "number" ? String(+n.toFixed(6)) : h(n);
@@ -195,7 +199,7 @@ const labels = {draft:"Model drafts",reference:"References",control:"Controls"};
 const axes = ["metamorphic_violation","oracle_only_discrepancy","runtime_error","consistent_and_exact"];
 const pages = {witnesses, budgets, outcomes, bounded};
 const short = {"01":"Closing balance","02":"Cash received","03":"Paying customers","04":"Daily mean","05":"Daily peak","06":"Gross margin","07":"Returning buyers","08":"Comparable growth","09":"Open orders","10":"Comparable stores"};
-const state = {page:"witnesses", task:"03", pick:0, side:0, group:"draft", unit:"probes", budgetMode:"law", k:"5", outcomeGroup:"draft", outcomeTask:"all", boundTask:"03", boundPick:0};
+const state = {page:"witnesses", task:ids[0], pick:0, side:0, group:"draft", unit:"probes", budgetMode:"law", k:"5", outcomeGroup:"draft", outcomeTask:"all", boundTask:boundedIds[0], boundPick:0};
 const task = () => data.tasks[state.task];
 
 function field(id, label, choices, current, css=""){
@@ -210,29 +214,13 @@ const metrics = pairs => `<div class="metrics">${pairs.map(([label,value])=>`<di
 const dot = color => `<i class="dot" style="background:${color}"></i>`;
 const fmt = n => n===null ? "—" : n.toFixed(2);
 const pane = body => `<section class="panel pad stack">${body}</section>`;
+const featured = w=>w.source==="bounded" && w.signature.state==="metamorphic_violation" && w.views.length===2;
 function focusTask(key){
   state.task = key;
-  const preferred = task().witnesses.findIndex(w=>w.source==="bounded" && w.label==="GPT-4.1");
-  state.pick = Math.max(preferred,0);
-  state.side = preferred>=0 ? 1 : 0;
-}
-
-function why(w){
-  const law = w.signature.axiom;
-  if(w.signature.state==="oracle_only_discrepancy"){
-    return "The outputs agree with one another. The reference comparison reveals an error in both selections.";
-  }
-  if(law==="idle_member_invariance") return "Adding a member with no records must preserve the measure. The same facts now produce a different answer.";
-  if(law==="irrelevant_row_invariance"){
-    return state.task==="03" ? "A voided sale adds no paying customer. The count changes from zero to BLANK even though paid sales remain empty." :
-      "An unrelated transaction outside the selected scope changes the measure. Both ledgers should produce the same value.";
-  }
-  if(law==="weighted_partition_identity"){
-    const [x,y] = w.weights, [a,b] = w.views;
-    return `With weights ${val(x)} and ${val(y)}, the two parts imply a union of ${val((a.actual*x+b.actual*y)/(x+y))}. The reported union differs.`;
-  }
-  if(law==="additive_partition") return "Each part must return a number and the union must equal their sum. A BLANK breaks this contract.";
-  return "Each count must be a nonnegative integer. The union must lie between the larger count and the sum. An empty count must return zero.";
+  const options=task().witnesses;
+  const pair=options.findIndex(featured);
+  state.pick=pair>=0 ? pair : Math.max(0,options.findIndex(w=>w.source==="bounded"));
+  state.side=pair>=0 ? 1 : 0;
 }
 function ledger(v){
   return `<div class="filters">
@@ -257,8 +245,10 @@ function proof(w){
 }
 function formula(label){
   const f=task().formulas[label];
+  const names=["F1 · Idle entity","F2 · Idle date","F3 · Entity split","F4 · Date split","F5 · Empty or zero","F6 · Window decoy"];
   return `<section class="panel detail signals"><div class="between"><h2>Structural risks</h2><small>${pretty(label)}</small></div>
-    <p class="note">Schema and expression only. Scores from 0 to 3 guide search order and do not establish a defect.</p>
+    <p class="note">Operator priors use the strongest linked risk score divided by three. Entity and date extensions use separate signals. Only available operators enter the schedule.</p>
+    <div class="priors">${Object.keys(f.priors).sort().map((op,i)=>`<div>${names[i]}<b>${fmt(f.priors[op])}</b></div>`).join("")}</div>
     ${f.risks.map(r=>`<div class="signal"><div class="row"><span class="pill good">${r.score} / 3</span><h3>${title(r.family)}</h3></div>
     <ul>${r.reasons.map(s=>`<li>${h(s)}</li>`).join("")}</ul></div>`).join("")||"<p>No positive risk signals.</p>"}
     <details id="formula"><summary>Inspect DAX</summary><pre>${h(f.expression)}</pre></details></section>`;
@@ -270,7 +260,7 @@ function witnesses(){
   const rail=`<aside id="rail" class="panel"><div class="kicker"><span>Task</span><span>Cases</span></div>
     ${ids.map(id=>`<button data-task="${id}" aria-pressed="${state.task===id}"><span class="num">${id}</span>
       <span>${short[id]}</span><span class="count">${data.tasks[id].witnesses.length}</span></button>`).join("")}
-    <p class="note">Counts include separate bounded witnesses. Tasks 08 and 10 show calibration controls.</p></aside>`;
+    <p class="note">Counts include both ordinary and bounded witnesses. Controls are labeled separately.</p></aside>`;
   const head=`<div class="title"><div><div class="kicker">Task ${state.task}</div><h1>${h(t.name)}</h1></div>
     ${field("pick",w?"Formula and witness":"Formula",opts,state.pick)}</div>`;
   let content;
@@ -285,7 +275,7 @@ function witnesses(){
       ${w.views.map((v,i)=>`<button data-side="${v.side}" aria-pressed="${i===state.side}">
         <span class="row">${sides[v.side]}</span><span class="value">${val(v.actual)}</span>
         <small>${"expected" in v ? "Expected "+val(v.expected):"Model output"}</small></button>`).join("")}
-      </div><p class="callout">${why(w)}</p>
+      </div><p class="callout">${h(w.explanation)}</p>
       <div id="ledger" aria-live="polite">${ledger(w.views[state.side])}</div>`)+proof(w)+formula(w.label);
   }
   return `<div class="witness">${rail}${field("task","Task",ids.map(id=>[id,id+" · "+data.tasks[id].name]),state.task,"mobile")}
@@ -347,25 +337,38 @@ function outcomes(){
     <p class="note">${rows.length} formulas across ${totals.reduce((a,b)=>a+b,0)} formula–probe combinations. Counts are mutually exclusive. A law violation takes priority over a reference discrepancy. Runtime errors are separate.</p>
     ${outcomeTable(rows)}`);
 }
+function domain(scope){
+  const days=scope.dates.length;
+  const description=[`Up to ${scope.max_rows} rows`,`${scope.entities.length} entities`,
+    `${days} ${scope.symmetry.includes("trading dates")?"exchangeable ":""}date${days===1?"":"s"}`];
+  if(scope.amounts?.length) description.push(`amounts in {${scope.amounts.map(val).join(", ")}}`);
+  if(scope.buyers.length) description.push(`${scope.buyers.length} buyer IDs${scope.nullable_customer?" plus a fixed BLANK customer ID":""}`);
+  if(scope.statuses.length) description.push(`statuses ${scope.statuses.map(h).join(" / ")}`);
+  return `${description.join(", ")}. ${h(scope.line_ids)} Each canonical ledger covers all ${scope.selections_per_ledger} nonempty filter combinations.`;
+}
 function bounded(){
   const rows=data.bounds.filter(r=>r.task===state.boundTask);
   const r=rows[state.boundPick], scope=r.scope, c=r.counts, cert=r.certificate;
   const count=data.bounds.filter(b=>b.certificate).length;
   const status={verified:"Verified in scope",violation:"Law violation",oracle_only_discrepancy:"Reference only",runtime_error:"Runtime error"};
-  const inventory=rows.map(x=>tr([pretty(x.label),status[x.status],x.verdicts.metamorphic_violation||0,x.counts.different,x.counts.errors]));
-  return pane(`<div><div class="kicker">${count} certificates · ${data.bounds.length} formulas</div><h1>Bounded native checks</h1></div>
-    <div class="row">${field("boundTask","Task",["03","07"].map(k=>[k,k+" · "+short[k]]),state.boundTask)}
+  const inventory=rows.map(x=>tr([pretty(x.label),status[x.status],x.verdicts.metamorphic_violation||0,x.counts.different,x.counts.errors],x===r?"total":""));
+  const laws=Object.entries(c.law_counts).sort().map(([law,n])=>tr([title(law),n,r.violations?.[law]??(r.violations?0:"—")]));
+  return pane(`<div><div class="kicker">${boundedIds.length} tasks · ${count} certificates · ${data.bounds.length} formulas</div><h1>Bounded native checks</h1></div>
+    <div class="row">${field("boundTask","Task",boundedIds.map(k=>[k,k+" · "+short[k]]),state.boundTask)}
       ${field("boundPick","Formula",rows.map((x,i)=>[i,pretty(x.label)]),state.boundPick)}
     </div>
-    ${metrics([["Labeled ledgers",scope.raw_ledgers],["Canonical ledgers",scope.canonical_ledgers],["Filter combinations",c.selections],["Law checks",c.laws]])}
-    <p class="note">Up to ${scope.max_rows} rows, ${scope.entities.length} stores, ${scope.buyers.length} non-null buyers, ${scope.dates.length} date${scope.dates.length>1?"s":""}${scope.statuses.length?" and "+h(scope.statuses.join(" / ")):""}. Each ledger includes all nonempty filter combinations. Extra physical states preserve buyer identity across insertions.</p>
+    ${metrics([["Labeled ledgers",scope.raw_ledgers],["Canonical ledgers",scope.canonical_ledgers],["Filter combinations",c.selections],["Checks per formula",c.laws]])}
+    <p class="note">${domain(scope)}</p>
     <div class="between"><h2>${pretty(r.label)}</h2><span class="pill ${cert?"good":""}">${status[r.status]}</span></div>
-    ${cert?`<div class="stack"><p>${h(cert.engine)} ${h(cert.version)} · ${c.native_cells} observed cells</p>
+    <p class="note">${c.physical_states} physical ledgers including transition states · ${c.native_cells} observed cells. A cell can enter several checks.</p>
+    ${cert?`<div class="stack"><p>${h(cert.engine)} ${h(cert.version)}</p>
         <div><small>Receipt SHA-256</small><div class="digest">${h(cert.receipts_sha256)}</div></div>
         <details><summary>Formula and contract digests</summary><div class="digest">${h(cert.formula_sha256)}<br>${h(cert.contracts_sha256)}</div></details></div>`:
-      `<p class="callout">No certificate. ${r.verdicts.metamorphic_violation||0} law violations and ${c.different} incorrect cells in this scope. Each law may reuse multiple cells.</p>`}
+      `<p class="callout">No certificate. ${r.verdicts.metamorphic_violation||0} law violations, ${c.different} incorrect cells and ${c.errors} execution errors in this scope.</p>`}
+    ${table(["Law","Checks","Violations"],laws,"stats")}
+    <h2>All formulas · ${h(short[state.boundTask])}</h2>
     ${table(["Formula","Outcome","Law violations","Wrong cells","Errors"],inventory,"stats")}
-    <p class="note">${h(scope.assumption)} The certificate covers only the declared representatives and transitions. Larger ledgers can still fail. Across both tasks, ${data.engine.evaluations} native requests took ${fmt(data.engine.elapsed_seconds)} seconds.</p>`);
+    <p class="note">${h(scope.assumption)} The certificate covers only the declared representatives and transitions. Larger ledgers can still fail. Across all ${boundedIds.length} tasks, ${data.engine.evaluations} native requests took ${fmt(data.engine.elapsed_seconds)} seconds.</p>`);
 }
 function draw(){
   const active=document.activeElement;
@@ -405,7 +408,7 @@ $("main").onchange=e=>{
   draw();
 };
 window.addEventListener("resize",()=>{if($("chart"))$("chart").innerHTML=chart(curves());});
-focusTask("03");
+focusTask(boundedIds.find(id=>data.tasks[id].witnesses.some(featured)) || ids.find(id=>data.tasks[id].witnesses.length) || ids[0]);
 draw();
 </script>
 </body>
