@@ -214,9 +214,17 @@ def unlock(public, frozen):
 
 def adjudicate(panels, tape):
     # No importer for the private test set runs until both panels have passed unlock().
+    from minimize_cases import study
+    tasks = {t["id"]: t for t in study.task_list()}
     results = {}
     for panel, (jobs, trials) in panels.items():
         results[panel] = p.final_scores(trials, tape, jobs=jobs)
+        for key, transition in results[panel]["transitions"].items():
+            task = tasks[jobs[key]["task"]["id"]]
+            ledgers = {r["id"]: r for r in task["ledgers"]}
+            transition["coordinates"] = [
+                [split, entity, day] for split in ("holdout-a", "holdout-b")
+                for entity, day in study.coordinates(ledgers[split])]
     tape.finish()
     return results
 
@@ -256,7 +264,7 @@ def report(data):
 
 
 ARCHIVE = p.HERE / "cegis-results.zip"
-ARCHIVE_SHA256 = None
+ARCHIVE_SHA256 = "e9abe3490f17bfb0fb6c6e9649836cb8d530a6b93cc9382a3cfab8c0f2805694"
 MEMBERS = ("public", "lock", "terminal", "report")
 
 

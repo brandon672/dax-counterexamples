@@ -129,9 +129,24 @@ Of the 46 single deletions in the 11 primary proofs, 35 break the input contract
 
 To repeat verification locally, run `python lab.py probe verify --capture runs/proofs.zip`. This writes `runs/proofs-bounded.zip` and `runs/proofs.zip`. Replay the pair with `python lab.py probe verify --archive runs/proofs.zip`.
 
-## Proposed repair experiment
+## Two-round repair with a public guard
 
-In the [earlier paired repair study](../repair/README.md), numeric feedback gained 19 held-out cells and lost 24. A single failed matrix evaluation accounted for 16 losses. The [offline protocol](cegis.md) compares two rounds of numeric feedback, full ledgers and reduced counterexamples with a regression guard. It freezes all final expressions before opening either held-out ledger. Run `python studies/context-search/cegis_repair.py dry-run` for the planned budget. No new model responses or held-out repair scores enter this report.
+We asked Qwen2.5-Coder-7B to revise seven commercial drafts and, separately, four of its own. Each draft received two turns in each of four conditions. The reduced and guarded arms started with identical prompts. Only the guarded arm could reject a proposal that failed to execute or broke a previously passed public check. We locked all 44 selections before opening the two hidden ledgers.
+
+| Drafts | Feedback | Exact solved | Gained | Lost | Correct | Execution error cells |
+|---|---|---:|---:|---:|---:|---:|
+| Commercial | Numeric | 0/7 | 0 | 0 | 47/126 | 0 |
+| Commercial | Unreduced | 0/7 | 0 | 0 | 47/126 | 0 |
+| Commercial | Reduced | 0/7 | 0 | 0 | 47/126 | 0 |
+| Commercial | Guarded | 0/7 | 0 | 0 | 47/126 | 0 |
+| Qwen | Numeric | 0/4 | 0 | 25 | 4/72 | 18 |
+| Qwen | Unreduced | 0/4 | 0 | 0 | 29/72 | 0 |
+| Qwen | Reduced | 0/4 | 0 | 12 | 17/72 | 0 |
+| Qwen | Guarded | 0/4 | 0 | 0 | 29/72 | 0 |
+
+The guard preserved twelve hidden passes on a single Qwen draft (07). The unreduced arm preserved them too. No local arm gained a hidden cell. On the commercial drafts, 46 of 56 replies repeated the current expression and the guard never fired. In the [one-turn study](../repair/README.md), the original models gained 19 cells and lost 24 with numeric feedback, or gained 22 and lost seven with transaction examples. The repairer, evidence and output limits changed between studies, so the comparison cannot isolate the effect of another turn.
+
+Run `python studies/context-search/cegis_repair.py replay` to verify the [recording](cegis-results.zip). The [study report](cegis.md) gives the paired contrasts, failure accounting and public selection boundary.
 
 ## Supporting audits
 

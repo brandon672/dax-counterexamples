@@ -40,6 +40,8 @@ jobs:
         run: python lab.py probe verify --archive studies/context-search/minimal.zip
       - name: Estimate two-round repair costs without a client or credentials
         run: python studies/context-search/cegis_repair.py dry-run
+      - name: Verify both repair panels, the public lock and held-out transitions
+        run: python studies/context-search/cegis_repair.py replay
       - name: Reproduce the commercial repair pairs and held-out cell transitions
         run: python lab.py replay --repair
       - name: Replay the reduction traces and single-row deletion certificates
