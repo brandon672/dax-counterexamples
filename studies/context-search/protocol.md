@@ -1,5 +1,17 @@
 # Four scheduling policies on a fixed context pool
 
+## Axis and tie revision
+
+The first comparison below is archived. Its results informed a design review. This revision is a paired reanalysis on the same 684 contexts and 55 formulas, with unchanged cost units, endpoints and seeds. It is exploratory. We freeze the following changes before recomputing the curves.
+
+* Route non-date external single-member reads to F1 and calendar anchors to F2. F1 no longer inherits generic consolidation signals. Keep the previous ordinal scale and the F3–F6 links.
+* Shuffle the canonical six-family ring with a separate `Random(f"families:{seed}")` and omit unavailable families. Keep the original within-family `Random(seed)` permutation. Round robin selects the least visited family. Static AST maximizes (prior, negative visits). Adaptive retains its reward, transfer and exploration terms. All three take the first tied family on the seeded ring.
+* Recompute witness selection in the new seed-zero order. Record fresh native requests where the previous receipts cannot support the new reduction.
+
+The finite check adds null customer IDs to 03, unique account-day snapshots with balances 0 and 1 to 01, and three exchangeable days with signed unit or zero revenue to 04. All use two entities and up to three rows. Test every nonempty selection on each representative. The date permutation applies only to the trading-day mean. Three days permit unequal trading-day support even within a two-part partition. Keep the original law preconditions and separately report that this domain was designed after seeing the missed draft.
+
+## Original block protocol
+
 This protocol fixes the policy and analysis before the new native capture. The stage 3 reference, control and Qwen 07 results were already known. This is an internal comparison on a reused benchmark. No model calls or new cases enter the study.
 
 ## Sampling and blindness

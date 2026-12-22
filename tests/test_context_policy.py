@@ -18,6 +18,12 @@ from context_scenarios import scenarios
 F1, F2, F3, F4, F5, F6 = OPERATORS
 
 
+def ring(seed, active):
+    ops = list(OPERATORS)
+    Random(f"families:{seed}").shuffle(ops)
+    return [op for op in ops if op in active]
+
+
 def item(op, law=IDLE, extreme=0):
     return Descriptor(op, law, 0, 0, extreme)
 
@@ -94,7 +100,23 @@ class BoundaryTests(unittest.TestCase):
 
 
 class SchedulingTests(unittest.TestCase):
-    def test_matched_shuffles_and_fixed_family_order(self):
+    def test_axis_priors_exclude_cross_axis_and_partition_only_signals(self):
+        schema = schema_contract("09")
+        for expr, expected in (
+            ("MAX('D'[Date])", (0, 1)),
+            ("SELECTEDVALUE(E[Entity])", (1, 0)),
+            ("VAR cutoff=MAX(D[Date]) RETURN IF(HASONEVALUE(E[Entity]),cutoff)", (1, 1)),
+            ("SUMX(VALUES(E[Entity]),1)", (1 / 3, 0)),
+            ("MAX(Orders[Opened])", (0, 2 / 3)),
+            ("CALCULATE(1, ALL(E))", (0, 0)),
+        ):
+            with self.subTest(expr=expr):
+                scores = priors(schema, expr)
+                self.assertEqual((scores[F1], scores[F2]), expected)
+        self.assertEqual(priors(schema, "MAX(Orders[Opened])")[F3], 1)
+        self.assertEqual(priors(schema, "SUMX(VALUES(E[Entity]),1)")[F3], 1)
+
+    def test_matched_shuffles_and_seeded_family_order(self):
         entries = [item(op) for op in (F1, F3, F5) * 4]
         prior = {F1: 0, F3: 1, F5: 1}
         for seed in range(20):
@@ -108,12 +130,42 @@ class SchedulingTests(unittest.TestCase):
                 if strategy == "random":
                     self.assertEqual(indexes, order)
                 else:
-                    expected = ([F1, F3, F5] * 4 if strategy == "round_robin"
-                                else [F3] * 4 + [F5] * 4 + [F1] * 4)
+                    expected = (ring(seed, prior) * 4 if strategy == "round_robin"
+                                else ring(seed, (F3, F5)) * 4 + [F1] * 4)
                     self.assertEqual([entries[i].operator for i in indexes], expected)
                     for op in prior:
                         self.assertEqual([i for i in indexes if entries[i].operator == op],
                                          [i for i in order if entries[i].operator == op])
+
+    def test_tied_static_and_adaptive_starts_stride_without_blocking(self):
+        entries = [item(op) for op in OPERATORS for _ in range(12)]
+        top = (F1, F2, F3)
+        prior = {op: int(op in top) for op in OPERATORS}
+        starts = set()
+        for seed in range(20):
+            first = ring(seed, top)
+            starts.add(first[0])
+            static = Scheduler("static_ast", entries, seed, prior)
+            adaptive = Scheduler("adaptive", entries, seed, prior)
+            order = consume(static, 36, (0, 0), ((), ()))
+            self.assertEqual([entries[i].operator for i in order], first * 12)
+            # Constant nonzero outputs and unchanged row IDs yield zero reward.
+            self.assertEqual(consume(adaptive, 3, (2, 2), ((1,), (1,))), order[:3])
+        self.assertEqual(starts, set(top))
+
+    def test_ring_skips_exhausted_families_and_ignores_pool_length(self):
+        entries = [item(F2)] + [item(F4)] * 2 + [item(F6)] * 5
+        prior = {op: 0.5 for op in (F2, F4, F6)}
+        starts = set()
+        for seed in range(20):
+            expected = [op for turn in range(5) for op in ring(seed, prior)
+                        if turn < {F2: 1, F4: 2, F6: 5}[op]]
+            starts.add(expected[0])
+            for strategy in ("round_robin", "static_ast"):
+                policy = Scheduler(strategy, entries, seed, prior)
+                indexes = consume(policy, len(entries), (1, 1), ((1,), (1,)))
+                self.assertEqual([entries[i].operator for i in indexes], expected)
+        self.assertEqual(starts, set(prior))
 
     def test_ucb_leaves_a_wrong_high_prior_and_exhausts_each_probe_once(self):
         entries = [item(F1)] * 12 + [item(F2)] + [item(F5)] * 3
@@ -123,12 +175,12 @@ class SchedulingTests(unittest.TestCase):
             order = consume(run, len(entries), (2, 2), ((1,), (1,)))
             self.assertEqual(order[0], Scheduler("static_ast", entries, seed, prior).ask())
             self.assertEqual(sorted(order), list(range(len(entries))))
-            self.assertEqual([entries[i].operator for i in order[:3]], [F1, F1, F2])
+            self.assertEqual([entries[i].operator for i in order[:3]], [F1, F1, ring(seed, (F2, F5))[0]])
 
     def test_candidate_feedback_changes_both_family_and_within_family_choice(self):
         entries = [item(F6), item(F1), item(F3, COUNT)]
         for ids, next_choice in [(((1,), (1,)), 1), (((1,), (1, 2)), 2)]:
-            run = Scheduler("adaptive", entries, 8, {F6: 1, F1: 0, F3: 0})
+            run = Scheduler("adaptive", entries, 8, {F6: 1, F1: 0.5, F3: 0})
             self.assertEqual(run.ask(), 0)
             run.tell((4, 4), ids)
             self.assertEqual(run.ask(), next_choice)

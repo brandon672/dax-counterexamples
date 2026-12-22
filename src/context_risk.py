@@ -11,12 +11,17 @@ from feedback_rules import LEXEMES, _name, _ref
 
 
 IDLE = "idle_dimension_extension"
+IDLE_ENTITY = "idle_entity_extension"
+IDLE_DATE = "idle_date_extension"
 ENTITY = "cross_entity_consolidation"
 DATE = "cross_date_consolidation"
 EMPTY = "empty_or_filtered_out_scope"
 WINDOW = "out_of_window_or_inactive_relation"
 GRAIN = "superseded_or_duplicate_grain"
+# The six-family pilot reports the maximum over both axes. Scheduling needs
+# the individual reasons and scores before that aggregation.
 FAMILIES = (IDLE, ENTITY, DATE, EMPTY, WINDOW, GRAIN)
+AXIS_FAMILIES = (IDLE_ENTITY, IDLE_DATE, ENTITY, DATE, EMPTY, WINDOW, GRAIN)
 
 _AGGREGATES = {"COUNTROWS", "DISTINCTCOUNT", "SUM", "AVERAGEX", "MAXX"}
 _ITERATORS = {"SUMX", "AVERAGEX", "MAXX"}
@@ -248,12 +253,13 @@ def _axis_hints(model, call, hint):
     if ref in model.axes and name in {"SELECTEDVALUE", "HASONEVALUE", "VALUES"}:
         level = 1 if name == "VALUES" else 3
         reason = f"{name} reads external axis {_label(ref)}. Check changes in member count."
-        hint(IDLE, level, reason)
-        hint(DATE if model.dated(ref) else ENTITY, level, reason)
+        dated = model.dated(ref)
+        hint(IDLE_DATE if dated else IDLE_ENTITY, level, reason)
+        hint(DATE if dated else ENTITY, level, reason)
     if ref and name in _ANCHORS and len(args) == 1 and model.dated(ref):
         if ref[0] in model.dimensions:
             reason = f"{name} anchors on calendar {_label(ref)}. A selected day may have no facts."
-            hint(IDLE, 3, reason)
+            hint(IDLE_DATE, 3, reason)
             hint(DATE, 2, reason)
         elif ref[0] in model.facts:
             reason = f"{name} anchors on fact date {_label(ref)}. Reporting days can differ across entities."
@@ -380,6 +386,8 @@ def prioritize(schema_contract, expression, families=None):
                for family in (FAMILIES if families is None else families)}
 
     def hint(family, strength, reason):
+        if family in (IDLE_ENTITY, IDLE_DATE) and IDLE in results:
+            hint(IDLE, strength, reason)
         if family in results:
             item = results[family]
             item["score"] = max(item["score"], strength)

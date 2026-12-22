@@ -9,13 +9,13 @@ from math import isfinite, log1p, sqrt
 from random import Random
 
 from context_axioms import BOUNDS, COUNT, UPPER
-from context_risk import DATE, EMPTY, ENTITY, GRAIN, IDLE, WINDOW, prioritize
+from context_risk import AXIS_FAMILIES, DATE, EMPTY, ENTITY, GRAIN, IDLE_DATE, IDLE_ENTITY, WINDOW, prioritize
 
 
 STRATEGIES = ("random", "round_robin", "static_ast", "adaptive")
 OPERATORS = {
-    "F1_idle_entity": (IDLE, ENTITY),
-    "F2_idle_date": (IDLE, DATE),
+    "F1_idle_entity": (IDLE_ENTITY,),
+    "F2_idle_date": (IDLE_DATE, DATE),
     "F3_entity_split_merge": (ENTITY, GRAIN),
     "F4_date_split_merge": (DATE, GRAIN),
     "F5_empty_and_zero_boundary": (EMPTY,),
@@ -25,7 +25,8 @@ OPERATORS = {
 
 def priors(schema_contract, expression):
     """One pseudo-observation per operator, normalized by the ordinal scale maximum."""
-    scores = {item["family"]: item["score"] for item in prioritize(schema_contract, expression)}
+    signals = prioritize(schema_contract, expression, AXIS_FAMILIES)
+    scores = {item["family"]: item["score"] for item in signals}
     return {op: max(scores[f] for f in links) / 3 for op, links in OPERATORS.items()}
 
 
@@ -104,7 +105,7 @@ def _signals(law, values, row_ids):
 
 
 class Scheduler:
-    """Paired permutations, canonical operator ties and no repeated probes."""
+    """Shared within-family shuffles and a separate seeded ring for operator ties."""
 
     def __init__(self, strategy, descriptors, seed, priors=None):
         if strategy not in STRATEGIES or type(seed) is not int:
@@ -113,7 +114,11 @@ class Scheduler:
         self.items = tuple(descriptors)
         order = list(range(len(self.items)))
         Random(seed).shuffle(order)
-        self.groups = {op: [] for op in OPERATORS}
+        # Use an independent stream so pool length and missing families cannot
+        # change the relative tie order. max() keeps the first tied dictionary key.
+        ring = list(OPERATORS)
+        Random(f"families:{seed}").shuffle(ring)
+        self.groups = {op: [] for op in ring}
         for i in order:
             self.groups[self.items[i].operator].append(i)
         if strategy == "random":
@@ -135,9 +140,9 @@ class Scheduler:
         if self.strategy in ("random", "round_robin"):
             return -n
         if self.strategy == "static_ast":
-            return self.prior[op]
+            return self.prior[op], -n
         boundary, sensitivity, tight = self.signals
-        transfer = boundary if {IDLE, EMPTY}.intersection(OPERATORS[op]) else sensitivity
+        transfer = boundary if {IDLE_ENTITY, IDLE_DATE, EMPTY}.intersection(OPERATORS[op]) else sensitivity
         if op == self.last:
             transfer = max(transfer, tight)
         # One pseudo-count, one-step cross-family transfer and UCB exploration.

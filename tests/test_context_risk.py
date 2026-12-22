@@ -10,7 +10,8 @@ if not __package__:
 import context_risk as risk
 import context_search
 from context_native import schema_contract
-from context_risk import DATE, EMPTY, ENTITY, FAMILIES, GRAIN, IDLE, WINDOW, prioritize
+from context_risk import (AXIS_FAMILIES, DATE, EMPTY, ENTITY, FAMILIES, GRAIN, IDLE,
+                          IDLE_DATE, IDLE_ENTITY, WINDOW, prioritize)
 
 
 def model():
@@ -105,6 +106,36 @@ class RiskBoundaryTests(unittest.TestCase):
 
 
 class StructuralRiskTests(unittest.TestCase):
+    def test_only_the_read_axis_receives_idle_membership_risk(self):
+        schema = model()
+        for fn, strength in (("VALUES", 1), ("HASONEVALUE", 3), ("SELECTEDVALUE", 3)):
+            for field, family, other in (("Branch[Code]", IDLE_ENTITY, IDLE_DATE),
+                                         ("'Time axis'[Day]", IDLE_DATE, IDLE_ENTITY)):
+                expr = f"VAR x = {fn}({field}) RETURN x"
+                out = {r["family"]: r for r in prioritize(schema, expr, AXIS_FAMILIES)}
+                self.assertEqual(out[family]["score"], strength)
+                self.assertEqual(out[other]["score"], 0)
+                self.assertFalse(out[other]["reasons"])
+
+    def test_idle_hints_split_by_type_with_independent_maxima_and_legacy_union(self):
+        expr = """VAR cutoff = MAX('Time axis'[Day])
+            VAR members = VALUES(Branch[Code]) // SELECTEDVALUE(Branch[Code])
+            RETURN IF(cutoff, COUNTROWS(members))"""
+        for swap in (False, True):
+            schema = model()
+            if swap:
+                schema["schema"]["Branch"]["Code"] = "datetime"
+                schema["schema"]["Time axis"]["Day"] = "string"
+            out = {r["family"]: r for r in prioritize(schema, expr, [IDLE, *AXIS_FAMILIES])}
+            self.assertEqual(out[IDLE_ENTITY]["score"], 0 if swap else 1)
+            self.assertEqual(out[IDLE_DATE]["score"], 1 if swap else 3)
+            self.assertEqual(out[IDLE], risks(expr, schema)[IDLE])
+            self.assertEqual(set(out[IDLE]["reasons"]),
+                             set(out[IDLE_ENTITY]["reasons"] + out[IDLE_DATE]["reasons"]))
+            if not swap:
+                self.assertIn("calendar", " ".join(out[IDLE_DATE]["reasons"]))
+                self.assertNotIn("calendar", " ".join(out[IDLE_ENTITY]["reasons"]))
+
     def test_external_axis_membership_and_quoted_names(self):
         wrapped = """VAR branchKey =
             SeLeCtEdVaLuE ( /* context */ 'branch' [Code], IF(TRUE(), "unknown", "N/A") )
