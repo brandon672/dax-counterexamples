@@ -1,6 +1,7 @@
-"""Canonical request identity shared by the native worker and offline studies.
+"""Fixture-free equivalent of the benchmark's frozen daxlab.input_hash.
 
-Keep this module independent of task definitions and ledger fixtures.
+The cross-model freeze pins daxlab.py byte for byte. Importing it during
+public repair would load task fixtures before the selection lock.
 """
 import hashlib
 import json

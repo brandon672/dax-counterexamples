@@ -6,6 +6,19 @@ import unittest
 
 
 class NativeIsolationTests(unittest.TestCase):
+    def test_worker_keys_match_frozen_request_encoding(self):
+        source = Path(__file__).resolve().parents[1] / "src"
+        script = r'''
+import sys
+sys.path.insert(0, sys.argv[1])
+import daxlab
+from request_identity import input_hash
+for value in ({"date": None, "store": "\u69d0\u8857", "amount": -0.5},
+              {"z": [{"row": 1, "active": False}], "a": "\nQuote: \""}):
+    assert input_hash(value) == daxlab.input_hash(value)
+'''
+        subprocess.run([sys.executable, "-I", "-B", "-c", script, str(source)], check=True)
+
     def test_worker_import_never_opens_a_fixture_or_imports_a_task_factory(self):
         # Start outside the test runner, whose other tests may already have
         # imported the private study. Constructing the wrapper starts no engine.

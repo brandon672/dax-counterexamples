@@ -1,6 +1,7 @@
 """Compare DAX measures with independent business calculations."""
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -13,7 +14,6 @@ import sys
 import tempfile
 
 from lab_paths import ENGINE, ROOT
-from request_identity import input_hash
 from cases import TASKS, build_request, find_witnesses, probe_axis, reference
 from report import render_report
 
@@ -29,6 +29,11 @@ def read_json(path):
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
                     encoding="utf-8")
+
+
+def input_hash(request):
+    encoded = json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def demo_request():
