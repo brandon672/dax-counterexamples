@@ -63,11 +63,14 @@ def replay(args):
 
 
 def main():
+    sys.path.insert(0, str(SOURCE))
+    from cli_help import QUICK_START
     parser = argparse.ArgumentParser(
-        description=__doc__,
+        description=QUICK_START,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="\n".join(f"  {name:<10} {description}" for name, description in CORE.items())
-               + "\n\nUse 'python lab.py tools' for historical study and collection commands.",
+        epilog="Commands\n" + "\n".join(f"  {name:<10} {description}" for name, description in CORE.items())
+               + "\n\nUse 'python lab.py probe --help' for your own schema or a saved check."
+                 "\nUse 'python lab.py tools' for historical study and collection commands.",
     )
     parser.add_argument("command", nargs="?", metavar="COMMAND",
                         help="choose a command below")
@@ -85,7 +88,6 @@ def main():
     if command not in CORE and command not in TOOLS:
         parser.error(f"unknown command '{command}'. Use 'python lab.py tools' to list commands.")
 
-    sys.path.insert(0, str(SOURCE))
     if command == "replay":
         replay(sys.argv[2:])
     else:

@@ -1,5 +1,6 @@
 """Check DAX measures across filter contexts and controlled ledger changes."""
 import argparse
+from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import math
@@ -17,6 +18,7 @@ from context_policy import STRATEGIES
 from context_risk import AXIS_FAMILIES, FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import legacy_pairs
+from dax_input import parse_measure
 from daxlab import input_hash
 from lab_paths import ROOT, fresh_name
 from minimize_cases import SIX_SETTINGS, load_cases, study
@@ -165,22 +167,46 @@ def persist(path, data):
     _write_zip(path, data)
 
 
-def _write_zip(path, data):
-    body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+def _output_path(path, suffix):
+    if path.suffix.lower() != suffix:
+        raise ValueError(f"Choose a {suffix} output file.")
+    protected = (ROOT / "studies").resolve()
+    # Check both the target of a link and the directory entry being replaced.
+    if path.resolve().is_relative_to(protected) or path.parent.resolve().is_relative_to(protected):
+        raise ValueError("The studies/ directory is protected. Save local results under runs/ instead.")
+    if path.exists() and not path.is_file():
+        raise ValueError(f"Expected a file at {path}.")
+
+
+@contextmanager
+def _stage(path, *, replace):
+    """Publish a complete file on the same filesystem. Captures remain exclusive."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+    with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as temp:
         staged = Path(temp.name)
     try:
-        with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=9) as archive:
-            archive.writestr("study.json", body)
-            archive.writestr("sha256.txt", hashlib.sha256(body).hexdigest())
-        with ZipFile(staged) as archive:
-            if archive.testzip() is not None:
-                raise ValueError("Damaged archive.")
-        # Exclusive publication prevents concurrent captures from replacing each other.
-        path.hardlink_to(staged)
+        yield staged
+        if replace:
+            staged.replace(path)
+        else:
+            path.hardlink_to(staged)
     finally:
         staged.unlink(missing_ok=True)
+
+
+def _pack(path, data):
+    body = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    with ZipFile(path, "w", ZIP_DEFLATED, compresslevel=9) as archive:
+        archive.writestr("study.json", body)
+        archive.writestr("sha256.txt", hashlib.sha256(body).hexdigest())
+    with ZipFile(path) as archive:
+        if archive.testzip() is not None:
+            raise ValueError("Damaged archive.")
+
+
+def _write_zip(path, data):
+    with _stage(path, replace=False) as staged:
+        _pack(staged, data)
 
 
 def _integrated(path):
@@ -354,7 +380,8 @@ def render_report(data):
 
 
 CUSTOM_FORMAT = "dax-custom-search-v2"
-EXTERNAL_FORMAT = "dax-schema-probe-v1"
+EXTERNAL_V1 = "dax-schema-probe-v1"
+EXTERNAL_FORMAT = "dax-schema-probe-v2"
 SCHEMA_BYTES = 32 * 1024
 
 
@@ -380,13 +407,25 @@ def parse_schema(text):
     return obj
 
 
-def probe_plan(*, task=None, schema=None, expression, budget=5, seed=0, strategy="adaptive", bounded=None):
+def _check_formula(text):
+    if (not isinstance(text, str) or not text.strip() or "\x00" in text
+            or len(text.encode("utf-16-le")) > 2 * 65536):
+        raise ValueError("Enter a DAX measure or expression up to 65,536 UTF-16 code units.")
+
+
+def probe_plan(*, expression, **options):
+    """Read a formula-bar entry once. A stored body may itself start with [X] = 0."""
+    _check_formula(expression)
+    name, body = parse_measure(expression)
+    return _validated_plan(expression=body, measure_name=name, **options)
+
+
+def _validated_plan(*, task=None, schema=None, expression, measure_name=None, budget=5,
+                    seed=0, strategy="adaptive", bounded=None):
     """Validate the entire plan before a worker or a native catalog can start."""
     if (task is None) == (schema is None):
         raise ValueError("Choose exactly one built-in task or external schema.")
-    if (not isinstance(expression, str) or not expression.strip() or "\x00" in expression
-            or len(expression.encode("utf-16-le")) > 2 * 65536):
-        raise ValueError("Enter one nonempty DAX expression, up to 65,536 UTF-16 code units.")
+    _check_formula(expression)
     if type(seed) is not int or strategy not in STRATEGIES:
         raise ValueError("Provide a known policy and an integer seed.")
     if type(budget) is not int or not 1 <= budget <= 72:
@@ -394,8 +433,12 @@ def probe_plan(*, task=None, schema=None, expression, budget=5, seed=0, strategy
     if bounded is not None and (type(bounded) is not int or bounded not in (1, 2, 3)
                                 or task is None or task not in BOUNDED_TASKS):
         raise ValueError("Bounded domains are defined only for 01, 03, 04 and 07 with 1 to 3 rows.")
-    plan = dict(task=task, expression=expression.strip(), seed=seed, strategy=strategy,
+    plan = dict(task=task, expression=expression, seed=seed, strategy=strategy,
                 budget=budget, bounded=bounded)
+    if measure_name is not None:
+        if not isinstance(measure_name, str) or not measure_name.strip() or not measure_name.isprintable():
+            raise ValueError("Use a nonempty, single-line measure name.")
+        plan["measure_name"] = measure_name
     if schema is not None:
         from probe_schema import contract
         if len(json.dumps(schema, ensure_ascii=False, separators=(",", ":")).encode()) > SCHEMA_BYTES:
@@ -420,14 +463,14 @@ def plan_risks(plan):
     return prioritize(model, plan["expression"], AXIS_FAMILIES)
 
 
-def _external(plan, evaluate, progress):
+def _external(plan, evaluate, progress, version):
     from context_external import run
-    plan = probe_plan(**plan)
+    plan = _validated_plan(**plan)
     ranking = plan_risks(plan)
     if progress:
         _show_risks(ranking)
-    result = run(plan, evaluate)
-    return dict(result, format=EXTERNAL_FORMAT, plan=plan, ranking=ranking, receipts=evaluate.used)
+    result = run(plan, evaluate, legacy_calendar=version == EXTERNAL_V1)
+    return dict(result, format=version, plan=plan, ranking=ranking, receipts=evaluate.used)
 
 
 def _live(plan, *, progress=False):
@@ -440,21 +483,25 @@ def _live(plan, *, progress=False):
     return data
 
 
-def _html(path, data):
-    from probe_report import render
-    body = render(data)
-    path.parent.mkdir(exist_ok=True, parents=True)
-    with path.open("x", encoding="utf8", newline="\n") as f:
-        f.write(body)
+def _save_custom(data, *, out=None, html=None):
+    """Finish both exports before publishing either. Each replace is atomic."""
+    with ExitStack() as stack:
+        if out:
+            _output_path(out, ".zip")
+            _pack(stack.enter_context(_stage(out, replace=True)), data)
+        if html:
+            from probe_report import render
+            _output_path(html, ".html")
+            staged = stack.enter_context(_stage(html, replace=True))
+            staged.write_text(render(data), encoding="utf-8", newline="\n")
 
 
 def execute_plan(plan, output):
     """Run an already validated Studio plan and return only safe summary fields."""
-    plan = probe_plan(**plan)
+    plan = _validated_plan(**plan)
     output.mkdir(parents=True, exist_ok=False)
     data = _live(plan)
-    _write_zip(output / "evidence.zip", data)
-    _html(output / "report.html", data)
+    _save_custom(data, out=output / "evidence.zip", html=output / "report.html")
     reduced = data["reduction"]
     errors = (any(s["state"] == "runtime_error" for s in data["steps"])
               or (data["scope"] and data["scope"]["counts"]["errors"]))
@@ -465,8 +512,8 @@ def execute_plan(plan, output):
 
 def _custom(plan, evaluate, *, progress=False, version=CUSTOM_FORMAT):
     """Rebuild both the search and the deletion proof from candidate observations."""
-    if version == EXTERNAL_FORMAT and isinstance(plan.get("schema"), dict):
-        return _external(plan, evaluate, progress)
+    if version in (EXTERNAL_FORMAT, EXTERNAL_V1) and isinstance(plan.get("schema"), dict):
+        return _external(plan, evaluate, progress, version)
     if "schema" in plan:
         raise ValueError("Expected a versioned external schema plan.")
     if version == CUSTOM_FORMAT:
@@ -577,6 +624,8 @@ def _show_counterexample(reduced, dimensions=("E", "D")):
 
 
 def _show_custom(data):
+    if name := data["plan"].get("measure_name"):
+        print(f"Measure: {name!r}")
     steps, scope = data["steps"], data["scope"]
     errors = sum(s["state"] == "runtime_error" for s in steps)
     print(f"Completed search probes = {len(steps)}, runtime errors = {errors}, "
@@ -606,6 +655,15 @@ def budget_search(args, parser):
     if args.task or args.schema or args.replay_custom:
         if args.report or args.traces or args.check:
             parser.error("Study output options do not apply to a custom search.")
+        if args.schema and not args.out and not args.html:
+            base = fresh_name("schema-probe")
+            args.out, args.html = base.with_suffix(".zip"), base.with_suffix(".html")
+        inputs = {p.resolve() for p in (args.schema, args.formula, args.replay_custom) if p}
+        for target, suffix in ((args.out, ".zip"), (args.html, ".html")):
+            if target:
+                _output_path(target, suffix)
+                if target.resolve() in inputs:
+                    parser.error("Choose a separate output file to keep your input intact.")
         if args.replay_custom:
             if any(v is not None for v in (args.formula, args.seed, args.budget, args.strategy,
                                             args.bounded, args.out)):
@@ -616,11 +674,6 @@ def budget_search(args, parser):
         else:
             if not args.formula:
                 parser.error("Provide --formula with --task or --schema.")
-            if args.schema and not args.out and not args.html:
-                base = fresh_name("schema-probe")
-                args.out, args.html = base.with_suffix(".zip"), base.with_suffix(".html")
-            if args.out and (args.out.exists() or args.out.suffix.lower() != ".zip"):
-                parser.error("Choose a fresh .zip path.")
             if args.schema and args.schema.stat().st_size > SCHEMA_BYTES:
                 parser.error("The schema file exceeds 32 KiB.")
             if args.formula.stat().st_size > 4 * 65536:
@@ -630,12 +683,11 @@ def budget_search(args, parser):
                               seed=args.seed if args.seed is not None else 0, strategy=args.strategy or "adaptive",
                               budget=args.budget or 5, bounded=args.bounded)
             data = _live(plan, progress=True)
-            if args.out:
-                _write_zip(args.out, data)
-                print(f"Saved the formula and evidence in {args.out}")
+        _save_custom(data, out=args.out, html=args.html)
+        if args.out:
+            print(f"Saved the formula and evidence in {args.out}")
         _show_custom(data)
         if args.html:
-            _html(args.html, data)
             print(args.html)
         return
     if args.html:
@@ -668,23 +720,58 @@ def budget_search(args, parser):
     search_report.show(result)
 
 
+def init_schema(args):
+    from probe_schema import contract
+    from probe_templates import from_csv, templates
+    path = args.init_schema
+    _output_path(path, ".json")
+    if path.exists():
+        raise ValueError(f"{path} already exists. Choose another name to keep your model edits.")
+    if args.from_csv:
+        spec = from_csv(args.from_csv)
+    else:
+        template = next(t for t in templates() if t["id"] == args.template)
+        spec = template["schema"]
+    body = json.dumps(spec, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    if len(body.encode()) > SCHEMA_BYTES:
+        body = json.dumps(spec, ensure_ascii=False, separators=(",", ":")) + "\n"
+    model = contract(parse_schema(body))
+    with _stage(path, replace=False) as staged:
+        staged.write_text(body, encoding="utf-8", newline="\n")
+    print(f"Created {path}. Review the keys, active dates, synthetic domains and laws before testing.")
+    if args.from_csv:
+        for table, key in spec["keys"].items():
+            active = [link["fromColumn"] for link in model["relationships"]
+                      if link["fromTable"] == table and link["active"]]
+            print(f"  {table}  |  row key {key}  |  active filters {', '.join(active)}")
+        print("CSV samples inform types and domains. Check generated fields and replace status codes as needed.")
+    else:
+        print(f"Example for {template['title']} (save as measure.dax):\n{template['formula']}")
+    print(f'python lab.py probe --schema "{path}" --formula measure.dax')
+
+
 def main():
+    from cli_help import PROBE_HELP
     parser = argparse.ArgumentParser(
-        description=__doc__, prog="lab.py probe", formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Replay a recorded custom model offline\n"
-               "  python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html\n\n"
-               "Check a local measure on Windows with Power BI Desktop\n"
-               "  python lab.py probe --schema examples/custom-schema/model.json "
-               "--formula examples/custom-schema/measure.dax\n"
-               "  python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1")
-    sub = parser.add_subparsers(dest="action")
+        description=PROBE_HELP, prog="lab.py probe", usage="%(prog)s [options or command]",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="action", help=argparse.SUPPRESS)
+    init = sub.add_parser("init", description="Create an editable JSON model. No Power BI installation needed.")
+    init.add_argument("--init-schema", type=Path, required=True, metavar="MODEL.json",
+                      help="Write a new model without replacing an existing schema")
+    source = init.add_mutually_exclusive_group()
+    source.add_argument("--template", choices=("retail", "support", "inventory"), default="retail",
+                        help="Starter model (default retail)")
+    source.add_argument("--from-csv", nargs="+", metavar="Table=path.csv",
+                        help="Infer a draft from up to four CSV fact tables (first 100 rows each)")
     certificates = sub.add_parser("verify", help="Rebuild the integrated study or verify a separate proof pair")
     action = certificates.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, help="Run a new native verification and write a fresh ZIP")
     action.add_argument("--archive", type=Path, help="Replay another verification archive offline")
     seal = sub.add_parser("seal", help="Recapture all three native studies and verify one fresh ZIP")
     seal.add_argument("--out", type=Path, required=True)
-    budgets = sub.add_parser("search", help="Replay the four scheduling policies or search a local measure")
+    budgets = sub.add_parser("search", help="Replay the four scheduling policies or search a local measure",
+                             usage="%(prog)s [--task ID | --schema MODEL.json] --formula FILE [options]")
     source = budgets.add_mutually_exclusive_group()
     source.add_argument("--capture", type=Path, help="Capture the 55 formulas in one new session")
     source.add_argument("--archive", type=Path, help="Replay an alternate native archive")
@@ -694,8 +781,8 @@ def main():
     source.add_argument("--replay-custom", type=Path, help="Verify a local custom search ZIP offline")
     budgets.add_argument("--bounded", nargs="?", type=int, choices=(1, 2, 3), const=2, metavar="M",
                          help="After a miss, check canonical ledgers up to M rows (01/03/04/07, default 2)")
-    budgets.add_argument("--out", type=Path, help="Save the local expression and custom evidence to a new ZIP")
-    budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task or --schema")
+    budgets.add_argument("--out", type=Path, help="Save or replace a local ZIP with the measure and results")
+    budgets.add_argument("--formula", type=Path, help="UTF-8 file with a measure definition or bare expression")
     budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")
     budgets.add_argument("--seed", type=int, help="Live order seed (default 0)")
     budgets.add_argument("--budget", type=int, choices=range(1, 73), metavar="K", help="Live probe limit (default 5)")
@@ -721,21 +808,30 @@ def main():
     offline.add_argument("--out", type=Path, help="Export the five recomputed JSON tables to a new directory")
     live = sub.add_parser("capture", help="Run the historical nine-pair search in a private Power BI session")
     live.add_argument("--task", choices=TASKS)
-    live.add_argument("--formula", type=Path, help="UTF-8 file containing the measure expression only")
+    live.add_argument("--formula", type=Path, help="UTF-8 file with one measure or expression")
     live.add_argument("--seed", type=int, default=DEFAULT_SEED)
     live.add_argument("--budget", type=int, choices=range(1, 10), help="Custom formula search budget in pairs")
     live.add_argument("--out", type=Path, help="New ZIP file under a writable directory")
-    for command in (offline, live):
-        command.add_argument("--html", type=Path, help="Write a new self-contained report")
+    offline.add_argument("--html", type=Path, help="Write or replace a self-contained local report")
+    live.add_argument("--html", type=Path, help="Write a new self-contained report")
     argv = sys.argv[1:]
-    if argv and argv[0].startswith("--") and any(
-            item.split("=")[0] in ("--task", "--schema", "--formula", "--replay-custom") for item in argv):
-        argv.insert(0, "search")
+    if argv and argv[0].startswith("--"):
+        flags = {item.split("=")[0] for item in argv}
+        if flags & {"--init-schema", "--template", "--from-csv"}:
+            argv.insert(0, "init")
+        elif flags & {"--task", "--schema", "--formula", "--replay-custom"}:
+            argv.insert(0, "search")
     args = parser.parse_args(argv)
     report = getattr(args, "html", None)
-    if report and (report.exists() or report.suffix.lower() != ".html"):
-        parser.error("Provide a new .html file for the report.")
     try:
+        if args.action == "init":
+            return init_schema(args)
+        if report and args.action in ("replay", "capture"):
+            _output_path(report, ".html")
+            if args.action == "capture" and report.exists():
+                parser.error("Choose a new HTML path for a historical capture.")
+            if args.action == "replay" and report.resolve() == args.archive.resolve():
+                parser.error("Choose a report path separate from the input archive.")
         if args.action == "seal":
             context_evidence.show(context_evidence.capture(args.out))
             print(args.out, hashlib.sha256(args.out.read_bytes()).hexdigest())
@@ -768,7 +864,7 @@ def main():
                 parser.error("Use --task and --formula together for an uncalibrated check.")
             if args.task:
                 from minimize_native import NativeSession
-                expression = args.formula.read_text("utf-8-sig").strip()
+                _, expression = parse_measure(args.formula.read_text("utf-8-sig"))
                 with NativeSession() as session:
                     rows = axiom_study.custom(args.task, expression, axiom_study.Receipts(session=session))
                 print("Candidate only. Self-consistency does not establish accuracy.")
@@ -791,7 +887,7 @@ def main():
             custom = None
             if args.formula:
                 custom = {"source": "custom", "task": args.task, "label": "User measure",
-                          "expression": args.formula.read_text("utf-8-sig").strip()}
+                          "expression": parse_measure(args.formula.read_text("utf-8-sig"))[1]}
             target = args.out or fresh_name("probe").with_suffix(".zip")
             if target.suffix.lower() != ".zip":
                 parser.error("Provide a new .zip file for the recording.")
@@ -805,9 +901,8 @@ def main():
         show(data)
         print(target)
         if report:
-            report.parent.mkdir(parents=True, exist_ok=True)
-            with report.open("x", encoding="utf-8", newline="\n") as stream:
-                stream.write(render_report(data))
+            with _stage(report, replace=args.action == "replay") as staged:
+                staged.write_text(render_report(data), encoding="utf-8", newline="\n")
             print(report)
     except (BadZipFile, ValueError, OSError, RuntimeError, KeyError, TypeError, IndexError, OverflowError) as error:
         parser.error(str(error))

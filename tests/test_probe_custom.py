@@ -140,13 +140,70 @@ class CustomProbeTests(unittest.TestCase):
         self.assertIn("1-minimal", self.replay())
         self.native.assert_called_once()
 
-    def test_invalid_scope_and_existing_archive_fail_before_engine_start(self):
+    def test_invalid_scope_and_protected_archives_fail_before_engine_start(self):
         with self.assertRaises(SystemExit):
             self.search("02", "1", "--bounded")
-        self.bundle.write_bytes(b"existing")
-        with self.assertRaises(SystemExit):
-            self.search("03", "1")
-        self.assertEqual(self.bundle.read_bytes(), b"existing")
+        with patch.object(probe, "ROOT", self.path.parent):
+            studies = self.path.parent / "studies"
+            studies.mkdir()
+            self.bundle = self.path.parent / "runs" / ".." / "studies" / "evidence.zip"
+            (studies / "evidence.zip").write_bytes(b"existing")
+            with self.assertRaises(SystemExit):
+                self.search("03", "1")
+            self.assertEqual((studies / "evidence.zip").read_bytes(), b"existing")
+            self.bundle = self.path.with_suffix(".zip")
+            with self.assertRaises(SystemExit):
+                self.search("03", "1", "--html", studies / "note.html")
+            self.assertFalse((studies / "note.html").exists())
+        self.native.assert_not_called()
+
+    def test_definition_replaces_both_outputs_and_escapes_title(self):
+        html = self.bundle.with_suffix(".html")
+        self.search("03", "0", "--html", html)
+        text = self.search("03", "-- note = foo\nDEFINE MEASURE 'Sales'[<Net>] = -1", "--html", html)
+        self.assertIn("<Net>", text)
+        data = probe._read_zip(self.bundle)
+        self.assertEqual(data["plan"]["expression"], "-1")
+        self.assertEqual(data["plan"]["measure_name"], "<Net>")
+        report = html.read_bytes()
+        self.assertIn(b"<title>&lt;Net&gt;", report)
+        self.assertNotIn(b"<Net>", report)
+        self.command("--replay-custom", self.bundle, "--html", html)
+        self.assertEqual(html.read_bytes(), report)
+
+    def test_archive_protection_follows_directory_links(self):
+        root = self.path.parent
+        safe, alias = root / "studies", root / "exports"
+        safe.mkdir()
+        with patch.object(probe, "ROOT", root):
+            try:
+                alias.symlink_to(safe, target_is_directory=True)
+            except OSError:
+                # Windows may require elevated privileges to create a symlink.
+                # Exercise the same resolved target through a relative alias.
+                alias = safe / ".." / "studies"
+            with self.assertRaisesRegex(ValueError, "protected"):
+                probe._save_custom({}, out=alias / "data.zip")
+            self.assertEqual(list(safe.iterdir()), [])
+
+    def test_export_failure_preserves_existing_files_and_cleans_staging(self):
+        html = self.bundle.with_suffix(".html")
+        for path in (html, self.bundle):
+            path.write_bytes(b"previous")
+        for target in ("probe_report.render", "pathlib.Path.replace", "probe.ZipFile.testzip"):
+            with self.subTest(target=target), patch(target, side_effect=OSError("failed")):
+                with self.assertRaises(SystemExit):
+                    self.search("03", "0", "--html", html, "--budget", 1)
+                for path in (self.bundle, html):
+                    self.assertEqual(path.read_bytes(), b"previous")
+                self.assertEqual(set(self.path.parent.iterdir()), {html, self.bundle, self.path})
+
+    def test_input_collision_and_invalid_suffix_are_rejected(self):
+        self.path = self.path.with_suffix(".html")
+        for path in (self.path, self.path.with_suffix(".json")):
+            with self.assertRaises(SystemExit):
+                self.search("03", "1", "--html", path)
+        self.assertEqual(self.path.read_text("utf-8-sig"), "1")
         self.native.assert_not_called()
 
     def test_daily_mean_and_snapshots_can_run_without_a_reference(self):

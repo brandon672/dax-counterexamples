@@ -89,10 +89,10 @@ def observe(spec, model, expression, case, evaluate):
                 requests=[input_hash(request)])
 
 
-def run(plan, evaluate):
+def run(plan, evaluate, *, legacy_calendar=False):
     spec, expr = plan["schema"], plan["expression"]
     model = schema.contract(spec)
-    pool = schema.pool(spec, plan["seed"])
+    pool = schema.pool(spec, plan["seed"], legacy_calendar=legacy_calendar)
     laws = [schema.law(spec, case) for _, case in pool]
     steps, reduction = [], None
 

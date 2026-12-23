@@ -40,7 +40,8 @@ class SchemaCLI(unittest.TestCase):
     def test_replay_reconstructs_queries_and_every_single_deletion(self):
         data = probe._read_zip(SAMPLE)
         spec = json.loads((DEMO / "model.json").read_text("utf8"))
-        plan = probe.probe_plan(schema=spec, budget=8, expression=(DEMO / "measure.dax").read_text("utf8"))
+        plan = probe.probe_plan(schema=spec, budget=8, expression=(DEMO / "measure.dax").read_text("utf8").strip())
+        self.assertEqual(data["format"], probe.EXTERNAL_V1)
         self.assertEqual(data["plan"], plan)
         for key in ("pool_sha256", "ranking", "steps", "reduction", "receipts"):
             self.assertTrue(data[key])
@@ -56,10 +57,11 @@ class SchemaCLI(unittest.TestCase):
 
         with patch("minimize_native.NativeSession", side_effect=AssertionError("Offline only")):
             probe._verify_custom(data)
-            rebuilt = probe._custom(plan, recorded, version=probe.EXTERNAL_FORMAT)
+            rebuilt = probe._custom(plan, recorded, version=data["format"])
             self.assertEqual(rebuilt, data)
             from context_external import run
-            self.assertEqual(run(plan, offline)["steps"], data["steps"])
+            self.assertEqual(run(plan, offline, legacy_calendar=True)["steps"], data["steps"])
+            self.assertNotEqual(input_hash(schema.pool(spec, plan["seed"])), data["pool_sha256"])
         self.assertGreaterEqual(len(calls), len(data["receipts"]))
         reduced = data["reduction"]
         self.assertEqual(failure_signature(reduced["before"]), failure_signature(reduced["after"]))
@@ -79,15 +81,14 @@ class SchemaCLI(unittest.TestCase):
             self.assertFalse(entry["matches"])
             self.assertEqual(set(entry["remaining"]), set(labels) - {entry["removed"]})
 
-    def test_adaptive_feedback_runs_to_budget_with_colliding_keys_across_facts(self):
-        # A first-query hit never reaches Scheduler.tell. Exercise every
-        # feedback step with a consistent measure over two independent keys.
+    def support_fixture(self):
         spec = json.loads((DEMO / "model.json").read_text("utf8"))
         expr = "SUM('Work Logs'[Minutes]) - SUM(Credits[Minutes])"
         plan = probe.probe_plan(schema=spec, expression=expr, budget=72)
         cases = {input_hash(case["tables"]): case for _, case in schema.pool(spec, plan["seed"])}
 
         def fixture(request):
+            self.assertEqual(request["formula"], expr)
             self.assertIsNone(request["reference"])
             tables = request["case"]["tables"]
             case = cases[input_hash(tables)]
@@ -107,6 +108,12 @@ class SchemaCLI(unittest.TestCase):
             result = dict(engine=ENGINE, version="fixture", definition_error=None, axes={"dimension": axis})
             return dict(input_sha256=input_hash(request), result=result)
 
+        return plan, fixture
+
+    def test_adaptive_feedback_runs_to_budget_with_colliding_keys_across_facts(self):
+        # A first-query hit never reaches Scheduler.tell. Exercise every
+        # feedback step with a consistent measure over two independent keys.
+        plan, fixture = self.support_fixture()
         data = probe._custom(plan, Receipts(session=SimpleNamespace(evaluate=fixture)), version=probe.EXTERNAL_FORMAT)
         self.assertEqual(len(data["receipts"]), 72)
         self.assertIsNone(data["reduction"])
@@ -118,20 +125,27 @@ class SchemaCLI(unittest.TestCase):
         probe._verify_custom(data)
 
     def test_schema_command_rebuilds_a_replayable_archive(self):
-        data = probe._read_zip(SAMPLE)
+        plan, fixture = self.support_fixture()
         with TemporaryDirectory() as tmp, patch("minimize_native.NativeSession") as native:
             dest = Path(tmp) / "support.zip"
             html = Path(tmp) / "audit.html"
-            native.return_value.__enter__.return_value.evaluate.side_effect = Receipts(recorded=data["receipts"])
-            argv = ["probe", "--schema", DEMO / "model.json", "--formula", DEMO / "measure.dax",
+            formula = Path(tmp) / "minutes.dax"
+            formula.write_text("Net Minutes = " + plan["expression"], encoding="utf8")
+            native.return_value.__enter__.return_value.evaluate.side_effect = fixture
+            argv = ["probe", "--schema", DEMO / "model.json", "--formula", formula,
                     "--budget", "8", "--out", dest, "--html", html]
+            dest.write_bytes(b"old")
+            html.write_bytes(b"old")
             with patch.object(sys, "argv", list(map(str, argv))), redirect_stdout(StringIO()):
                 probe.main()
-            self.assertEqual(probe._read_zip(dest), data)
+            data = probe._read_zip(dest)
+            self.assertEqual(data["format"], "dax-schema-probe-v2")
+            self.assertEqual(data["plan"]["measure_name"], "Net Minutes")
+            self.assertEqual(data["pool_sha256"], input_hash(schema.pool(plan["schema"], plan["seed"])))
             report = Path(tmp) / "replayed.html"
             cmd = [sys.executable, "-B", "lab.py", "probe", "--replay-custom", dest, "--html", report]
             out = subprocess.check_output(cmd, cwd=ROOT, encoding="utf8", env=dict(os.environ, PYTHONUTF8="1"))
-            self.assertIn("8 single deletions checked", out)
+            self.assertIn("Completed search probes = 8", out)
             self.assertEqual(html.read_bytes(), report.read_bytes())
             base = Path(tmp) / "auto"
             with patch.object(sys, "argv", list(map(str, argv[:-4]))), redirect_stdout(StringIO()), \

@@ -14,9 +14,12 @@ select,input,textarea{background:white;color:var(--ink);font:inherit;padding:7px
 select,input{max-width:100%;font-size:14px}
 #task,#schema{width:100%;display:block}
 #task{margin:9px 0 12px}
-#custom label,.settings label{font-size:13px;font-weight:600}
+#custom label,.settings label,#templateTitle{font-size:13px;font-weight:600;margin:0}
 #custom .row{padding:3px 0}
-#browse{border:none;padding:2px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#browse,#reset{border:none;padding:2px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#templates{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5px;margin:2px 0 10px}
+#templates button{font-size:12px;padding:7px 4px;line-height:1.35}
+#templates [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
 #schema{font:12px/1.55 var(--mono);background:#f7faf6;resize:vertical;min-height:110px;tab-size:2}
 #fileStatus,.footnote{font-size:12px;margin-top:7px;overflow-wrap:anywhere}
 #contract{border-top:1px solid var(--line);margin-top:14px;overflow-wrap:anywhere}
@@ -27,6 +30,10 @@ select,input{max-width:100%;font-size:14px}
 #contract .axiom{display:inline-block;padding:3px 7px;margin:0 4px 4px 0;color:var(--teal);font-size:12px;font-weight:600;background:#e9f2ed;border-radius:4px}
 #contract details{margin:9px 0 0;padding-top:7px}
 .editor-card{margin-top:0}
+.editor-head{gap:10px;overflow-wrap:anywhere}
+#formulaHint{font-size:12px}
+#measureName{color:var(--teal);font-weight:500}
+#measureName:not(:empty)::before{content:" · "}
 .editor{height:clamp(156px,20vh,235px)}
 .editor textarea{border-radius:0;overflow-wrap:anywhere;padding:13px 17px}
 .settings{padding:13px 16px 0;justify-content:flex-start}

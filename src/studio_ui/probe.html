@@ -20,13 +20,17 @@
       <div><h1>Context Probe</h1>
         <p>Test a measure across filter contexts using synthetic rows. No reference measure is required.</p>
       </div>
-      <button id="reset" type="button" disabled>Load support example</button>
     </div>
     <div class="bench">
       <section class="sheet model" aria-labelledby="modelTitle">
         <h2 id="modelTitle"><label for="task">Data model</label></h2>
         <select id="task" disabled><option value="custom">Custom schema</option></select>
         <div id="custom">
+          <div class="row">
+            <h3 id="templateTitle">Templates</h3>
+            <button id="reset" type="button" disabled>Restore template</button>
+          </div>
+          <div id="templates" role="group" aria-labelledby="templateTitle"></div>
           <div class="row"><label for="schema">Schema JSON</label>
             <button id="browse" type="button" disabled>Upload JSON</button>
             <input id="upload" type="file" accept=".json,application/json" hidden>
@@ -38,9 +42,15 @@
       </section>
       <div class="stack">
         <section class="editor-card">
-          <div class="editor-head"><h2><label for="formula">Candidate measure</label></h2><span class="language">DAX</span></div>
+          <div class="editor-head">
+            <div>
+              <h2><label for="formula">Candidate measure</label><span id="measureName"></span></h2>
+              <p id="formulaHint">Paste a full measure definition or just the expression.</p>
+            </div>
+            <span class="language">DAX</span>
+          </div>
           <div class="editor">
-            <textarea id="formula" spellcheck="false" autocapitalize="off" placeholder="Enter only the expression after the equals sign…" disabled></textarea>
+            <textarea id="formula" spellcheck="false" autocapitalize="off" aria-describedby="formulaHint" placeholder="Paste Measure = … or a DAX expression…" disabled></textarea>
           </div>
           <div class="settings">
             <label for="budget">Probe budget <input id="budget" type="number" min="1" max="60" value="5" required disabled></label>

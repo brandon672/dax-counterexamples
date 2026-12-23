@@ -19,21 +19,42 @@ Read [Searching for Counterexamples to DAX Measures](context-search.pdf) for the
 
 ## Audit a measure on your own schema
 
-Start with the [support team model](../examples/custom-schema/model.json) and its [net minutes measure](../examples/custom-schema/measure.dax). The first command replays the recorded example offline. The second collects a fresh run on Windows with Power BI Desktop. The third opens a local workbench. Follow the printed URL and select **Context Probe**. Use fresh output paths on each run.
+Run `python lab.py studio`, open the local URL and select **Context Probe**. Choose **Support billing**, **Retail sales** or **Inventory**. Each template includes a deliberately flawed measure. You can edit its tables and formula, switch templates and come back to your edits while the page stays open.
+
+Paste a complete definition such as `Net Minutes = SUM('Work Logs'[Minutes])` or just the expression. A single `DEFINE MEASURE 'Work Logs'[Net Minutes] = …` works too. For the CLI, save the same text in a UTF-8 file and pass its path to `--formula`. A leading `[Flag] = 0` is read as a definition. To test that comparison as an expression, write `([Flag] = 0)`.
+
+### Create a model file
+
+Start with the retail template or infer a draft from your own CSV fact tables. Review the new JSON before running a measure. The initializer keeps any existing file intact.
+
+```sh
+python lab.py probe --init-schema model.json
+python lab.py probe --init-schema stock.json --template inventory
+python lab.py probe --init-schema shop.json --from-csv Sales=sales.csv Returns=returns.csv
+```
+
+The template choices are `retail`, `support` and `inventory`. The command prints a matching example to save as `measure.dax`. Try `python lab.py probe --schema model.json --formula measure.dax` on Windows with Power BI Desktop.
+
+CSV inference reads up to 100 rows per file from one to four UTF-8, comma-separated files. The first table hosts the measure. Check the inferred row keys and entity columns, the first active ISO date (`YYYY-MM-DD`) and any inactive dates. Missing keys and axes get synthetic columns. The model retains column names and synthetic domains. Replace placeholder status values with the categories your expression tests. The draft assumes idle members leave the result unchanged. Review that assumption and select the laws that apply to your measure.
+
+### Inspect a recorded failure
+
+The first command replays the [support team model](../examples/custom-schema/model.json) offline. The second tests its [net minutes measure](../examples/custom-schema/measure.dax) in Power BI.
 
 ```sh
 python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8 --out runs/support.zip --html runs/support-live.html
-python lab.py studio
 ```
 
-Open the HTML and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. Additivity would require 64 given those two outputs. That comparison alone cannot tell us which outputs are right.
+Open `runs/support.html` and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. Additivity would require 64 given those two outputs. That comparison alone cannot tell us which outputs are right.
 
 Expand **1-minimal certificate** to inspect the four remaining fact rows, three selected teams and one date. Every further deletion either empties a required selection or leaves a part without a row in one of the two facts. All eight deletions therefore fail the contract check before engine execution. Minimality holds for these deletion operations and this contract.
 
 ### JSON contract
 
-Use a UTF-8 object up to 32 KiB. The [example](../examples/custom-schema/model.json) shows all seven fields. Supply the expression after the equals sign in a separate UTF-8 file. Choose either `--schema` or a built-in `--task`. If you omit both output flags, a live `--schema` run writes a timestamped ZIP and HTML under `runs/`.
+Use a UTF-8 object up to 32 KiB. The [example](../examples/custom-schema/model.json) shows all seven fields. Choose either `--schema` or a built-in `--task`. If you omit both output flags, a live `--schema` run writes a timestamped ZIP and HTML under `runs/`.
+
+You can reuse `--out` and `--html` paths while editing a measure. Each file is replaced atomically. Choose distinct filenames to keep earlier results. Local exports cannot write into the repository's `studies/` directory. New external models use synthetic calendars in 2025. Older ZIPs replay with their original dates.
 
 | Field | Contract |
 |---|---|
@@ -55,7 +76,7 @@ Each seed produces 72 synthetic cases. The adaptive policy uses structural signa
 
 ## Reproduce the v3.0 research report
 
-Run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived evidence. To rebuild the self-contained lab and its five verified JSON tables, choose fresh output paths and run
+Run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived evidence. To rebuild the self-contained lab and its five verified JSON tables, choose a new directory for `--out`. The HTML report can reuse an existing path.
 
 ```console
 python lab.py probe replay --html runs/context-search.html --out runs/context-tables
@@ -67,7 +88,7 @@ Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../
 
 Run `python lab.py probe search --check` to reconstruct the [four-policy comparison](../studies/context-search/budgets.md). Run `python lab.py probe verify` to replay the [bounded checks and joint deletion certificates](../studies/context-search/README.md#joint-reduction-and-bounded-verification). Both work offline.
 
-For a live check on Windows with Power BI Desktop, try `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1`. The input is a measure expression without the measure name. The custom path needs no reference formula or API key.
+For a live check on Windows with Power BI Desktop, try `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1`. The custom path needs no reference formula or API key.
 
 ## Reproduce the v2.1.0 release paper
 

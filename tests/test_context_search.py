@@ -227,6 +227,6 @@ class SearchStudyTests(unittest.TestCase):
             self.assertIn("Recorded 193 paired queries", output)
             report = Path(folder) / "demo.html"
             self.assertEqual(report.read_text("utf-8"), probe.render_report(self.study))
-            second = subprocess.run(cmd, env=env, cwd=folder, capture_output=True)
-            self.assertEqual(second.returncode, 2)
-            self.assertIn(b"new .html file", second.stderr)
+            report.write_bytes(b"stale")
+            subprocess.run(cmd, env=env, cwd=folder, capture_output=True, check=True)
+            self.assertEqual(report.read_bytes(), probe.render_report(self.study).encode())

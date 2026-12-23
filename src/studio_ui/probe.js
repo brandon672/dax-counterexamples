@@ -11,7 +11,7 @@ const labels = {
   superseded_or_duplicate_grain:"Repeated or superseded rows"
 };
 const drafts = new Map();
-let options, selected, pending, revision = 0, busy = false, valid = false;
+let options, selected, currentTemplate, pending, revision = 0, busy = false, valid = false;
 const human = value => value.replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
 function text(tag, value, cls="") {
   const node = document.createElement(tag);
@@ -71,9 +71,12 @@ function renderSignals(ranking) {
 }
 
 function controls() {
-  for (const id of ["task","schema","browse","upload","budget","bounded","formula","reset"]) {
+  for (const id of ["task","schema","browse","upload","budget","bounded","formula"]) {
     $(id).disabled = busy || !options;
   }
+  for (const button of $("templates").children) button.disabled = busy;
+  $("reset").disabled = busy || selected !== "custom" ||
+    ($("schema").value === currentTemplate.schema && $("formula").value === currentTemplate.formula);
   $("run").disabled = !valid || busy || !options?.enabled;
 }
 
@@ -81,7 +84,7 @@ function input() {
   const custom = selected === "custom";
   const formula = $("formula").value;
   const schema = $("schema").value;
-  if (!formula.trim()) throw new Error("Enter an expression to inspect its structure.");
+  if (!formula.trim()) throw new Error("Paste a measure or expression to inspect its structure.");
   if (formula.includes("\0")) throw new Error("Remove the null character in the expression.");
   if (bytes(formula) > 24576) throw new Error("The measure exceeds 24 KiB.");
   if (custom && bytes(schema) > 32768) throw new Error("The schema exceeds 32 KiB.");
@@ -109,11 +112,13 @@ function diagnose() {
       if (id !== revision) return;
       if (!result.valid) throw new Error(result.error);
       if (query.schema) contract(JSON.parse(query.schema.replace(/^\uFEFF/, "")));
+      $("measureName").textContent = result.measure_name || "";
       renderSignals(result.ranking);
       $("scan").textContent = "Live · local";
       valid = true;
     } catch (error) {
       if (id !== revision) return;
+      $("measureName").textContent = "";
       $("scan").textContent = "Check input";
       $("risks").replaceChildren(text("p",error.message,"attention"));
     }
@@ -121,16 +126,34 @@ function diagnose() {
   },150);
 }
 
-function select(key) {
-  if (selected) drafts.set(selected,$("formula").value);
+function select(key, template = currentTemplate) {
+  if (selected) {
+    const saved = {formula:$("formula").value};
+    if (selected === "custom") saved.schema = $("schema").value;
+    drafts.set(selected === "custom" ? currentTemplate.id : selected, saved);
+  }
+  currentTemplate = template;
   selected = key;
   $("task").value = key;
   const task = options.tasks.find(t=>t.id===key);
   $("custom").hidden = !!task;
   $("boundLabel").hidden = !task?.bounded;
   $("bounded").value = "";
-  $("formula").value = drafts.get(key) || "";
-  $("formula").placeholder = task ? "Enter a DAX expression for "+task.model.measure_table+"…" : "Enter a DAX expression…";
+  $("measureName").textContent = "";
+  $("formula").placeholder = task ? "Paste Measure = … or an expression for "+task.model.measure_table+"…" :
+    "Paste Measure = … or a DAX expression…";
+  if (task) {
+    $("formula").value = drafts.get(key)?.formula || "";
+  } else {
+    const draft = drafts.get(template.id) || template;
+    $("schema").value = draft.schema;
+    $("formula").value = draft.formula;
+    $("fileStatus").className = "";
+    $("fileStatus").textContent = "Paste or upload up to 32 KiB. Each template keeps its edits until you leave this page.";
+    for (const button of $("templates").children) {
+      button.setAttribute("aria-pressed", String(button.dataset.template === template.id));
+    }
+  }
   contract(task ? {...task.model, axioms:task.axioms} : null);
   $("engine").textContent = !options.enabled ? "Native search requires Power BI Desktop on Windows. Static checks run locally." :
     task?.bounded ? "After a miss, a bounded check can test all cases in a small domain. It may take several minutes." :
@@ -139,12 +162,11 @@ function select(key) {
 }
 
 function reset() {
-  select("custom");
-  $("schema").value = options.example.schema;
-  $("formula").value = options.example.formula;
-  $("budget").value = 5;
+  if (!confirm("Replace the current schema and measure with the original "+currentTemplate.title+" example?")) return;
+  $("schema").value = currentTemplate.schema;
+  $("formula").value = currentTemplate.formula;
   $("fileStatus").className = "";
-  $("fileStatus").textContent = "Support minutes · Built-in example loaded. Paste or upload a contract up to 32 KiB.";
+  $("fileStatus").textContent = currentTemplate.title+" restored. Paste or upload a contract up to 32 KiB.";
   diagnose();
 }
 
@@ -152,15 +174,17 @@ async function upload() {
   const file = $("upload").files[0];
   $("upload").value = "";
   if (!file) return;
+  const id = revision;
   try {
     if (file.size > 32768) throw new Error("The file exceeds 32 KiB.");
     const raw = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-    if (busy || selected !== "custom") return;
+    if (busy || id !== revision) return;
     $("schema").value = raw;
     $("fileStatus").textContent = "Loaded "+file.name+".";
     $("fileStatus").className = "";
     diagnose();
   } catch (error) {
+    if (busy || id !== revision) return;
     $("fileStatus").className = "attention";
     $("fileStatus").textContent = error.message+" The current schema is unchanged.";
   }
@@ -233,7 +257,19 @@ $("formula").addEventListener("keydown",event=>{
   try {
     options = await api("/api/probe/options");
     for (const task of options.tasks) $("task").append(new Option(task.id+" · "+task.title,task.id));
-    reset();
+    for (const item of options.templates) {
+      const button = text("button",item.title);
+      button.type = "button";
+      button.dataset.template = item.id;
+      const schema = typeof item.schema === "string" ? item.schema : JSON.stringify(item.schema,null,2);
+      const template = {...item, schema};
+      currentTemplate ??= template;
+      button.addEventListener("click",()=>{
+        if (currentTemplate !== template) select("custom",template);
+      });
+      $("templates").append(button);
+    }
+    select("custom");
   } catch (error) {
     $("scan").textContent = "Unavailable";
     $("risks").textContent = error.message;

@@ -48,6 +48,9 @@ class ExternalSchemaTests(unittest.TestCase):
         cases = pool(spec, 42)
         self.assertEqual(cases, pool(json.loads(json.dumps(spec, sort_keys=True)), 42))
         self.assertEqual(len({json.dumps(c, sort_keys=True) for _, c in cases}), 72)
+        for seed in (0, 42, -5, 1729):
+            days = [row["Date"] for _, c in pool(spec, seed) for row in c["tables"]["D"]]
+            self.assertTrue(all(day.startswith("2025-") for day in days))
         self.assertEqual(Counter(op for op, _ in cases),
                          {"F1_idle_entity": 9, "F2_idle_date": 9,
                           "F3_entity_split_merge": 27, "F4_date_split_merge": 27})

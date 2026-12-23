@@ -58,6 +58,32 @@ class ReleaseCommandTests(unittest.TestCase):
         self.assertNotIn("pilot", help_text)
         self.assertIn("pilot", self.command("tools"))
 
+    def test_both_help_screens_lead_with_three_workflows(self):
+        for text in (self.command("--help"), self.command("probe", "--help")):
+            commands = [line.strip() for line in text.splitlines() if line.strip().startswith("python lab.py")]
+            self.assertIn("--formula", commands[0])
+            self.assertEqual(commands[1:3], ["python lab.py studio", "python lab.py replay"])
+        archive = self.command("probe", "--help").split("Research archives")[1]
+        for tool in ("seal", "pool", "axioms", "priors"):
+            self.assertIn(tool, archive)
+
+    def test_cli_starters_and_csv_never_clobber_a_model(self):
+        from probe_schema import contract
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / "sales.csv").write_text("LineID,Store,Date,Revenue\n1,A,2025-02-02,12.50\n", "utf-8")
+            for name, args in (("retail", []), ("stock", ["--template", "inventory"]),
+                               ("csv", ["--from-csv", "Sales=sales.csv"])):
+                model = path / (name + ".json")
+                self.command("probe", "--init-schema", model.name, *args, cwd=folder)
+                data = json.loads(model.read_text("utf-8"))
+                self.assertEqual(contract(data)["measure_table"], "Stock" if name == "stock" else "Sales")
+            self.assertEqual(data["schema"]["Sales"]["Revenue"], "double")
+            model.write_text("my draft", encoding="utf-8")
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.command("probe", "--init-schema", model.name, cwd=folder, stderr=subprocess.PIPE)
+            self.assertEqual(model.read_text("utf-8"), "my draft")
+
     def test_public_matrix_matches_every_archived_draft(self):
         page = DisplayedMatrix()
         page.feed((daxlab.ROOT / "docs/index.html").read_text(encoding="utf-8"))

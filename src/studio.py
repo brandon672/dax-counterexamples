@@ -46,10 +46,11 @@ def probe_options(enabled):
     from context_axioms import POOL_CONTRACTS
     from context_bounded import DATES
     from context_native import schema_contract
+    from probe_templates import templates
     demo = ROOT / "examples/custom-schema"
     tasks = [dict(id=key, title=title, model=schema_contract(key), bounded=key in DATES,
                   axioms=POOL_CONTRACTS[key]) for key, title in PROBE_TASKS.items()]
-    return dict(enabled=enabled, tasks=tasks, example={
+    return dict(enabled=enabled, tasks=tasks, templates=templates(), example={
         "schema": (demo / "model.json").read_text("utf-8-sig"),
         "formula": (demo / "measure.dax").read_text("utf-8-sig").strip(),
     })
@@ -451,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._error(400, "Choose a built-in task or supply a schema.")
             formula = data.get("formula")
             if not isinstance(formula, str) or not formula.strip() or "\x00" in formula:
-                return self._error(400, "Enter a DAX expression.")
+                return self._error(400, "Enter a measure definition or DAX expression.")
             if len(formula.encode("utf-8")) > FORMULA_LIMIT:
                 return self._error(413, "The measure exceeds 24 KiB.")
             task, model = data.get("task"), data.get("schema")
@@ -475,7 +476,8 @@ class Handler(BaseHTTPRequestHandler):
             schema = parse_schema(model.removeprefix("\ufeff")) if model is not None else None
             plan = probe_plan(task=task, schema=schema, expression=formula, budget=budget, bounded=bound)
             if preview:
-                return self._reply(200, {"valid": True, "ranking": plan_risks(plan)})
+                return self._reply(200, {"valid": True, "ranking": plan_risks(plan),
+                                         "measure_name": plan.get("measure_name")})
         except (ValueError, KeyError, TypeError, RecursionError) as exc:
             # Incomplete JSON is expected during editing. No native job is started.
             detail = str(exc)[:400].encode("utf-8", "replace").decode()

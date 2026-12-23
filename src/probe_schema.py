@@ -214,9 +214,14 @@ def law(spec, case):
     return Law(name, tolerance=TOLERANCE)
 
 
-def _fixture(spec, model, rng, index, variant, name, axis):
+def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
     """Generate support before values. Each selected part has a distinct anchor row."""
-    first = date(2031, 1, 1) + timedelta(days=index * 21 + rng.randrange(10))
+    if legacy_calendar:
+        # External v1 receipts identify requests by their exact dates.
+        first = date(2031, 1, 1) + timedelta(days=index * 21 + rng.randrange(10))
+    else:
+        # Independent six-day windows can overlap. The last ends by 31 December.
+        first = date(2025, 1, 1) + timedelta(days=index * 5 + rng.randrange(5))
     dates = [(first + timedelta(days=d)).isoformat() for d in range(6)]
     entities = list("ABCDE")
     split = name != IDLE
@@ -269,8 +274,8 @@ def _fixture(spec, model, rng, index, variant, name, axis):
     return dict(case, tables=tables)
 
 
-def pool(spec, seed):
-    """Balance all declared laws across both axes. Calendar ranges are disjoint."""
+def pool(spec, seed, *, legacy_calendar=False):
+    """Balance the declared laws across both axes with a distinct start per case."""
     model = contract(spec)
     _require(type(seed) is int, "Use an integer pool seed.")
     rng = Random(seed)
@@ -279,7 +284,7 @@ def pool(spec, seed):
     for i in range(72):
         variant, j = divmod(i, len(schedule))
         name, axis = schedule[j]
-        case = _fixture(spec, model, rng, i, variant, name, axis)
+        case = _fixture(spec, model, rng, i, variant, name, axis, legacy_calendar)
         law(spec, case)
         operators = _IDLE if name == IDLE else _SPLITS
         result.append((operators[_AXES.index(axis)], case))

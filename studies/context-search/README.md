@@ -6,7 +6,7 @@ We asked two questions. How quickly can a search find contradictions without a r
 
 ## Reproduce the study
 
-Use Python 3.11 or later from the repository root. The commands below need only the checkout and the standard library. Choose fresh output paths.
+Use Python 3.11 or later from the repository root. The commands below need only the checkout and the standard library. Choose a new directory for the tables. You can reuse the HTML path.
 
 ```console
 python lab.py probe verify
@@ -72,14 +72,14 @@ The bounded check recovered both missed drafts on 03 and the daily mean on 04. A
 
 ### Try a local measure
 
-On Windows with Power BI Desktop installed, start with the [frozen GPT-4.1 draft for 03](../../examples/empty-paid-set.dax). Choose a fresh output path.
+On Windows with Power BI Desktop installed, start with the [frozen GPT-4.1 draft for 03](../../examples/empty-paid-set.dax). Rerunning the first command replaces the local ZIP.
 
 ```console
 python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1 --out runs/paid.zip
 python lab.py probe --replay-custom runs/paid.zip
 ```
 
-The custom path takes a DAX expression without a measure name. It scores structural risks, asks for one probe at a time and reduces the first law violation. It installs no reference measure and reads no Python answers. The ZIP stores the expression, observations and deletion trace locally. The second command works offline. New custom captures use v2. The [v1 reader](../../src/custom_v1.py) reconstructs the original order and non-null count domains when replaying earlier private captures. For all options, use `python lab.py probe search --help`.
+Supply a full `Name = expression` definition or a bare expression. The search scores structural risks, asks for one probe at a time and reduces the first law violation. It installs no reference measure and reads no Python answers. The ZIP stores the expression, observations and deletion trace locally. The second command works offline. New custom captures use v2. The [v1 reader](../../src/custom_v1.py) reconstructs the original order and non-null count domains when replaying earlier private captures. For options, use `python lab.py probe search --help`. To check your own tables, [create a model file](../../docs/README.md#create-a-model-file).
 
 With an empty ledger the draft returns 0. Adding one voided sale should leave the paid-customer count unchanged. Instead the result becomes BLANK. The draft checks for a customer ID before it filters for paid sales. One voided line suffices to expose the contradiction. The live command above and its offline replay both reproduced the failure.
 

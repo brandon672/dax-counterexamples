@@ -146,7 +146,8 @@ def render(data):
     plan, steps, scope = data["plan"], data["steps"], data["scope"]
     name = "Custom schema" if plan.get("schema") else f'Task {_h(plan["task"])}'
     errors = sum(r["state"] == "runtime_error" for r in steps)
-    sections = [f'<header><span>Context Probe</span><b>{name}</b></header>',
+    title = _h(plan.get("measure_name") or "Context Probe")
+    sections = [f'<header><span>{title}</span><b>{name}</b></header>',
                 f'<p class="note">{_label(plan["strategy"])} · Probe budget used {len(steps)}/{_h(plan["budget"])} '
                 f'· Native requests {len(data["receipts"])}</p>']
     if data["reduction"]:
@@ -179,4 +180,5 @@ def render(data):
     sections.append(_detail("signals", f"Static risk signals · {len(hints)}",
                             "".join(hints) or "<p>No matching structural signals.</p>"))
     sections.append(_detail("formula", "Inspect DAX", f'<pre>{_h(plan["expression"])}</pre>'))
-    return _TEMPLATE.read_text(encoding="utf-8").replace("__REPORT__", "\n".join(sections))
+    template = _TEMPLATE.read_text(encoding="utf-8")
+    return template.replace("__REPORT__", "\n".join(sections)).replace("__TITLE__", title, 1)

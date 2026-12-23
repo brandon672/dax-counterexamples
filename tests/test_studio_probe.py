@@ -91,6 +91,25 @@ class ProbeRouteTests(unittest.TestCase):
         self.assertEqual(self.call("/api/probe/run", self.alice, self.example)[0], 409)
         self.assertFalse(self.app.jobs)
 
+    def test_template_definitions_and_expressions_share_static_and_native_inputs(self):
+        templates = self.call("/api/probe/options", self.alice)[2]["templates"]
+        self.assertEqual([t["id"] for t in templates], ["support", "retail", "inventory"])
+        for template in templates:
+            form = dict(schema=template["schema"], formula=template["formula"])
+            name, body = form["formula"].split("=", 1)
+            full, bare = [self.call("/api/probe/risks", self.alice, payload)[2]
+                          for payload in (form, dict(form, formula=body))]
+            self.assertEqual(full["ranking"], bare["ranking"])
+            self.assertEqual(full["measure_name"], name.strip())
+            self.assertIsNone(bare["measure_name"])
+        formula = "/* = */ DEFINE MEASURE 'Work Logs'[Status] = [Total] = 0"
+        code, _, _ = self.call("/api/probe/run", self.alice, dict(self.example, formula=formula))
+        self.assertEqual(code, 202)
+        self.unlock.set()
+        self.app.worker.join(5)
+        self.assertEqual(self.plans[0]["expression"], "[Total] = 0")
+        self.assertEqual(self.plans[0]["measure_name"], "Status")
+
     def test_preview_errors_and_request_boundaries(self):
         preview, run = "/api/probe/risks", "/api/probe/run"
         invalid = dict(self.example, schema='{"schema":{},"schema":{}}')
@@ -98,6 +117,7 @@ class ProbeRouteTests(unittest.TestCase):
         self.assertEqual((code, data["valid"]), (200, False))
         self.assertIn("Duplicate", data["error"])
         for item in (invalid, {"task": "01", "formula": ""}, {"task": "11", "formula": "1"},
+                     {"task": "03", "formula": "Revenue = // unfinished"},
                      {"schema": [], "formula": "1"}, {"formula": "1"}, dict(self.example, task="02"),
                      dict(self.example, bounded=1), dict(self.example, formula="a\x00b"),
                      dict(self.example, output="../out"), dict(self.example, budget=True),
