@@ -4,7 +4,8 @@ message: "If you use this software or its synthetic benchmark, cite the version 
 type: software
 authors:
   - name: DAX Counterexample Lab contributors
-version: "3.0.0-rc.1"
+version: "3.0.0"
+date-released: 2026-12-23
 repository-code: "https://github.com/brandon672/dax-counterexamples"
 license: MIT
 abstract: "DAX Counterexample Lab tests measures on synthetic filter contexts in Microsoft Tabular. It searches for violations of user-declared relations, minimizes the failing ledgers and replays the evidence offline. The accompanying study compares four search policies on ten business indicators, checks four bounded domains and evaluates two rounds of repair with a public regression guard."

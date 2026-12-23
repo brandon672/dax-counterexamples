@@ -1,6 +1,8 @@
 # Run the lab
 
-Open the [v3.0 context lab](context-search.html) directly in a browser. In **Witnesses**, switch between the original and modified filters or between A, B and their union. Open the certificate to see why each row or selected member stayed. For the [v2.1.0 introduction](index.html), try deleting one of three transactions.
+[v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf)
+
+For offline use, open the [local context lab](context-search.html) directly in a browser. In **Witnesses**, switch between the original and modified filters or between A, B and their union. Open the certificate to see why each row or selected member stayed. To explore the [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0), try deleting a row in the [three-transaction demo](index.html#witness).
 
 Use Python 3.11 or later from the repository root. The replay commands use the Python standard library and recorded Power BI results. They work offline on Windows, macOS and Linux. On Windows you can substitute `py -3` for `python`.
 

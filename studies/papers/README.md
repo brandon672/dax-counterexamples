@@ -2,12 +2,12 @@
 
 | Version | English paper | Files |
 |---|---|---|
-| v3.0 research candidate | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
+| [v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0) | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
 | v2.1.0 release | Six Checks for a DAX Measure | [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) |
 
 ## Searching for Counterexamples to DAX Measures
 
-The follow-up asks how far a reviewer can get without a trusted answer. It compares four schedules on the same synthetic probes, examines the failures exposed only by a bounded search and follows reduced counterexamples into a four-arm, two-turn repair study. The [interactive lab](../../docs/context-search.html) lets you inspect each recorded violation and its deletion checks.
+The [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) asks how far a reviewer can get without a trusted answer. It compares four schedules on the same synthetic probes, examines the failures exposed only by a bounded search and follows reduced counterexamples into a four-arm, two-turn repair study. Inspect the recorded violations and deletion checks in the [online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) or open the [offline copy](../../docs/context-search.html).
 
 Run these commands from the repository root with Python 3.11 or later to verify the paper, replay the search and reconstruct both repair panels offline.
 

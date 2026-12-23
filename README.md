@@ -2,9 +2,11 @@
 
 Test a Power BI measure by changing its filter context. The lab generates synthetic ledgers, checks how the outputs relate and reduces a contradiction to a small example you can inspect. You can supply a model schema and a DAX expression without writing a reference measure.
 
-| Study | Read | Explore offline |
+[Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
+
+| Study | Paper files | Explore |
 |---|---|---|
-| **v3.0 research candidate** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
+| **v3.0.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
 | **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
 
 ## Try the lab
