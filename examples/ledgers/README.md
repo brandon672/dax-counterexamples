@@ -11,7 +11,7 @@ Write down a few transactions and the value you expect a report to show. Lock yo
 
 ## Two recorded examples
 
-Codex wrote both sets of transactions and expected values for software testing. Qwen and Phi supplied the archived first drafts. These are the seven example filters in the public calibration. An execution error counts as a failure on an eligible filter.
+These two synthetic ledgers cover seven filters in the public calibration. The transactions and expected values were generated for testing. We compare the archived Qwen and Phi drafts only where both references agree with the recorded expectation. An execution error on an eligible filter counts as a failure.
 
 | Ledger and filter | Recorded expectation | Reference | Qwen | Phi | Scoring |
 | --- | --- | ---: | ---: | ---: | --- |

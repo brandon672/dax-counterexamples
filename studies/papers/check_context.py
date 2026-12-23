@@ -1,9 +1,10 @@
-"""Recompute the v3 report tables and check the reviewed manuscript and Pages copy.
+"""Recompute the v3 tables and check the manuscript, printed results and Pages copy.
 
 Run with --tables to print fresh Markdown. No rendering packages or engine required.
 The main replay workflow separately reconstructs the source JSON from native receipts.
 """
 import argparse
+from base64 import a85decode
 from collections import Counter
 from hashlib import sha256
 import json
@@ -13,6 +14,7 @@ from statistics import mean, median
 import sys
 from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -20,8 +22,9 @@ from context_reduce import size
 from context_scenarios import scenarios
 
 PAPER = ROOT / "studies/papers/en/context-search"
-# Bind the reviewed, LF-normalized Markdown to the exact published PDF bytes.
-REVIEWED_PAIR = "390c0dde67b560aeacd67ff5dba0507eb3e241bbbbf9eeb114c67324c7cf2047"
+AUTHOR = "Hongyu Wang"
+BYLINE = AUTHOR + " (brandon672)"
+BOUNDED_TOTALS = (34141, 42608)
 PINS = {
     "cross-model/six-settings.zip": "34c6a88d972f76a84c38ef9c9ff1ed072a367acb8aa7588916f8a6e390b64610",
     "context-search/evidence.zip": "646de4d4aef07239194df671a85639fb7e45286e1df1022c08ca02b72a6b360b",
@@ -146,7 +149,7 @@ def bounds(records):
                     for r in group if r["group"] == "reference"), "bounded references")
         rows.append([tid, scope["raw_ledgers"], scope["canonical_ledgers"], counts["selections"],
                      counts["laws"], len(group), sum(bool(r["certificate"]) for r in group)])
-    require([sum(r["counts"][k] for r in records) for k in ("native_cells", "laws")] == [34141, 42608],
+    require(tuple(sum(r["counts"][k] for r in records) for k in ("native_cells", "laws")) == BOUNDED_TOTALS,
             "bounded work")
     require([sum(row[i] for row in rows) for i in (2, 3, 5, 6)] == [358, 4200, 22, 13], "finite totals")
     control, = [r for r in records if r["task"] == "07" and r["group"] == "control"]
@@ -250,9 +253,10 @@ def evidence_tables():
 
 
 def check_links(markdown):
-    """Validate manuscript destinations offline, before rendering or checking the digest."""
+    """Check manuscript URLs, relative files and internal headings without a network."""
     # Read the whole destination so a space cannot silently truncate a bad URL.
     targets = re.findall(r"\]\(([^)]*)\)", markdown)
+    require(len(targets) == markdown.count("]("), "incomplete link")
     targets += re.findall(r"(?m)^\[[^\]\n]+\]:[ \t]*(.*)$", markdown)
     targets += re.findall(r"<(https?://[^>]+)>", markdown)
     for target in targets:
@@ -269,18 +273,147 @@ def check_links(markdown):
             require(not Path(path).anchor, label)
             dest = (PAPER.parent / path).resolve() if path else PAPER.with_suffix(".md")
             require(dest.is_relative_to(ROOT) and dest.exists(), label)
+            if url.fragment and dest.suffix in (".md", ".html"):
+                source = markdown if not path else dest.read_text(encoding="utf8")
+                anchors = set(re.findall(r"""\bid=["']([^"']+)["']""", source))
+                if dest.suffix == ".md":
+                    for title in re.findall(r"(?m)^#{1,6} (.+)$", source):
+                        anchors.add(re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"))
+                require(unquote(url.fragment) in anchors, label)
 
 
-def verify(markdown, pdf, mirror):
+TABLE = re.compile(r"(?m)(?:^\|[^\n]+(?:\n|$))+")
+# The renderer writes ASCII column labels and cells as individual PDF text runs.
+PDF_TEXT = re.compile(rb"\(((?:\\.|[^\\()])*)\)\s*Tj")
+
+
+def cells(table):
+    return [[s.strip() for s in line.strip("|").split("|")]
+            for i, line in enumerate(table.splitlines()) if i != 1]
+
+
+def figures(tables):
+    """Numbers in each section are checked independently of the printed tables."""
+    screening, laws, inventory, budgets, domains, proofs, repairs = map(cells, tables)
+    totals = dict(zip(screening[0], screening[-1], strict=True))
+    means = {r[0]: r[budgets[0].index("Mean")] for r in budgets[1:]}
+    by_shape = Counter()
+    for shape, _, _, count in laws[1:]:
+        by_shape[shape] += int(count)
+    trials = sum(int(r[2].split("/")[1]) for r in repairs[1:])
+
+    def column_sum(rows, name):
+        column = rows[0].index(name)
+        return sum(int(r[column]) for r in rows[1:])
+
+    return {
+        1: (totals["Ran"], totals["Wrong"], proofs[1][3]),
+        2: (sum(by_shape.values()), len(laws) - 1, by_shape["Pair"], by_shape["Triad"]),
+        3: (column_sum(inventory, "Cases"),),
+        4: (means["L Adaptive"], means["L+R Static"]),
+        5: (column_sum(domains, "Reps"), *BOUNDED_TOTALS),
+        6: (column_sum(proofs, "Proofs"), column_sum(proofs, "Checks")),
+        7: (trials, repairs[1][5].split("/")[0], column_sum(repairs, "Errors")),
+        8: (totals["Exact"],),
+    }
+
+
+def check_figures(text, expected, label):
+    # Exclude citation numbers and table cells. Thousands separators are optional.
+    text = re.sub(r"\[\d+\]", "", text)
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    found = Counter(re.findall(r"(?<![\w.])\d+(?:\.\d+)?%?(?!\w)", text))
+    missing = Counter(map(str, expected)) - found
+    require(not missing, f"{label} figures ({', '.join(missing)})")
+
+
+def check_manuscript(markdown):
     check_links(markdown)
-    observed = re.findall(r"(?m)(?:^\|[^\n]+\n)+", markdown + "\n")
+    observed = TABLE.findall(markdown)
     expected = evidence_tables()
     require(len(observed) == len(expected), "table inventory")
     for number, (body, derived) in enumerate(zip(observed, expected, strict=True), 1):
         require(body.rstrip() == derived, f"table {number}")
-    require(pdf.startswith(b"%PDF-") and pdf == mirror, "Pages PDF")
-    digest = sha256(markdown.encode("utf8") + b"\0" + pdf).hexdigest()
-    require(digest == REVIEWED_PAIR, f"reviewed source/PDF pair ({digest})")
+    require(markdown.startswith("# ") and markdown.partition("\n")[2].lstrip().startswith(BYLINE), "author byline")
+    sections = markdown.strip().split("\n---\n")
+    require(len(sections) == 9, "section breaks")
+    for page, values in figures(expected).items():
+        check_figures(TABLE.sub("", sections[page-1]), values, f"section {page}")
+    return expected
+
+
+def pdf_pages(pdf, title):
+    """Read render_context.py's single-section ReportLab PDF with the standard library.
+
+    Follow the page tree to actual content streams. Font subsets preserve ASCII,
+    which covers this report's title, table cells and numeric claims.
+    """
+    end = re.search(rb"startxref\s+(\d+)\s+%%EOF\s*\Z", pdf)
+    require(pdf.startswith(b"%PDF-") and end, "PDF envelope")
+    xref = pdf[int(end[1]):]
+    require(xref.startswith(b"xref\n0 ") and b"\ntrailer" in xref, "PDF cross-reference")
+    offsets = [int(x) for x in re.findall(rb"(?m)^(\d{10}) 00000 n ", xref)]
+    objects = {}
+    for number, pos in enumerate(offsets, 1):
+        header = f"{number} 0 obj\n".encode()
+        require(pdf.startswith(header, pos), "PDF object offset")
+        stop = pdf.find(b"\nendobj", pos)
+        require(stop > pos, "PDF object boundary")
+        objects[number] = pdf[pos + len(header):stop]
+
+    def ref(source, name):
+        match = re.search(rb"/" + name + rb" (\d+) 0 R", source)
+        require(match and int(match[1]) in objects, f"PDF {name.decode()} reference")
+        return objects[int(match[1])]
+
+    info = ref(xref, b"Info")
+    literal = re.sub(rb"([()\\])", rb"\\\1", title.encode("ascii"))
+    require(b"/Title (" + literal + b")" in info, "PDF title")
+    require(b"/Author (" + AUTHOR.encode("ascii") + b")" in info, "PDF author")
+    tree = ref(ref(xref, b"Root"), b"Pages")
+    count = re.search(rb"/Count (\d+)", tree)
+    kids = [int(n) for n in re.findall(rb"(\d+) 0 R", tree)]
+    require(count and int(count[1]) == len(kids) == len(set(kids)) == 9, "PDF page count")
+    pages = []
+    for n in kids:
+        page = objects.get(n, b"")
+        require(re.search(rb"/Type /Page\b", page), "PDF page object")
+        content = ref(page, b"Contents")
+        header, _, stream = content.partition(b"stream\n")
+        length = re.search(rb"/Length (\d+)", header)
+        stream = stream.removesuffix(b"endstream")
+        require(length and int(length[1]) == len(stream), "PDF stream length")
+        try:
+            if b"/ASCII85Decode" in header:
+                stream = a85decode(stream, adobe=True)
+            if b"/FlateDecode" in header:
+                stream = zlib.decompress(stream)
+        except (ValueError, zlib.error) as exc:
+            raise ValueError("Invalid PDF page stream") from exc
+        runs = [re.sub(rb"\\([()\\])", rb"\1", s).decode("ascii") for s in PDF_TEXT.findall(stream)]
+        require(runs, "PDF page text")
+        pages.append(runs)
+    return pages
+
+
+def verify(markdown, pdf, mirror):
+    tables = check_manuscript(markdown)
+    require(pdf == mirror, "Pages PDF")
+    title = markdown.splitlines()[0][2:]
+    pages = pdf_pages(pdf, title)
+    # Skip the running header and footer when checking the visible title.
+    require(" ".join(pages[0][4:]).startswith(f"{title} {BYLINE}"), "printed title and byline")
+    for page, table in enumerate(tables, 1):
+        runs = pages[page-1]
+        printed = [s for row in cells(table) for s in row]
+        start = next((i for i, s in enumerate(runs) if s == printed[0]), None)
+        require(start is not None and runs[start:start+len(printed)] == printed, f"PDF table {page}")
+        del runs[start:start+len(printed)]
+    for page, values in figures(tables).items():
+        check_figures(" ".join(pages[page-1][4:]), values, f"PDF page {page}")
+    links = re.findall(r"\]\((https?://[^)]+)\)", markdown)
+    actions = re.findall(rb"/URI\s*\(([^)]+)\)", pdf)
+    require(list(dict.fromkeys(actions)) == list(dict.fromkeys(s.encode() for s in links)), "PDF links")
 
 
 if __name__ == "__main__":
@@ -291,4 +424,4 @@ if __name__ == "__main__":
     else:
         verify(PAPER.with_suffix(".md").read_text(encoding="utf8"), PAPER.with_suffix(".pdf").read_bytes(),
                (ROOT / "docs/context-search.pdf").read_bytes())
-        print("Verified manuscript links, seven evidence tables, the reviewed source/PDF pair and the identical Pages copy.")
+        print("Verified links, key figures, seven evidence tables, the nine-page PDF and its identical Pages copy.")

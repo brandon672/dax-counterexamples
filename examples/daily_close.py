@@ -78,12 +78,11 @@ def report(rows, record):
 
     lines = [
         "# A daily customer count for four stores", "",
-        "The project initiator asked whether Store C had made no sales or had simply failed to report. "
-        "Codex built this four-store example, including the two DAX measures and expected values, "
-        "from that distinction. It is a separate example from the 12-task benchmark.", "",
-        f"All four stores were open on {DAY}. StoreClose has one row per store. Its IsComplete flag comes "
-        "from the reporting process. Sales has one row per transaction. For this single trading day, "
-        "StoreClose filters Sales by store.", "",
+        f"All four stores were open on {DAY}. No transactions arrived from B or C. "
+        "B confirmed its submission and can report zero buyers. C has yet to confirm.", "",
+        "For this single day, StoreClose has one row per store and filters Sales by store. "
+        "The reporting process sets StoreClose[IsComplete]. The daily count stays BLANK "
+        "until the store confirms that all sales are in.", "",
         "| Store | Submission complete | Sales rows | Expected | Transactions only | Check status first | Report display |",
         "| --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
@@ -92,10 +91,9 @@ def report(rows, record):
                      f"{display(r['expected'])} | {display(r['transactions_only'])} | "
                      f"{display(r['status_first'])} | {r['report_display']} |")
     lines += [
-        "", "X bought twice at Store A and Y bought once, so the distinct count is two. B and C both have "
-        "zero transaction rows, but only B confirmed its submission. D has one sale on file and still has "
-        "an unconfirmed submission. The DAX measure returns BLANK for C and D. The report displays "
-        "“Pending confirmation” for those two cells.", "",
+        "", "X bought twice at A and Y bought once, giving two distinct buyers. "
+        "D has one sale on file but has yet to confirm its daily submission. "
+        "The report displays “Pending confirmation” for C and D.", "",
         f"Recorded on {record['result']['engine']} {record['result']['version']} at {record['recorded_utc']}.",
     ]
     return "\n".join(lines)

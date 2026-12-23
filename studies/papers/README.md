@@ -19,9 +19,9 @@ python studies/context-search/cegis_repair.py replay
 
 See the [search protocol](../context-search/README.md), [repair protocol](../context-search/cegis.md) and [custom schema example](../../docs/README.md#audit-a-measure-on-your-own-schema) for the scope of each result.
 
-The checker reads the pinned six-setting, search and repair archives. It reconstructs all seven Markdown tables, checks the examples and verifies a digest of the reviewed source and PDF together. The Pages PDF must match byte for byte. Use `python studies/papers/check_context.py --tables` to inspect the derived rows.
+Only the evidence archives have pinned hashes. The checker reconstructs all seven tables, checks the examples and looks for key figures in the relevant sections outside the tables. It reads the nine-page ReportLab PDF to compare the title, author, table headers, cells, key figures and citation URLs. The Pages PDF must match the paper copy byte for byte. Use `python studies/papers/check_context.py --tables` to inspect the derived rows.
 
-To typeset a separate copy, run `python studies/papers/render_context.py --out context-preview.pdf` with ReportLab 4.4.9 and the Georgia, Segoe UI and Consolas fonts. The renderer defaults to the Windows fonts directory and accepts `--fonts` for another installation. The PDF plots the values in Table 4. Rendering is optional for replay. A new edition requires a fresh layout review before updating the paired digest.
+You can edit prose without updating a checksum. To publish edits, run `python studies/papers/render_context.py --out studies/papers/en/context-search.pdf`, inspect the layout and copy the PDF to `docs/context-search.pdf`. Run the checker again. It cannot tell whether every sentence in the PDF has been updated, so review the edited passages as well. Only typesetting requires ReportLab 4.4.9 and the Georgia, Segoe UI and Consolas fonts. The renderer defaults to the Windows fonts directory and accepts `--fonts` for another installation.
 
 ## Six Checks for a DAX Measure
 

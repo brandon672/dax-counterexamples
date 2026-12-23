@@ -1,21 +1,21 @@
 # Can a diagnostic rescue a failed DAX draft?
 
-Sixteen archived first drafts had failed extraction or execution in the original benchmark. Each model got one more attempt after a generic engine message. For drafts that matched a diagnostic rule, the same model also got a separate attempt with a more specific message. On Task 02, the project owner asked Codex to write a third message for each model. [Compare the formulas and engine results](compare.html)
+Sixteen first drafts failed extraction or execution in the original benchmark. Each model tried again after a generic engine message. Where a diagnostic rule matched, the same model also tried a separate revision with a more specific message. The two Task 02 drafts received a third revision request, each with a hint tailored to that draft. [Compare the formulas and engine results](compare.html)
 
 | Feedback condition | Drafts | Executed on every cell | Passed every development cell | Passed every published held-out cell | Passed every new ledger cell |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Generic engine message | 16 | 1 | 0 | 0 | 0 |
 | Rule-based diagnostic | 16 | 0 | 0 | 0 | 0 |
 
-The rules matched five drafts. The other eleven reused the generic revision and its engine observations in both conditions. Together with the two Codex messages, this produced **23 model generations and 34 strategy outcomes**. The drafts cover eleven tasks. Task 07 had no eligible failed draft. The rules were written after the initial errors were available. These counts therefore describe their coverage on a known set of errors. [Frozen requests](recordings/plan.json) · [Raw responses](recordings/responses.json) · [Engine observations](recordings/native.json)
+The rules matched five drafts. For the other eleven, both conditions share the same generic revision and engine observations. Including the two task-specific hints gives **23 model generations and 34 strategy outcomes**. The drafts cover eleven tasks. Task 07 had no eligible failed draft. The rules were written after the initial errors were available, so the counts describe coverage on a known set of failures. [Frozen requests](recordings/plan.json) · [Raw responses](recordings/responses.json) · [Engine observations](recordings/native.json)
 
 ## A revision that ran but returned the wrong blank
 
-Task 02 asks for the distinct customers with a paid order, a recorded customer ID and an order date inside the selection. A customer who buys twice counts once. An empty selection should show 0. The comparison opens on Qwen's draft. Select a ledger and a filter to follow the three revisions on the same transactions. The original Chinese task and the messages sent to the models are available alongside the English task description. [Open the comparison](compare.html) · [Commissioned feedback in the source language](reviewer_notes.json)
+Task 02 counts distinct customers with a paid order, a recorded customer ID and an order date inside the selection. A customer who buys twice counts once. An empty selection should show 0. The [comparison](compare.html) opens on Qwen's draft. Select a ledger and a filter to compare the three revisions on the same transactions. The original Chinese task and feedback appear alongside the English task description.
 
-After the Codex message, Qwen's revision ran on every cell. All 19 disagreements had the same shape. The expected count was zero and the engine returned BLANK. After seeing those results, Codex wrapped the extracted expression in `COALESCE((...), 0)` and reran the same 40 checks.
+After the task-specific hint, Qwen's revision ran on every cell. In all 19 disagreements, the expected count was zero and the engine returned BLANK. A post hoc check wrapped the extracted expression in `COALESCE((...), 0)` and reran the same 40 cells.
 
-| Cells passing | Qwen revision | Post hoc Codex edit |
+| Cells passing | Qwen revision | Post hoc COALESCE edit |
 | --- | ---: | ---: |
 | Development | 13/25 | 25/25 |
 | Previously published held-out ledgers | 4/10 | 10/10 |
@@ -41,4 +41,4 @@ python lab.py feedback_study run --work-dir runs/feedback-new --runtime-dir ../d
 python lab.py feedback_study replay --work-dir runs/feedback-new --out runs/feedback-new-report
 ```
 
-The archived Chinese supplement includes the paired transitions, feedback lengths and verbatim messages. [Original report](REPORT.md) · [Original PDF](REPORT.pdf) · [Original protocol](PROTOCOL.md)
+The supplement gives the paired transitions, message lengths and exact feedback sent to each model on Task 02. [Report](REPORT.md) · [PDF](REPORT.pdf) · [Protocol](PROTOCOL.md)

@@ -65,8 +65,11 @@ def history_view(report, translations):
     revisions = []
     for idx, item in enumerate(report["history"], 1):
         draft = item["draft"]
-        payload = json.dumps(draft, indent=2, ensure_ascii=False, allow_nan=False)
-        revisions.append(f'<details><summary>Revision {idx} · {h(translations.get(item["digest"], {}).get(draft["title"], draft["title"]))} · {h(item["digest"][:12])}</summary>'
+        labels = translations.get(item["digest"], {})
+        # The bundled examples show the ledger and its expectations. The lock keeps the full submission.
+        fields = {k: draft[k] for k in ("tables", "scopes")} if labels else draft
+        payload = json.dumps(fields, indent=2, ensure_ascii=False, allow_nan=False)
+        revisions.append(f'<details><summary>Revision {idx} · {h(labels.get(draft["title"], draft["title"]))} · {h(item["digest"][:12])}</summary>'
                          f'<p class="meta digest">Revision SHA-256 · {h(item["digest"])}<br>Parent · {h(item["parent"] or "First revision")}</p>'
                          f'<pre>{h(payload)}</pre></details>')
     return '<section id="revisions"><h2>Locked revisions</h2>' + "".join(revisions) + '</section>'
@@ -121,8 +124,12 @@ def render_report(evaluation):
     task = report["task"]
     latest = len(report["history"])
     origin = ORIGINS[author["origin"]]
-    attribution = labels.get(author["name"], author["name"]) or "Unnamed author"
-    share = "Sharing permitted" if author["share"] else "Sharing permission not granted"
+    if labels:
+        attribution = f"Synthetic example · {origin}"
+    else:
+        share = "Sharing permitted" if author["share"] else "Sharing permission not granted"
+        attribution = (f'{author["name"] or "Unnamed author"} · {origin} · '
+                       f'Saw a relevant example before submission: {SEEN[author["seen"]]} · {share}')
     task_name = "Order cohort receipts" if task == "05" else "Weighted gross margin"
     comparison_rule = ("Receipt amounts are compared as exact integers." if task == "05" else
                        "Margins are compared as ratios with absolute and relative tolerances of 1e-8. The table displays percentages.")
@@ -141,10 +148,11 @@ def render_report(evaluation):
                           or any(v["score"] != "pass" for v in c["candidates"].values())), 0)
     title = h(labels.get(report["title"], report["title"]))
     prompt = next(s["prompt"] for s in english_specs() if s["id"] == task)
-    translation_note = '<p class="meta">Names and notes in this example are translated. The locked revisions contain the original submission.</p>' if labels else ''
+    translation_note = ('<p class="meta">The report translates the labels and notes. Revision history shows the original '
+                        'transactions and expectations. See <code>lock.json</code> for the full submission.</p>' if labels else '')
     body = [
         f'<header><p class="meta">DAX Counterexample Lab / Ledger review / Task {task} · {task_name}</p><h1>{title}</h1>',
-        f'<p class="meta">{h(attribution)} · {origin} · Saw a relevant example before submission: {SEEN[author["seen"]]} · {share} · Revision {latest}</p>',
+        f'<p class="meta">{h(attribution)} · Revision {latest}</p>',
         '<nav aria-label="Report sections"><a href="#cells">Individual checks</a><a href="#transactions">Transactions</a>'
         '<a href="#formulas">Measures</a><a href="#revisions">Revision history</a></nav></header>', translation_note,
         f'<section><h2>Review summary</h2><p class="lead">{info["scopes"]} filter contexts · {info["eligible"]} eligible · '

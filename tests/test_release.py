@@ -113,6 +113,20 @@ class RunTests(unittest.TestCase):
         self.assertTrue(all(item["source"] for item in generated))
         self.assertEqual(sum(len(item["cells"]) for item in self.items.values()), 192)
 
+    def test_demo_display_preserves_recorded_sources_and_user_labels(self):
+        original = copy.deepcopy(self.report)
+        html = daxlab.render_report(self.report)
+        self.assertEqual(self.report, original)
+        self.assertIn("The model version was not pinned.", html)
+        self.assertIn("evaluation.json", html)
+        for item in original["evaluations"]:
+            if item["kind"] == "candidate":
+                self.assertIn(f'{item["task"]}-draft', html)
+                self.assertNotIn(item["formula_id"], html)
+                self.assertNotIn(item["source"], html)
+                supplied = dict(item, formula_id="candidate", source="Analyst <review>")
+                self.assertIn("Analyst &lt;review&gt;", daxlab.render_report(dict(original, evaluations=[supplied])))
+
     def test_cross_store_needs_only_data(self):
         failure = self.items["customers-sum-stores"]["witness"]
         self.assertEqual((failure["expected"], failure["actual"]), (3, 4))

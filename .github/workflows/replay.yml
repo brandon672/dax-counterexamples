@@ -97,5 +97,5 @@ jobs:
         run: python -c "from pathlib import Path as P; assert all(P(src).read_text(encoding='utf-8') == P(dst).read_text(encoding='utf-8') for src, dst in [('runs/rebuilt/report.html','docs/benchmark/index.html'), ('runs/rebuilt/STUDY.md','studies/papers/archive/zh-CN/STUDY.md')])"
       - name: Verify the Pages manuscript is the release PDF
         run: python -c "from pathlib import Path as P; a=P('studies/papers/en/dax-counterexample-lab.pdf').read_bytes(); assert a.startswith(b'%PDF-') and a == P('docs/dax-counterexample-lab.pdf').read_bytes()"
-      - name: Recompute v3 paper tables and verify the reviewed manuscript and Pages PDF
+      - name: Check v3 figures, seven evidence tables, PDF content and Pages copy
         run: python studies/papers/check_context.py

@@ -139,6 +139,14 @@ def _coverage(cells):
     return _table(["Ledger case", "Change", "Filter", "Expected", "Observed", "Result"], rows, "All checked cells")
 
 
+def _display_evaluation(item):
+    """Use a short label for each archived draft without changing the replay record."""
+    if item["kind"] == "candidate" and item["formula_id"] == f'{item["task"]}-codex':
+        return dict(item, formula_id=f'{item["task"]}-draft',
+                    source="Both drafts came from one model response in a fresh session. The model version was not pinned.")
+    return item
+
+
 def _formula_detail(result, *, inline_witness):
     cells = result.get("cells", [])
     mismatches = sum(_different(cell) for cell in cells)
@@ -146,8 +154,6 @@ def _formula_detail(result, *, inline_witness):
     tone = "fail" if mismatches else ("pass" if cells else "")
     label = KIND_LABELS.get(result["kind"], result["kind"])
     source = next((result.get(k) for k in ("model_id", "model_name", "model", "provenance", "source") if result.get(k)), None)
-    if source == "Codex 独立上下文 · 同一次生成 · 模型快照未锁定":
-        source = "Codex, fresh conversation, both expressions from one generation, model snapshot unpinned"
     provenance = f'<p class="meta-line">Source <strong>{_text(source)}</strong></p>' if source else ""
     if result["kind"] == "candidate" and not source:
         provenance = '<p class="note">Candidate source was unspecified.</p>'
@@ -214,7 +220,7 @@ summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere;list-style:none}su
 def render_report(report: dict) -> str:
     """Return a complete HTML document. All values from the report are escaped."""
     tasks = report["tasks"]
-    evaluations = report["evaluations"]
+    evaluations = [_display_evaluation(item) for item in report["evaluations"]]
     task_list = list(tasks.items())
     mode = {"live": "Live engine run", "replay": "Archived engine run"}.get(report["mode"], report["mode"])
     candidates = sum(r["kind"] == "candidate" for r in evaluations)
@@ -233,7 +239,11 @@ def render_report(report: dict) -> str:
         for label, size in (("Tasks", len(task_list)), ("Calibration controls", controls),
                             ("Candidates", candidates), ("Cells checked", cells))
     )
-    raw = _text(json.dumps(report, ensure_ascii=False, indent=2))
+    details = _text(dict(report, evaluations=evaluations))
+    source_note = ""
+    if evaluations != report["evaluations"]:
+        source_note = ('<p>This view uses short labels for the archived drafts. A replay writes the original identifiers '
+                       'and source labels to <code>evaluation.json</code>.</p>')
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -244,7 +254,7 @@ def render_report(report: dict) -> str:
         f'<p class="meta-line">Prototype {_text(report["version"])} · '
         f'{_text(report["engine"])} {_text(report["engine_version"])}{recorded_label}</p>'
         f'<dl class="stats">{stats}</dl></header><nav aria-label="Report contents">{links}'
-        '<a href="#full-report">Full record</a></nav>'
-        f'{sections}<details class="raw" id="full-report"><summary>Original evaluation record (JSON)</summary>'
-        f'<pre><code>{raw}</code></pre></details></main></body></html>'
+        '<a href="#full-report">Evaluation data</a></nav>'
+        f'{sections}<details class="raw" id="full-report"><summary>Evaluation data (JSON)</summary>'
+        f'{source_note}<pre><code>{details}</code></pre></details></main></body></html>'
     )

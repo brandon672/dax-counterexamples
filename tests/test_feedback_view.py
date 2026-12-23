@@ -7,6 +7,7 @@ if not __package__:
     import _checkout
 
 from benchdata.catalog import english_specs, public_specs
+from feedback_report import TARGETED_ARM
 from feedback_view import formula_diff, render_comparison
 
 
@@ -64,6 +65,17 @@ class ComparisonViewTests(unittest.TestCase):
         self.assertIn("- COUNTROWS(X)", item["arms"][1]["diff"])
         self.assertEqual(item["cells"][0]["values"], [["error", None], ["mismatch", None]])
         self.assertEqual(render_comparison(list(reversed(rows)), parents), html)
+
+    def test_task_specific_hint_keeps_the_recorded_message_and_native_cell(self):
+        rows, parents = example_rows()
+        hint = dict(rows[1], arm=TARGETED_ARM, feedback="Use the customer column.")
+        reader = RecordsReader()
+        reader.feed(render_comparison([*rows, hint], parents))
+        item = json.loads("".join(reader.raw))["items"][0]
+        self.assertEqual([a["arm"] for a in item["arms"]], ["generic", "located", "targeted"])
+        self.assertEqual(item["arms"][2]["feedback"], hint["feedback"])
+        self.assertEqual(item["cells"][0]["values"][2], ["mismatch", None])
+        self.assertEqual(hint["arm"], TARGETED_ARM)
 
     def test_cross_arm_grids_must_agree(self):
         rows, parents = example_rows()

@@ -1,6 +1,6 @@
 # Six Checks for a DAX Measure
 
-brandon672 · DAX Counterexample Lab · Technical report v2.1.0 · 6 December 2026
+Hongyu Wang (brandon672) · DAX Counterexample Lab · Technical report v2.1.0 · 6 December 2026
 
 ## Abstract
 
@@ -159,7 +159,7 @@ Across four ledgers the change lifted this draft from 3/28 to 17/28 correct matr
 
 ### Missing reports and zero customers
 
-In an earlier distinct-customer task, Store C had no sales rows. The prompt left the display for an empty store unspecified. During review, the project initiator asked whether the store had actually had no customers or whether transactions had failed to arrive. The ledger alone could not resolve that question. Rescoring the same observations under a rule allowing either BLANK or zero when no sales rows were selected and the reference expected zero raised exact held-out first drafts from 1/24 to 2/24 and archived revisions from 0/37 to 3/37. All three revisions descend from the same initial draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/docs/reviews/audit/audit.md)
+In an earlier distinct-customer task, Store C had no sales rows. The same empty ledger could mean that no one bought anything or that the store had yet to report. A daily report needs a separate close status to distinguish a confirmed zero from a pending count. The original prompt specified neither convention. Accepting BLANK or zero only where the selection contained no sales rows and the reference expected zero raised exact held-out first drafts from 1/24 to 2/24 and archived revisions from 0/37 to 3/37. All three revisions descend from the same draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/docs/reviews/audit/audit.md)
 
 ### Replacing BLANK with zero
 
@@ -182,9 +182,9 @@ python lab.py minimize
 
 [Versioned artifact and source](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0) · [Interactive case and downloadable paper](https://brandon672.github.io/dax-counterexamples/)
 
-### Acknowledgments and AI assistance
+### Acknowledgments
 
-The project initiator set the research priorities and contributed the Store C interpretation. OpenAI Codex assisted with implementation, fixtures, execution, analysis and manuscript preparation. The archive preserves the model responses and native receipts.
+I used OpenAI Codex for assistance with implementation, synthetic ledgers, experimental checks, analysis and editing.
 
 ### References
 

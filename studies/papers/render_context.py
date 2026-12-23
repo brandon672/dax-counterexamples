@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-from check_context import PAPER, check_links, evidence_tables
+from check_context import AUTHOR, PAPER, check_manuscript
 
 W, H = A4
 LEFT = 52
@@ -109,7 +109,7 @@ def figure(c, top, rows):
     return top - 144
 
 
-def page(c, number, blocks, scale):
+def page(c, number, blocks, scale, title):
     c.setLineWidth(.55)
     c.setFillColor(color(GREEN))
     c.setFont("SansBold", 8.8)
@@ -120,7 +120,7 @@ def page(c, number, blocks, scale):
     c.setStrokeColor(color(RULE))
     for y in [H-44, 44]:
         c.line(LEFT, y, W-LEFT, y)
-    c.drawString(LEFT, 28, "Searching for Counterexamples to DAX Measures    /    Research series 3.0")
+    c.drawString(LEFT, 28, title + "    /    Research series 3.0")
     c.drawRightString(W-LEFT, 28, f"{number}   /   {len(TOPICS)}")
     top = H-60
     for j, text in enumerate(blocks):
@@ -174,21 +174,20 @@ def build(output, font_dir):
     for face, filename in (("Serif", "georgia"), ("Sans", "segoeui"), ("SansBold", "segoeuib"), ("Mono", "consola")):
         fonts.registerFont(TTFont(face, str(font_dir / f"{filename}.ttf")))
     md = PAPER.with_suffix(".md").read_text(encoding="utf8")
-    check_links(md)
-    if re.findall(r"(?m)(?:^\|[^\n]+\n)+", md + "\n") != [v+"\n" for v in evidence_tables()]:
-        raise ValueError("Refresh tables from check_context.py --tables before typesetting")
+    check_manuscript(md)
     pages = md.replace("\x60\x60\x60", "~~~").strip().split("\n---\n")
     if len(pages) != len(TOPICS):
         raise ValueError("Check section breaks")
     c = Canvas(str(output), pagesize=A4, invariant=True)
-    c.setTitle(md.splitlines()[0][2:])
-    c.setAuthor("DAX Counterexample Lab contributors")
+    title = md.splitlines()[0][2:]
+    c.setTitle(title)
+    c.setAuthor(AUTHOR)
     for n, section in enumerate(pages, 1):
         c.bookmarkPage(str(n))
         c.addOutlineEntry(TOPICS[n-1], str(n))
         blocks = section.strip().split("\n\n")
         scale = [1.02, 1.05, 1.015, 1, 1.055, 1.04, 1.025, 1, 1.025][n-1]
-        end = page(c, n, blocks, scale)
+        end = page(c, n, blocks, scale, title)
         print(n, TOPICS[n-1], f"bottom {end:.0f} pt")
         if end < 47:
             raise ValueError(f"Page {n} overflows the text area")

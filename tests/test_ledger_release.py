@@ -53,8 +53,11 @@ class ReleasedLedgers(unittest.TestCase):
                 self.assertIn(native["input_sha256"], html)
                 self.assertIn(data["engine_version"], html)
                 visible = unescape(html)
+                self.assertIn("Synthetic example · Tool-generated", visible)
+                self.assertIn("lock.json", visible)
                 for revision in original["history"]:
                     self.assertIn(revision["digest"], html)
+                    self.assertNotIn(revision["draft"]["author"]["name"], visible)
                 for src in data["formulas"]:
                     self.assertIn(src["expression"], visible)
                     self.assertIn(src["raw_sha256"], html)

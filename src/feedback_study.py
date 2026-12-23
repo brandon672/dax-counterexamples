@@ -10,6 +10,7 @@ from benchdata.catalog import public_specs
 from daxlab import input_hash, read_json, run_engine
 from experiment import (ARTIFACTS, ROOT, SPLITS, assess, checked_generations, initial_eval,
                         plan_repairs, request_for, split_state)
+from feedback_report import TARGETED_ARM, build_report
 from feedback_rules import analyze
 from feedback_transfer import transfer_cases
 from inference import GENERATION, SERVER_ARGS, SYSTEM
@@ -19,7 +20,7 @@ from prepare_inference import MANIFEST
 STUDY = ROOT / "studies" / "feedback"
 ARCHIVE = STUDY / "recordings"
 PARTITIONS = {"development": {"base", "dev", "probe"}, "heldout": {"heldout"}, "transfer": {"transfer"}}
-DELEGATED_PARENTS = {"initial-qwen-coder-7b-02", "initial-phi4-mini-02"}
+TARGETED_PARENTS = {"initial-qwen-coder-7b-02", "initial-phi4-mini-02"}
 
 
 def inputs():
@@ -31,8 +32,8 @@ def inputs():
     original = {g["id"]: g for g in drafts}
     notes = read_json(STUDY / "reviewer_notes.json")["notes"]
     extra = {n["parent"]: n["feedback"] for n in notes}
-    if len(notes) != 2 or set(extra) != DELEGATED_PARENTS or any(not note.strip() for note in extra.values()):
-        raise ValueError("Expected the two delegated notes for task 02.")
+    if len(notes) != 2 or set(extra) != TARGETED_PARENTS or any(not note.strip() for note in extra.values()):
+        raise ValueError("Expected two task-specific hints for task 02.")
     jobs, arms = [], []
     for archived in requests:
         parent, task_id = archived["parent"], archived["task"]
@@ -43,7 +44,7 @@ def inputs():
             raise ValueError("The original prompt template has changed.")
         choices = [("generic", ""), ("located", "\n".join(i["message"] for i in issues))]
         if parent in extra:
-            choices.append(("codex", extra[parent]))
+            choices.append((TARGETED_ARM, extra[parent]))
         for arm, note in choices:
             feedback = generic + ("\n" + note if note else "")
             fallback = arm == "located" and not issues
@@ -136,7 +137,6 @@ def scored(work):
 
 
 def export(rows, destination):
-    from feedback_report import build_report
     from feedback_view import render_comparison
     from paper_render import to_html
     if destination.exists():
@@ -147,7 +147,7 @@ def export(rows, destination):
         stage.mkdir()
         paper = build_report(rows)
         (stage / "REPORT.md").write_text(paper, encoding="utf-8", newline="\n")
-        (stage / "report.html").write_text(to_html(paper), encoding="utf-8", newline="\n")
+        (stage / "report.html").write_text(to_html(paper, language="en"), encoding="utf-8", newline="\n")
         parents = {g["id"]: g["expression"] for g in checked_generations(
             read_json(ARTIFACTS / "generations.json"), read_json(ARTIFACTS / "generations-jobs.json"))}
         (stage / "compare.html").write_text(render_comparison(rows, parents), encoding="utf-8", newline="\n")

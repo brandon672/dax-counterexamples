@@ -75,7 +75,7 @@ footer {padding:20px 0 32px;color:var(--muted);font-size:12px;overflow-wrap:anyw
 <p class="note">X counts once in the grand total. The ledger records the order, store and customer. It has no date, opening status or confirmation that all transactions arrived.</p>
 </section></div>
 <section class="panel daily" aria-labelledby="daily-head"><h2 id="daily-head">Store C’s daily report</h2>
-<p class="note">Suppose the store was open today and no transactions have arrived. Choose whether its submission is complete and see what the manager would put in the daily report.</p>
+<p class="note">Suppose C was open today and no transactions have arrived. The daily report checks <code>StoreClose[IsComplete]</code> before counting buyers. Change the submission status to see when the report can display zero.</p>
 <div class="daily-controls"><label for="completeness">Submission status
 <select id="completeness"><option value="pending">Still unconfirmed</option><option value="confirmed">Confirmed complete</option></select></label>
 <label for="display">Display after confirming no sales
@@ -83,7 +83,7 @@ footer {padding:20px 0 32px;color:var(--muted);font-size:12px;overflow-wrap:anyw
 <div class="reading"><small>Store C · Distinct customers</small><strong id="dailyValue">Pending confirmation</strong></div></div>
 <p id="dailyStatus" class="note" role="status">Ask the store whether it has finished reporting today’s transactions.</p>
 </section>
-<footer>Archived Qwen2.5-Coder-7B-Instruct first draft · v1.0.0 · 01-base. <a href="https://github.com/brandon672/dax-counterexamples/blob/main/docs/reviews/01-empty-store.md">Read the original review remarks</a>.</footer></main>
+<footer>Archived Qwen2.5-Coder-7B-Instruct first draft · v1.0.0 · 01-base. <a href="https://github.com/brandon672/dax-counterexamples/blob/main/docs/reviews/01-empty-store.md">Daily close example and scoring audit</a>.</footer></main>
 <script>
 const rows = [...document.querySelectorAll('#results tbody tr')];
 const text = {pass:'Pass', mismatch:'Mismatch', error:'Execution error'};

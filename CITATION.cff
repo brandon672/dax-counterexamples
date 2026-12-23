@@ -3,7 +3,9 @@ title: DAX Counterexample Lab
 message: "If you use this software or its synthetic benchmark, cite the version and the commit you evaluated."
 type: software
 authors:
-  - name: DAX Counterexample Lab contributors
+  - family-names: Wang
+    given-names: Hongyu
+    website: "https://github.com/brandon672"
 version: "3.0.0"
 date-released: 2026-12-23
 repository-code: "https://github.com/brandon672/dax-counterexamples"

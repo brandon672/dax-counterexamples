@@ -61,4 +61,4 @@ The archive records a generic engine diagnostic for these failures. The readings
 
 The last response led to a review of what information a daily report needs before displaying zero. [Store C decision](../../docs/reviews/01-empty-store.md) · [Schema and task wording](../../src/benchdata/prompts.json)
 
-In the paired feedback follow-up, the project initiator delegated the two task 02 reminders to Codex. The same model received each reminder for a fresh attempt. [Feedback study](../feedback/README.md) · [Original task-design notes in Chinese](https://github.com/brandon672/dax-counterexamples/blob/ad403d0f4bd908d54470c873ac975251632d8015/docs/pilot-task-notes.zh-CN.md)
+In the [paired feedback study](../feedback/README.md), each model retried task 02 with a hint specific to its draft. The Qwen hint focused on which purchases qualified. The Phi hint asked the model to check the date table and the argument to `DISTINCTCOUNT`. [Original task-design notes in Chinese](https://github.com/brandon672/dax-counterexamples/blob/ad403d0f4bd908d54470c873ac975251632d8015/docs/pilot-task-notes.zh-CN.md)

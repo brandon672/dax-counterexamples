@@ -4,9 +4,9 @@ from difflib import SequenceMatcher
 import json
 
 from benchdata.catalog import english_specs, public_specs
+from feedback_report import ARMS, TARGETED_ARM
 
 
-ARMS = ("generic", "located", "codex")
 SPLITS = ("transfer", "heldout", "base", "dev", "probe")
 DEFAULT = "initial-qwen-coder-7b-02"
 
@@ -45,7 +45,8 @@ def render_comparison(rows, parents):
                 continue
             row = group[arm]
             diff = formula_diff(initial, row["expression"])
-            arms.append({"arm": arm, "feedback": row["feedback"], "expression": row["expression"],
+            display_arm = "targeted" if arm == TARGETED_ARM else arm
+            arms.append({"arm": display_arm, "feedback": row["feedback"], "expression": row["expression"],
                          "raw": row["raw"], "extracted": row["extracted"], "diff": diff,
                          "shared": row["shared_control"],
                          "outcomes": [row[k] for k in ("execution_pass", "development_pass",
@@ -92,7 +93,7 @@ main{padding-top:30px;padding-bottom:42px}h1{font-size:clamp(27px,4vw,43px);line
 h2{font-size:20px;margin:0 0 10px}h3{font-size:18px;margin:0}p{margin:0 0 12px}
 .lead{color:var(--muted)}.panel,.arm{border:1px solid var(--line);border-radius:10px;background:#fff;padding:18px;min-width:0}
 .panel,.revisions{margin-top:16px}.arm{border-top:3px solid #4c836f}.arm[data-arm=generic]{border-top-color:#92a99b}
-.arm[data-arm=codex]{border-top-color:#315c7b}.arms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px}
+.arm[data-arm=targeted]{border-top-color:#315c7b}.arms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px}
 .pick,.selectors{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pick{margin:20px 0 14px}
 label{color:#354d48;font-size:14px;font-weight:650}select{display:block;width:100%;max-width:100%;min-width:0;color:var(--ink);background:white;padding:8px 30px 8px 10px;
 border:1px solid #9bafa3;border-radius:5px;font:inherit}.pick label{white-space:nowrap}.pick select{width:min(560px,100%)}
@@ -129,7 +130,7 @@ td,th{padding:8px 6px;overflow-wrap:anywhere;vertical-align:top;border-bottom:1p
 "use strict";
 const records=JSON.parse(document.getElementById("records").textContent);
 const el=id=>document.getElementById(id);
-const titles={generic:"Generic message",located:"Rule-based diagnostic",codex:"Commissioned Codex message"};
+const titles={generic:"Generic message",located:"Rule-based diagnostic",targeted:"Task-specific hint"};
 const metrics=["Executed on all cells","Passed every development cell","Passed every published held-out cell","Passed every new ledger cell"];
 const splitNames={transfer:"New ledger",heldout:"Published held-out",base:"Base",dev:"Development",probe:"Row-deletion probe"};
 function node(tag,text,style){
@@ -151,7 +152,7 @@ function card(arm){
   box.dataset.arm=arm.arm;
   box.append(node("h3",titles[arm.arm]));
   if(arm.shared)box.append(node("p","No diagnostic rule matched. This condition reused the generic revision.","shared"));
-  if(arm.arm==="codex")box.append(node("p","The project owner asked Codex to write this message.","minor"));
+  if(arm.arm==="targeted")box.append(node("p","Only the two Task 02 drafts received an additional hint tailored to the draft.","minor"));
   box.append(node("p","Feedback sent","field"),node("pre",arm.feedback,"feedback"));
   box.append(node("p","Revised DAX","field"),node("pre",arm.extracted?arm.expression:"No measure could be extracted.","dax"));
   if(arm.extracted){

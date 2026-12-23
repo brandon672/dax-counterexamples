@@ -8,7 +8,8 @@ if not __package__:
 
 from daxlab import read_json
 from experiment import ARTIFACTS
-from feedback_study import ARCHIVE, DELEGATED_PARENTS, freeze, inputs, scored
+from feedback_report import TARGETED_ARM
+from feedback_study import ARCHIVE, TARGETED_PARENTS, freeze, inputs, scored
 
 
 class FeedbackStudyTest(unittest.TestCase):
@@ -18,7 +19,7 @@ class FeedbackStudyTest(unittest.TestCase):
         old = {j["parent"]:j for j in read_json(ARTIFACTS / "repairs-jobs.json") if j["arm"] == "compiler"}
         arms = {(a["parent"], a["arm"]): a for a in plan["arms"]}
         self.assertEqual(len(old), 16)
-        self.assertEqual({p for p, arm in arms if arm == "codex"}, DELEGATED_PARENTS)
+        self.assertEqual({p for p, arm in arms if arm == TARGETED_ARM}, TARGETED_PARENTS)
         self.assertEqual(len(arms), 34)
         self.assertEqual(len(jobs), 23)
         for parent, original in old.items():
@@ -26,11 +27,11 @@ class FeedbackStudyTest(unittest.TestCase):
             self.assertEqual(jobs[control["generation_id"]]["prompt"], original["prompt"])
             self.assertEqual(located["shared_control"], not located["localized"])
             self.assertEqual(control["generation_id"] == located["generation_id"], located["shared_control"])
-            for arm in (located, arms.get((parent, "codex"))):
+            for arm in (located, arms.get((parent, TARGETED_ARM))):
                 if arm:
                     expected = original["prompt"].replace(original["feedback"], arm["feedback"])
                     self.assertEqual(jobs[arm["generation_id"]]["prompt"], expected)
-        self.assertTrue(all(j["id"].startswith(("generic-", "located-", "codex-")) for j in jobs.values()))
+        self.assertTrue(all(j["id"].startswith(("generic-", "located-", TARGETED_ARM + "-")) for j in jobs.values()))
 
     def test_conflicting_plan_cannot_reuse_the_recording_directory(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -12,11 +12,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from daxlab import read_json, run_engine
 from experiment import SPLITS, assess, checked_generations, request_for
+from feedback_report import TARGETED_ARM
 from feedback_study import ARCHIVE, PARTITIONS, verified_inputs
 
 
 RECORD = Path(__file__).with_name("blank-probe-record.json")
-SOURCE = "codex-initial-qwen-coder-7b-02"
+SOURCE = f"{TARGETED_ARM}-initial-qwen-coder-7b-02"
 WRAPPED = "posthoc-task02-coalesce"
 
 
@@ -26,7 +27,7 @@ def inputs():
     source = next(c for c in candidates if c["id"] == SOURCE)
     if not source["expression"] or source["task"] != "02":
         raise ValueError("Archived task 02 source formula is missing")
-    wrapped = {"id": WRAPPED, "task": "02", "model": "Codex post-hoc edit",
+    wrapped = {"id": WRAPPED, "task": "02", "model": "Post hoc COALESCE edit",
                "expression": "COALESCE((" + source["expression"] + "), 0)"}
     formulas = [source, wrapped]
     task = next(t for t in tasks if t["id"] == "02")
@@ -77,14 +78,14 @@ def main(argv=None):
             with args.save_record.open("x", encoding="utf-8", newline="\n") as file:
                 json.dump(record, file, ensure_ascii=False, indent=2, allow_nan=False)
                 file.write("\n")
-        print(f"Task 02 post hoc check of {SOURCE}. The edit wraps the expression in COALESCE((expression), 0).")
+        print("Task 02 · Qwen revision after a task-specific hint. The post hoc check wraps the measure in COALESCE((expression), 0).")
         print("Split | Cells | Original passes | Edited passes | Original errors | Edited errors | "
               "BLANK discrepancies corrected | Regressions")
         for name, c in stats.items():
             print(f"{name} | {c['n']} | {c['original_pass']} | {c['wrapped_pass']} | {c['original_error']} | "
                   f"{c['wrapped_error']} | {c['corrected_blank']} | {c['regressions']}")
-        print("Codex made this edit after inspecting the results. Model-repair scores use the original response. "
-              "Tasks that require BLANK have a different reporting rule.")
+        print("The edit tests the zero rule after observing the discrepancies. "
+              "The model keeps its original score. Other tasks may require BLANK.")
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Blank probe failed: {error}\n")
 

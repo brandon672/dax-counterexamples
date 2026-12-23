@@ -26,7 +26,7 @@ Open **Task 05** in the explorer. In the first ledger, the Qwen draft returns BL
 
 ## Check a measure locally
 
-The sample below is the Qwen revision after the commissioned Task 02 message in the feedback study. It sits outside the main cohort above. It passed 25/46 checks before the edit and 46/46 after native verification. A live check requires 64-bit Windows, Power BI Desktop, Windows PowerShell 5.1 and Python 3.11 or later. Run from the repository root with a fresh output directory. [Sample DAX](../../examples/paid-customers.dax) · [Source response](../feedback/recordings/responses.json)
+The sample uses Qwen's revision after a task-specific hint on task 02 in the [feedback study](../feedback/README.md). It sits outside the main cohort above. It passed 25/46 checks before the edit and 46/46 after native verification. A live check requires 64-bit Windows, Power BI Desktop, Windows PowerShell 5.1 and Python 3.11 or later. Run from the repository root with a fresh output directory. [Sample DAX](../../examples/paid-customers.dax) · [Source response](../feedback/recordings/responses.json)
 
 ```console
 python lab.py bench suggest --task 02 --formula examples/paid-customers.dax --out runs/paid-customers

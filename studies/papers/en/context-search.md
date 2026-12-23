@@ -1,10 +1,10 @@
 # Searching for Counterexamples to DAX Measures
 
-DAX Counterexample Lab contributors · Technical report · Research series 3.0
+Hongyu Wang (brandon672) · Technical report · Research series 3.0
 
 ## Abstract
 
-A report can show the correct number of returning buyers at every store and lose them all at the grand total. We ask how a reviewer could find such errors without knowing each correct value. We replayed four search policies over native Microsoft Tabular observations for 35 executable DAX drafts. Eleven failed a prior held-out evaluation. Candidate-only relations exposed eight. A bounded check over small ledgers exposed the other three. Adaptive scheduling reached the eight detectable drafts within twelve logical probes per draft in every scheduling replicate. With reference answers available, static ordering was faster. Joint reduction removed 88.52% of the fact rows from the primary witnesses. Two rounds of local model repair gained no held-out cells. A guard prevented losses on one supplemental draft.
+A report can count returning buyers correctly at every store and lose them all at the grand total. How can a reviewer find this error without knowing the right answer in advance? We replayed four search policies over native Microsoft Tabular observations. Of 35 executable DAX drafts, 11 had failed a held-out evaluation. Relations among each draft's own outputs exposed eight failures. Bounded checks on small ledgers exposed the remaining three. In every replicate, adaptive search found all eight reachable failures within twelve probes per draft. With reference answers, static ordering was faster. Joint reduction removed 88.52% of the fact rows from the primary examples. Two rounds of local model repair gained no held-out cells. A guard prevented losses on one supplemental draft.
 
 ## 1. What should a reviewer inspect?
 
@@ -34,7 +34,7 @@ Metamorphic testing relates the output on one input to the output on a follow-up
 
 The ten indicators cover closing balances (01), cash receipts (02), paying customers (03), mean and peak daily revenue (04–05), gross margin (06), returning buyers (07), growth on comparable reporting days (08), open orders (09) and comparable stores (10). A deterministic generator uses the indicator contract and seed 1729. It has no access to the candidate. The same pool serves every formula for an indicator.
 
-**Table 2. The ordinary pool.** The 38 task–relation bindings generate 468 pairs and 216 triads. A case can exercise a different law from another case in the same operator family.
+**Table 2. The ordinary pool.** The 38 task–relation bindings yield 684 probes across 11 laws, comprising 468 pairs and 216 triads.
 
 | Shape | Relation | Indicators | Cases |
 | --- | --- | --- | ---: |
@@ -113,9 +113,9 @@ We replayed the native observations in the order each policy requested them. The
 
 ### Early discovery and eventual coverage
 
-At one probe, rotation led on laws alone. Random led at two and three. At five, rotation identified 6.45 drafts on average and adaptive identified 6.40. The adaptive 10th and 90th percentiles were 6.0 and 7.1. At twelve probes, adaptive found all eight reachable drafts in every seed. Static could exhaust a higher tier before trying a useful family with a lower prior.
+With laws alone, adaptive search took 3.59 probes on average to find the first violation. Rotation led at one probe and random sampling at two and three. At five probes, rotation detected 6.45 faulty drafts on average and adaptive search detected 6.40 (10th and 90th percentiles 6.0 and 7.1). By twelve probes, adaptive search had found all eight reachable failures in every replicate.
 
-With reference comparisons, static reached all eleven by five probes and had the lowest mean QFC. Adaptive still gave a self-consistent but incorrect result a sensitivity reward. A reference discrepancy can therefore count as a hit for the evaluator without informing the next choice.
+With a reference, static ordering had the lowest mean QFC at 1.44 probes and found all eleven failures by five probes. A reference discrepancy counts as a hit for the evaluator. The adaptive scheduler sees only the candidate outputs, so it can still reward a self-consistent but incorrect result.
 
 ### Accounting for engine work
 
@@ -249,7 +249,7 @@ Metamorphic testing [3] supplies a check when no exact answer is available. Test
 
 ### Reproduce the evidence
 
-From the repository root, use Python 3.11 or later. The workflow first verifies the native archives, regenerates the search trajectories and checks the repair lock. The paper checker separately recomputes the seven tables and verifies the Markdown and PDF against the reviewed pair. A replay needs neither Power BI nor model credentials.
+Run the commands below from the repository root with Python 3.11 or later. They verify the native archives, reconstruct the search trajectories and check the repair lock. The paper checker recomputes the seven tables, checks key figures in the text and compares the two PDF copies. Replay requires neither Power BI nor model credentials.
 
 ```console
 python lab.py replay --cross-model
@@ -260,11 +260,11 @@ python studies/papers/check_context.py
 
 The standalone laboratory is `docs/context-search.html`. The external schema in `examples/custom-schema/` illustrates how to test a contract without a benchmark reference. It is separate from the research panel. For typesetting instructions see `studies/papers/README.md`.
 
-**Acknowledgments and AI assistance.** The project initiator set the research questions and review priorities. OpenAI Codex assisted with implementation, experimental checks, analysis and manuscript preparation. Archived model outputs are identified separately by their study roles.
+**Acknowledgments.** I used OpenAI Codex for assistance with implementation, experimental checks, analysis and editing.
 
 ### References
 
-[1] DAX Counterexample Lab contributors. [DAX Counterexample Lab, version 2.1.0](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0). Software, manuscript and archived experiments.
+[1] H. Wang (brandon672). [DAX Counterexample Lab, version 2.1.0](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0). Software, manuscript and archived experiments.
 
 [2] Microsoft. [SELECTEDVALUE](https://learn.microsoft.com/en-us/dax/selectedvalue-function-dax). Data Analysis Expressions function reference.
 

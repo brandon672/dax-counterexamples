@@ -4,4 +4,4 @@ To report a discrepancy, include the task or measure, the selected transactions 
 
 When changing a scorer, include a small ledger and the cell values that distinguish the old and new behavior. [Workbench and test commands](../docs/README.md)
 
-The repository maintainer is [brandon672](https://github.com/brandon672). Project roles and assistance are described in the [main paper](../studies/papers/en/dax-counterexample-lab.md).
+Hongyu Wang ([brandon672](https://github.com/brandon672)) maintains the repository. The [research papers](../studies/papers/README.md) describe the evaluation protocols and their limits.
