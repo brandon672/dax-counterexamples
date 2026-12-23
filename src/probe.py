@@ -354,8 +354,6 @@ def render_report(data):
 
 
 CUSTOM_FORMAT = "dax-custom-search-v2"
-
-
 EXTERNAL_FORMAT = "dax-schema-probe-v1"
 SCHEMA_BYTES = 32 * 1024
 
@@ -581,8 +579,8 @@ def _show_counterexample(reduced, dimensions=("E", "D")):
 def _show_custom(data):
     steps, scope = data["steps"], data["scope"]
     errors = sum(s["state"] == "runtime_error" for s in steps)
-    print(f"{len(steps)} search probes, {errors} runtime errors, "
-          f"{len(data['receipts'])} total recorded native requests.")
+    print(f"Completed search probes = {len(steps)}, runtime errors = {errors}, "
+          f"recorded native requests = {len(data['receipts'])}.")
     if scope:
         counts = scope["counts"]
         print(f"Bounded {scope['status']} on canonical representatives only "
@@ -671,9 +669,14 @@ def budget_search(args, parser):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, prog="lab.py probe",
-                                     epilog="Local example: python lab.py probe --task 03 "
-                                            "--formula count.dax --budget 5 --bounded 3")
+    parser = argparse.ArgumentParser(
+        description=__doc__, prog="lab.py probe", formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="Replay a recorded custom model offline\n"
+               "  python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html\n\n"
+               "Check a local measure on Windows with Power BI Desktop\n"
+               "  python lab.py probe --schema examples/custom-schema/model.json "
+               "--formula examples/custom-schema/measure.dax\n"
+               "  python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1")
     sub = parser.add_subparsers(dest="action")
     certificates = sub.add_parser("verify", help="Rebuild the integrated study or verify a separate proof pair")
     action = certificates.add_mutually_exclusive_group()

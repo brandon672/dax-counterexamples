@@ -147,8 +147,8 @@ def render(data):
     name = "Custom schema" if plan.get("schema") else f'Task {_h(plan["task"])}'
     errors = sum(r["state"] == "runtime_error" for r in steps)
     sections = [f'<header><span>Context Probe</span><b>{name}</b></header>',
-                f'<p class="note">{_label(plan["strategy"])} · {len(steps)} of {_h(plan["budget"])} probes '
-                f'· {len(data["receipts"])} recorded native requests</p>']
+                f'<p class="note">{_label(plan["strategy"])} · Probe budget used {len(steps)}/{_h(plan["budget"])} '
+                f'· Native requests {len(data["receipts"])}</p>']
     if data["reduction"]:
         sections.append(_witness(plan, data["reduction"]))
     else:
@@ -162,7 +162,9 @@ def render(data):
                 f'{counts["laws"]} law checks · {counts["errors"]} error cells</p>')
         if scope["certificate"]:
             cert = scope["certificate"]
-            text += (f'<p>Verified up to {_h(cert["scope"]["max_rows"])} rows in this finite domain. '
+            limit = cert["scope"]["max_rows"]
+            unit = "row" if limit == 1 else "rows"
+            text += (f'<p>Verified up to {_h(limit)} {unit} in this finite domain. '
                      f'Tabular {_h(cert["version"])}.</p><code>{_h(cert["receipts_sha256"])}</code>')
         sections.append(text + "</section>")
     history = [(False, [str(i), _h(r["operator"]), _label(r["axiom"]), _outputs(r), _label(r["state"])])

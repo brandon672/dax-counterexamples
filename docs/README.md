@@ -22,7 +22,9 @@ python lab.py probe --schema examples/custom-schema/model.json --formula example
 python lab.py studio
 ```
 
-Open the HTML and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. The declared additivity law requires the three outputs to agree with one another. This contradiction needs no reference answer. Expand **1-minimal certificate** to inspect all eight attempts to remove a fact row or a selected member.
+Open the HTML and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. Additivity would require 64 given those two outputs. That comparison alone cannot tell us which outputs are right.
+
+Expand **1-minimal certificate** to inspect the four remaining fact rows, three selected teams and one date. Every further deletion either empties a required selection or leaves a part without a row in one of the two facts. All eight deletions therefore fail the contract check before engine execution. Minimality holds for these deletion operations and this contract.
 
 ### JSON contract
 
