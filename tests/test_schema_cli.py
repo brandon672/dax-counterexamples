@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -19,7 +20,9 @@ else:
 from axiom_study import Receipts
 from context_axioms import ADD, BOUNDS, COUNT, IDLE
 from context_external import observe
+from context_native import ENGINE
 from context_reduce import components, failure_signature
+from request_identity import input_hash
 import probe
 import probe_schema as schema
 
@@ -66,6 +69,7 @@ class SchemaCLI(unittest.TestCase):
         self.assertEqual([c["actual"] for c in cells[:2]], [37, 27])
         self.assertEqual(cells[-1]["visible_by_table"], {"Credits": [4, 5], "Work Logs": [1, 2]})
         self.assertEqual(len(set(cells[-1]["visible_rows"])), 4)
+        self.assertTrue(all(type(k) is int for k in cells[-1]["visible_rows"]))
         trace = reduced["trace"]
         self.assertTrue(trace["one_minimal"])
         labels = components(reduced["case"], row_keys=spec["keys"])
@@ -74,6 +78,44 @@ class SchemaCLI(unittest.TestCase):
         for entry in trace["certificate"]:
             self.assertFalse(entry["matches"])
             self.assertEqual(set(entry["remaining"]), set(labels) - {entry["removed"]})
+
+    def test_adaptive_feedback_runs_to_budget_with_colliding_keys_across_facts(self):
+        # A first-query hit never reaches Scheduler.tell. Exercise every
+        # feedback step with a consistent measure over two independent keys.
+        spec = json.loads((DEMO / "model.json").read_text("utf8"))
+        expr = "SUM('Work Logs'[Minutes]) - SUM(Credits[Minutes])"
+        plan = probe.probe_plan(schema=spec, expression=expr, budget=72)
+        cases = {input_hash(case["tables"]): case for _, case in schema.pool(spec, plan["seed"])}
+
+        def fixture(request):
+            self.assertIsNone(request["reference"])
+            tables = request["case"]["tables"]
+            case = cases[input_hash(tables)]
+            rows = []
+            for side in (("a", "b", "union") if "union" in case else ("left", "right")):
+                view = case[side]
+                seen = schema.visible(spec, tables, view)
+                total = sum(row["Minutes"] * (1 if table == "Work Logs" else -1)
+                            for table, key in spec["keys"].items() for row in tables[table]
+                            if row[key] in seen[table])
+                rows.append(dict(PairSide=side, ScopeValue=0, CandidateError=False, CandidateValue=total,
+                                 EntityMembers="|".join(sorted(view["entities"])),
+                                 DateMembers=",".join(sorted(view["dates"])),
+                                 FactRows0=",".join(map(str, seen["Credits"])),
+                                 FactRows1=",".join(map(str, seen["Work Logs"]))))
+            axis = dict(matrix=dict(rows=rows, errors=[]), scalar=dict(rows=[], errors=[]))
+            result = dict(engine=ENGINE, version="fixture", definition_error=None, axes={"dimension": axis})
+            return dict(input_sha256=input_hash(request), result=result)
+
+        data = probe._custom(plan, Receipts(session=SimpleNamespace(evaluate=fixture)), version=probe.EXTERNAL_FORMAT)
+        self.assertEqual(len(data["receipts"]), 72)
+        self.assertIsNone(data["reduction"])
+        self.assertEqual({s["state"] for s in data["steps"]}, {"self_consistent"})
+        for step in data["steps"]:
+            for cell in step["cells"]:
+                ids = cell["visible_rows"]
+                self.assertEqual(len(set(ids)), sum(map(len, cell["visible_by_table"].values())))
+        probe._verify_custom(data)
 
     def test_schema_command_rebuilds_a_replayable_archive(self):
         data = probe._read_zip(SAMPLE)

@@ -66,8 +66,9 @@ def _cell(spec, case, side, row, failed):
         ids = row[f"FactRows{i}"]
         if (ids is not None and not isinstance(ids, str)) or (ids or "") != ",".join(map(str, expected[table])):
             raise ValueError(f"Unexpected visible keys in {table} on {side}.")
-        # Namespace row keys before computing cross-context set overlap.
-        visible.extend(f"{i}:{n}" for n in expected[table])
+        # The scheduler accepts integer IDs only. Give each table its own
+        # residue class so equal row keys in different facts stay distinct.
+        visible.extend(n * len(expected) + i for n in expected[table])
     value, error = row["CandidateValue"], row["CandidateError"]
     if (type(error) is not bool or not _numeric(value) or error and value is not None
             or failed and (value is not None or error)):
