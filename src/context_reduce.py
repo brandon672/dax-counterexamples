@@ -17,7 +17,9 @@ _AXES = ("entities", "dates")
 _DIMENSIONS = ("E", "D")
 
 
-def _row_id(table, row):
+def _row_id(table, row, keys=None):
+    if keys is not None:
+        return f"row {table} [{keys[table]}]={row[keys[table]]}"
     for key in ("LineID", "PaymentID", "SnapshotID"):
         if key in row:
             return f"{table} {key}={row[key]}"
@@ -30,13 +32,13 @@ def _sides(case):
     return ("a", "b", "union") if "union" in case else ("left", "right")
 
 
-def components(case):
+def components(case, *, row_keys=None):
     """Order by table and source row, then by first selection occurrence."""
     keys = []
     for state in ("tables", "right_tables"):
         for table, rows in sorted(case.get(state, {}).items()):
-            if table not in _DIMENSIONS:
-                keys.extend(_row_id(table, row) for row in rows)
+            if (table not in _DIMENSIONS if row_keys is None else table in row_keys):
+                keys.extend(_row_id(table, row, row_keys) for row in rows)
     for axis in _AXES:
         keys.extend(f"{axis} {value}" for side in _sides(case) for value in case[side][axis])
     return list(dict.fromkeys(keys))
@@ -49,13 +51,14 @@ def size(case):
     return {"rows": len(keys) - sum(sizes.values()), **sizes}
 
 
-def restrict(case, keep):
+def restrict(case, keep, *, row_keys=None):
     retained = set(keep)
+    facts = set(row_keys) if row_keys is not None else set(case["tables"]) - set(_DIMENSIONS)
     reduced = {"axiom": case["axiom"]}
     for state in ("tables", "right_tables"):
         if state in case:
             reduced[state] = {
-                table: [row for row in rows if table in _DIMENSIONS or _row_id(table, row) in retained]
+                table: [row for row in rows if table not in facts or _row_id(table, row, row_keys) in retained]
                 for table, rows in case[state].items()
             }
     for side in _sides(case):
@@ -112,22 +115,27 @@ def failure_signature(result):
 
 def minimize_context(tid, expression, case, evaluate, *, calibrate=False):
     """Run ddmin with live or archived receipts, including every final deletion."""
-    validate_case(tid, case)
-    before = evaluate_axiom(tid, expression, case, evaluate, calibrate=calibrate)
+    return minimize(case, lambda item: validate_case(tid, item),
+                    lambda item: evaluate_axiom(tid, expression, item, evaluate, calibrate=calibrate))
+
+
+def minimize(case, validate, observe, *, row_keys=None):
+    """Shared joint reducer. The adapter owns validity, row identity and observations."""
+    validate(case)
+    before = observe(case)
     target = failure_signature(before)
     if target is None:
         raise ValueError("The initial context must exhibit a semantic violation.")
-    initial = components(case)
+    initial = components(case, row_keys=row_keys)
 
     def trial(keep):
-        reduced = restrict(case, keep)
+        reduced = restrict(case, keep, row_keys=row_keys)
         try:
-            validate_case(tid, reduced)
+            validate(reduced)
         except ValueError as exc:
             return {"matches": False, "reason": "contract_precondition_lost", "detail": str(exc)}
         # Missing evidence, engine failures and oracle disagreement must abort.
-        row = before if keep == initial else evaluate_axiom(
-            tid, expression, reduced, evaluate, calibrate=calibrate)
+        row = before if keep == initial else observe(reduced)
         signature = failure_signature(row)
         if signature == target:
             reason = "preserved"
@@ -142,5 +150,5 @@ def minimize_context(tid, expression, case, evaluate, *, calibrate=False):
         del trace["metrics"][field]
     after = next(item["verdict"]["result"] for item in trace["evaluations"]
                  if item["remaining"] == trace["minimal"])
-    return {"case": deepcopy(restrict(case, trace["minimal"])), "before": before,
+    return {"case": deepcopy(restrict(case, trace["minimal"], row_keys=row_keys)), "before": before,
             "after": after, "trace": trace, "signature": target}

@@ -28,6 +28,10 @@ jobs:
         run: python lab.py probe
       - name: Rebuild and verify the five context tables and the standalone laboratory
         run: python lab.py probe replay --out runs/context-tables --html runs/context-search.html
+      - name: Check the static context lab against the regenerated HTML bytes
+        run: python -c "from pathlib import Path as P; assert P('runs/context-search.html').read_bytes() == P('docs/context-search.html').read_bytes()"
+      - name: Rebuild the two-fact custom probe and verify its deletion proof
+        run: python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html
       - name: Check the historical nine-pair pilot
         run: python lab.py probe replay --archive studies/context-search/pilot.zip
       - name: Audit the ten native axiom contracts without Power BI

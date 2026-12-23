@@ -1,0 +1,182 @@
+"""Loopback-only tests for Context Probe, with a stand-in for the native job."""
+from functools import partial
+from http.server import ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from threading import Event, Thread
+import unittest
+from unittest.mock import patch
+from urllib import error, request
+
+if not __package__:
+    import _checkout
+
+import probe
+from studio import Handler, PROBE_BODY_LIMIT, Studio
+
+
+class ProbeRouteTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.unlock = Event()
+        self.plans = []
+
+        def runner(plan, output):
+            self.plans.append(plan)
+            self.unlock.wait(5)
+            output.mkdir()
+            (output / "report.html").write_text("<h1>Test</h1>", "utf-8")
+            (output / "evidence.zip").write_bytes(b"archive")
+            return dict(status="violation", axiom="additive_partition", steps=4, checks=3)
+
+        self.app = Studio(temp.name, enabled=True, probe_runner=runner)
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, app=self.app))
+        self.addCleanup(self.close)
+        self.thread = Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": 0.03}, daemon=True)
+        self.thread.start()
+        self.url = "http://127.0.0.1:" + str(self.httpd.server_port)
+        self.client = request.build_opener(request.ProxyHandler({}))
+        self.alice = self.session()
+        self.example = self.call("/api/probe/options", self.alice)[2]["example"]
+
+    def close(self):
+        self.unlock.set()
+        if self.app.worker:
+            self.app.worker.join(5)
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(5)
+
+    def call(self, path, headers=None, body=None):
+        if body is not None and not isinstance(body, bytes):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        req = request.Request(self.url + path, data=body, headers=headers or {})
+        try:
+            response = self.client.open(req, timeout=10)
+        except error.HTTPError as exc:
+            response = exc
+        with response:
+            raw = response.read()
+            if response.headers.get_content_type() == "application/json":
+                raw = json.loads(raw)
+            return response.status, response.headers, raw
+
+    def session(self):
+        code, headers, content = self.call("/probe")
+        self.assertEqual(code, 200)
+        token = re.search(rb'name="dax-token" content="([^"]+)"', content)[1].decode()
+        return {"X-DAX-Token": token, "Origin": self.url, "Content-Type": "application/json",
+                "Cookie": headers["Set-Cookie"].split(";")[0]}
+
+    def test_contract_options_and_local_diagnostics_without_native_support(self):
+        self.app.enabled = False
+        for path in ("/", "/ledgers"):
+            self.assertIn(b'href="/probe"', self.call(path)[2])
+        for path in ("/probe.css", "/probe.js"):
+            self.assertEqual(self.call(path)[0], 200)
+        self.assertEqual(self.call("/api/probe/options")[0], 403)
+        options = self.call("/api/probe/options", self.alice)[2]
+        self.assertFalse(options["enabled"])
+        self.assertEqual([t["id"] for t in options["tasks"]], [f"{n:02}" for n in range(1, 11)])
+        self.assertEqual([t["id"] for t in options["tasks"] if t["bounded"]], ["01", "03", "04", "07"])
+        self.assertNotIn("ledgers", json.dumps(options))
+        with patch("minimize_native.NativeSession.__enter__", side_effect=AssertionError("Engine started")):
+            for item in options["tasks"]:
+                payload = {"task": item["id"], "formula": "MAX('D'[Date])"}
+                code, _, result = self.call("/api/probe/risks", self.alice, payload)
+                self.assertEqual(code, 200)
+                signals = {r["family"]: r["score"] for r in result["ranking"]}
+                self.assertEqual((signals["idle_entity_extension"], signals["idle_date_extension"]), (0, 3))
+        for schema in (self.example["schema"], "\ufeff" + self.example["schema"], json.loads(self.example["schema"])):
+                payload = dict(self.example, schema=schema)
+                code, _, result = self.call("/api/probe/risks", self.alice, payload)
+                self.assertEqual(code, 200)
+                plan = probe.probe_plan(schema=json.loads(self.example["schema"]), expression=payload["formula"])
+                self.assertEqual(result["ranking"], probe.plan_risks(plan))
+        self.assertEqual(self.call("/api/probe/run", self.alice, self.example)[0], 409)
+        self.assertFalse(self.app.jobs)
+
+    def test_preview_errors_and_request_boundaries(self):
+        preview, run = "/api/probe/risks", "/api/probe/run"
+        invalid = dict(self.example, schema='{"schema":{},"schema":{}}')
+        code, _, data = self.call(preview, self.alice, invalid)
+        self.assertEqual((code, data["valid"]), (200, False))
+        self.assertIn("Duplicate", data["error"])
+        for item in (invalid, {"task": "01", "formula": ""}, {"task": "11", "formula": "1"},
+                     {"schema": [], "formula": "1"}, {"formula": "1"}, dict(self.example, task="02"),
+                     dict(self.example, bounded=1), dict(self.example, formula="a\x00b"),
+                     dict(self.example, output="../out"), dict(self.example, budget=True),
+                     dict(self.example, budget=61), dict(self.example, budget=0),
+                     {"task": "03", "formula": "1", "bounded": True},
+                     {"task": "05", "formula": "1", "bounded": 2},
+                     b'{"task":"02","task":"03","formula":"1"}'):
+            self.assertEqual(self.call(run, self.alice, item)[0], 400)
+        for path in (preview, run):
+            for header in ({"Origin": "https://other.invalid"}, {"X-DAX-Token": "x"}):
+                self.assertEqual(self.call(path, {**self.alice, **header}, self.example)[0], 403)
+            for item in (b" " * (PROBE_BODY_LIMIT + 1), dict(self.example, schema="x" * 32769),
+                         dict(self.example, formula="\u00fc" * 12289)):
+                self.assertEqual(self.call(path, self.alice, item)[0], 413)
+        self.assertFalse(self.app.jobs)
+
+    def test_shared_single_worker_private_results_and_sandbox(self):
+        bob = self.session()
+        code, _, started = self.call("/api/probe/run", self.alice, self.example)
+        self.assertEqual(code, 202)
+        path = "/api/jobs/" + started["id"]
+        self.assertEqual(self.call(path, self.alice)[2]["status"], "running")
+        self.assertEqual(self.call(path, bob)[0], 404)
+        self.assertEqual(self.call("/api/jobs", bob, dict(task="01", formula="1"))[0], 409)
+        self.unlock.set()
+        self.app.worker.join(5)
+        data = self.call(path, self.alice)[2]
+        self.assertEqual(self.plans[0]["schema"], json.loads(self.example["schema"]))
+        self.assertEqual(self.plans[0]["strategy"], "adaptive")
+        self.assertEqual(data["summary"]["axiom"], "additive_partition")
+        self.assertNotIn("owner", data)
+        for key in ("archive", "report"):
+            self.assertEqual(self.call(data[key], bob)[0], 404)
+        report = self.call(data["report"], self.alice)
+        csp = report[1]["Content-Security-Policy"]
+        self.assertIn("sandbox;", csp)
+        self.assertNotIn("allow-same-origin", csp)
+        self.assertIn("frame-ancestors 'self'", csp)
+        download = self.call(data["report"] + "?download=1", self.alice)
+        self.assertIn("attachment", download[1]["Content-Disposition"])
+        self.assertEqual(report[2], download[2])
+        archive = self.call(data["archive"], self.alice)
+        self.assertEqual(archive[1]["Content-Type"], "application/zip")
+        self.assertEqual(archive[2], b"archive")
+        code, _, started = self.call("/api/probe/run", self.alice,
+                                     dict(task="03", formula="SUM(Sales[Value])", budget=1, bounded=2))
+        self.assertEqual(code, 202)
+        self.app.worker.join(5)
+        self.assertEqual((self.plans[-1]["task"], self.plans[-1]["bounded"]), ("03", 2))
+
+    def test_failed_job_exposes_no_partial_results(self):
+        def broken(plan, output):
+            output.mkdir()
+            (output / "report.html").write_text("incomplete", "utf-8")
+            raise RuntimeError("Engine unavailable")
+        self.app.probe_runner = broken
+        _, _, started = self.call("/api/probe/run", self.alice, self.example)
+        self.app.worker.join(5)
+        state = self.call("/api/jobs/" + started["id"], self.alice)[2]
+        self.assertEqual(state["status"], "error")
+        self.assertNotIn("report", state)
+        self.assertEqual(self.call("/results/" + started["id"] + "/report.html", self.alice)[0], 404)
+
+    def test_unexpected_worker_exit_sets_terminal_status(self):
+        def broken(plan, output):
+            raise AssertionError("Unexpected worker failure")
+        self.app.probe_runner = broken
+        job = "a" * 32
+        self.app.jobs[job] = {"owner": "owner", "status": "running", "action": "probe"}
+        with self.assertRaises(AssertionError):
+            self.app._run(job, "custom", self.example, "probe")
+        state = self.app.status("owner", job)
+        self.assertEqual(state["status"], "error")
+        self.assertNotIn("archive", state)

@@ -161,6 +161,17 @@ try {
         $request = $packet.request
         if ($request.protocol -notin @(4,5)) { throw 'Unsupported matrix protocol.' }
         $model = New-ProtocolTwoModel $request.task $request.case
+        # The frozen protocol-2 loader predates selectable directions. Apply
+        # them to external star schemas only, before the first catalog import.
+        if ($request.task.id -ceq 'context-external') {
+            $links = @($request.task.relationships)
+            if ($links.Count -ne $model.relationships.Count) { throw 'Invalid relationship inventory.' }
+            for ($i = 0; $i -lt $links.Count; $i++) {
+                $direction = $links[$i].crossFilteringBehavior
+                if ($direction -cnotin @('oneDirection','bothDirections')) { throw 'Invalid filter direction.' }
+                $model.relationships[$i].crossFilteringBehavior = $direction
+            }
+        }
         $opened = $identity -cne $packet.identity
         if ($opened) {
             if ($query) {

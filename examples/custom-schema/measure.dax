@@ -1,0 +1,5 @@
+AVERAGEX (
+    VALUES ( 'Service Teams'[Team] ),
+    CALCULATE ( SUM ( 'Work Logs'[Minutes] ) )
+        - CALCULATE ( SUM ( Credits[Minutes] ) )
+)

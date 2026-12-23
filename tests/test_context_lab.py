@@ -122,6 +122,11 @@ class LabTests(unittest.TestCase):
                             self.assertEqual(g["visible"], [r[store] in view["entities"] for r in g["rows"]])
         self.assertTrue({"TradingStatus", "Sales"}.issubset(seen))
 
+    def test_reordering_json_keys_preserves_view_order_and_html_bytes(self):
+        # Reconstructed dicts and canonical JSON exports use different insertion orders.
+        reversed_objects = json.loads(json.dumps(self.source), object_pairs_hook=lambda p: dict(reversed(p)))
+        self.assertEqual(lab.render(reversed_objects), self.html)
+
     def test_digest_and_deletion_checks_are_enforced_before_rendering(self):
         source = deepcopy(self.source)
         row = source["verification"]["minimal"]["results"][0]

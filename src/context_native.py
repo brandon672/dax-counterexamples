@@ -324,8 +324,18 @@ def _rows(matrix, count, diagnostics):
 def read_contexts(task_id, expression, case, receipt, *, calibrate=True):
     """Validate the native inventory and bind each observation to its selection."""
     request = make_request(task_id, expression, case, calibrate=calibrate)
-    digest = input_hash(request)
     sides = _sides(case)
+    rows, failures = checked_rows(request, receipt, len(sides))
+    try:
+        return [_read_total(task_id, case, side, rows[i], calibrate, i in failures)
+                for i, side in enumerate(sides)]
+    except (KeyError, TypeError, IndexError) as exc:
+        raise ValueError("Incomplete native context receipt.") from exc
+
+
+def checked_rows(request, receipt, count):
+    """Shared envelope and diagnostic checks, independent of the business schema."""
+    digest = input_hash(request)
     try:
         result = receipt["result"]
         if (receipt["input_sha256"] != digest or result["engine"] != ENGINE
@@ -339,12 +349,11 @@ def read_contexts(task_id, expression, case, receipt, *, calibrate=True):
         if set(axis) != {"matrix", "scalar"} or axis["scalar"] != {"rows": [], "errors": []}:
             raise ValueError("Unexpected native views.")
         matrix = axis["matrix"]
-        rows, failures = _rows(matrix, len(sides), "context_diagnostics" in request)
-        if not isinstance(rows, list) or len(rows) != len(sides):
-            count = {1: "one", 2: "two", 3: "three"}.get(len(sides), str(len(sides)))
-            raise ValueError(f"Expected {count} native total rows.")
-        return [_read_total(task_id, case, side, rows[i], calibrate, i in failures)
-                for i, side in enumerate(sides)]
+        rows, failures = _rows(matrix, count, "context_diagnostics" in request)
+        if not isinstance(rows, list) or len(rows) != count:
+            label = {1: "one", 2: "two", 3: "three"}.get(count, str(count))
+            raise ValueError(f"Expected {label} native total rows.")
+        return rows, failures
     except (KeyError, TypeError, IndexError) as exc:
         raise ValueError("Incomplete native context receipt.") from exc
 

@@ -12,6 +12,40 @@ Use Python 3.11 or later from the repository root. The replay commands use the P
 
 The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens on the three transactions that expose the returning-buyer error. The [paper](../studies/papers/en/dax-counterexample-lab.pdf) describes the experiments and the boundaries of each result.
 
+## Audit a measure on your own schema
+
+Start with the [support team model](../examples/custom-schema/model.json) and its [net minutes measure](../examples/custom-schema/measure.dax). The first command replays the recorded example offline. The second collects a fresh run on Windows with Power BI Desktop. The third opens a local workbench. Follow the printed URL and select **Context Probe**. Use fresh output paths on each run.
+
+```sh
+python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html
+python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8 --out runs/support.zip --html runs/support-live.html
+python lab.py studio
+```
+
+Open the HTML and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. The declared additivity law requires the three outputs to agree with one another. This contradiction needs no reference answer. Expand **1-minimal certificate** to inspect all eight attempts to remove a fact row or a selected member.
+
+### JSON contract
+
+Use a UTF-8 object up to 32 KiB. The [example](../examples/custom-schema/model.json) shows all seven fields. Supply the expression after the equals sign in a separate UTF-8 file. Choose either `--schema` or a built-in `--task`. If you omit both output flags, a live `--schema` run writes a timestamped ZIP and HTML under `runs/`.
+
+| Field | Contract |
+|---|---|
+| `schema` | Map table names to column names and types. Use `string`, `dateTime`, `int64` or `double`. Supply two dimension tables and one to four facts, up to 24 columns per table. |
+| `axes` | Optional. Map `entity` and `date` to two-element arrays of table and column names. Defaults are `E[Entity]` (string) and `D[Date]` (dateTime). |
+| `measure_table`, `keys` | Name the measure's fact table. Map each fact to its unique generated `int64` row ID. |
+| `relationships` | Each entry names `fromTable`, `fromColumn` (fact), `toTable`, `toColumn` (axis). Each fact needs one active link to each axis. Additional roles can set `active` to `false`. The default `direction` is `oneDirection` from dimension to fact. A single-fact model may have one active `bothDirections` link. |
+| `domains` | Optional. Give each non-key fact field a list of 1–32 sample values of its type, including `null` if appropriate. Use ISO dates. The generator fills unspecified fields and constructs all keys. |
+| `axioms` | Select one or more of the laws below. Each applies to **both** entity and date partitions or extensions. |
+
+* `idle_member_invariance` requires an unchanged value, including BLANK, after adding a member missing from every related fact column.
+* `additive_partition` requires the union to equal the sum of disjoint parts.
+* `non_negative_subadditivity` requires integer counts, zero on empty sets, and a union between the larger part and the sum.
+* `convex_combination_bounds` requires a union between the two part values. Use it for means or ratios only when both weights are positive.
+
+For sums and means the generator requires visible rows in every fact in both parts. The user must ensure these rows yield numeric results and meet any business eligibility or weight conditions. A BLANK in a partition violates that contract. Choose laws carefully. A balance that adds across accounts can still be nonadditive over time. Use the [built-in laboratory](context-search.html) for task-specific assumptions.
+
+Each seed produces 72 synthetic cases. The adaptive policy uses structural signals and previous candidate outputs. It stops at the first violation or the query budget. Reduction preserves the failure and validates every single deletion. A miss leaves other inputs untested. Bounded checks are available for built-in tasks 01, 03, 04 and 07 only. Studio's risk preview works without Power BI. Its native runs use the local engine. Download the ZIP or HTML before stopping Studio. Both can contain the expression and model details.
+
 Run `python lab.py probe replay --html runs/context-search.html` to create the interactive lab in a fresh file. Add `--out runs/context-tables` to export the five verified JSON tables. Run `python studies/context-search/cegis_repair.py replay` to verify the [four-arm repair study](../studies/context-search/cegis.md) offline.
 
 Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe replay --archive studies/context-search/pilot.zip`.

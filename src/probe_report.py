@@ -1,0 +1,180 @@
+"""Standalone context report. Accept only a verified custom-search transcript."""
+from html import escape
+from pathlib import Path
+
+from context_axioms import ADD, BOUNDS, COUNT, IDLE
+
+
+_TEMPLATE = Path(__file__).parent / "web_assets/probe_report.html"
+_SIDE = {"left": "Left", "right": "Right", "a": "Part A", "b": "Part B", "union": "A ∪ B"}
+
+
+def _h(text):
+    return escape(str(text))
+
+
+def _label(name):
+    return _h(name.replace("_", " ").capitalize())
+
+
+def _value(value):
+    return "BLANK" if value is None else _h(value)
+
+
+def _card(value):
+    exact = _value(value)
+    if value is None or len(exact) <= 9:
+        return f"<strong>{exact}</strong>"
+    return f'<strong class="compact" title="{exact}">≈{value:.6g}</strong>'
+
+
+def _outputs(row):
+    return " · ".join("Error" if c["error"] else _value(c["actual"]) for c in row["cells"])
+
+
+def _table(headers, rows, *, ledger=False):
+    heads = "".join(f'<th scope="col">{_h(h)}</th>' for h in headers)
+    body = []
+    for visible, values in rows:
+        cells = "".join(f'<td data-label="{_h(k)}">{v}</td>'
+                        for k, v in zip(headers, values, strict=True))
+        body.append(f'<tr class="{"visible" if visible else ""}">{cells}</tr>')
+    css = "ledger" if ledger else "list"
+    return (f'<div class="scroll {css}" tabindex="0"><table><thead><tr>{heads}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>')
+
+
+def _detail(name, title, body):
+    return f'<details id="{name}"><summary>{title}</summary>{body}</details>'
+
+
+def _external_views(model, case, result):
+    axes = model.get("axes", {"entity": ["E", "Entity"], "date": ["D", "Date"]})
+    sides = ("a", "b", "union") if "union" in case else ("left", "right")
+    for side, cell in zip(sides, result["cells"], strict=True):
+        tables = case.get("right_tables", case["tables"]) if side == "right" else case["tables"]
+        choice = case[side]
+        grids = []
+        for name, rows in tables.items():
+            if name not in model["keys"]:
+                continue
+            columns = list(model["schema"][name])
+            ids = cell["visible_by_table"][name]
+            visible = [r[model["keys"][name]] in ids for r in rows]
+            grids.append(dict(name=name, columns=columns, visible=visible,
+                              rows=[[r[c] for c in columns] for r in rows]))
+        yield dict(side=side, **choice, **cell, grids=grids, axes=axes)
+
+
+def _explain(case, result):
+    name = case["axiom"]
+    values = [c["actual"] for c in result["cells"]]
+    if name == IDLE:
+        return "Adding an idle member should leave the value unchanged, including BLANK."
+    if name == COUNT:
+        return "All counts must be nonnegative integers. The union must be at least the larger count and at most their sum."
+    if name in (ADD, BOUNDS):
+        if None in values:
+            return "The contract requires a number for each part and their union. The measure returned BLANK."
+        a, b, _ = values
+        if name == ADD:
+            return f"The two parts are disjoint. Their contributions should sum to {_value(a+b)} in the union."
+        return f"The combined value should lie between {_value(min(a,b))} and {_value(max(a,b))}."
+    # Additional built-in contracts share their interpretation with the research lab.
+    from context_lab import _explain as explain
+    return _h(explain(result, case))
+
+
+def _view(view):
+    side = view["side"]
+    filters = ""
+    for role, key in (("entity", "entities"), ("date", "dates")):
+        label = key.capitalize()
+        if "axes" in view:
+            table, col = view["axes"][role]
+            label = f"{table}[{col}]"
+        filters += f'<dt>{_h(label)}</dt><dd>{", ".join(map(_h, view[key]))}</dd>'
+    body = [f'<div id="view-{side}" class="context"><dl>{filters}</dl>']
+    for grid in view["grids"]:
+        rows, visible = grid["rows"], grid["visible"]
+        body.append(f'<h3>{_h(grid["name"])} <small>{sum(visible)} of {len(rows)} visible</small></h3>')
+        body.append(_table(grid["columns"], ((show, map(_value, row)) for show, row in zip(visible, rows, strict=True)),
+                           ledger=True) if rows else "<p>No records remain in this table.</p>")
+    return "".join(body) + "</div>"
+
+
+def _witness(plan, reduced):
+    case, result, trace = reduced["case"], reduced["after"], reduced["trace"]
+    if plan.get("schema"):
+        views = list(_external_views(plan["schema"], case, result))
+    else:
+        from context_lab import _ledgers
+        from context_native import schema_contract
+        views = list(_ledgers(schema_contract(plan["task"]), case, result))
+    tabs = []
+    for i, view in enumerate(views):
+        side = view["side"]
+        tabs.append(f'<input type="radio" id="pick-{side}" aria-controls="view-{side}" '
+                    f'name="pick" {"checked" if i == 0 else ""}>'
+                    f'<label data-side="{side}" for="pick-{side}">{_SIDE[side]}'
+                    f'{_card(view["actual"])}</label>')
+    layout = "triad" if len(views) == 3 else "pair"
+    card = (f'<section><div class="flag">Law violation</div><h1>{_label(result["axiom"])}</h1>'
+            f'<p class="finding">{_explain(case, result)}</p>'
+            f'<fieldset class="{layout}"><legend>Compare filters</legend>'
+            + "".join(tabs) + "".join(map(_view, views)) + "</fieldset>"
+            '<p class="note">Highlighted rows pass the outer filters. The measure can change those filters.</p></section>')
+    checks = []
+    if not trace["one_minimal"] or [v["removed"] for v in trace["certificate"]] != trace["minimal"]:
+        raise ValueError("Incomplete 1-minimal certificate.")
+    for test in trace["certificate"]:
+        item = trace["evaluations"][test["evaluation"]]["verdict"]
+        if test["matches"] or item["matches"]:
+            raise ValueError("A deletion still preserves the violation.")
+        outcome = _outputs(item["result"]) if "result" in item else _h(item.get("detail", "Precondition lost"))
+        checks.append((False, [_h(test["removed"]), _label(item["reason"]), outcome]))
+    body = ('<p>No single record or selected member can be removed while preserving the same violation. '
+            'Other deletion orders may yield smaller examples.</p>'
+            + _table(["Removed", "Decision", "Outputs or precondition"], checks))
+    if any(len(_value(v["actual"])) > 9 for v in views):
+        card += _detail("precision", "Full precision", _outputs(result))
+    return card + _detail("proof", f"1-minimal certificate · {len(checks)} checks", body)
+
+
+def render(data):
+    """Render the recorded comparisons and proof with native HTML controls only."""
+    plan, steps, scope = data["plan"], data["steps"], data["scope"]
+    name = "Custom schema" if plan.get("schema") else f'Task {_h(plan["task"])}'
+    errors = sum(r["state"] == "runtime_error" for r in steps)
+    sections = [f'<header><span>Context Probe</span><b>{name}</b></header>',
+                f'<p class="note">{_label(plan["strategy"])} · {len(steps)} of {_h(plan["budget"])} probes '
+                f'· {len(data["receipts"])} recorded native requests</p>']
+    if data["reduction"]:
+        sections.append(_witness(plan, data["reduction"]))
+    else:
+        state = "Execution errors" if errors or scope and scope["counts"]["errors"] else "No violation observed"
+        sections.append(f'<section><h1>{state}</h1><p>The run found no semantic contradiction. '
+                        'Other inputs or untested rules may still expose one.</p></section>')
+    if scope:
+        counts = scope["counts"]
+        text = (f'<section><h2>Bounded checks · {_label(scope["status"])}</h2>'
+                f'<p>{counts["ledgers"]} representative ledgers · {counts["selections"]} selections · '
+                f'{counts["laws"]} law checks · {counts["errors"]} error cells</p>')
+        if scope["certificate"]:
+            cert = scope["certificate"]
+            text += (f'<p>Verified up to {_h(cert["scope"]["max_rows"])} rows in this finite domain. '
+                     f'Tabular {_h(cert["version"])}.</p><code>{_h(cert["receipts_sha256"])}</code>')
+        sections.append(text + "</section>")
+    history = [(False, [str(i), _h(r["operator"]), _label(r["axiom"]), _outputs(r), _label(r["state"])])
+               for i, r in enumerate(steps, 1)]
+    if history:
+        unit = "probe" if len(steps) == 1 else "probes"
+        sections.append(_detail("history", f"Search history · {len(steps)} {unit}",
+                                _table(["Step", "Operator", "Law", "Outputs", "Outcome"], history)))
+    hints = [f'<h3>{_label(r["family"])} <small>{r["score"]}/3</small></h3><ul>'
+             + "".join(f"<li>{_h(reason)}</li>" for reason in r["reasons"]) + "</ul>"
+             for r in data["ranking"] if r["score"]]
+    sections.append(_detail("signals", f"Static risk signals · {len(hints)}",
+                            "".join(hints) or "<p>No matching structural signals.</p>"))
+    sections.append(_detail("formula", "Inspect DAX", f'<pre>{_h(plan["expression"])}</pre>'))
+    return _TEMPLATE.read_text(encoding="utf-8").replace("__REPORT__", "\n".join(sections))

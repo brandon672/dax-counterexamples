@@ -1,0 +1,153 @@
+"""Exercise the public schema entry point against a real, candidate-only recording."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+if not __package__:
+    import _checkout
+    from test_probe_schema import sample
+else:
+    from .test_probe_schema import sample
+
+from axiom_study import Receipts
+from context_axioms import ADD, BOUNDS, COUNT, IDLE
+from context_external import observe
+from context_reduce import components, failure_signature
+import probe
+import probe_schema as schema
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / "examples/custom-schema"
+SAMPLE = DEMO / "sample.zip"
+
+
+class SchemaCLI(unittest.TestCase):
+    def setUp(self):
+        deny = AssertionError("External model read a benchmark answer.")
+        for name in ("_reference", "expected_value"):
+            self.enterContext(patch("context_native." + name, side_effect=deny))
+
+    def test_replay_reconstructs_queries_and_every_single_deletion(self):
+        data = probe._read_zip(SAMPLE)
+        spec = json.loads((DEMO / "model.json").read_text("utf8"))
+        plan = probe.probe_plan(schema=spec, budget=8, expression=(DEMO / "measure.dax").read_text("utf8"))
+        self.assertEqual(data["plan"], plan)
+        for key in ("pool_sha256", "ranking", "steps", "reduction", "receipts"):
+            self.assertTrue(data[key])
+        calls = []
+        recorded = Receipts(recorded=data["receipts"])
+
+        def offline(request):
+            self.assertIsNone(request["reference"])
+            self.assertNotIn("StudyReference", str(request))
+            self.assertIn("IFERROR([Candidate], TRUE())", str(request["queries"]))
+            calls.append(request)
+            return recorded(request)
+
+        with patch("minimize_native.NativeSession", side_effect=AssertionError("Offline only")):
+            probe._verify_custom(data)
+            rebuilt = probe._custom(plan, recorded, version=probe.EXTERNAL_FORMAT)
+            self.assertEqual(rebuilt, data)
+            from context_external import run
+            self.assertEqual(run(plan, offline)["steps"], data["steps"])
+        self.assertGreaterEqual(len(calls), len(data["receipts"]))
+        reduced = data["reduction"]
+        self.assertEqual(failure_signature(reduced["before"]), failure_signature(reduced["after"]))
+        self.assertEqual(reduced["after"]["axiom"], ADD)
+        cells = reduced["after"]["cells"]
+        self.assertAlmostEqual(cells[2]["actual"], 101 / 3)
+        self.assertEqual([c["actual"] for c in cells[:2]], [37, 27])
+        self.assertEqual(cells[-1]["visible_by_table"], {"Credits": [4, 5], "Work Logs": [1, 2]})
+        self.assertEqual(len(set(cells[-1]["visible_rows"])), 4)
+        trace = reduced["trace"]
+        self.assertTrue(trace["one_minimal"])
+        labels = components(reduced["case"], row_keys=spec["keys"])
+        self.assertEqual(len(labels), 8)
+        self.assertCountEqual(labels, [d["removed"] for d in trace["certificate"]])
+        for entry in trace["certificate"]:
+            self.assertFalse(entry["matches"])
+            self.assertEqual(set(entry["remaining"]), set(labels) - {entry["removed"]})
+
+    def test_schema_command_rebuilds_a_replayable_archive(self):
+        data = probe._read_zip(SAMPLE)
+        with TemporaryDirectory() as tmp, patch("minimize_native.NativeSession") as native:
+            dest = Path(tmp) / "support.zip"
+            html = Path(tmp) / "audit.html"
+            native.return_value.__enter__.return_value.evaluate.side_effect = Receipts(recorded=data["receipts"])
+            argv = ["probe", "--schema", DEMO / "model.json", "--formula", DEMO / "measure.dax",
+                    "--budget", "8", "--out", dest, "--html", html]
+            with patch.object(sys, "argv", list(map(str, argv))), redirect_stdout(StringIO()):
+                probe.main()
+            self.assertEqual(probe._read_zip(dest), data)
+            report = Path(tmp) / "replayed.html"
+            cmd = [sys.executable, "-B", "lab.py", "probe", "--replay-custom", dest, "--html", report]
+            out = subprocess.check_output(cmd, cwd=ROOT, encoding="utf8", env=dict(os.environ, PYTHONUTF8="1"))
+            self.assertIn("8 single deletions checked", out)
+            self.assertEqual(html.read_bytes(), report.read_bytes())
+            base = Path(tmp) / "auto"
+            with patch.object(sys, "argv", list(map(str, argv[:-4]))), redirect_stdout(StringIO()), \
+                    patch.object(probe, "fresh_name", return_value=base):
+                probe.main()
+            self.assertEqual(probe._read_zip(base.with_suffix(".zip")), data)
+            self.assertEqual(base.with_suffix(".html").read_bytes(), report.read_bytes())
+
+    def test_reject_modified_projections_or_proof(self):
+        for key, value in [("EntityMembers", "fake"), ("DateMembers", 0), ("PairSide", "b"),
+                           ("FactRows0", "5"), ("FactRows1", "1,5"), ("ScopeValue", False)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                data = probe._read_zip(SAMPLE)
+                receipt = data["receipts"][data["steps"][0]["requests"][0]]
+                receipt["result"]["axes"]["dimension"]["matrix"]["rows"][0][key] = value
+                probe._verify_custom(data)
+        for field in ("pool_sha256", "ranking", "receipts", "reduction"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                data = probe._read_zip(SAMPLE)
+                data[field] = {}
+                probe._verify_custom(data)
+
+    def test_reject_ambiguous_or_invalid_inputs_before_opening_an_engine(self):
+        with TemporaryDirectory() as tmp, patch("minimize_native.NativeSession") as session:
+            bad = Path(tmp) / "bad.json"
+            good = DEMO / "model.json"
+            for options, body in [
+                    (["--schema", good, "--task", "03"], ""),
+                    (["--schema", good, "--bounded", "1"], ""),
+                    (["--schema", bad], '{"schema":{},"schema":{}}'),
+                    (["--schema", bad], " " * (32768 + 1)),
+                    (["--schema", bad], '{"schema": NaN}'),
+                    (["--schema", bad], "[" * 3000 + "]" * 3000)]:
+                bad.write_text(body, encoding="utf8")
+                argv = ["probe", "--formula", DEMO / "measure.dax", *options]
+                with patch.object(sys, "argv", list(map(str, argv))), redirect_stderr(StringIO()), \
+                        self.assertRaises(SystemExit) as stopped:
+                    probe.main()
+                self.assertEqual(stopped.exception.code, 2)
+            session.assert_not_called()
+
+    @unittest.skipUnless(os.name == "nt" and os.environ.get("DAXLAB_TEST_NATIVE") == "1",
+                         "requires Windows Power BI Desktop and DAXLAB_TEST_NATIVE=1")
+    def test_native_direction_default_axes_and_empty_fact(self):
+        from minimize_native import NativeSession
+        spec = sample()
+        spec["relationships"][0]["direction"] = "bothDirections"
+        model = schema.contract(spec)
+        pool = schema.pool(spec, 47)
+        expressions = {IDLE: "SUM('Support Logs'[Fee])", ADD: "SUM('Support Logs'[Fee])",
+                       COUNT: "COUNTROWS('Support Logs') + 0", BOUNDS: "AVERAGE('Support Logs'[Fee])"}
+        with NativeSession() as session:
+            evaluate = Receipts(session=session)
+            for _, case in pool[:8]:
+                result = observe(spec, model, expressions[case["axiom"]], case, evaluate)
+                self.assertEqual(result["state"], "self_consistent")
+            case = pool[0][1]
+            case["tables"]["Support Logs"] = []
+            result = observe(spec, model, expressions[IDLE], case, evaluate)
+            self.assertEqual([cell["actual"] for cell in result["cells"]], [None, None])
+            self.assertEqual(result["state"], "self_consistent")

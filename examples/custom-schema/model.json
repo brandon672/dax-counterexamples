@@ -1,0 +1,28 @@
+{
+  "schema": {
+    "Service Teams": {"Team": "string"},
+    "Calendar": {"WorkDay": "dateTime"},
+    "Work Logs": {
+      "LogID": "int64", "Team": "string", "WorkedOn": "dateTime",
+      "InvoicedOn": "dateTime", "Minutes": "int64", "Channel": "string"
+    },
+    "Credits": {
+      "CreditID": "int64", "Team": "string", "PostedOn": "dateTime", "Minutes": "int64"
+    }
+  },
+  "measure_table": "Work Logs",
+  "axes": {"entity": ["Service Teams", "Team"], "date": ["Calendar", "WorkDay"]},
+  "keys": {"Work Logs": "LogID", "Credits": "CreditID"},
+  "domains": {
+    "Work Logs": {"Minutes": [30, 45, 75, 120], "Channel": ["Phone", "Chat"]},
+    "Credits": {"Minutes": [1, 2, 3]}
+  },
+  "relationships": [
+    {"fromTable":"Work Logs", "fromColumn":"Team", "toTable":"Service Teams", "toColumn":"Team"},
+    {"fromTable":"Work Logs", "fromColumn":"WorkedOn", "toTable":"Calendar", "toColumn":"WorkDay"},
+    {"fromTable":"Work Logs", "fromColumn":"InvoicedOn", "toTable":"Calendar", "toColumn":"WorkDay", "active":false},
+    {"fromTable":"Credits", "fromColumn":"Team", "toTable":"Service Teams", "toColumn":"Team"},
+    {"fromTable":"Credits", "fromColumn":"PostedOn", "toTable":"Calendar", "toColumn":"WorkDay"}
+  ],
+  "axioms": ["idle_member_invariance", "additive_partition"]
+}

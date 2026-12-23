@@ -23,9 +23,12 @@ def _ledgers(spec, case, result):
         entities, dates = choice["entities"], choice["dates"]
         selected = {"E": entities, "D": dates}
         grids = []
-        for name, rows in tables.items():
+        # A replay builds the tables in insertion order. The sealed JSON sorts
+        # their names. Show the qualifying tables before the measure in both.
+        for name in sorted(tables, key=lambda t: (t == spec["measure_table"], t)):
             if name in selected:
                 continue
+            rows = tables[name]
             columns = list(spec["schema"][name])
             primary = name == spec["measure_table"]
             if primary:
@@ -136,5 +139,6 @@ def _payload(data):
 def render(data):
     """Return one UTF-8 HTML document. No native engine or build step is needed."""
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    payload = json.dumps(_payload(data), ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+    payload = json.dumps(_payload(data), ensure_ascii=True, allow_nan=False,
+                         sort_keys=True, separators=(",", ":"))
     return template.replace("__LAB_DATA__", payload.replace("<", r"\u003c"))

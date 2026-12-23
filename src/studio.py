@@ -27,9 +27,45 @@ ASSETS = SOURCE_DIR / "studio_ui"
 BODY_LIMIT = 64 * 1024
 LEDGER_BODY_LIMIT = 16 * 1024 * 1024
 FORMULA_LIMIT = 24 * 1024
+SCHEMA_LIMIT = 32 * 1024
+PROBE_BODY_LIMIT = 96 * 1024
 SUPPORTED = sys.platform == "win32"
-JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json|matrix-archive\.zip))?$")
+JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json|matrix-archive\.zip|evidence\.zip))?$")
 LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock", "/api/ledger/review", "/api/ledger/matrix"}
+PROBE_POST = {"/api/probe/risks", "/api/probe/run"}
+PROBE_TASKS = {
+    "01": "Closing balance", "02": "Cash received", "03": "Paying customers",
+    "04": "Daily mean revenue", "05": "Daily peak revenue", "06": "Gross margin",
+    "07": "Returning buyers", "08": "Comparable growth", "09": "Open orders",
+    "10": "Comparable stores",
+}
+
+
+def probe_options(enabled):
+    from context_axioms import POOL_CONTRACTS
+    from context_bounded import DATES
+    from context_native import schema_contract
+    demo = ROOT / "examples/custom-schema"
+    tasks = [dict(id=key, title=title, model=schema_contract(key), bounded=key in DATES,
+                  axioms=POOL_CONTRACTS[key]) for key, title in PROBE_TASKS.items()]
+    return dict(enabled=enabled, tasks=tasks, example={
+        "schema": (demo / "model.json").read_text("utf-8-sig"),
+        "formula": (demo / "measure.dax").read_text("utf-8-sig").strip(),
+    })
+
+
+def run_probe(plan, output):
+    from probe import execute_plan
+    return execute_plan(plan, output)
+
+
+def probe_result(output, job_id, summary):
+    if (summary["status"] not in {"violation", "runtime_error", "no_violation"}
+            or not all((output / file).is_file() and not (output / file).is_symlink()
+                       for file in ("report.html", "evidence.zip"))):
+        raise ValueError("The probe did not produce a complete result.")
+    return {"status": "reviewed", "summary": summary,
+            "report": f"/results/{job_id}/report.html", "archive": f"/results/{job_id}/evidence.zip"}
 
 
 def run_formula(action, task, formula_path, output):
@@ -124,12 +160,13 @@ def suggestion_result(output, job_id):
 
 class Studio:
     def __init__(self, workspace, runner=check_formula, enabled=SUPPORTED, suggestion_runner=suggest_formula,
-                 ledger_runner=run_ledger, matrix_runner=run_matrix):
+                 ledger_runner=run_ledger, matrix_runner=run_matrix, probe_runner=run_probe):
         self.workspace = Path(workspace)
         self.runner = runner
         self.suggestion_runner = suggestion_runner
         self.ledger_runner = ledger_runner
         self.matrix_runner = matrix_runner
+        self.probe_runner = probe_runner
         self.enabled = enabled
         self.sessions = {}
         self.jobs = {}
@@ -180,6 +217,10 @@ class Studio:
         try:
             folder.mkdir()
             output = folder/"output"
+            if action == "probe":
+                summary = self.probe_runner(submission, output)
+                update = probe_result(output, job_id, summary)
+                return
             if action in {"ledger", "matrix"}:
                 envelope_path = folder/"lock.json"
                 if action == "matrix":
@@ -216,10 +257,13 @@ class Studio:
                     update["message"] += "\n" + tail
         except subprocess.TimeoutExpired:
             update["message"] = "The check timed out. Check the local engine and try again."
-        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, IndexError, RuntimeError,
+                ArithmeticError, subprocess.SubprocessError) as exc:
             update["message"] = "Local execution failed: " + str(exc)
-        with self.lock:
-            self.jobs[job_id].update(update)
+        finally:
+            # A worker that exits unexpectedly must not leave the client polling forever.
+            with self.lock:
+                self.jobs[job_id].update(update)
 
     def status(self, owner, job_id):
         with self.lock:
@@ -239,7 +283,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
-    def _reply(self, code, body, mime="application/json; charset=utf-8", *, cookie="", document=False, download=None):
+    def _reply(self, code, body, mime="application/json; charset=utf-8", *, cookie="", document=False, download=None,
+               embed=False):
         if isinstance(body, dict):
             body = json.dumps(body,ensure_ascii=False).encode("utf-8")
         elif isinstance(body,str):
@@ -253,6 +298,9 @@ class Handler(BaseHTTPRequestHandler):
         policy = "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         if document:
             policy = "sandbox allow-scripts allow-downloads; default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+        if embed:
+            # Probe reports use CSS and native HTML controls only. Keep a unique origin.
+            policy = "sandbox; default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'self'"
         self.send_header("Content-Security-Policy",policy)
         if cookie:
             self.send_header("Set-Cookie",f"dax_session={cookie}; Path=/; HttpOnly; SameSite=Strict")
@@ -295,13 +343,15 @@ class Handler(BaseHTTPRequestHandler):
         address = urlsplit(self.path)
         path = address.path
         download_report = parse_qs(address.query).get("download") == ["1"]
-        if path in {"/", "/ledgers"}:
+        pages = {"/": "index.html", "/ledgers": "ledger.html", "/probe": "probe.html"}
+        if path in pages:
             owner, token = self.app.session(self._cookie(), create=True)
             if not owner:
                 return self._error(429,"The session limit has been reached. Restart the workbench.")
-            html = (ASSETS/("ledger.html" if path == "/ledgers" else "index.html")).read_text("utf-8").replace("__TOKEN__",token)
+            html = (ASSETS/pages[path]).read_text("utf-8").replace("__TOKEN__",token)
             return self._reply(200, html, "text/html; charset=utf-8", cookie=owner)
         assets = {"/studio.css":("studio.css","text/css"), "/studio.js":("studio.js","text/javascript"),
+                  "/probe.css":("probe.css","text/css"), "/probe.js":("probe.js","text/javascript"),
                   "/ledger.css":("ledger.css","text/css"), "/ledger.js":("ledger.js","text/javascript")}
         if path in assets:
             name, mime = assets[path]
@@ -323,6 +373,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(403,"Open the workbench to start a session.")
         if path == "/api/catalog":
             return self._reply(200,{"tasks":self.app.catalog,"enabled":self.app.enabled})
+        if path == "/api/probe/options":
+            return self._reply(200, probe_options(self.app.enabled))
         if path == "/api/ledger/template":
             task = parse_qs(address.query).get("task", [])
             if len(task) != 1 or task[0] not in {"05", "07"}:
@@ -337,8 +389,11 @@ class Handler(BaseHTTPRequestHandler):
             if state and action=="results" and file and path in (state.get("report"), state.get("data"), state.get("formulaDownload"),
                                                                   state.get("record"), state.get("locked"), state.get("archive")):
                 data = (self.app.workspace/job_id/"output"/file).read_bytes()
-                if file == "matrix-archive.zip":
+                if file in {"matrix-archive.zip", "evidence.zip"}:
                     return self._reply(200,data,"application/zip",download=file)
+                if file == "report.html" and state["action"] == "probe":
+                    return self._reply(200, data, "text/html; charset=utf-8", document=True, embed=True,
+                                       download="probe-report.html" if download_report else None)
                 if file == "report.html" and state["action"] == "matrix" and download_report:
                     return self._reply(200,data,"text/html; charset=utf-8",document=True,download="matrix-report.html")
                 mime = {"report.html":"text/html", "suggested.dax":"text/plain"}.get(file, "application/json")
@@ -352,18 +407,21 @@ class Handler(BaseHTTPRequestHandler):
         owner, token = self.app.session(self._cookie())
         if not owner or not secrets.compare_digest(self.headers.get("X-DAX-Token","").encode(),token.encode()):
             return self._reject_post(403,"This session could not be verified. Refresh the page.")
-        if self.path != "/api/jobs" and self.path not in LEDGER_POST:
+        if self.path != "/api/jobs" and self.path not in LEDGER_POST | PROBE_POST:
             return self._reject_post(404,"Endpoint not found.")
         if self.headers.get_content_type() != "application/json":
             return self._reject_post(415,"Send the request as JSON.")
         try:
             length = int(self.headers.get("Content-Length","-1"))
-            limit = LEDGER_BODY_LIMIT if self.path in LEDGER_POST else BODY_LIMIT
+            limit = (LEDGER_BODY_LIMIT if self.path in LEDGER_POST else
+                     PROBE_BODY_LIMIT if self.path in PROBE_POST else BODY_LIMIT)
             if not 0 < length <= limit:
                 return self._reject_post(413,f"The request body is empty or exceeds {limit//1024} KiB.")
             body = self.rfile.read(length)
             if self.path in LEDGER_POST:
                 return self._ledger_post(owner, body)
+            if self.path in PROBE_POST:
+                return self._probe_post(owner, body)
             payload = json.loads(body)
             if not isinstance(payload,dict):
                 raise ValueError
@@ -379,6 +437,48 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400,"Choose a task and enter a DAX measure.")
         code, result = self.app.start(owner,task,formula,action)
         self._reply(code,result)
+
+    def _probe_post(self, owner, body):
+        from probe import parse_schema, plan_risks, probe_plan
+        preview = self.path == "/api/probe/risks"
+        try:
+            data = loads(body.decode("utf-8"))
+            if (not isinstance(data, dict) or ("task" in data) == ("schema" in data)
+                    or data.keys() - {"task", "schema", "formula", "budget", "bounded"}):
+                return self._error(400, "Choose a built-in task or supply a schema.")
+            formula = data.get("formula")
+            if not isinstance(formula, str) or not formula.strip() or "\x00" in formula:
+                return self._error(400, "Enter a DAX expression.")
+            if len(formula.encode("utf-8")) > FORMULA_LIMIT:
+                return self._error(413, "The measure exceeds 24 KiB.")
+            task, model = data.get("task"), data.get("schema")
+            if "task" in data and (not isinstance(task, str) or task not in PROBE_TASKS):
+                return self._error(400, "Choose a built-in task from 01 to 10.")
+            if "schema" in data:
+                if not isinstance(model, (dict, str)):
+                    return self._error(400, "Supply a JSON model object or JSON text.")
+                if isinstance(model, dict):
+                    model = json.dumps(model, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                if len(model.encode("utf-8")) > SCHEMA_LIMIT:
+                    return self._error(413, "The schema exceeds 32 KiB.")
+            budget, bound = data.get("budget", 5), data.get("bounded")
+            if type(budget) is not int or not 1 <= budget <= 60:
+                return self._error(400, "Choose a probe budget from 1 to 60.")
+            if bound is not None and (type(bound) is not int or bound not in (1, 2, 3)):
+                return self._error(400, "Choose a row bound from 1 to 3.")
+        except (ValueError, TypeError, RecursionError):
+            return self._error(400, "The probe request must be valid UTF-8 JSON with unique fields.")
+        try:
+            schema = parse_schema(model.removeprefix("\ufeff")) if model is not None else None
+            plan = probe_plan(task=task, schema=schema, expression=formula, budget=budget, bounded=bound)
+            if preview:
+                return self._reply(200, {"valid": True, "ranking": plan_risks(plan)})
+        except (ValueError, KeyError, TypeError, RecursionError) as exc:
+            # Incomplete JSON is expected during editing. No native job is started.
+            detail = str(exc)[:400].encode("utf-8", "replace").decode()
+            return self._reply(200 if preview else 400, {"valid": False, "error": detail})
+        code, state = self.app.start(owner, task or "custom", plan, "probe")
+        self._reply(code, state)
 
     def _ledger_post(self, owner, body):
         try:

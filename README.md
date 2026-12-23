@@ -10,7 +10,7 @@ Three transactions are enough to make a Power BI report contradict itself. From 
 
 The measure filters current purchases to a single selected store. The grand total has two stores in scope. Remove line 2 and J has no earlier purchase. Remove line 3 and only Cedar has a purchase in the period. Its subtotal is still 1 and the company total still reads 0. Remove line 10 instead and both the reference and the measure give 0. [Try the three deletions](https://brandon672.github.io/dax-counterexamples/) · [Read the paper (PDF)](https://brandon672.github.io/dax-counterexamples/dax-counterexample-lab.pdf) · [Paper in Markdown](studies/papers/en/dax-counterexample-lab.md)
 
-**Research branch** · [Explore the context study](studies/context-search/README.md) with `python lab.py probe replay --html runs/context-search.html`. Inspect a counterexample, switch filters and compare four search policies on 35 executable drafts. The [earlier two-line example](studies/context-search/README.md#historical-nine-pair-pilot) remains available separately.
+**Research branch** · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) to change filters and compare four search policies on 35 executable drafts. [Try your own schema in Studio or the CLI](docs/README.md#audit-a-measure-on-your-own-schema). Offline, open [the standalone page](docs/context-search.html) or [rebuild it from the evidence](studies/context-search/README.md).
 
 ## Six settings, ten business questions
 

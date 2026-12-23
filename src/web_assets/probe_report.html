@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Context Probe · DAX Counterexample Lab</title>
+<style>
+:root{--ink:#12323d;--teal:#00695f;--line:#d4dfe2;--sub:#506574;--mint:#e0f5ee}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(95%,980px);margin:16px auto 28px}
+header,h3{display:flex;align-items:center;justify-content:space-between;gap:5px 14px;flex-wrap:wrap}
+header{font-size:20px;font-weight:650;letter-spacing:-.02em}
+header b,.flag{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--teal);font-weight:700}
+section,details{border:1px solid var(--line);border-radius:12px;padding:19px 22px;margin-top:12px;background:#fff}
+h1,h2,h3,p,ul,pre{margin:0}
+h1{font-size:clamp(20px,3vw,28px);line-height:1.25;letter-spacing:-.025em}
+h2{font-size:18px}
+h3{font-size:15px;margin:14px 0 6px}
+p,ul,pre{margin-top:8px}
+small,.note,dt{font-size:13px;color:var(--sub);font-weight:450}
+small{white-space:nowrap}
+.flag{color:#914511;margin-bottom:4px}
+.finding{color:#714120;background:#fcf5ea;border-left:3px solid #c9742e;padding:9px 13px;margin:13px 0 16px;border-radius:0 6px 6px 0}
+fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;min-inline-size:0;border:0}
+fieldset.triad{grid-template-columns:repeat(3,minmax(0,1fr))}
+legend,input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+label{cursor:pointer;grid-row:1;border:1px solid var(--line);padding:12px 16px;background:#fafcfc;border-radius:9px;font-size:13px;font-weight:600;container-type:inline-size}
+label:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #819398;margin-right:6px;vertical-align:baseline}
+label:hover{border-color:var(--teal)}
+input:checked+label{color:var(--teal);background:var(--mint);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+input:checked+label:before{background:var(--teal);box-shadow:inset 0 0 0 2px white}
+input:focus-visible+label,:focus-visible{outline:3px solid #d4772a;outline-offset:2px}
+strong{display:block;font-size:clamp(13px,18cqi,28px);line-height:1.3;letter-spacing:-.035em}
+.compact{font-size:clamp(12px,15cqi,24px)}
+.context{display:none;grid-column:1/-1;min-width:0}
+#pick-left:checked~#view-left,#pick-right:checked~#view-right,#pick-a:checked~#view-a,
+#pick-b:checked~#view-b,#pick-union:checked~#view-union{display:block}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:4px 0}
+dd,pre,code,.ledger td{font:13px/1.5 ui-monospace,Consolas,monospace}
+dd{margin:0}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;text-align:left}
+td,th{padding:9px 11px;border-bottom:1px solid #dce6e8;font-size:13px;vertical-align:top}
+th{background:#f5f8f9;color:var(--sub);font-size:12px;font-weight:650}
+tr:last-child td{border:0}
+.ledger td,.ledger th{white-space:nowrap}
+.visible{color:#154f46;background:var(--mint)}
+.visible td:first-child{box-shadow:inset 3px 0 var(--teal)}
+details{padding:14px 22px;font-size:14px}
+summary{cursor:pointer;font-weight:650;font-size:15px}
+details[open] summary,details p{margin-bottom:12px}
+ul{padding-left:19px}
+pre{padding:14px;color:#effaf8;background:var(--ink);white-space:pre-wrap;border-radius:8px}
+@media(max-width:640px){
+ main{width:94%;margin-top:10px}
+ body,details{font-size:13px}
+ header{font-size:17px}
+ header b,.flag{font-size:10px}
+ section,details{padding:12px}
+ fieldset{gap:6px}
+ label{font-size:12px;padding:8px 6px}
+ .finding{margin:10px 0;padding:8px}
+ small,.note,dt,dd,.ledger td,pre{font-size:12px}
+ .scroll :is(td,th){padding:8px 6px}
+ .ledger :is(table,tbody){display:block}
+ .ledger thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .ledger tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px 4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+ .ledger tr:last-child{border:0}
+ .ledger tr td{padding:0;border:0;white-space:normal;min-width:0}
+ .ledger td:before{display:block;content:attr(data-label);color:var(--sub);font:600 11px/1.5 system-ui}
+ .ledger .visible{box-shadow:inset 3px 0 var(--teal)}
+ .ledger .visible td:first-child{box-shadow:none}
+ .list :is(table,tbody){display:block}
+ .list thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .list tr{display:grid;padding:10px;gap:4px;border-bottom:1px solid var(--line)}
+ .list tr:last-child{border-bottom:0}
+ .list td{display:grid;grid-template-columns:minmax(65px,28%) 1fr;gap:12px;border:0;padding:0}
+ .list td:before{content:attr(data-label);color:var(--sub);font-size:11px}
+ .list td:first-child{font-weight:650}
+}
+</style>
+</head>
+<body><main>__REPORT__</main></body>
+</html>

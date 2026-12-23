@@ -208,10 +208,15 @@ def _read_zip(path):
     with ZipFile(path) as archive:
         if sorted(archive.namelist()) != ["sha256.txt", "study.json"]:
             raise ValueError("Unexpected context archive inventory.")
+        if archive.getinfo("sha256.txt").file_size != 64 or archive.getinfo("study.json").file_size > 64 * 1024**2:
+            raise ValueError("Invalid digest length or context recording larger than 64 MiB.")
         body = archive.read("study.json")
         if hashlib.sha256(body).hexdigest() != archive.read("sha256.txt").decode("ascii"):
             raise ValueError("Study digest mismatch.")
-    return json.loads(body)
+    try:
+        return json.loads(body)
+    except RecursionError as exc:
+        raise ValueError("Context recording is too deeply nested.") from exc
 
 
 def value(number):
@@ -351,8 +356,121 @@ def render_report(data):
 CUSTOM_FORMAT = "dax-custom-search-v2"
 
 
+EXTERNAL_FORMAT = "dax-schema-probe-v1"
+SCHEMA_BYTES = 32 * 1024
+
+
+def parse_schema(text):
+    """Decode the same strict JSON dialect in Studio and at the command line."""
+    def object_pairs(items):
+        fields = dict(items)
+        if len(fields) != len(items):
+            raise ValueError("Duplicate JSON key in schema.")
+        return fields
+
+    def reject(token):
+        raise ValueError("Non-finite schema value.")
+
+    if not isinstance(text, str) or len(text.encode("utf8")) > SCHEMA_BYTES:
+        raise ValueError("Supply a schema JSON object of at most 32 KiB.")
+    try:
+        obj = json.loads(text, object_pairs_hook=object_pairs, parse_constant=reject)
+    except RecursionError as exc:
+        raise ValueError("Schema JSON is too deeply nested.") from exc
+    if not isinstance(obj, dict):
+        raise ValueError("Expected a schema JSON object.")
+    return obj
+
+
+def probe_plan(*, task=None, schema=None, expression, budget=5, seed=0, strategy="adaptive", bounded=None):
+    """Validate the entire plan before a worker or a native catalog can start."""
+    if (task is None) == (schema is None):
+        raise ValueError("Choose exactly one built-in task or external schema.")
+    if (not isinstance(expression, str) or not expression.strip() or "\x00" in expression
+            or len(expression.encode("utf-16-le")) > 2 * 65536):
+        raise ValueError("Enter one nonempty DAX expression, up to 65,536 UTF-16 code units.")
+    if type(seed) is not int or strategy not in STRATEGIES:
+        raise ValueError("Provide a known policy and an integer seed.")
+    if type(budget) is not int or not 1 <= budget <= 72:
+        raise ValueError("Use a search budget of 1 to 72.")
+    if bounded is not None and (type(bounded) is not int or bounded not in (1, 2, 3)
+                                or task is None or task not in BOUNDED_TASKS):
+        raise ValueError("Bounded domains are defined only for 01, 03, 04 and 07 with 1 to 3 rows.")
+    plan = dict(task=task, expression=expression.strip(), seed=seed, strategy=strategy,
+                budget=budget, bounded=bounded)
+    if schema is not None:
+        from probe_schema import contract
+        if len(json.dumps(schema, ensure_ascii=False, separators=(",", ":")).encode()) > SCHEMA_BYTES:
+            raise ValueError("The schema exceeds 32 KiB.")
+        contract(schema)
+        plan["schema"] = schema
+    elif not isinstance(task, str) or task not in CONTRACTS:
+        raise ValueError("Unknown built-in task.")
+    elif budget > 60:
+        from context_scenarios import scenarios
+        if budget > len(scenarios(task, DEFAULT_SEED)):
+            raise ValueError("The budget exceeds this task's probe pool.")
+    return plan
+
+
+def plan_risks(plan):
+    if "schema" in plan:
+        from probe_schema import contract
+        model = contract(plan["schema"])
+    else:
+        model = schema_contract(plan["task"])
+    return prioritize(model, plan["expression"], AXIS_FAMILIES)
+
+
+def _external(plan, evaluate, progress):
+    from context_external import run
+    plan = probe_plan(**plan)
+    ranking = plan_risks(plan)
+    if progress:
+        _show_risks(ranking)
+    result = run(plan, evaluate)
+    return dict(result, format=EXTERNAL_FORMAT, plan=plan, ranking=ranking, receipts=evaluate.used)
+
+
+def _live(plan, *, progress=False):
+    from axiom_study import Receipts
+    from minimize_native import NativeSession
+    version = EXTERNAL_FORMAT if "schema" in plan else CUSTOM_FORMAT
+    with NativeSession() as session:
+        data = _custom(plan, Receipts(session=session), progress=progress, version=version)
+    _verify_custom(data)
+    return data
+
+
+def _html(path, data):
+    from probe_report import render
+    body = render(data)
+    path.parent.mkdir(exist_ok=True, parents=True)
+    with path.open("x", encoding="utf8", newline="\n") as f:
+        f.write(body)
+
+
+def execute_plan(plan, output):
+    """Run an already validated Studio plan and return only safe summary fields."""
+    plan = probe_plan(**plan)
+    output.mkdir(parents=True, exist_ok=False)
+    data = _live(plan)
+    _write_zip(output / "evidence.zip", data)
+    _html(output / "report.html", data)
+    reduced = data["reduction"]
+    errors = (any(s["state"] == "runtime_error" for s in data["steps"])
+              or (data["scope"] and data["scope"]["counts"]["errors"]))
+    return dict(status="violation" if reduced else "runtime_error" if errors else "no_violation",
+                axiom=reduced["case"]["axiom"] if reduced else None,
+                steps=len(data["steps"]), checks=len(reduced["trace"]["certificate"]) if reduced else 0)
+
+
 def _custom(plan, evaluate, *, progress=False, version=CUSTOM_FORMAT):
     """Rebuild both the search and the deletion proof from candidate observations."""
+    if version == EXTERNAL_FORMAT and isinstance(plan.get("schema"), dict):
+        return _external(plan, evaluate, progress)
+    if "schema" in plan:
+        raise ValueError("Expected a versioned external schema plan.")
     if version == CUSTOM_FORMAT:
         from context_search import search_candidate
         from bounded_native import audit_scope
@@ -435,13 +553,13 @@ def _explain(row):
     }[name]
 
 
-def _show_counterexample(reduced):
+def _show_counterexample(reduced, dimensions=("E", "D")):
     case, row = reduced["case"], reduced["after"]
     trace = reduced["trace"]
     print(f"1-minimal counterexample for {case['axiom']} "
           f"({len(trace['certificate'])} single deletions checked)")
     for name, records in case["tables"].items():
-        if name in ("E", "D"):
+        if name in dimensions:
             continue
         other = case.get("right_tables", case["tables"])[name]
         versions = [(name, records)] if records == other else [(f"{name} (left)", records),
@@ -476,14 +594,18 @@ def _show_custom(data):
         if counts["errors"]:
             print(f"Runtime errors in {counts['errors']} bounded cells. No pass certificate.")
     if data["reduction"]:
-        _show_counterexample(data["reduction"])
+        dimensions = ("E", "D")
+        if "schema" in data["plan"]:
+            from probe_schema import contract
+            dimensions = [t for t, _ in contract(data["plan"]["schema"])["axes"]]
+        _show_counterexample(data["reduction"], dimensions)
     else:
         print("No semantic violation found in the checked cases. Unchecked inputs may still fail.")
         print("Self-consistency alone does not establish that a formula computes the intended measure.")
 
 
 def budget_search(args, parser):
-    if args.task or args.replay_custom:
+    if args.task or args.schema or args.replay_custom:
         if args.report or args.traces or args.check:
             parser.error("Study output options do not apply to a custom search.")
         if args.replay_custom:
@@ -494,27 +616,32 @@ def budget_search(args, parser):
             _verify_custom(data)
             _show_risks(data["ranking"])
         else:
-            from axiom_study import Receipts
-            from minimize_native import NativeSession
             if not args.formula:
-                parser.error("Use --task and --formula together.")
-            if args.bounded and args.task not in BOUNDED_TASKS:
-                parser.error("--bounded supports 01, 03, 04 and 07. Omit it for the online search alone.")
+                parser.error("Provide --formula with --task or --schema.")
+            if args.schema and not args.out and not args.html:
+                base = fresh_name("schema-probe")
+                args.out, args.html = base.with_suffix(".zip"), base.with_suffix(".html")
             if args.out and (args.out.exists() or args.out.suffix.lower() != ".zip"):
                 parser.error("Choose a fresh .zip path.")
-            expression = args.formula.read_text("utf-8-sig").strip()
-            if not expression:
-                parser.error("The DAX expression is empty.")
-            plan = dict(task=args.task, expression=expression, seed=args.seed if args.seed is not None else 0,
-                        strategy=args.strategy or "adaptive", budget=args.budget or 5, bounded=args.bounded)
-            with NativeSession() as session:
-                data = _custom(plan, Receipts(session=session), progress=True)
+            if args.schema and args.schema.stat().st_size > SCHEMA_BYTES:
+                parser.error("The schema file exceeds 32 KiB.")
+            if args.formula.stat().st_size > 4 * 65536:
+                parser.error("The measure file is too large.")
+            schema = parse_schema(args.schema.read_text("utf-8-sig")) if args.schema else None
+            plan = probe_plan(task=args.task, schema=schema, expression=args.formula.read_text("utf-8-sig"),
+                              seed=args.seed if args.seed is not None else 0, strategy=args.strategy or "adaptive",
+                              budget=args.budget or 5, bounded=args.bounded)
+            data = _live(plan, progress=True)
             if args.out:
-                _verify_custom(data)
                 _write_zip(args.out, data)
                 print(f"Saved the formula and evidence in {args.out}")
         _show_custom(data)
+        if args.html:
+            _html(args.html, data)
+            print(args.html)
         return
+    if args.html:
+        parser.error("--html requires --task, --schema or --replay-custom.")
     if any(v is not None for v in (args.formula, args.strategy, args.seed, args.budget,
                                     args.bounded, args.out)):
         parser.error("Study seeds and budgets are fixed. Use --task and --formula for a live candidate.")
@@ -559,11 +686,13 @@ def main():
     source.add_argument("--capture", type=Path, help="Capture the 55 formulas in one new session")
     source.add_argument("--archive", type=Path, help="Replay an alternate native archive")
     source.add_argument("--task", choices=sorted(CONTRACTS), help="Run a candidate without a reference")
+    source.add_argument("--schema", type=Path, help="External JSON model with user-declared axioms")
+    budgets.add_argument("--html", type=Path, help="Export a standalone interactive probe report")
     source.add_argument("--replay-custom", type=Path, help="Verify a local custom search ZIP offline")
     budgets.add_argument("--bounded", nargs="?", type=int, choices=(1, 2, 3), const=2, metavar="M",
                          help="After a miss, check canonical ledgers up to M rows (01/03/04/07, default 2)")
     budgets.add_argument("--out", type=Path, help="Save the local expression and custom evidence to a new ZIP")
-    budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task")
+    budgets.add_argument("--formula", type=Path, help="Local UTF-8 expression for --task or --schema")
     budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")
     budgets.add_argument("--seed", type=int, help="Live order seed (default 0)")
     budgets.add_argument("--budget", type=int, choices=range(1, 73), metavar="K", help="Live probe limit (default 5)")
@@ -597,7 +726,7 @@ def main():
         command.add_argument("--html", type=Path, help="Write a new self-contained report")
     argv = sys.argv[1:]
     if argv and argv[0].startswith("--") and any(
-            item.split("=")[0] in ("--task", "--formula", "--replay-custom") for item in argv):
+            item.split("=")[0] in ("--task", "--schema", "--formula", "--replay-custom") for item in argv):
         argv.insert(0, "search")
     args = parser.parse_args(argv)
     report = getattr(args, "html", None)
@@ -677,7 +806,7 @@ def main():
             with report.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(render_report(data))
             print(report)
-    except (BadZipFile, ValueError, OSError, RuntimeError, KeyError, TypeError, IndexError) as error:
+    except (BadZipFile, ValueError, OSError, RuntimeError, KeyError, TypeError, IndexError, OverflowError) as error:
         parser.error(str(error))
 
 

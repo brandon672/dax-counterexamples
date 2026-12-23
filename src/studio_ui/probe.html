@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="dax-token" content="__TOKEN__"><title>Context Probe | DAX Counterexample Lab</title>
+  <link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/probe.css">
+  <script defer src="/probe.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="DAX Lab home"><i class="logo" aria-hidden="true"><b></b><b></b><b></b></i>DAX<span>Lab</span></a>
+    <span class="workspace-name">Context Probe</span>
+    <nav class="top-right" aria-label="Other workbenches">
+      <span class="local"><i></i> Local session</span>
+      <a class="demo" href="/">Measure workbench</a><a class="demo" href="/ledgers">Ledger workbench</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>Context Probe</h1>
+        <p>Test a measure across filter contexts using synthetic rows. No reference measure is required.</p>
+      </div>
+      <button id="reset" type="button" disabled>Load support example</button>
+    </div>
+    <div class="bench">
+      <section class="sheet model" aria-labelledby="modelTitle">
+        <h2 id="modelTitle"><label for="task">Data model</label></h2>
+        <select id="task" disabled><option value="custom">Custom schema</option></select>
+        <div id="custom">
+          <div class="row"><label for="schema">Schema JSON</label>
+            <button id="browse" type="button" disabled>Upload JSON</button>
+            <input id="upload" type="file" accept=".json,application/json" hidden>
+          </div>
+          <textarea id="schema" rows="9" spellcheck="false" autocapitalize="off" placeholder="Paste the model contract here…" disabled></textarea>
+          <p id="fileStatus" aria-live="polite">Include the schema and generation hints only. Limit 32 KiB.</p>
+        </div>
+        <div id="contract"></div>
+      </section>
+      <div class="stack">
+        <section class="editor-card">
+          <div class="editor-head"><h2><label for="formula">Candidate measure</label></h2><span class="language">DAX</span></div>
+          <div class="editor">
+            <textarea id="formula" spellcheck="false" autocapitalize="off" placeholder="Enter only the expression after the equals sign…" disabled></textarea>
+          </div>
+          <div class="settings">
+            <label for="budget">Probe budget <input id="budget" type="number" min="1" max="60" value="5" required disabled></label>
+            <label for="bounded" id="boundLabel" hidden>Bounded check
+              <select id="bounded"><option value="">Off</option><option value="1">1 row</option><option value="2">2 rows</option><option value="3">3 rows</option></select>
+            </label>
+            <button id="run" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Run native search</button>
+          </div>
+          <p id="engine"></p>
+        </section>
+        <section class="sheet signals" aria-labelledby="riskTitle">
+          <div class="row"><h2 id="riskTitle">Static risk signals</h2><span class="live" id="scan">Loading</span></div>
+          <p>Scores from 0 to 3 set search priority. Only execution can confirm a violation.</p>
+          <div id="risks" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+    <section id="outcome" hidden>
+      <div class="result" id="summary" role="status">
+        <div class="result-content">
+          <h2 id="resultTitle"></h2><p id="resultText"></p>
+          <div id="links" hidden><a id="open" target="_blank" rel="noopener">Open report ↗</a><a id="html" download>Save HTML</a><a id="archive" download>Save evidence ZIP</a></div>
+        </div>
+      </div>
+      <iframe id="report" title="Context Probe results and deletion proof" sandbox hidden></iframe>
+    </section>
+    <p class="footnote">The local server keeps reports until it closes. Save the ZIP to replay your results offline.</p>
+  </main>
+</body>
+</html>
