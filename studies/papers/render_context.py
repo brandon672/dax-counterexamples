@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-from check_context import PAPER, evidence_tables
+from check_context import PAPER, check_links, evidence_tables
 
 W, H = A4
 LEFT = 52
@@ -174,6 +174,7 @@ def build(output, font_dir):
     for face, filename in (("Serif", "georgia"), ("Sans", "segoeui"), ("SansBold", "segoeuib"), ("Mono", "consola")):
         fonts.registerFont(TTFont(face, str(font_dir / f"{filename}.ttf")))
     md = PAPER.with_suffix(".md").read_text(encoding="utf8")
+    check_links(md)
     if re.findall(r"(?m)(?:^\|[^\n]+\n)+", md + "\n") != [v+"\n" for v in evidence_tables()]:
         raise ValueError("Refresh tables from check_context.py --tables before typesetting")
     pages = md.replace("\x60\x60\x60", "~~~").strip().split("\n---\n")

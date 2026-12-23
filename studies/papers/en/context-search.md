@@ -266,7 +266,7 @@ The standalone laboratory is `docs/context-search.html`. The external schema in 
 
 [1] DAX Counterexample Lab contributors. [DAX Counterexample Lab, version 2.1.0](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0). Software, manuscript and archived experiments.
 
-[2] Microsoft. [SELECTEDVALUE](https://learn.microsoft.com/en-us/dax/selectedvalue-function). Data Analysis Expressions function reference.
+[2] Microsoft. [SELECTEDVALUE](https://learn.microsoft.com/en-us/dax/selectedvalue-function-dax). Data Analysis Expressions function reference.
 
 [3] T. Y. Chen, S. C. Cheung and S. M. Yiu. [Metamorphic Testing: A New Approach for Generating Next Test Cases](https://cse.hkust.edu.hk/faculty/scc/publ/CS98-01-metamorphictesting.pdf). Technical Report HKUST-CS98-01, 1998.
 
@@ -276,9 +276,9 @@ The standalone laboratory is `docs/context-search.html`. The external schema in 
 
 [6] C. Boyapati, S. Khurshid and D. Marinov. [Korat: Automated Testing Based on Java Predicates](https://mir.cs.illinois.edu/marinov/publications/BoyapatiETAL02Korat.pdf). ISSTA, 123–133, 2002.
 
-[7] A. Zeller and R. Hildebrandt. [Simplifying and Isolating Failure-Inducing Input](https://www.cs.columbia.edu/`junfeng/08fa-e6998/sched/readings/delta-debug-input.pdf). IEEE Transactions on Software Engineering 28(2), 183–200, 2002.
+[7] A. Zeller and R. Hildebrandt. [Simplifying and Isolating Failure-Inducing Input](https://www.st.cs.uni-saarland.de/papers/tse2002/). IEEE Transactions on Software Engineering 28(2), 183–200, 2002.
 
-[8] A. Solar-Lezama, L. Tancau, R. Bodík, S. A. Seshia and V. A. Saraswat. [Combinatorial Sketching for Finite Programs](https://people.eecs.berkeley.edu/`sseshia/pubdir/asplos06-final.pdf). ASPLOS, 404–415, 2006.
+[8] A. Solar-Lezama, L. Tancau, R. Bodík, S. A. Seshia and V. A. Saraswat. [Combinatorial Sketching for Finite Programs](https://people.eecs.berkeley.edu/~sseshia/pubdir/asplos06-final.pdf). ASPLOS, 404–415, 2006.
 
 [9] R. Zhong, T. Yu and D. Klein. [Semantic Evaluation for Text-to-SQL with Distilled Test Suites](https://aclanthology.org/2020.emnlp-main.29/). EMNLP, 2020.
 

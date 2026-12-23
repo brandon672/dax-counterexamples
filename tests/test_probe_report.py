@@ -34,7 +34,10 @@ class ProbeReportTests(unittest.TestCase):
         docs = ROOT / "docs"
         hosted = (docs / "context-search.html").read_bytes()
         self.assertEqual(context_lab.render(self.study).encode("utf-8"), hosted)
-        self.assertIn(b'href="./index.html#witness"', hosted)
+        self.assertIn(b'href="./index.html#witness" data-site', hosted)
+        self.assertIn(b'href="./context-search.pdf" data-site', hosted)
+        self.assertTrue((docs / "context-search.pdf").is_file())
+        self.assertIn(b'href="https://github.com/brandon672/dax-counterexamples">GitHub</a>', hosted)
         classic = (docs / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="witness"', classic)
         self.assertIn('href="./context-search.html"', classic)

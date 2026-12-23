@@ -89,6 +89,10 @@ python lab.py bench check --task 04 --formula examples/receipt-by-deposit.dax
 
 An order worth 80 was placed in January and paid in February. Counting cash on the order date puts 80 into January. Counting it on the receipt date puts zero there. Across the original native checks, these two measures passed 8/30 and 30/30 cells respectively. Each run saves its HTML report and observed values. [Ledger examples](../examples/ledgers/README.md)
 
+## Generate new responses
+
+For a fresh local run on Windows x64 with a Vulkan GPU, set `DAXLAB_LLM_HOME` to a directory outside the repository. Run `python lab.py prepare_inference` to download the [pinned runtime and model weights](../src/inference_manifest.json), then follow the generation commands in the relevant study. Offline replay needs no downloads.
+
 ## Earlier studies
 
 | Evidence | Offline reproduction |

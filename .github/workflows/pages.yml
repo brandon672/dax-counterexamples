@@ -26,9 +26,15 @@ jobs:
           enablement: false
       - name: Verify the published case against the frozen observations
         run: python3 studies/matrix-context/frozen/showcase.py --check
-      - name: Stage the interactive lab, unified paper and historical PDF links
+      - name: Verify both papers and replay the context search lab
         run: |
           cmp studies/papers/en/dax-counterexample-lab.pdf docs/dax-counterexample-lab.pdf
+          python3 studies/papers/check_context.py
+          cmp studies/papers/en/context-search.pdf docs/context-search.pdf
+          python3 lab.py probe replay --html "$RUNNER_TEMP/context-search.html"
+          cmp "$RUNNER_TEMP/context-search.html" docs/context-search.html
+      - name: Stage the interactive lab, both papers and historical PDF links
+        run: |
           site="$RUNNER_TEMP/dax-counterexample-lab"
           mkdir -p "$site/papers"
           cp -R docs/. "$site/"

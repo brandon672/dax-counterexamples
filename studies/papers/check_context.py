@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 from statistics import mean, median
 import sys
+from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,7 +21,7 @@ from context_scenarios import scenarios
 
 PAPER = ROOT / "studies/papers/en/context-search"
 # Bind the reviewed, LF-normalized Markdown to the exact published PDF bytes.
-REVIEWED_PAIR = "d39085eb1a81f547ba85adda570e0c2808096323151526005caf0a36169d306a"
+REVIEWED_PAIR = "390c0dde67b560aeacd67ff5dba0507eb3e241bbbbf9eeb114c67324c7cf2047"
 PINS = {
     "cross-model/six-settings.zip": "34c6a88d972f76a84c38ef9c9ff1ed072a367acb8aa7588916f8a6e390b64610",
     "context-search/evidence.zip": "646de4d4aef07239194df671a85639fb7e45286e1df1022c08ca02b72a6b360b",
@@ -248,7 +249,30 @@ def evidence_tables():
             bounds(scope), reductions(examples), repair(repairs, public)]
 
 
+def check_links(markdown):
+    """Validate manuscript destinations offline, before rendering or checking the digest."""
+    # Read the whole destination so a space cannot silently truncate a bad URL.
+    targets = re.findall(r"\]\(([^)]*)\)", markdown)
+    targets += re.findall(r"(?m)^\[[^\]\n]+\]:[ \t]*(.*)$", markdown)
+    targets += re.findall(r"<(https?://[^>]+)>", markdown)
+    for target in targets:
+        label = f"link {target!r}"
+        require(target and not re.search(r"%(?![0-9a-fA-F]{2})", target), label)
+        decoded = unquote(target, errors="strict")
+        require(decoded.isprintable() and not re.search(r'[\s<>"`{}|\\^]', decoded), label)
+        url = urlsplit(target)
+        if url.scheme or url.netloc:
+            require(url.scheme in ("https", "http") and url.hostname
+                    and url.username is None and url.port != 0, label)
+        else:
+            path = unquote(url.path)
+            require(not Path(path).anchor, label)
+            dest = (PAPER.parent / path).resolve() if path else PAPER.with_suffix(".md")
+            require(dest.is_relative_to(ROOT) and dest.exists(), label)
+
+
 def verify(markdown, pdf, mirror):
+    check_links(markdown)
     observed = re.findall(r"(?m)(?:^\|[^\n]+\n)+", markdown + "\n")
     expected = evidence_tables()
     require(len(observed) == len(expected), "table inventory")
@@ -267,4 +291,4 @@ if __name__ == "__main__":
     else:
         verify(PAPER.with_suffix(".md").read_text(encoding="utf8"), PAPER.with_suffix(".pdf").read_bytes(),
                (ROOT / "docs/context-search.pdf").read_bytes())
-        print("Verified seven evidence tables, the reviewed source/PDF pair and the identical Pages copy.")
+        print("Verified manuscript links, seven evidence tables, the reviewed source/PDF pair and the identical Pages copy.")
