@@ -3,28 +3,56 @@
 The injected runner is used only by these tests. Production runs bench.py as a separate process.
 """
 
-from functools import partial
+from contextlib import nullcontext, redirect_stdout
 from http.server import ThreadingHTTPServer
-from io import BytesIO
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 import re
 import tempfile
 from threading import Event, Thread
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib import error, request
 from zipfile import ZipFile
 
 if not __package__:
     import _checkout
 
-from studio import Handler, Studio
+from studio import Handler, Studio, listener, serve
+
+
+class StudioLifecycleTests(unittest.TestCase):
+    def test_late_job_drains_before_workspace_removal_on_every_exit(self):
+        original_close = ThreadingHTTPServer.server_close
+        self.assertGreater(Handler.timeout, 0)
+        for failure in (None, KeyboardInterrupt, RuntimeError):
+            worker = Mock()
+
+            def drain(server):
+                # Emulate the last in-flight POST starting a job as the
+                # listener closes, after serve_forever has already returned.
+                original_close(server)
+                self.assertFalse(server.daemon_threads)
+                app = server.RequestHandlerClass.keywords["app"]
+                app.worker = worker
+                worker.join.side_effect = (app.workspace / "last-result").touch
+
+            expected = self.assertRaises(RuntimeError) if failure is RuntimeError else nullcontext()
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as root, \
+                    patch.object(tempfile, "tempdir", root), redirect_stdout(StringIO()), \
+                    patch.object(ThreadingHTTPServer, "serve_forever", side_effect=failure), \
+                    patch.object(ThreadingHTTPServer, "server_close", drain):
+                with expected:
+                    serve(port=0)
+                worker.join.assert_called_once_with()
+                self.assertEqual(list(Path(root).iterdir()), [])
 
 
 class LocalStudioTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
         self.unlock = Event()
 
         def runner(task, formula, output):
@@ -38,21 +66,14 @@ class LocalStudioTest(unittest.TestCase):
             return int(wrong)
 
         self.app = Studio(self.temp.name, runner, enabled=True)
-        self.server = ThreadingHTTPServer(("127.0.0.1",0), partial(Handler,app=self.app))
-        self.server.daemon_threads = True
-        self.thread = Thread(target=self.server.serve_forever,daemon=True)
+        self.server = self.enterContext(listener(self.app))
+        self.thread = Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.03}, daemon=True)
         self.thread.start()
+        self.addCleanup(self.thread.join)
+        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.unlock.set)
         self.base = f"http://127.0.0.1:{self.server.server_port}"
         self.client = request.build_opener(request.ProxyHandler({}))
-
-    def tearDown(self):
-        self.unlock.set()
-        if self.app.worker:
-            self.app.worker.join(5)
-        self.server.shutdown()
-        self.server.server_close()
-        self.thread.join(5)
-        self.temp.cleanup()
 
     def req(self, path, data=None, headers=None):
         target = request.Request(self.base+path, data=data, headers=headers or {})

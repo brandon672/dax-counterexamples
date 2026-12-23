@@ -4,6 +4,7 @@ from io import BytesIO, StringIO
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -15,6 +16,13 @@ else:
 
 
 class CheckoutTests(unittest.TestCase):
+    def test_interrupted_export_removes_scratch_before_checkout_yields(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(tempfile, "tempdir", root), \
+                patch.object(subprocess, "check_output", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt), verify_checkout.checkout(native=True):
+                self.fail("An interrupted export must not run any workflow steps.")
+            self.assertEqual(list(Path(root).iterdir()), [])
+
     def test_workflow_discovers_unit_tests_and_replays_without_a_shell(self):
         steps = verify_checkout.commands(verify_checkout.ROOT)
         self.assertEqual(steps[0][2:], ["-m", "unittest", "discover", "-s", "tests", "-v"])

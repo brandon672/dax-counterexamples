@@ -1,6 +1,7 @@
 """Local HTTP workbench for DAX Counterexample Lab."""
 
 import argparse
+from contextlib import contextmanager
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -207,8 +208,9 @@ class Studio:
                 return 429, {"error":"The workbench has reached its limit of 100 runs. Save your results and restart it."}
             job_id = secrets.token_hex(16)
             self.jobs[job_id] = {"owner":owner, "task":task, "status":"running", "action":action}
-            self.worker = Thread(target=self._run, args=(job_id,task,formula,action), daemon=False)
-            self.worker.start()
+            worker = Thread(target=self._run, args=(job_id,task,formula,action), daemon=False)
+            worker.start()
+            self.worker = worker
             return 202, {"id":job_id, "status":"running"}
 
     def _run(self, job_id, task, submission, action):
@@ -275,6 +277,7 @@ class Studio:
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "DAXLab"
+    timeout = 15  # Bound idle connections while draining handlers on shutdown.
 
     def __init__(self, *args, app, **kwargs):
         self.app = app
@@ -519,18 +522,28 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(500, "Could not write to the working directory. Check its permissions and try again.")
 
 
+@contextmanager
+def listener(app, port=0):
+    """Drain handlers before joining the last job they could have started."""
+    try:
+        with ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, app=app)) as server:
+            # ThreadingHTTPServer defaults to daemon handlers. A late POST
+            # could otherwise recreate a job folder after workspace cleanup.
+            server.daemon_threads = False
+            yield server
+    finally:
+        if app.worker is not None:
+            app.worker.join()
+
+
 def serve(port=8765):
     with tempfile.TemporaryDirectory(prefix="dax-studio-") as workspace:
-        app = Studio(workspace)
-        with ThreadingHTTPServer(("127.0.0.1",port), partial(Handler,app=app)) as server:
+        with listener(Studio(workspace), port) as server:
             print(f"Local workbench at http://127.0.0.1:{server.server_port}/", flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
                 pass
-            finally:
-                if app.worker is not None:
-                    app.worker.join()
 
 
 if __name__ == "__main__":

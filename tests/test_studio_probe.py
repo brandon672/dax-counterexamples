@@ -1,6 +1,4 @@
 """Loopback-only tests for Context Probe, with a stand-in for the native job."""
-from functools import partial
-from http.server import ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
@@ -14,7 +12,7 @@ if not __package__:
     import _checkout
 
 import probe
-from studio import Handler, PROBE_BODY_LIMIT, Studio
+from studio import PROBE_BODY_LIMIT, Studio, listener
 
 
 class ProbeRouteTests(unittest.TestCase):
@@ -33,22 +31,16 @@ class ProbeRouteTests(unittest.TestCase):
             return dict(status="violation", axiom="additive_partition", steps=4, checks=3)
 
         self.app = Studio(temp.name, enabled=True, probe_runner=runner)
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, app=self.app))
-        self.addCleanup(self.close)
+        self.httpd = self.enterContext(listener(self.app))
         self.thread = Thread(target=self.httpd.serve_forever, kwargs={"poll_interval": 0.03}, daemon=True)
         self.thread.start()
+        self.addCleanup(self.thread.join)
+        self.addCleanup(self.httpd.shutdown)
+        self.addCleanup(self.unlock.set)
         self.url = "http://127.0.0.1:" + str(self.httpd.server_port)
         self.client = request.build_opener(request.ProxyHandler({}))
         self.alice = self.session()
         self.example = self.call("/api/probe/options", self.alice)[2]["example"]
-
-    def close(self):
-        self.unlock.set()
-        if self.app.worker:
-            self.app.worker.join(5)
-        self.httpd.shutdown()
-        self.httpd.server_close()
-        self.thread.join(5)
 
     def call(self, path, headers=None, body=None):
         if body is not None and not isinstance(body, bytes):
