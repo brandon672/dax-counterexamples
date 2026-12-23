@@ -146,4 +146,8 @@ class LabTests(unittest.TestCase):
         self.assertIn(r"\u003c/script>", html)
         self.assertIn("default-src 'none'", html)
         self.assertNotIn("__LAB_DATA__", html)
-        self.assertNotIn("https://", html)
+        # The only external URL is a user-initiated link. No resource may load it.
+        repository = '<a href="https://github.com/brandon672/dax-counterexamples">GitHub</a>'
+        self.assertIn(repository, html)
+        self.assertNotIn("https://", html.replace(repository, "", 1))
+        self.assertNotIn("http://", html)
