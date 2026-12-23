@@ -1,6 +1,7 @@
 """Typeset the reviewed English companion report. Only this build needs ReportLab."""
 import argparse
 from html import escape
+from math import log
 from pathlib import Path
 import re
 
@@ -63,37 +64,51 @@ def draw_table(c, rows, top):
 
 def figure(c, top, rows):
     data = [s.strip("|").split("|") for s in rows[2:]]
-    colors = ["#687583", "#376eac", "#ad5113", GREEN]
-    dashes = [[1, 2], [5, 2], [3, 1, 1, 1], []]
+    budgets = [int(k) for k in rows[0].strip("|").split("|")[1:8]]
+    # A common log axis separates the first few probes. The right panel
+    # needs a narrower range to distinguish the policies near saturation.
+    width, height = 211, 88
+    ticks = [(0, 2, 4, 6, 8), (7, 8, 9, 10, 11)]
+    colors = ["#6e5e91", "#256ab0", "#b44b18", GREEN]
+    dashes = [[1, 2], [5, 2], [4, 2, 1, 2], []]
     c.saveState()
     for i, name in enumerate(["Random", "Rotation", "Static", "Adaptive"]):
         x = LEFT + 46 + 105*i
         c.setStrokeColor(color(colors[i]))
         c.setLineWidth(1.6)
         c.setDash(dashes[i])
-        c.line(x, top-5, x+17, top-5)
-        c.setFont("Sans", 8.6)
+        c.line(x, top-9, x+17, top-9)
+        c.setFont("Sans", 9)
         c.setFillColor(color(INK))
-        c.drawString(x+22, top-8, name)
-    for j, title in enumerate(["Laws only", "Laws and reference"]):
-        x = LEFT + 16 + 253*j
-        y = top - 123
+        c.drawString(x+22, top-12, name)
+    for j, title in enumerate(["L   /   Laws only", "L+R   /   Laws and reference"]):
+        left = LEFT + 19 + 253*j
+        bottom = top - 131
+        low, high = ticks[j][0], ticks[j][-1]
+
+        def x(budget):
+            return left + width * log(budget / budgets[0]) / log(budgets[-1] / budgets[0])
+
+        def y(count):
+            if not low <= count <= high:
+                raise ValueError(f"Point outside the axis range for {title}")
+            return bottom + height * (count - low) / (high - low)
+
         c.setFillColor(color(INK))
-        c.setFont("SansBold", 9)
-        c.drawString(x, top-24, title)
-        c.setFont("Sans", 7.6)
+        c.setFont("SansBold", 9.4)
+        c.drawString(left, top-31, title)
+        c.setFont("Sans", 8.1)
         c.setFillColor(color(SUB))
         c.setLineWidth(.35)
         c.setDash([])
         c.setStrokeColor(color(RULE))
-        for count in (0, 3, 6, 9, 11):
-            level = y + count*8
-            c.drawRightString(x-5, level-2.6, str(count))
-            c.line(x, level, x+213, level)
-        for marker in (1, 2, 3, 5, 8, 12, 20):
-            c.drawCentredString(x+(marker-1)*11.2, y-11, str(marker))
+        for count in ticks[j]:
+            c.drawRightString(left-6, y(count)-2.7, str(count))
+            c.line(left, y(count), left+width, y(count))
+        for marker in budgets:
+            c.drawCentredString(x(marker), bottom-12, str(marker))
         for i, row in enumerate(data[j*4:j*4+4]):
-            points = [(x+(k-1)*11.2, y+8*float(v)) for k, v in zip((1, 2, 3, 5, 8, 12, 20), row[1:8])]
+            points = [(x(k), y(float(v))) for k, v in zip(budgets, row[1:8], strict=True)]
             c.setStrokeColor(color(colors[i]))
             c.setFillColor(color(colors[i]))
             c.setDash(dashes[i])
@@ -106,10 +121,10 @@ def figure(c, top, rows):
             for point in points:
                 c.circle(*point, 1.75, stroke=0, fill=1)
     c.restoreState()
-    return top - 144
+    return top - 152
 
 
-def page(c, number, blocks, scale, title):
+def page(c, number, blocks, leading, title):
     c.setLineWidth(.55)
     c.setFillColor(color(GREEN))
     c.setFont("SansBold", 8.8)
@@ -130,7 +145,7 @@ def page(c, number, blocks, scale, title):
             if text.startswith("| Policy"):
                 top = figure(c, top, rows)
             continue
-        face, size, lead, shade, gap = "Serif", 10.7, 15.0, INK, 7.6
+        face, size, lead, shade, gap = "Serif", 10.7, leading, INK, 7.6
         if text.startswith("#"):
             level = len(text.split(" ")[0])
             face, size, lead, shade = [("SansBold", 24, 28, INK), ("SansBold", 16.4, 20.4, GREEN),
@@ -158,7 +173,7 @@ def page(c, number, blocks, scale, title):
             continue
         elif text.startswith("["):
             face, size, lead, gap = "Serif", 9.6, 12.6, 5
-        style = dict(BODY, fontName=face, fontSize=size*scale, leading=lead*scale, textColor=color(shade))
+        style = dict(BODY, fontName=face, fontSize=size, leading=lead, textColor=color(shade))
         content = inline(text)
         if number == 1 and j == 0:
             content = content.replace(" to DAX", "<br/>to DAX")
@@ -166,7 +181,7 @@ def page(c, number, blocks, scale, title):
         _, height = paragraph.wrap(WIDTH, H)
         top -= height
         paragraph.drawOn(c, LEFT, top)
-        top -= gap * scale
+        top -= gap
     return top
 
 
@@ -186,10 +201,11 @@ def build(output, font_dir):
         c.bookmarkPage(str(n))
         c.addOutlineEntry(TOPICS[n-1], str(n))
         blocks = section.strip().split("\n\n")
-        scale = [1.02, 1.05, 1.015, 1, 1.055, 1.04, 1.025, 1, 1.025][n-1]
-        end = page(c, n, blocks, scale, title)
+        # Keep type sizes and table geometry stable across the nine sections.
+        leading = [15.1, 14.8, 15.0, 15.1, 16.0, 15.0, 15.6, 15.0, 14.9][n-1]
+        end = page(c, n, blocks, leading, title)
         print(n, TOPICS[n-1], f"bottom {end:.0f} pt")
-        if end < 47:
+        if end < 70:
             raise ValueError(f"Page {n} overflows the text area")
         c.showPage()
     c.save()
