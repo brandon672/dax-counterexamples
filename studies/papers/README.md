@@ -1,6 +1,31 @@
-# Main paper
+# Research papers
 
-**Six Checks for a DAX Measure** follows sixty draft measures through native evaluation, two six-cell screening procedures and the reduction of a wrong company total to three transactions. The paired repair study follows seven of the initial drafts through one round of feedback and a fresh held-out evaluation. The release paper also gives the closing-balance, date-axis and missing-report cases, and the ablation of zero replacement. [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) · [Interactive example](https://brandon672.github.io/dax-counterexamples/)
+| Version | English paper | Files |
+|---|---|---|
+| v3.0 research candidate | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
+| v2.1.0 release | Six Checks for a DAX Measure | [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) |
+
+## Searching for Counterexamples to DAX Measures
+
+The follow-up asks how far a reviewer can get without a trusted answer. It compares four schedules on the same synthetic probes, examines the failures exposed only by a bounded search and follows reduced counterexamples into a four-arm, two-turn repair study. The [interactive lab](../../docs/context-search.html) lets you inspect each recorded violation and its deletion checks.
+
+Run these commands from the repository root with Python 3.11 or later to verify the paper, replay the search and reconstruct both repair panels offline.
+
+```console
+python studies/papers/check_context.py
+python lab.py probe verify
+python studies/context-search/cegis_repair.py replay
+```
+
+See the [search protocol](../context-search/README.md), [repair protocol](../context-search/cegis.md) and [custom schema example](../../docs/README.md#audit-a-measure-on-your-own-schema) for the scope of each result.
+
+The checker reads the pinned six-setting, search and repair archives. It reconstructs all seven Markdown tables, checks the examples and verifies a digest of the reviewed source and PDF together. The Pages PDF must match byte for byte. Use `python studies/papers/check_context.py --tables` to inspect the derived rows.
+
+To typeset a separate copy, run `python studies/papers/render_context.py --out context-preview.pdf` with ReportLab 4.4.9 and the Georgia, Segoe UI and Consolas fonts. The renderer defaults to the Windows fonts directory and accepts `--fonts` for another installation. The PDF plots the values in Table 4. Rendering is optional for replay. A new edition requires a fresh layout review before updating the paired digest.
+
+## Six Checks for a DAX Measure
+
+The [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) follows sixty draft measures through native evaluation, two six-cell screens and the reduction of a wrong company total to three transactions. The paired repair study follows seven drafts through one round of feedback and a fresh held-out evaluation. The paper also covers closing balances, date axes, missing reports and zero replacement. [Interactive example](https://brandon672.github.io/dax-counterexamples/)
 
 To rebuild the PDF from the repository root, use `python src/paper_render.py studies/papers/en/dax-counterexample-lab.md` with a local Chromium-based browser. The [six-setting study](../cross-model/README.md) and [row-deletion certificates](../minimization/README.md) document the inputs and recorded outcomes.
 

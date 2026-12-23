@@ -1,16 +1,19 @@
 # Run the lab
 
-Use Python 3.11 or later from the repository root. The replay commands use the Python standard library and the recorded Power BI results. They work offline on Windows, macOS and Linux.
+Open the [v3.0 context lab](context-search.html) directly in a browser. In **Witnesses**, switch between the original and modified filters or between A, B and their union. Open the certificate to see why each row or selected member stayed. For the [v2.1.0 introduction](index.html), try deleting one of three transactions.
+
+Use Python 3.11 or later from the repository root. The replay commands use the Python standard library and recorded Power BI results. They work offline on Windows, macOS and Linux. On Windows you can substitute `py -3` for `python`.
 
 | Command | What you get |
 |---|---|
 | `python lab.py replay` | The context study, scores for 60 first drafts and 14 revisions, single-store deletions and the original closing-balance report. |
-| `python lab.py probe` | [Context study](../studies/context-search/README.md) · Rebuild four search policies, classify native outcomes and verify the deletion proofs and bounded checks. |
+| `python lab.py probe verify` | [Context study](../studies/context-search/README.md) · Rebuild the four search policies and verify bounded checks and deletion proofs. |
+| `python studies/context-search/cegis_repair.py replay` | The [two-turn repair study](../studies/context-search/cegis.md), including the public regression guard and held-out scores. |
 | `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
-| `python lab.py studio` | A local browser workbench for writing and evaluating DAX measures. |
+| `python lab.py studio` | A local workbench. Select **Context Probe** to inspect a formula against a built-in task or an uploaded JSON schema. |
 | `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
 
-The [interactive case](https://brandon672.github.io/dax-counterexamples/) opens on the three transactions that expose the returning-buyer error. The [paper](../studies/papers/en/dax-counterexample-lab.pdf) describes the experiments and the boundaries of each result.
+Read [Searching for Counterexamples to DAX Measures](context-search.pdf) for the v3.0 research methods and [Six Checks for a DAX Measure](dax-counterexample-lab.pdf) for the original screening study.
 
 ## Audit a measure on your own schema
 
@@ -48,7 +51,15 @@ For sums and means the generator requires visible rows in every fact in both par
 
 Each seed produces 72 synthetic cases. The adaptive policy uses structural signals and previous candidate outputs. It stops at the first violation or the query budget. Reduction preserves the failure and validates every single deletion. A miss leaves other inputs untested. Bounded checks are available for built-in tasks 01, 03, 04 and 07 only. Studio's risk preview works without Power BI. Its native runs use the local engine. Download the ZIP or HTML before stopping Studio. Both can contain the expression and model details.
 
-Run `python lab.py probe replay --html runs/context-search.html` to create the interactive lab in a fresh file. Add `--out runs/context-tables` to export the five verified JSON tables. Run `python studies/context-search/cegis_repair.py replay` to verify the [four-arm repair study](../studies/context-search/cegis.md) offline.
+## Reproduce the v3.0 research report
+
+Run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived evidence. To rebuild the self-contained lab and its five verified JSON tables, choose fresh output paths and run
+
+```console
+python lab.py probe replay --html runs/context-search.html --out runs/context-tables
+```
+
+Open `runs/context-search.html` offline. The replay workflow compares the rebuilt HTML with [the checked-in page](context-search.html) byte for byte.
 
 Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe replay --archive studies/context-search/pilot.zip`.
 
@@ -56,7 +67,7 @@ Run `python lab.py probe search --check` to reconstruct the [four-policy compari
 
 For a live check on Windows with Power BI Desktop, try `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1`. The input is a measure expression without the measure name. The custom path needs no reference formula or API key.
 
-## Reproduce the paper
+## Reproduce the v2.1.0 release paper
 
 Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.
 

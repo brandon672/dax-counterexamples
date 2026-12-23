@@ -1,5 +1,32 @@
 # DAX Counterexample Lab
 
+Test a Power BI measure by changing its filter context. The lab generates synthetic ledgers, checks how the outputs relate and reduces a contradiction to a small example you can inspect. You can supply a model schema and a DAX expression without writing a reference measure.
+
+| Study | Read | Explore offline |
+|---|---|---|
+| **v3.0 research candidate** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
+| **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
+
+## Try the lab
+
+From the repository root with Python 3.11 or later, run `python lab.py probe verify` to replay the sealed search offline. Open [the context lab](docs/context-search.html) in a browser to switch between filters, inspect highlighted rows and compare four search policies.
+
+Run `python lab.py studio` and choose **Context Probe** for a local risk scan. On Windows with Power BI Desktop, try the [support team example](examples/custom-schema/model.json) with separate facts for work logs and credits. The command saves a replayable ZIP and an interactive HTML report under `runs/`.
+
+```console
+python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8
+```
+
+## What can a contradiction tell us?
+
+An empty store has zero paying customers. Adding a voided sale changes one draft's answer from **0 to BLANK**. An ordinary search missed this case. A bounded check found it on a one-row ledger.
+
+Across 35 executable drafts, the ordinary search detected 8 of 11 known failures using candidate outputs and declared laws alone. Checking four small, finite domains exposed the remaining three. These results apply to the tested tasks and inputs. A measure can satisfy a law and still return the wrong number. [Search evidence](studies/context-search/README.md) · [Bounded checks](studies/context-search/README.md#what-the-bound-covers)
+
+The [four-arm repair study](studies/context-search/cegis.md) tested two rounds of local feedback. No arm gained a held-out pass on either panel. On one supplemental Qwen draft, rejecting a regression preserved 12 passes that the unguarded revision lost.
+
+## How a six-cell review misses a wrong total
+
 Three transactions are enough to make a Power BI report contradict itself. From January 28 to 30, 2026, Cedar has **one returning buyer** and Juniper has **zero**. A measure written by GPT-4.1 mini gets both stores’ daily figures and subtotals right. Across the two stores it reports **zero**.
 
 | Line | Store | Date | Purchase |
@@ -8,13 +35,11 @@ Three transactions are enough to make a Power BI report contradict itself. From 
 | 3 | Juniper | Jan 28 | A buys during the period. |
 | 10 | Cedar | Jan 30 | J buys again during the period. |
 
-The measure filters current purchases to a single selected store. The grand total has two stores in scope. Remove line 2 and J has no earlier purchase. Remove line 3 and only Cedar has a purchase in the period. Its subtotal is still 1 and the company total still reads 0. Remove line 10 instead and both the reference and the measure give 0. [Try the three deletions](https://brandon672.github.io/dax-counterexamples/) · [Read the paper (PDF)](https://brandon672.github.io/dax-counterexamples/dax-counterexample-lab.pdf) · [Paper in Markdown](studies/papers/en/dax-counterexample-lab.md)
-
-**Research branch** · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) to change filters and compare four search policies on 35 executable drafts. [Try your own schema in Studio or the CLI](docs/README.md#audit-a-measure-on-your-own-schema). Offline, open [the standalone page](docs/context-search.html) or [rebuild it from the evidence](studies/context-search/README.md).
+The measure filters current purchases to a single selected store. The grand total has two stores in scope. Remove line 2 and J has no earlier purchase. Remove line 3 and only Cedar has a purchase in the period. Its subtotal is still 1 and the company total still reads 0. Remove line 10 instead and both the reference and the measure give 0. [Try the three deletions online](https://brandon672.github.io/dax-counterexamples/)
 
 ## Six settings, ten business questions
 
-Each first draft was checked against one screening ledger and two held-out ledgers. **Exact** means that all 27 cells agree with the reference. Each screen spends six checks. The detail screen checks six daily cells; the mixed screen checks three daily cells, two subtotals and the grand total.
+Each first draft was checked against one screening ledger and two held-out ledgers. **Exact** means that all 27 cells agree with the reference. Each screen spends six checks. The detail screen checks six daily cells. The mixed screen checks three daily cells, two subtotals and the grand total.
 
 | Model setting | Executable / 10 | Exact / 10 | Hidden-wrong drafts | Missed by detail | Missed by mixed |
 |---|---:|---:|---:|---:|---:|
@@ -31,16 +56,10 @@ Seven executable GPT-4.1 and GPT-4.1 mini drafts had held-out errors. In one pai
 
 ## Replay the evidence
 
-From the repository root with Python 3.11 or later, run either command offline.
+| Offline command | What it verifies |
+|---|---|
+| `python lab.py replay` | Context search, six model settings, one-turn repairs, single-store deletions and closing balances |
+| `python studies/context-search/cegis_repair.py replay` | Both two-turn repair panels, the public lock and held-out cell transitions |
+| `python lab.py minimize` | [Three original deletion certificates](studies/minimization/README.md), including a 28-transaction comparison with sequential deletion |
 
-```console
-python lab.py minimize
-```
-
-Rebuild the deletion trace and verify why each remaining row must stay. The archive also includes a 28-transaction comparison with sequential deletion and the earlier closing-balance case.
-
-```console
-python lab.py replay
-```
-
-Recompute the six-setting scores, the paired repair results, both single-store deletions and the closing-balance study from the recorded Microsoft Tabular results. Live engine runs use Power BI Desktop on Windows. [Workbench and CLI](docs/README.md) · [Reduction certificates](studies/minimization/README.md) · [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0)
+See [the command guide](docs/README.md) to rebuild the interactive lab, replay the custom example without Power BI or check a clean copy of the repository.

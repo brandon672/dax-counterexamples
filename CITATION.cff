@@ -1,17 +1,19 @@
 cff-version: 1.2.0
 title: DAX Counterexample Lab
-message: "If you use this software or its synthetic benchmark, please cite this release."
+message: "If you use this software or its synthetic benchmark, cite the version and the commit you evaluated."
 type: software
 authors:
   - name: DAX Counterexample Lab contributors
-version: 2.1.0
+version: "3.0.0-rc.1"
 repository-code: "https://github.com/brandon672/dax-counterexamples"
-date-released: 2026-12-06
 license: MIT
-abstract: "Six model settings on ten DAX indicators, paired six-cell screens, row-deletion certificates, and paired single-round repairs for aggregation errors in Microsoft Tabular."
+abstract: "DAX Counterexample Lab tests measures on synthetic filter contexts in Microsoft Tabular. It searches for violations of user-declared relations, minimizes the failing ledgers and replays the evidence offline. The accompanying study compares four search policies on ten business indicators, checks four bounded domains and evaluates two rounds of repair with a public regression guard."
 keywords:
   - DAX
   - Power BI
   - large language models
   - counterexamples
+  - metamorphic testing
+  - delta debugging
+  - bounded exhaustive testing
   - program repair
