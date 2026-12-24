@@ -6,7 +6,7 @@ authors:
   - family-names: Wang
     given-names: Hongyu
     website: "https://github.com/brandon672"
-version: "3.0.0"
+version: "3.0.1"
 date-released: 2026-12-23
 repository-code: "https://github.com/brandon672/dax-counterexamples"
 license: MIT

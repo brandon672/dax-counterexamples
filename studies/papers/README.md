@@ -2,7 +2,7 @@
 
 | Version | English paper | Files |
 |---|---|---|
-| [v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0) | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
+| [v3.0.1 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1) | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
 | v2.1.0 release | Six Checks for a DAX Measure | [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) |
 
 ## Searching for Counterexamples to DAX Measures

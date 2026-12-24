@@ -1,6 +1,6 @@
 # Run the lab
 
-[Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
+[Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.1 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1)
 
 [Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results.
 

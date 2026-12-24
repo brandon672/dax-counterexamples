@@ -8,7 +8,7 @@ Paste a definition such as `Store Revenue = SUM ( Sales[Amount] )` into **Contex
 
 If the measure breaks a rule, the lab reduces the failure to a **1-minimal counterexample** you can inspect. For four built-in tasks, you can also run an exhaustive check on small ledgers in Power BI, grouping equivalent cases such as those that differ only in store names.
 
-[Try the three-row demo](https://brandon672.github.io/dax-counterexamples/) · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
+[Try the three-row demo](https://brandon672.github.io/dax-counterexamples/) · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.1](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1) (2026-12-23)
 
 ## Check your own measure
 
@@ -28,7 +28,7 @@ python lab.py probe --schema examples/custom-schema/model.json --formula example
 
 Open the HTML report in `runs/`. Expand the deletion certificate to see why each row and filter selection survived. In a 1-minimal example, deleting any one of them either removes the contradiction or breaks a condition that the test depends on. If a colleague wants to reproduce your result, they can [replay the saved ZIP](docs/README.md#inspect-a-recorded-failure) on another machine without installing Power BI or connecting to your data source.
 
-Use this checkout for full definitions, Studio templates and `--init-schema`. If you're running the original v3.0.0 archive instead, use the supplied schema and pass just the expression after the equals sign.
+Full measure definitions, Studio templates and `--init-schema` are available in v3.0.1. If you already have a ZIP from an earlier check, you can replay it without recording the measure again.
 
 ## Why the total stays at zero
 
@@ -79,7 +79,7 @@ With Python alone, run `python lab.py probe verify` to reconstruct the search re
 
 | Study | Paper files | Explore |
 |---|---|---|
-| **v3.0.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
+| **v3.0.1 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
 | **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
 
 For a walkthrough of the recorded failure and a guide to the [source layout](docs/README.md#source-map), see the [command guide](docs/README.md).
