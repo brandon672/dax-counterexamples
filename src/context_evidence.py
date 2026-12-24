@@ -1,4 +1,4 @@
-"""Seal three stages of native evidence and recompute every derived byte offline."""
+"""Rebuild search, bounded checks and deletion proofs from native receipts."""
 from collections import Counter
 from hashlib import sha256
 import json
@@ -37,7 +37,7 @@ def quadrants(records):
 
 
 def reconstruct(native):
-    """Results, witness selection and QFC all come from this particular capture."""
+    """Recreate the witness choices before replaying their deletion trials."""
     versions = {r["result"]["version"] for session in native.values()
                 for r in session["receipts"].values()}
     if len(versions) != 1:
@@ -63,7 +63,7 @@ def _manifest(files):
 
 
 def index_entry(kind, digest):
-    """Legacy filenames identify a fixed component, never an arbitrary file path."""
+    """Historical ZIP names select components of the same pinned evidence bundle."""
     if kind not in RUNS:
         raise ValueError("Unknown evidence component.")
     return encode(dict(format="context-index-v1", bundle=BUNDLE.name, sha256=digest, component=kind))
@@ -98,7 +98,7 @@ def _read(path):
 
 def replay(path=BUNDLE, *, out=None):
     files = _read(path)
-    # Derived tables never enter the evaluator. Compare bytes only after recomputation.
+    # Reusing a stored verdict here could hide a change to the decision rule.
     result = reconstruct({k: json.loads(files[f"native/{k}.json"]) for k in RUNS})
     rebuilt = artifacts(result)
     for name, body in rebuilt.items():
@@ -122,7 +122,7 @@ def _load(path, name):
 
 
 def seal(path, search, minimal):
-    """Preserve native metadata. Never trust derived verdicts from a staging ZIP."""
+    """Check that the staged proofs reproduce from these receipts before sealing."""
     if path.exists() or path.suffix.lower() != ".zip":
         raise ValueError("Choose a fresh ZIP for the final evidence.")
     source = {"search": (component("search") if search.resolve() == search_study.BUNDLE.resolve()

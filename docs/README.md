@@ -1,31 +1,43 @@
 # Run the lab
 
-[v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf)
+[Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
 
-For offline use, open the [local context lab](context-search.html) directly in a browser. In **Witnesses**, switch between the original and modified filters or between A, B and their union. Open the certificate to see why each row or selected member stayed. To explore the [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0), try deleting a row in the [three-transaction demo](index.html#witness).
+[Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results.
 
-Use Python 3.11 or later from the repository root. The replay commands use the Python standard library and recorded Power BI results. They work offline on Windows, macOS and Linux. On Windows you can substitute `py -3` for `python`.
+For a first look, open [the local context lab](context-search.html) in your browser and select **Witnesses**. On task 07, select the GPT-4.1 mini draft and switch between its original filter and the one that includes an idle store. The same sale remains visible. The buyer count drops from one to zero because selecting an extra store changes the value that `SELECTEDVALUE` returns to the measure.
 
-| Command | What you get |
-|---|---|
-| `python lab.py replay` | The context study, scores for 60 first drafts and 14 revisions, single-store deletions and the original closing-balance report. |
-| `python lab.py probe verify` | [Context study](../studies/context-search/README.md) · Rebuild the four search policies and verify bounded checks and deletion proofs. |
-| `python studies/context-search/cegis_repair.py replay` | The [two-turn repair study](../studies/context-search/cegis.md), including the public regression guard and held-out scores. |
-| `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
-| `python lab.py studio` | A local workbench. Select **Context Probe** to inspect a formula against a built-in task or an uploaded JSON schema. |
-| `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
-
-Read [Searching for Counterexamples to DAX Measures](context-search.pdf) for the v3.0 research methods and [Six Checks for a DAX Measure](dax-counterexample-lab.pdf) for the original screening study.
+Run the commands below from the repository root with Python 3.11 or later, substituting `py -3` for `python` on Windows if you prefer. Offline replay uses the standard library on Windows, macOS and Linux, whereas a fresh evaluation needs Windows x64, Windows PowerShell and Power BI Desktop.
 
 ## Audit a measure on your own schema
 
-Run `python lab.py studio`, open the local URL and select **Context Probe**. Choose **Support billing**, **Retail sales** or **Inventory**. Each template includes a deliberately flawed measure. You can edit its tables and formula, switch templates and come back to your edits while the page stays open.
+```console
+python lab.py studio
+```
 
-Paste a complete definition such as `Net Minutes = SUM('Work Logs'[Minutes])` or just the expression. A single `DEFINE MEASURE 'Work Logs'[Net Minutes] = …` works too. For the CLI, save the same text in a UTF-8 file and pass its path to `--formula`. A leading `[Flag] = 0` is read as a definition. To test that comparison as an expression, write `([Flag] = 0)`.
+Open the local address printed in your terminal, select **Context Probe** and choose **Custom schema**. Each template pairs an editable model with a faulty measure, so you can follow a failure through to the offending expression before substituting your own.
+
+| Template | First check |
+|---|---|
+| **Retail sales** | Add a store with no sales. Does the revenue disappear? |
+| **Support billing** | Combine two teams' work logs and credits. Do their net minutes add up? |
+| **Inventory** | Include a later day without a stock count. Does the last recorded balance survive? |
+
+Try **Retail sales** first. In the default example, `HASONEVALUE` sends the formula down a different branch as soon as a second store enters the filter.
+
+```dax
+Store Revenue =
+IF ( HASONEVALUE ( Stores[Store] ), SUM ( Sales[Amount] ), 0 )
+```
+
+While you edit, the static preview points out which parts of the formula depend on a single store, even on machines without Power BI. When the local engine is available, choose **Run native search** and compare the two results in the report below the editor. With the default seed, store A contributes 60 but adding store E to the selection drops revenue to 0 even though E contributes no transactions. Replace the formula with `Store Revenue = SUM ( Sales[Amount] )` and run the check again. The revised measure passed all five default probes in our run.
+
+Studio accepts a full `Measure = expression`, a bare expression or a single definition such as `DEFINE MEASURE 'Work Logs'[Net Minutes] = SUM('Work Logs'[Minutes])`. Because `[Flag] = 0` looks like a definition at the start of an input, write `([Flag] = 0)` when you mean a comparison.
+
+Paste your own JSON or choose **Upload JSON** to replace the template's model. While the page stays open, you can switch to another template and return to your edits. Studio keeps results until it closes. Before ending the session, use **Save HTML** for a readable report or **Save evidence ZIP** to give a colleague a copy they can replay. Check both files for model details before sharing.
 
 ### Create a model file
 
-Start with the retail template or infer a draft from your own CSV fact tables. Review the new JSON before running a measure. The initializer keeps any existing file intact.
+To work from a text editor or reuse a measure in a script, save your DAX as `measure.dax` in UTF-8 and choose one of these starting points.
 
 ```sh
 python lab.py probe --init-schema model.json
@@ -33,28 +45,34 @@ python lab.py probe --init-schema stock.json --template inventory
 python lab.py probe --init-schema shop.json --from-csv Sales=sales.csv Returns=returns.csv
 ```
 
-The template choices are `retail`, `support` and `inventory`. The command prints a matching example to save as `measure.dax`. Try `python lab.py probe --schema model.json --formula measure.dax` on Windows with Power BI Desktop.
+The default template is `retail`. For a service desk or a warehouse, switch to `--template support` or `--template inventory` to get a model and an example measure for that business. Existing model files stay untouched.
 
-CSV inference reads up to 100 rows per file from one to four UTF-8, comma-separated files. The first table hosts the measure. Check the inferred row keys and entity columns, the first active ISO date (`YYYY-MM-DD`) and any inactive dates. Missing keys and axes get synthetic columns. The model retains column names and synthetic domains. Replace placeholder status values with the categories your expression tests. The draft assumes idle members leave the result unchanged. Review that assumption and select the laws that apply to your measure.
+Once you've copied the printed example into `measure.dax`, run `python lab.py probe --schema model.json --formula measure.dax` to reproduce the retail check outside Studio. When you omit both output flags on a live `--schema` run, the lab saves a timestamped ZIP and HTML report under `runs/`.
+
+The CSV option reads up to 100 rows from each of one to four comma-separated UTF-8 files, using the first table to host the measure. It retains column names and generates sample values. Check which columns the initializer chose for row keys and entities, since it creates synthetic columns whenever it cannot identify a suitable key or axis. Because the first detected date column becomes active and the others start inactive, a CSV with order date first can put receipts in the wrong month.
+
+Use ISO dates (`YYYY-MM-DD`) and replace placeholder status codes with the values your formula tests. A CSV draft assumes that adding an idle member changes nothing, so [review the rules](#json-contract) before trusting that assumption.
 
 ### Inspect a recorded failure
 
-The first command replays the [support team model](../examples/custom-schema/model.json) offline. The second tests its [net minutes measure](../examples/custom-schema/measure.dax) in Power BI.
+In the [support model](../examples/custom-schema/model.json), an invoice should include every team's logged minutes less its credits. The [measure](../examples/custom-schema/measure.dax) averages team balances. Run the first command anywhere to replay the recording, or the second to check the formula on a local Power BI engine.
 
 ```sh
 python lab.py probe --replay-custom examples/custom-schema/sample.zip --html runs/support.html
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8 --out runs/support.zip --html runs/support-live.html
 ```
 
-Open `runs/support.html` and switch between A, B and their union. The measure averages team balances. The two parts return 37 and 27 minutes, yet the union returns 33⅔. Additivity would require 64 given those two outputs. That comparison alone cannot tell us which outputs are right.
+Open `runs/support.html` and switch between A, B and their union. The first group contains two teams and returns 37 minutes, while the remaining team accounts for 27 minutes on its own. Those figures imply 64 minutes in total. The measure returns 33⅔ instead. Because a billing total must equal the sum of its disjoint parts, you can flag the contradiction before working out which individual numbers are wrong.
 
-Expand **1-minimal certificate** to inspect the four remaining fact rows, three selected teams and one date. Every further deletion either empties a required selection or leaves a part without a row in one of the two facts. All eight deletions therefore fail the contract check before engine execution. Minimality holds for these deletion operations and this contract.
+Expand **1-minimal certificate** to inspect the four fact rows, three selected teams and one date that remain. All eight single deletions fail before execution because each would empty a required selection or leave a group without rows in one of the two facts.
+
+You can reuse `--out` and `--html` when rerunning a check, since the lab replaces each file atomically and protects the repository's `studies/` directory. Choose new filenames to compare revisions.
+
+The recorded sample uses a 2034 calendar. If you run the live command alongside it, the same example uses synthetic dates in 2025 because replay preserves the calendar in the original ZIP.
 
 ### JSON contract
 
-Use a UTF-8 object up to 32 KiB. The [example](../examples/custom-schema/model.json) shows all seven fields. Choose either `--schema` or a built-in `--task`. If you omit both output flags, a live `--schema` run writes a timestamped ZIP and HTML under `runs/`.
-
-You can reuse `--out` and `--html` paths while editing a measure. Each file is replaced atomically. Choose distinct filenames to keep earlier results. Local exports cannot write into the repository's `studies/` directory. New external models use synthetic calendars in 2025. Older ZIPs replay with their original dates.
+Use `--schema` for your own model or `--task` for a built-in indicator. The [example JSON](../examples/custom-schema/model.json) illustrates how all seven fields fit in one UTF-8 object of up to 32 KiB, including the optional settings for axis names and sample values.
 
 | Field | Contract |
 |---|---|
@@ -65,44 +83,63 @@ You can reuse `--out` and `--html` paths while editing a measure. Each file is r
 | `domains` | Optional. Give each non-key fact field a list of 1–32 sample values of its type, including `null` if appropriate. Use ISO dates. The generator fills unspecified fields and constructs all keys. |
 | `axioms` | Select one or more of the laws below. Each applies to **both** entity and date partitions or extensions. |
 
-* `idle_member_invariance` requires an unchanged value, including BLANK, after adding a member missing from every related fact column.
-* `additive_partition` requires the union to equal the sum of disjoint parts.
-* `non_negative_subadditivity` requires integer counts, zero on empty sets, and a union between the larger part and the sum.
-* `convex_combination_bounds` requires a union between the two part values. Use it for means or ratios only when both weights are positive.
+| Rule | Use it when the business definition requires this property |
+|---|---|
+| `idle_member_invariance` | Adding a dimension member absent from every related fact column leaves the value unchanged, including BLANK. |
+| `additive_partition` | The value over two disjoint parts equals the sum of their values. |
+| `non_negative_subadditivity` | Counts are nonnegative integers, empty populations count as zero and the union lies between the larger count and the sum. |
+| `convex_combination_bounds` | The combined value lies between the two part values. For ratios or means, check that both weights are positive. |
 
-For sums and means the generator requires visible rows in every fact in both parts. The user must ensure these rows yield numeric results and meet any business eligibility or weight conditions. A BLANK in a partition violates that contract. Choose laws carefully. A balance that adds across accounts can still be nonadditive over time. Use the [built-in laboratory](context-search.html) for task-specific assumptions.
+Each rule applies to both axes. Closing inventory, for example, can add across warehouses even though adding Monday's closing stock to Tuesday's counts the same units twice. For sums and means, the generator checks that both parts have visible rows in every fact table before it asks the engine for a result. Check that the rows qualify under your business rules, since a visible row can still carry zero weight and BLANK fails the numeric partition test.
 
-Each seed produces 72 synthetic cases. The adaptive policy uses structural signals and previous candidate outputs. It stops at the first violation or the query budget. Reduction preserves the failure and validates every single deletion. A miss leaves other inputs untested. Bounded checks are available for built-in tasks 01, 03, 04 and 07 only. Studio's risk preview works without Power BI. Its native runs use the local engine. Download the ZIP or HTML before stopping Studio. Both can contain the expression and model details.
+The adaptive search draws from 72 synthetic cases per custom seed, using the formula's structure and earlier observations to choose the next probe. A probe can cover several cells. If a rule fails before the budget runs out, the search stops and the reducer checks how many rows and filter selections the failure actually needs. The final certificate lists each remaining deletion.
 
-## Reproduce the v3.0 research report
+Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row bound, run `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1` on Windows with Power BI Desktop. Although the first probe passes, the bounded check finds a ledger where adding one voided sale changes the paying-customer count from zero to BLANK.
 
-Run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived evidence. To rebuild the self-contained lab and its five verified JSON tables, choose a new directory for `--out`. The HTML report can reuse an existing path.
+## Replay the research
+
+| Command | What you get |
+|---|---|
+| `python lab.py replay` | The context study, scores for 60 first drafts and 14 revisions, single-store deletions and the original closing-balance report. |
+| `python lab.py probe verify` | [Context study](../studies/context-search/README.md) · Rebuild the four search policies and verify bounded checks and deletion proofs. |
+| `python studies/context-search/cegis_repair.py replay` | The [two-turn repair study](../studies/context-search/cegis.md), including the public regression guard and held-out scores. |
+| `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
+| `python lab.py studio` | A local workbench. Select **Context Probe** to inspect a formula against a built-in task or an uploaded JSON schema. |
+| `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
+
+### Reproduce the v3.0 research report
+
+For [Searching for Counterexamples to DAX Measures](context-search.pdf), run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived results. To inspect the numbers behind the figures, rebuild the self-contained report and its five JSON tables.
 
 ```console
 python lab.py probe replay --html runs/context-search.html --out runs/context-tables
 ```
 
-Open `runs/context-search.html` offline. The replay workflow compares the rebuilt HTML with [the checked-in page](context-search.html) byte for byte.
+Choose a fresh directory for the tables, since only the HTML export can replace an earlier file. You can open `runs/context-search.html` offline or compare it byte for byte with the [checked-in page](context-search.html), as the replay workflow does.
 
-Run `python lab.py probe pool` to replay [684 unranked pairs and partitions](../studies/context-search/README.md#unranked-scenario-pool) across ten indicators. Run `python lab.py probe axioms` for the [ten-indicator axiom audit](../studies/context-search/README.md#axiom-calibration-across-ten-indicators). The older three-indicator search remains available as `python lab.py probe replay --archive studies/context-search/pilot.zip`.
+| Question | Offline command |
+|---|---|
+| Which rules apply to each of the [ten indicators](../studies/context-search/README.md#axiom-calibration-across-ten-indicators)? | `python lab.py probe axioms` |
+| Which [684 cases](../studies/context-search/README.md#unranked-scenario-pool) were available before scheduling? | `python lab.py probe pool` |
+| Can I reproduce the [four-policy comparison](../studies/context-search/budgets.md)? | `python lab.py probe search --check` |
+| Which [bounded checks and deletion proofs](../studies/context-search/README.md#joint-reduction-and-bounded-verification) support a finding? | `python lab.py probe verify` |
+| How did the earlier three-indicator pilot work? | `python lab.py probe replay --archive studies/context-search/pilot.zip` |
 
-Run `python lab.py probe search --check` to reconstruct the [four-policy comparison](../studies/context-search/budgets.md). Run `python lab.py probe verify` to replay the [bounded checks and joint deletion certificates](../studies/context-search/README.md#joint-reduction-and-bounded-verification). Both work offline.
+### Reproduce the v2.1.0 release paper
 
-For a live check on Windows with Power BI Desktop, try `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1`. The custom path needs no reference formula or API key.
+The two screens in [Six Checks for a DAX Measure](dax-counterexample-lab.pdf) spend the same budget on a matrix, but only one of them examines the grand total. Try removing a row from the [three-transaction demo](index.html#witness), then inspect the [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) if you need the original source.
 
-## Reproduce the v2.1.0 release paper
-
-Run `python lab.py replay --cross-model` to verify the six settings alone. The command checks the source digest, reconstructs each request, and scores each archived native result against the Python reference. The ten-by-six table is included in the [cross-model evidence bundle](../studies/cross-model/six-settings.zip) under `six-settings/comparison.md`.
-
-Run `python lab.py minimize replay --case A` to see the certificate for the three-transaction ledger. Cases B and C cover the larger returning-buyer ledger and the original closing-balance error. The [reduction report](../studies/minimization/README.md) lists the exact deletion reasons and the timing of the original live runs.
-
-Run `python lab.py replay --repair` to verify the seven paired repairs from the frozen requests and held-out observations. Run `python lab.py replay --single-store` to verify both one-store outcomes shown by the [interactive ledger](https://brandon672.github.io/dax-counterexamples/).
-
-In the closing-balance study, `python lab.py replay --out runs/balance-review` writes `REPORT.md`, `summary.json` and `controls.json` to a new directory. The command also accepts the historical `--native` and `--generations` inputs.
+| Offline command | Result |
+|---|---|
+| `python lab.py replay --cross-model` | Check the source digest, reconstruct requests and score native results against Python. The [bundle](../studies/cross-model/six-settings.zip) includes the ten-by-six comparison in `six-settings/comparison.md`. |
+| `python lab.py minimize replay --case A` | Inspect the deletion certificate. The [reduction report](../studies/minimization/README.md) gives reasons and live timings for A, the larger ledger B and the closing balance C. |
+| `python lab.py replay --repair` | Verify the seven paired repairs against frozen requests and held-out observations. |
+| `python lab.py replay --single-store` | Rebuild the two one-store results from the [interactive ledger](https://brandon672.github.io/dax-counterexamples/). |
+| `python lab.py replay --out runs/balance-review` | Write `REPORT.md`, `summary.json` and `controls.json` to a new directory. The closing-balance study also accepts historical `--native` and `--generations` inputs. |
 
 ## Check a new measure
 
-Live scoring needs Windows x64, Windows PowerShell and Power BI Desktop. Start `python lab.py studio` and open the local URL printed in the terminal. To inspect the receipt-date example from the command line, run
+The original benchmark compares a formula with known answers. Use `bench` when you want a cell-by-cell score, for example to decide which date should determine the month of a receipt.
 
 ```console
 python lab.py bench prompt --task 04
@@ -110,11 +147,11 @@ python lab.py bench check --task 04 --formula examples/receipt-by-order.dax
 python lab.py bench check --task 04 --formula examples/receipt-by-deposit.dax
 ```
 
-An order worth 80 was placed in January and paid in February. Counting cash on the order date puts 80 into January. Counting it on the receipt date puts zero there. Across the original native checks, these two measures passed 8/30 and 30/30 cells respectively. Each run saves its HTML report and observed values. [Ledger examples](../examples/ledgers/README.md)
+A customer placed an order worth 80 in January. Payment arrived in February. Because the order date and receipt date fall in different months, the first measure assigns 80 to January while the second assigns zero. Across the [original checks](../examples/ledgers/README.md), the measures passed 8/30 and 30/30 cells respectively. Each live run saves its observed values and an HTML report.
 
 ## Generate new responses
 
-For a fresh local run on Windows x64 with a Vulkan GPU, set `DAXLAB_LLM_HOME` to a directory outside the repository. Run `python lab.py prepare_inference` to download the [pinned runtime and model weights](../src/inference_manifest.json), then follow the generation commands in the relevant study. Offline replay needs no downloads.
+Replay needs no model downloads. For fresh local responses on Windows x64 with a Vulkan GPU, set `DAXLAB_LLM_HOME` to a directory outside the repository. Run `python lab.py prepare_inference` to download the [pinned runtime and weights](../src/inference_manifest.json), then follow the generation instructions in the relevant study.
 
 ## Earlier studies
 
@@ -124,6 +161,20 @@ For a fresh local run on Windows x64 with a Vulkan GPU, set `DAXLAB_LLM_HOME` to
 | Six-cell screening transfer | `python studies/rollup-transfer/run_study.py replay --out runs/six-cell` |
 | Date-axis study | `python studies/matrix-context/frozen/study.py replay --out runs/date-axis` |
 
-To check a fresh copy of committed HEAD, run `python -B tests/verify_checkout.py`. Add `--native` on Windows with Power BI Desktop installed. The helper exports tracked files, runs the tests and the offline checks in the replay workflow, then removes its checkout and temporary outputs even on failure. Uncommitted changes are excluded.
+For older collection commands and study-specific options, run `python lab.py tools` from the repository root. Run `python -m unittest discover -s tests -v` for the test suite, or `python -B tests/verify_checkout.py` to include the offline workflow in a clean checkout. Because the latter exports the current Git commit, it excludes uncommitted edits and requires a Git checkout. To include live integration tests, add `--native` on Windows with Power BI Desktop. Even when a check fails, the helper removes its temporary working tree and any reports written inside it.
 
-The historical study and collection commands remain available through `python lab.py tools`. The repository tests run with `python -m unittest discover -s tests -v`. [Contribution guide](../.github/CONTRIBUTING.md) · [Releases](https://github.com/brandon672/dax-counterexamples/releases)
+[Contribution guide](../.github/CONTRIBUTING.md) · [Releases](https://github.com/brandon672/dax-counterexamples/releases)
+
+## Source map
+
+Start at [probe.py](../src/probe.py) for a CLI run. If a custom result surprises you, start by comparing the members computed in `probe_schema.py` with the ones Tabular returned to `context_external.py`.
+
+| Responsibility | Entry points in `src/` | Where to look |
+|---|---|---|
+| Measure input and model | [dax_input.py](../src/dax_input.py), [probe_templates.py](../src/probe_templates.py), [probe_schema.py](../src/probe_schema.py) | Parse a pasted definition, infer a draft model and compute which members survive filter propagation. |
+| Native evaluation | [context_native.py](../src/context_native.py), [context_external.py](../src/context_external.py), [minimize_native.py](../src/minimize_native.py), [engine/](../src/engine/) | Build DAX projections for built-in or external tables, reuse a Tabular session and distinguish BLANK from an execution error. |
+| Business rules and test cases | [context_axioms.py](../src/context_axioms.py), [context_scenarios.py](../src/context_scenarios.py), [probe_schema.py](../src/probe_schema.py) | Check relation preconditions, generate built-in pairs and partitions or construct them from a custom contract. |
+| Search order | [context_risk.py](../src/context_risk.py), [context_policy.py](../src/context_policy.py), [context_search.py](../src/context_search.py) | Score structural risks, schedule the next probe and classify the observation. |
+| Exhaustive checks and reduction | [context_bounded.py](../src/context_bounded.py), [bounded_native.py](../src/bounded_native.py), [context_reduce.py](../src/context_reduce.py), [ddmin.py](../src/ddmin.py) | Enumerate symmetry classes, evaluate small ledgers and verify each remaining deletion. |
+| Study replay | [search_study.py](../src/search_study.py), [search_metrics.py](../src/search_metrics.py), [verification_study.py](../src/verification_study.py), [context_evidence.py](../src/context_evidence.py) | Reconstruct search orders, compute budget scores and verify the archived certificates. |
+| Studio and offline reports | [studio.py](../src/studio.py), [studio_ui/](../src/studio_ui/), [probe_report.py](../src/probe_report.py), [context_lab.py](../src/context_lab.py) | Follow a local browser job, export one measure's results or rebuild the interactive study. |

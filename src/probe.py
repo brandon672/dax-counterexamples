@@ -36,7 +36,7 @@ MODELS = {
 
 
 def original_drafts(task_ids):
-    """Read eligible expressions by frozen identity, without providing outcomes to the scorer."""
+    """Match each executable draft to the exact response scored on the original grid."""
     source = ROOT / "studies/cross-model/six-settings.zip"
     if hashlib.sha256(source.read_bytes()).hexdigest() != SIX_SETTINGS:
         raise ValueError("The original draft archive has changed.")
@@ -48,7 +48,8 @@ def original_drafts(task_ids):
                 row = records[tid]
                 if not row["executable"]:
                     continue
-                # Resolve the five medium pilot answers by recorded identity.
+                # The medium panel combines two token budgets. A task may
+                # have a response under both, so the digest selects the draft.
                 if lane == "medium":
                     sources = ("openai", "openai-medium-16384")
                 else:
@@ -70,8 +71,8 @@ def suite():
         for kind in ("reference", "control"):
             formulas.append({"task": tid, "label": kind.title(), "source": kind,
                              "expression": tasks[tid][kind]})
-    # This older study has a different schema. Preserve the operators and explicitly
-    # label the two identifier substitutions, outside the 11 unmodified drafts.
+    # The closing-balance example predates the Snapshots schema. Its two
+    # renamed references make it a separate case in the pilot results.
     original = load_cases()["C"].template["formula"]
     translated = original.replace("Balances[Amount]", "Snapshots[Balance]").replace(
         "RELATEDTABLE(Balances)", "RELATEDTABLE(Snapshots)")
@@ -81,7 +82,11 @@ def suite():
 
 
 def historical_pair(session=None, recorded=None):
-    """Separate follow-up on the published example. Never enter it in the search pool."""
+    """Replay the Cedar example with Juniper selected but no Juniper sale.
+
+    The earlier purchase establishes buyer history. Only the later purchase
+    falls within the reporting window, so both filters expose line 10.
+    """
     case = load_cases()["A"]
     tables = case.template["case"]["tables"]
     data = {"rows": [r for r in case.rows if r["LineID"] in (2, 10)],
@@ -117,7 +122,7 @@ def capture(seed, custom=None, budget=None):
 
 
 def verify(data):
-    """Verify both capture formats. Only format 2 regenerates the structural priors."""
+    """Replay the saved pilot order for format 1 and recompute the priors for format 2."""
     if type(data["format"]) is not int or data["format"] not in (1, 2) or type(data["seed"]) is not int:
         raise ValueError("Unsupported context study format or seed.")
     custom = data["custom"]
@@ -171,7 +176,8 @@ def _output_path(path, suffix):
     if path.suffix.lower() != suffix:
         raise ValueError(f"Choose a {suffix} output file.")
     protected = (ROOT / "studies").resolve()
-    # Check both the target of a link and the directory entry being replaced.
+    # A symlink can point into studies/ or be an archive entry pointing out.
+    # Replacing the link itself would change the archive in the second case.
     if path.resolve().is_relative_to(protected) or path.parent.resolve().is_relative_to(protected):
         raise ValueError("The studies/ directory is protected. Save local results under runs/ instead.")
     if path.exists() and not path.is_file():
@@ -180,7 +186,11 @@ def _output_path(path, suffix):
 
 @contextmanager
 def _stage(path, *, replace):
-    """Publish a complete file on the same filesystem. Captures remain exclusive."""
+    """Stage the file beside its destination so replacement stays on one filesystem.
+
+    A hard link publishes a new capture only if the name is still free,
+    even when two runs finish at the same time.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as temp:
         staged = Path(temp.name)
@@ -250,7 +260,7 @@ def value(number):
 
 
 def show_priors(formulas):
-    """Describe the current static scores separately from any archived outcomes."""
+    """Show how the current analyzer ranks the archived formulas."""
     print("Current structural priors by formula. Scores are ordinal, 0 to 3.")
     print("Columns:", " | ".join(FAMILIES))
     groups = {}
@@ -333,7 +343,7 @@ def deletion_note(witness, item):
 
 
 def render_report(data):
-    """Build a portable reader containing only verified observations."""
+    """Render the integrated study or the older paired pilot from its replay results."""
     if "verification" in data:
         from context_lab import render
         return render(data)
@@ -414,7 +424,11 @@ def _check_formula(text):
 
 
 def probe_plan(*, expression, **options):
-    """Read a formula-bar entry once. A stored body may itself start with [X] = 0."""
+    """Parse the measure header once at the input boundary.
+
+    The body of Flag = [X] = 0 starts with another apparent assignment.
+    Parsing it a second time on replay would discard the comparison.
+    """
     _check_formula(expression)
     name, body = parse_measure(expression)
     return _validated_plan(expression=body, measure_name=name, **options)
@@ -422,7 +436,7 @@ def probe_plan(*, expression, **options):
 
 def _validated_plan(*, task=None, schema=None, expression, measure_name=None, budget=5,
                     seed=0, strategy="adaptive", bounded=None):
-    """Validate the entire plan before a worker or a native catalog can start."""
+    """Check the plan before Studio allocates a worker or the CLI opens a catalog."""
     if (task is None) == (schema is None):
         raise ValueError("Choose exactly one built-in task or external schema.")
     _check_formula(expression)
@@ -484,7 +498,11 @@ def _live(plan, *, progress=False):
 
 
 def _save_custom(data, *, out=None, html=None):
-    """Finish both exports before publishing either. Each replace is atomic."""
+    """Stage both exports so a rendering error leaves the previous ZIP intact.
+
+    Each rename is atomic. A failure during the second rename can still
+    leave the two files from different runs.
+    """
     with ExitStack() as stack:
         if out:
             _output_path(out, ".zip")
@@ -497,7 +515,7 @@ def _save_custom(data, *, out=None, html=None):
 
 
 def execute_plan(plan, output):
-    """Run an already validated Studio plan and return only safe summary fields."""
+    """Keep the formula and model in the job files while Studio polls a short status record."""
     plan = _validated_plan(**plan)
     output.mkdir(parents=True, exist_ok=False)
     data = _live(plan)

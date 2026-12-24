@@ -1,8 +1,8 @@
-"""Paired budget comparisons from completed first-event traces.
+"""Measure detection cost from the first hit for each formula and seed.
 
-A seed is one replicate of a whole group. Keep the two semantic endpoints
-separate from runtime errors. QFC and area condition on reachability in the
-full pool. Every curve, including its All endpoint, counts formulas.
+Each curve counts detected formulas per seed. A formula with no hit in
+the entire pool has no first-hit time, so it contributes to the panel
+size but drops out of the timing and area averages.
 """
 from collections import defaultdict
 from statistics import fmean, median, quantiles
@@ -32,8 +32,8 @@ def _validate(row):
         raise ValueError("The combined endpoint must include every law hit.")
     if runtime and any(hit and hit[0] == runtime[0] for hit in (law, combined)):
         raise ValueError("A runtime failure cannot also be a semantic hit.")
-    # A probe reads one or two physical states. Equal probe positions must
-    # also agree on cumulative cost, even at the last element of the pool.
+    # A change of slicers costs one request on a shared ledger, while a
+    # row edit costs two. A zero-length interval must add zero requests.
     a = b = 0
     for x, y in sorted(pos for pos in (law, combined, runtime) if pos) + [end]:
         if not x - a <= y - b <= 2 * (x - a):
@@ -73,7 +73,7 @@ def _timing(hits):
 
 
 def _point(budget, counts):
-    # Inclusive deciles interpolate at positions 0.1*(n-1) and 0.9*(n-1).
+    # Inclusive deciles treat the observed seeds as the full comparison set.
     cuts = quantiles(counts, n=10, method="inclusive")
     return {"budget": budget, "mean": fmean(counts), "p10": cuts[0], "p90": cuts[-1]}
 

@@ -1,35 +1,38 @@
 # DAX Counterexample Lab
 
-Test a Power BI measure by changing its filter context. The lab generates synthetic ledgers, checks how the outputs relate and reduces a contradiction to a small example you can inspect. You can supply a model schema and a DAX expression without writing a reference measure.
+In a Power BI matrix of returning buyers, every daily count for every store agrees with the sales ledger. Even the store subtotals are correct. Cedar has one returning buyer, Juniper none. **The grand total says zero.**
 
-[Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
+A syntax error would have stopped the review, but this DAX measure compiled and passed all six daily checks. Because Power BI evaluates the measure again at the total, selecting a second store can change the result even when that store has no sales.
 
-| Study | Paper files | Explore |
-|---|---|---|
-| **v3.0.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
-| **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
+Paste a definition such as `Store Revenue = SUM ( Sales[Amount] )` into **Context Probe** and choose a rule your measure should obey. For example, adding an idle store should leave revenue unchanged. The lab tests that relationship on synthetic data in Power BI, so you can check your own DAX or a model's first draft without writing a reference measure.
 
-## Try the lab
+If the measure breaks a rule, the lab reduces the failure to a **1-minimal counterexample** you can inspect. For four built-in tasks, you can also run an exhaustive check on small ledgers in Power BI, grouping equivalent cases such as those that differ only in store names.
 
-From the repository root with Python 3.11 or later, run `python lab.py probe verify` to replay the sealed search offline. Open [the context lab](docs/context-search.html) in a browser to switch between filters, inspect highlighted rows and compare four search policies.
+[Try the three-row demo](https://brandon672.github.io/dax-counterexamples/) · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.0)
 
-Run `python lab.py studio` and choose **Context Probe** for a local risk scan. On Windows with Power BI Desktop, try the [support team example](examples/custom-schema/model.json) with separate facts for work logs and credits. The command saves a replayable ZIP and an interactive HTML report under `runs/`.
+## Check your own measure
+
+Run Studio from the repository root with Python 3.11 or later.
+
+```console
+python lab.py studio
+```
+
+Open the local URL printed in the terminal, choose **Context Probe** and load **Retail sales** to try a measure that returns zero whenever two stores are selected. The static preview works offline. On Windows with Power BI Desktop, choose **Run native search** to see which filters make the example fail, then try the same check on your own formula.
+
+To work from a file instead, start with `python lab.py probe --init-schema model.json` or [build a schema from your CSV headers and sample values](docs/README.md#create-a-model-file). If you'd like to see how a measure behaves across two fact tables, the [support example](examples/custom-schema/model.json) already includes the schema for work logs and credits.
 
 ```console
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8
 ```
 
-## What can a contradiction tell us?
+Open the HTML report in `runs/`. Expand the deletion certificate to see why each row and filter selection survived. In a 1-minimal example, deleting any one of them either removes the contradiction or breaks a condition that the test depends on. If a colleague wants to reproduce your result, they can [replay the saved ZIP](docs/README.md#inspect-a-recorded-failure) on another machine without installing Power BI or connecting to your data source.
 
-An empty store has zero paying customers. Adding a voided sale changes one draft's answer from **0 to BLANK**. An ordinary search missed this case. A bounded check found it on a one-row ledger.
+Use this checkout for full definitions, Studio templates and `--init-schema`. If you're running the original v3.0.0 archive instead, use the supplied schema and pass just the expression after the equals sign.
 
-Across 35 executable drafts, the ordinary search detected 8 of 11 known failures using candidate outputs and declared laws alone. Checking four small, finite domains exposed the remaining three. These results apply to the tested tasks and inputs. A measure can satisfy a law and still return the wrong number. [Search evidence](studies/context-search/README.md) · [Bounded checks](studies/context-search/README.md#what-the-bound-covers)
+## Why the total stays at zero
 
-The [four-arm repair study](studies/context-search/cegis.md) tested two rounds of local feedback. No arm gained a held-out pass on either panel. On one supplemental Qwen draft, rejecting a regression preserved 12 passes that the unguarded revision lost.
-
-## How a six-cell review misses a wrong total
-
-Three transactions are enough to make a Power BI report contradict itself. From January 28 to 30, 2026, Cedar has **one returning buyer** and Juniper has **zero**. A measure written by GPT-4.1 mini gets both stores’ daily figures and subtotals right. Across the two stores it reports **zero**.
+For the [three-row example](docs/index.html#witness), count anyone who bought between January 28 and 30, 2026 and had already made a purchase before that window opened.
 
 | Line | Store | Date | Purchase |
 |---:|---|---|---|
@@ -37,11 +40,13 @@ Three transactions are enough to make a Power BI report contradict itself. From 
 | 3 | Juniper | Jan 28 | A buys during the period. |
 | 10 | Cedar | Jan 30 | J buys again during the period. |
 
-The measure filters current purchases to a single selected store. The grand total has two stores in scope. Remove line 2 and J has no earlier purchase. Remove line 3 and only Cedar has a purchase in the period. Its subtotal is still 1 and the company total still reads 0. Remove line 10 instead and both the reference and the measure give 0. [Try the three deletions online](https://brandon672.github.io/dax-counterexamples/)
+Cedar has one returning buyer, whereas Juniper has none. The GPT-4.1 mini draft gets both subtotals right because `SELECTEDVALUE(E[Entity])` identifies a single store in each row. At the total it returns BLANK, so the formula looks for current purchases with a blank store identifier.
+
+[Remove line 3](https://brandon672.github.io/dax-counterexamples/) and watch the total. Although Juniper now has no sales, its name remains in the store dimension and the total still reads zero. Removing line 2 or line 10 instead breaks J's purchase history, so zero becomes correct.
 
 ## Six settings, ten business questions
 
-Each first draft was checked against one screening ledger and two held-out ledgers. **Exact** means that all 27 cells agree with the reference. Each screen spends six checks. The detail screen checks six daily cells. The mixed screen checks three daily cells, two subtotals and the grand total.
+With a budget of six cells, one screen checked every daily value whereas the other traded three daily checks for two subtotals and a grand total. On the same question, the mixed screen caught the missing buyer but skipped a daily cell where Qwen returned BLANK for zero.
 
 | Model setting | Executable / 10 | Exact / 10 | Hidden-wrong drafts | Missed by detail | Missed by mixed |
 |---|---:|---:|---:|---:|---:|
@@ -52,11 +57,19 @@ Each first draft was checked against one screening ledger and two held-out ledge
 | Qwen2.5-Coder-7B | 4 | 0 | 4 | 0/4 | 1/4 |
 | Phi-4-mini | 0 | 0 | 0 | — | — |
 
-A miss is an executable draft that passes the screen and gives a wrong value on a held-out ledger. A dash means there were no eligible drafts. GPT-5.5 medium combines five first-round completions and five higher-cap follow-ups. On the same returning-buyer question, the detail screen accepted the GPT-4.1 mini formula above, while the mixed screen accepted a different Qwen error. [Per-question results and collection limits](studies/cross-model/README.md#closing-the-model-comparison)
+**Exact** means all 27 cells matched across the screening ledger and two held-out ledgers. We counted a miss whenever an executable draft passed its screen but failed on a held-out ledger, and used a dash where no draft qualified. For GPT-5.5 medium, five first-round completions and five higher-cap follow-ups make up the ten results. [Per-question results and collection limits](studies/cross-model/README.md#closing-the-model-comparison)
 
-Seven executable GPT-4.1 and GPT-4.1 mini drafts had held-out errors. In one paired repair round, numeric screening feedback fully repaired **1/7**. Adding one to three screening transactions repaired **2/7**. Both revisions of the returning-buyer example still missed both hidden totals. [Paired results in the paper](studies/papers/en/dax-counterexample-lab.md#6-counterexample-guided-repair-on-commercial-models) · [Frozen requests and native evidence](studies/repair)
+## Search and repair
+
+Of the 35 executable drafts, 11 failed the original evaluation and [metamorphic tests](studies/context-search/README.md) caught eight of those failures using only the drafts' own outputs. The remaining three passed every applicable rule in the pool. When we [enumerated small ledgers](studies/context-search/README.md#what-the-bound-covers) for tasks 01, 03, 04 and 07, all three failed. Even a constant measure can pass the idle-store check, which is why the choice of business rule matters.
+
+In the [one-turn study](studies/papers/en/dax-counterexample-lab.md#6-counterexample-guided-repair-on-commercial-models), numeric feedback repaired **1/7** faulty commercial drafts, while including one to three screening transactions repaired **2/7**. Neither revision fixed the returning-buyer totals on the two hidden ledgers. [Archived requests and native results](studies/repair)
+
+In the [two-turn study](studies/context-search/cegis.md), a local model gained no held-out passes in any of the four arms on either panel. On one Qwen draft, the regression guard rejected both proposals because they broke public checks, preserving 12 hidden cells that the unguarded revision lost.
 
 ## Replay the evidence
+
+With Python alone, run `python lab.py probe verify` to reconstruct the search results and deletion proofs from recorded Power BI responses.
 
 | Offline command | What it verifies |
 |---|---|
@@ -64,4 +77,9 @@ Seven executable GPT-4.1 and GPT-4.1 mini drafts had held-out errors. In one pai
 | `python studies/context-search/cegis_repair.py replay` | Both two-turn repair panels, the public lock and held-out cell transitions |
 | `python lab.py minimize` | [Three original deletion certificates](studies/minimization/README.md), including a 28-transaction comparison with sequential deletion |
 
-See [the command guide](docs/README.md) to rebuild the interactive lab, replay the custom example without Power BI or check a clean copy of the repository.
+| Study | Paper files | Explore |
+|---|---|---|
+| **v3.0.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
+| **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
+
+For a walkthrough of the recorded failure and a guide to the [source layout](docs/README.md#source-map), see the [command guide](docs/README.md).

@@ -1,4 +1,8 @@
-"""Capture a single run of the fixed pool, independent of scheduling and budgets."""
+"""Replay every policy against the same native measurements.
+
+Each formula needs one pass over its pool. The paired seeds change which
+observation the scheduler sees next, so comparisons reuse the same DAX results.
+"""
 
 from hashlib import sha256
 import json
@@ -41,9 +45,10 @@ def formulas():
 
 
 def inspect_pool(receipts):
-    """Only the reference catalogs install StudyReference or evaluate Python answers.
+    """Collect one row per probe and check reference results against Python.
 
-    Keep calibration separate from the candidate-only observations used in search.
+    The reference must satisfy its own laws before a discrepancy with it
+    can count as evidence against a draft.
     """
     pools = {tid: scenarios(tid, POOL_SEED) for tid in POOL_CONTRACTS}
     records = []
@@ -65,7 +70,7 @@ def inspect_pool(receipts):
 
 
 def calibrate(pools, records):
-    """Post hoc differential labels. They never enter the online observation channel."""
+    """Mark cells that differ from the reference, including pairs that agree on the wrong value."""
     targets = {f["task"]: f["rows"] for f in records if f["group"] == "reference"}
     for formula in records:
         tid = formula["task"]
@@ -117,7 +122,7 @@ def replay(path=BUNDLE):
 
 
 def reconstruct(data):
-    """Regenerate all probes and observations directly from a native receipt map."""
+    """Recreate the pool from its seed and match each request to its recorded result."""
     if data["format"] != FORMAT or data["seed"] != POOL_SEED:
         raise ValueError("Unexpected budget study format or pool seed.")
     receipts = Receipts(recorded=data["receipts"])
@@ -149,7 +154,7 @@ def capture(path):
 
 
 def _orders(pool, schema, expression, observations):
-    """Replay one projection online. No task labels, calibration, or future verdicts."""
+    """Replay each schedule by looking up a sample when the policy picks its index."""
     items = descriptors(pool)
     laws = [prepare_law for prepare_law, _ in observations]
     samples = [sample for _, sample in observations]
@@ -165,7 +170,7 @@ def _orders(pool, schema, expression, observations):
 
 
 def _score(formula, strategy, seed, steps):
-    """Read comparison labels only after the full order has been sealed."""
+    """Measure first hits in probes and native requests along the same traversal."""
     trace = {k: formula[k] for k in ("group", "task", "label")}
     trace.update(strategy=strategy, seed=seed, law=None, combined=None, runtime=None,
                  probes=len(steps), requests=0, order=[])
@@ -187,7 +192,7 @@ def _score(formula, strategy, seed, steps):
 
 
 def frozen_status():
-    """Join the original 27-cell labels by draft digest only for reporting."""
+    """Recover the original 27-cell verdict for each executable draft by response digest."""
     path = ROOT / "studies/cross-model/six-settings.zip"
     if sha256(path.read_bytes()).hexdigest() != SIX_SETTINGS:
         raise ValueError("Changed six-setting archive.")
@@ -206,7 +211,8 @@ def experiment(pools, records, engine):
                   for (_, case), row in zip(pool, formula["rows"], strict=True)]
         schedules.append(list(_orders(pool, schema_contract(tid), formula["expression"], inputs)))
 
-    # From this point on there are no more scheduling decisions.
+    # Calibration adds reference discrepancies to the rows in place.
+    # Completing every order first keeps the two scoring criteria paired.
     calibrate(pools, records)
     status = frozen_status()
     traces, inventory = [], []

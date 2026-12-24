@@ -1,4 +1,4 @@
-"""Render the paired study from verified traces. No native calls or policy decisions."""
+"""Format the paired budget curves and per-formula results for the terminal and budgets.md."""
 from context_policy import STRATEGIES
 from lab_paths import ROOT
 from search_metrics import BUDGETS, SEEDS

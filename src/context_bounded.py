@@ -1,7 +1,8 @@
-"""Small multiset domains with explicit renaming groups and finite transitions.
+"""Enumerate one ledger per orbit of the permitted label permutations.
 
-Permuting days is sound for a trading-day mean but not for ordered snapshots
-or returning buyers. A blank customer is a fixed color, never a new buyer.
+Trading-day means are invariant to the order of the days, whereas balances
+and buyer histories depend on chronology. Customer permutations fix BLANK
+because assigning it a buyer ID could change who qualifies for a count.
 """
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
@@ -44,7 +45,7 @@ def _atoms(tid):
 
 @lru_cache(maxsize=None)
 def _actions(tid):
-    """Permutations act on atom indices. No sorting of None against strings."""
+    """Encode each relabeling as an index map so BLANK and text keys sort together."""
     atoms = _atoms(tid)
     rank = {row: i for i, row in enumerate(atoms)}
     days = permutations(DAYS) if tid == "04" else (DATES[tid],)
@@ -62,6 +63,8 @@ def _image(indices, action):
 
 
 def _normal(tid, indices):
+    # The least sorted image identifies the orbit. Sorting preserves duplicate
+    # sales, which a set of rows would collapse into one transaction.
     return min(_image(indices, p) for p in _actions(tid))
 
 
@@ -143,8 +146,9 @@ def scope(tid, m=2):
 
 
 def _extensions(tid, indices):
-    # Parent and child share a relabeling. Quotient the appended row by the
-    # stabilizer of the parent, then check every selection on the same labels.
+    # Canonicalizing the child separately could move an existing sale to
+    # another store. Only permutations fixing the parent ledger (its stabilizer)
+    # can identify equivalent additions while preserving the before/after link.
     stable = [p for p in _actions(tid) if _image(indices, p) == indices]
     for i, row in enumerate(_atoms(tid)):
         if _valid(tid, (*indices, i)) and i == min(p[i] for p in stable):
@@ -152,7 +156,7 @@ def _extensions(tid, indices):
 
 
 def _splits(tables):
-    """Both halves are nonzero domain values. Keep the original row ID on one."""
+    """Retain the source ID on one half so the reducer can follow the edited row."""
     rows = tables["Sales"]
     for i, row in enumerate(rows):
         for amount in VALUES["04"]:
@@ -196,7 +200,7 @@ def _proposals(tid, indices, m):
 
 
 def cases(tid, m=2):
-    """Only the existing contracts decide which proposed transformations apply."""
+    """Apply the same business preconditions used by the larger search pool."""
     _bounds(tid, m)
     laws = {IDLE, IRRELEVANT, *PARTITIONS[tid]}
     if tid != "01":

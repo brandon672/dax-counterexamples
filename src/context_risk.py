@@ -1,7 +1,8 @@
-"""Structural DAX priors. Only the public model contract and expression are visible.
+"""Rank filter changes from DAX call structure and model relationships.
 
-A family takes the strongest matching hint. These ordinal scores are neither
-probabilities nor validation results. Tabular owns binding and execution.
+A repeated VAR can expose the same dependency through several branches.
+Taking the strongest hint per family keeps such repetition from inflating
+its score. Tabular resolves the expression when the probe runs.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -18,8 +19,8 @@ DATE = "cross_date_consolidation"
 EMPTY = "empty_or_filtered_out_scope"
 WINDOW = "out_of_window_or_inactive_relation"
 GRAIN = "superseded_or_duplicate_grain"
-# The six-family pilot reports the maximum over both axes. Scheduling needs
-# the individual reasons and scores before that aggregation.
+# The pilot combined both axes. Separate scores keep a calendar anchor
+# from sending the scheduler after idle stores.
 FAMILIES = (IDLE, ENTITY, DATE, EMPTY, WINDOW, GRAIN)
 AXIS_FAMILIES = (IDLE_ENTITY, IDLE_DATE, ENTITY, DATE, EMPTY, WINDOW, GRAIN)
 
@@ -122,7 +123,7 @@ def _unwrap(expr):
 
 
 def _same_value(left, right):
-    """Only credit an IF guard when its nonblank branch returns the tested value."""
+    """Testing one aggregate for BLANK offers no protection for a different aggregate."""
     pending, seen = [(left, right)], set()
     while pending:
         a, b = map(_unwrap, pending.pop())
@@ -156,7 +157,7 @@ def _zero(expr):
 
 
 class _Model:
-    """Canonicalize physical references without guessing the meaning of identifiers."""
+    """Resolve case-insensitive DAX references to the spelling used in the schema."""
 
     def __init__(self, contract):
         if not isinstance(contract, dict) or set(contract) != {"schema", "measure_table", "axes", "relationships"}:
@@ -380,7 +381,7 @@ def _inspect(model, root, hint):
 
 
 def prioritize(schema_contract, expression, families=None):
-    """Rank requested families using only physical metadata and static call structure."""
+    """Rank families by their strongest hint, retaining distinct reasons for inspection."""
     model = _Model(schema_contract)
     results = {family: {"family": family, "score": 0, "reasons": []}
                for family in (FAMILIES if families is None else families)}

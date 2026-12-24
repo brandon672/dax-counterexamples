@@ -1,4 +1,4 @@
-"""Evaluate a declared star schema on synthetic data, without reference measures."""
+"""Run the same search and reduction on a user-supplied star schema."""
 from context_native import checked_rows
 from context_policy import descriptors, priors
 from context_reduce import minimize
@@ -51,6 +51,8 @@ def _request(spec, model, expression, case, sides):
 
 def _cell(spec, case, side, row, failed):
     choice = case[side]
+    # A bidirectional link lets the filtered fact table narrow its dimension.
+    # VALUES can therefore omit a selected member with no surviving facts.
     effective = schema.effective(spec, case["tables"], choice)
     expected = schema.visible(spec, case["tables"], choice)
     entities = sorted(e.replace("%", "%25").replace("|", "%7C") for e in effective["entities"])

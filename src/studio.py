@@ -1,4 +1,4 @@
-"""Local HTTP workbench for DAX Counterexample Lab."""
+"""Serve the local workbench and serialize native jobs across browser sessions."""
 
 import argparse
 from contextlib import contextmanager
@@ -264,7 +264,7 @@ class Studio:
                 ArithmeticError, subprocess.SubprocessError) as exc:
             update["message"] = "Local execution failed: " + str(exc)
         finally:
-            # A worker that exits unexpectedly must not leave the client polling forever.
+            # The browser stops polling only after the job leaves the running state.
             with self.lock:
                 self.jobs[job_id].update(update)
 
@@ -278,7 +278,7 @@ class Studio:
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "DAXLab"
-    timeout = 15  # Bound idle connections while draining handlers on shutdown.
+    timeout = 15  # An idle connection can delay the shutdown join.
 
     def __init__(self, *args, app, **kwargs):
         self.app = app
@@ -303,7 +303,8 @@ class Handler(BaseHTTPRequestHandler):
         if document:
             policy = "sandbox allow-scripts allow-downloads; default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
         if embed:
-            # Probe reports use CSS and native HTML controls only. Keep a unique origin.
+            # A probe report includes submitted text. Its HTML controls work
+            # in a sandbox without scripts or access to the Studio origin.
             policy = "sandbox; default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'self'"
         self.send_header("Content-Security-Policy",policy)
         if cookie:
@@ -318,8 +319,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _reject_post(self, status, message):
         self._error(status, message)
-        # Some HTTP clients send the request body separately from the headers.
-        # Give small pending bodies a bounded drain so socket close preserves the error response on Windows.
+        # On Windows, closing with unread request bytes can reset the socket
+        # before the browser receives the error. Limit the drain in size and time.
         try:
             remaining = min(int(self.headers.get("Content-Length", "0")), BODY_LIMIT + 1)
             if remaining > 0:
@@ -479,7 +480,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, {"valid": True, "ranking": plan_risks(plan),
                                          "measure_name": plan.get("measure_name")})
         except (ValueError, KeyError, TypeError, RecursionError) as exc:
-            # Incomplete JSON is expected during editing. No native job is started.
+            # A partial edit is a preview result, while the same input at
+            # submission time is an invalid job request.
             detail = str(exc)[:400].encode("utf-8", "replace").decode()
             return self._reply(200 if preview else 400, {"valid": False, "error": detail})
         code, state = self.app.start(owner, task or "custom", plan, "probe")

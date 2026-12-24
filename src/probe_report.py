@@ -1,4 +1,4 @@
-"""Standalone context report. Accept only a verified custom-search transcript."""
+"""Render a verified probe run as a self-contained ledger and deletion certificate."""
 from html import escape
 from pathlib import Path
 
@@ -59,6 +59,8 @@ def _external_views(model, case, result):
             if name not in model["keys"]:
                 continue
             columns = list(model["schema"][name])
+            # Recorded row IDs reflect filter propagation through relationships,
+            # which a direct comparison with the selected members can miss.
             ids = cell["visible_by_table"][name]
             visible = [r[model["keys"][name]] in ids for r in rows]
             grids.append(dict(name=name, columns=columns, visible=visible,
@@ -80,7 +82,6 @@ def _explain(case, result):
         if name == ADD:
             return f"The two parts are disjoint. Their contributions should sum to {_value(a+b)} in the union."
         return f"The combined value should lie between {_value(min(a,b))} and {_value(max(a,b))}."
-    # Additional built-in contracts share their interpretation with the research lab.
     from context_lab import _explain as explain
     return _h(explain(result, case))
 
@@ -142,7 +143,7 @@ def _witness(plan, reduced):
 
 
 def render(data):
-    """Render the recorded comparisons and proof with native HTML controls only."""
+    """Use native HTML controls so the Studio sandbox can disable scripts."""
     plan, steps, scope = data["plan"], data["steps"], data["scope"]
     name = "Custom schema" if plan.get("schema") else f'Task {_h(plan["task"])}'
     errors = sum(r["state"] == "runtime_error" for r in steps)

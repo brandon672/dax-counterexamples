@@ -1,10 +1,10 @@
 # Two rounds of DAX repair with a public regression guard
 
-We asked whether a smaller counterexample helps a model revise a faulty measure, and whether a public guard prevents regressions. We used the same repairer in every arm. The seven frozen commercial drafts form the main comparison with the [one-turn study](../repair/README.md). A separate panel tests the four executable faulty Qwen drafts. Each panel keeps its own denominators.
+A smaller example can help a model see why a DAX measure fails while hiding cases it already handles correctly. To separate these effects, we varied the size of the example and then gave the public evaluator a veto over revisions that broke a previously satisfied check. We used the same local model for both panels, reporting the seven commercial drafts from the [one-turn study](../repair/README.md) separately from the model’s four faulty but executable drafts.
 
 ## Results on the two hidden ledgers
 
-On the seven commercial drafts, all four local conditions preserved every original pass and left every original failure unresolved. The Qwen supplement provides one paired example of a guard preventing a regression. Neither panel shows a new held-out pass under local repair.
+Neither panel gained a single held-out pass. On the commercial drafts, all four local arms preserved the original passes and left every failure unresolved. On one Qwen draft, however, the guard preserved every cell the unguarded reduced revision lost, matching the result of the full-ledger arm.
 
 ### Main comparison · 7 drafts, 126 cells per arm
 
@@ -18,9 +18,9 @@ On the seven commercial drafts, all four local conditions preserved every origin
 | Two turns, Qwen, reduced | 0/7 | 0 | 0 | 47 | 0 |
 | Two turns, Qwen, guarded | 0/7 | 0 | 0 | 47 | 0 |
 
-In 46 of 56 turns the extracted formula matched the current expression exactly. Numeric, reduced and guarded each repeated it 12 times, unreduced 10 times. No proposal triggered the guard. This leaves no observed difference between acceptance policies on the main panel. Preserving 47 correct cells while gaining none is also what leaving the original expressions untouched would achieve.
+In 46 of 56 turns, the model returned the very formula it had been asked to revise. Numeric, Reduced and Guarded each repeated the current expression 12 times, whereas Unreduced repeated it 10 times. The guard never had to intervene. Doing nothing would have preserved the same 47 cells.
 
-The [earlier experiment](../repair/README.md) supplies the two one-turn rows. Its models revised their own work with a 16,384-token cap. The local run changes the repairer, output cap, evidence and number of turns. The drafts and test coordinates match, but the difference between studies cannot be attributed to the number of rounds. The 36 earlier numeric errors came from two drafts with failed execution across both test ledgers.
+The models in the [earlier experiment](../repair/README.md) revised their own work with a 16,384-token cap. Although the two studies used identical drafts and test coordinates, the repairer, output limit and evidence all changed along with the number of turns. The earlier numeric arm recorded 36 error cells because two drafts failed to execute on either test ledger.
 
 ### Supplemental comparison · 4 Qwen drafts, 72 cells per arm
 
@@ -32,15 +32,15 @@ The [earlier experiment](../repair/README.md) supplies the two one-turn rows. It
 | Reduced | 0/4 | 0 | 12 | 17 | 0 |
 | Guarded | 0/4 | 0 | 0 | 29 | 0 |
 
-On 03 the numeric revision failed the grouped query on each test ledger. Both nine-cell batches receive error status under the scoring rule. Thirteen of those cells had been correct. The number 18 counts affected cells, without implying 18 independently diagnosed engine faults. Another twelve losses came from 07.
+On task 03, the numeric revision failed both grouped queries, one for each test ledger. Each failed query leaves nine cells without results. The table therefore records 18 errors, yet treating them as 18 independent engine failures would count the same fault repeatedly. Thirteen of those cells had previously passed. Task 07 accounts for the other twelve losses.
 
-On 07 the first reduced and guarded prompts and proposals matched. The proposed formula broke eight public screening cells and four synthetic values. The guard rejected it, supplied all twelve regressions on the second turn and rejected the repeated proposal. The unguarded revision returned BLANK on all 18 test coordinates, losing all 12 previous passes. The guard retained the starting expression. The twelve public obligations and twelve hidden passes belong to different datasets.
+On task 07, Reduced and Guarded began with identical prompts and proposed the same revision, which broke eight public screening cells and four synthetic values. The guard returned all twelve regressions as feedback, then vetoed the identical second proposal and kept the original measure. Without that veto, the revised measure returned BLANK on all 18 hidden coordinates and lost all 12 previous passes. Although the counts coincide, the repairer saw only the public failures.
 
-Relative to full ledgers, reduction alone lost twelve additional passes. The guard recovered that difference relative to the unguarded reduced arm. Both contrasts come from one draft. Twenty of the 32 supplemental turns repeated the incumbent. These results give no evidence of a general repair advantage for minimal examples or repeated feedback. The sample consists of selected failures, and coordinates within each draft are dependent.
+Reduced lost twelve passes relative to Unreduced, while Guarded preserved all twelve. One draft explains both differences. Twenty of the 32 supplemental turns repeated the current formula. Since we selected known failures and the cells within a draft share one formula, neither comparison supports a general advantage for smaller examples or repeated feedback.
 
 ## Protocol
 
-Each trial gets two fresh contexts at temperature zero. Each request contains the business specification, current expression and public evidence. Every arm gets the same nine-cell screening scope and the coordinates, filters, expected values and actual values of its current screen errors. The synthetic witnesses supplement that grid. A solved trial still receives its second request. We never select among multiple samples.
+Each trial ran for two turns at temperature zero, with a fresh context and one proposal per turn even when the first proposal passed every public check. Alongside the business specification and current expression, each request supplied the coordinates, filter selections, expected values and observed values for every error on the same nine-cell public grid. The arms differed in how they presented synthetic failures and which proposal carried forward.
 
 | Arm | Synthetic feedback | What becomes the next incumbent |
 |---|---|---|
@@ -49,21 +49,23 @@ Each trial gets two fresh contexts at temperature zero. Each request contains th
 | `reduced` | The corresponding 1-minimal pair or triad with the same fields | Latest proposal |
 | `guarded` | Identical to reduced until a rejection, then also the rejected expression and regression evidence | Last accepted proposal |
 
-The contrast of reduced with unreduced isolates the change in witness representation at fixed acceptance policy. Both present the same law, with filters and values appropriate to the ledger shown. Guarded versus reduced changes only the acceptance rule and subsequent feedback about rejections. This is a sequence of matched contrasts. There is no guarded full-ledger arm to estimate an interaction.
+Reduced and Unreduced vary how a witness is presented. Both accept the latest proposal and present the same law, although the filters and results reflect the ledger shown. Guarded starts with the same evidence as Reduced but changes the acceptance rule and reports rejections to the model. To estimate how much the effect of a veto depends on witness size, we would also need an arm that applies the guard to full ledgers.
 
-The main panel includes GPT-4.1 tasks 03, 05 and 09, and GPT-4.1 mini tasks 02, 04, 07 and 09. The [frozen public inputs](cegis-screens.json) preserve the nine synthetic witnesses used to design the earlier protocol, including the extra bounded cases on 03 and 07. We kept their original selection fixed across scheduler revisions. The [Qwen supplement](cegis-qwen.json) uses tasks 02, 03, 07 and 09 and six public synthetic witnesses from the revised search. It includes each original screen receipt. Both sets use their own drafts as the starting point for all four arms.
+The commercial panel covers GPT-4.1 tasks 03, 05 and 09 and GPT-4.1 mini tasks 02, 04, 07 and 09. We retained the nine [frozen public inputs](cegis-screens.json) across scheduling revisions, including the extra bounded examples for 03 and 07. The [Qwen supplement](cegis-qwen.json) pairs the original screen results for tasks 02, 03, 07 and 09 with six synthetic examples from the revised search. Within each panel, all four arms start from the same drafts.
 
 ### Public guard
 
-Every proposal is evaluated on the grouped screening grid and both versions of every relevant synthetic witness, even in the three unguarded arms. Each correct cell and each satisfied relation is a separate obligation. In particular, two equally wrong outputs can preserve an invariance. The guard starts with the original draft's passed obligations, adds each newly passed obligation after an acceptance and never discards one. A regression or an execution error leaves the incumbent intact. A rejection at the second turn is final.
+The engine checks every proposal against the grouped screening grid and both versions of each applicable synthetic example, including proposals in the three unguarded arms. An invariant can hold for two wrong values. For example, the same erroneous BLANK before and after adding an idle store will satisfy the relation even if both cells should contain zero. We therefore track each cell and each relation separately. The guard protects every check the original draft passed, then adds newly passed checks after each acceptance. If a revision fails to execute or breaks any protected check, the previous expression stays in place. A second veto ends the trial.
 
-An empty or truncated response yields no usable expression. A measure definition failure or a failed query marks its affected cells as errors. A transport failure, missing native row, malformed receipt or budget violation stops the run. We count a lost cell even when it became an error. The number of rejected proposals includes rejections at both turns. The held-out execution error count concerns the final selected expressions only.
+Empty or truncated replies yield no usable expression, while a failed measure definition or query marks the affected cells as errors. A transport failure, missing native row, malformed receipt or budget violation stops the run. We count rejections on both turns, whereas the held-out error column describes only the final expression. If the original measure returned a correct value at a coordinate where its replacement fails to execute, that cell appears in both the loss and error columns.
 
 ### Separation and replay
 
-The collection and locking commands use a fresh process that blocks task factories and non-public data files. The public evaluator uses only a candidate measure. A checkpoint stores the request and raw model reply before the native decision. The lock process replays each model extraction, native request, obligation and decision from the completed checkpoints, then commits both panels to one selection record. Only a separate scoring process can load the benchmark and evaluate the two nine-cell test ledgers. Recorded times provide a consistency check. The hashes bind the recorded data, without independently attesting to the host clock.
+Neither collection nor locking can open hidden ledgers. Both run in fresh processes that block task factories and private data files, and the public Tabular catalog evaluates each candidate without a reference measure. A checkpoint records the request and raw reply before each native decision. The lock process then reconstructs each extracted formula, native request, obligation and decision before committing both panels to a single selection record. Only then can scoring begin. A separate process loads the benchmark and evaluates the two nine-cell test ledgers. The hashes bind the recorded data, although the timing check still depends on the host clock.
 
-An exact solve requires all 18 held-out passes. Gains and losses compare the final expression with its own original draft at the same coordinate. The main panel has 28 trials and 126 coordinates per arm, the supplement 16 trials and 72 coordinates per arm. The commercial drafts were written by GPT-4.1 or GPT-4.1 mini. **All revisions here were generated locally** with Qwen2.5-Coder-7B-Instruct Q4_K_M and llama.cpp b8500, using the [pinned weights and runtime](../../src/inference_manifest.json), seed 42, top-k 1, temperature 0 and at most 1,024 generated tokens. The server accepted only loopback connections. There were no paid calls.
+We count a draft as solved only if all 18 held-out cells pass, and measure gains and losses against the original formula at the same coordinates. The main panel comprises 28 trials with 126 coordinates per arm, while the supplement comprises 16 trials with 72 coordinates per arm.
+
+Although GPT-4.1 and GPT-4.1 mini wrote the commercial drafts, **all revisions here were generated locally**. We ran Qwen2.5-Coder-7B-Instruct Q4_K_M under llama.cpp b8500 with the [pinned weights and runtime](../../src/inference_manifest.json), seed 42, top-k 1, temperature 0 and a 1,024-token output limit. The server accepted only loopback connections, and the entire run incurred no API charges.
 
 ## Evidence inventory
 
@@ -72,13 +74,13 @@ An exact solve requires all 18 held-out passes. Gains and losses compare the fin
 | Commercial drafts | 28 | 56 | 49,313 | 5,446 | 376 | 70 |
 | Qwen drafts | 16 | 32 | 27,040 | 1,856 | 304 | 40 |
 
-All 88 local calls produced distinct response IDs and stopped without truncation. The actual tokenizer counts differ from the commercial length proxy. Terminal evaluation used Power BI Desktop Tabular 17.0.83.18. Each original was scored once per test ledger and compared with four selected revisions. Each transition row in `report.json` includes the ledger, entity and day coordinates alongside the original and four final state vectors.
+Each of the 88 replies had a unique ID. No reply was truncated. Since the local tokenizer and the commercial length estimate give different counts, the inventory reports the actual tokens consumed and generated during collection. On each hidden ledger, Power BI Desktop Tabular 17.0.83.18 scored every original once for comparison with its four selected revisions. Each transition in `report.json` records the ledger, entity and day alongside the five corresponding state vectors.
 
-The lock was written at 07:55:13.750 UTC on 22 December 2026. The first terminal receipt is stamped 07:55:50 UTC. The public lock SHA-256 is `657157b3032fb8ad404e72b3d51f5114b023d4ff02240db19d3474f8eca818e5`. The ZIP SHA-256 is `e9abe3490f17bfb0fb6c6e9649836cb8d530a6b93cc9382a3cfab8c0f2805694`.
+The public selection was locked at 07:55:13.750 UTC on 22 December 2026, before the first terminal receipt appeared at 07:55:50 UTC. The public lock has SHA-256 `657157b3032fb8ad404e72b3d51f5114b023d4ff02240db19d3474f8eca818e5`, while the ZIP has SHA-256 `e9abe3490f17bfb0fb6c6e9649836cb8d530a6b93cc9382a3cfab8c0f2805694`.
 
 ## Reproduction
 
-Run from the repository root using Python 3.11 or later.
+From the repository root, use Python 3.11 or later to replay the study and inspect the two cost estimates.
 
 ```console
 python studies/context-search/cegis_repair.py replay
@@ -86,9 +88,9 @@ python studies/context-search/cegis_repair.py dry-run --model original
 python studies/context-search/cegis_repair.py dry-run --model local:qwen2.5-coder-7b --panel qwen
 ```
 
-[The evidence archive](cegis-results.zip) contains both public transcripts, the selection lock, terminal native receipts and a derived report. Replay checks the pinned ZIP digest, rebuilds the payloads and all decision histories, verifies the lock and recomputes the report. No model, network access or Power BI installation is needed for replay.
+[The evidence archive](cegis-results.zip) contains both public transcripts, the selection lock, terminal native receipts and the report derived from them. After checking the ZIP digest, replay reconstructs each request and the sequence of decisions it led to, verifies the selection lock and recomputes the report. It runs offline without a model or Power BI.
 
-For an independent local capture, use Windows, Power BI Desktop and the pinned runtime in `DAXLAB_LLM_HOME` or the sibling directory `本地推理环境`. Use an unused workspace and a fresh archive name. Complete both collection commands before locking. A completed local response is reused if the engine stage was interrupted. A locked workspace cannot be extended.
+For a fresh capture on Windows, install Power BI Desktop and put the pinned runtime in `DAXLAB_LLM_HOME` or the sibling directory `本地推理环境`. Choose an unused workspace and archive name. If engine evaluation stops midway, rerun the interrupted collection command in that workspace so it can reuse model replies already written to disk. Complete both panels before locking because a locked workspace accepts no further proposals.
 
 ```console
 python studies/context-search/cegis_repair.py collect --model local:qwen2.5-coder-7b --panel commercial --workspace runs/new-cegis
@@ -100,7 +102,9 @@ python studies/context-search/cegis_repair.py replay --archive runs/new-cegis.zi
 
 ## Budget before sampling
 
-The tariff assumptions come from the repository's fixed rate card. They are offline scenarios. The collector has no commercial transport. It checks the full reservation against $0.80 before opening an engine, and permits only the zero-API-cost local runner. The projection uses the prior commercial token-to-byte ratio and an unchanged expression as the second-turn placeholder. A reservation counts each known first prompt by UTF-8 bytes plus 1,024 framing tokens. Unknown second prompts reserve 16,384 tokens each.
+Although the collector can use only the local runner and incurs no API fees, it still checks the full reservation against the $0.80 ceiling before starting the engine. The commercial estimates below use the repository’s fixed rate card.
+
+For the projection we used the earlier commercial token-to-byte ratio and assumed the first revision left the expression unchanged. The reservation instead counts each known first prompt by UTF-8 bytes plus 1,024 framing tokens. Because the second prompts depend on the first replies, each reserves 16,384 tokens.
 
 | Main panel, 56 requests | Projected API cost | Conservative reservation |
 |---|---:|---:|
@@ -108,4 +112,4 @@ The tariff assumptions come from the repository's fixed rate card. They are offl
 | GPT-4.1 mini | $0.0240256 | $0.3132928 |
 | Local Qwen | $0 | $0 |
 
-The main quote projected 36,320 input and 5,936 output tokens and reserved 553,856 and 57,344 respectively. The separate local panel added 32 requests at zero API cost. Hardware and energy costs are excluded.
+For the main panel, we projected 36,320 input and 5,936 output tokens, while reserving 553,856 and 57,344 respectively. The supplemental panel added 32 local requests at zero API cost, with hardware and electricity excluded from both estimates.

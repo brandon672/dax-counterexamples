@@ -1,4 +1,7 @@
-"""Search for violations of a business invariant and minimize the triggering context pair."""
+"""Drive live and recorded probes through one decision loop.
+
+The original paired study also replays its own catalog and deletion rules here.
+New pairs and partitions share the reducer in context_reduce."""
 from collections import defaultdict
 from math import comb
 
@@ -12,11 +15,10 @@ from ddmin import reduce_rows
 
 
 def online_search(strategy, descriptors, laws, observe, seed, priors=None, *, budget=None):
-    """Yield one decision at a time. Only ask for the next observation on demand.
+    """Yield before scheduling the next probe so live callers can stop at the first hit.
 
-    observe(index) returns candidate values, error bits and visible row ID sequences.
-    A caller can stop on the first hit. Exhaustive replay continues for inventory,
-    without giving a failed or violating probe any near-miss reward.
+    Exhaustive replay continues past that point. Failed queries and violations
+    consume budget, but neither provides a near miss for the next decision.
     """
     n = len(descriptors)
     if len(laws) != n or any(law.name != item.law for law, item in zip(laws, descriptors)):
@@ -36,13 +38,13 @@ def online_search(strategy, descriptors, laws, observe, seed, priors=None, *, bu
 
 
 def project_observation(cells):
-    """An immutable allowlist for live observations and recordings alike."""
+    """Use the live observation format even when a recording includes targets."""
     return (tuple(c["actual"] for c in cells), tuple(c["error"] for c in cells),
             tuple(tuple(c["visible_rows"]) for c in cells))
 
 
 def search_candidate(task_id, expression, evaluate, *, strategy, seed, budget, pool_seed):
-    """Live adapter. The first semantic counterexample terminates native dispatch."""
+    """Stop live evaluation at the first contradiction in the measure's outputs."""
     pool = scenarios(task_id, pool_seed)
     laws = [prepare(task_id, case) for _, case in pool]
     prior = (structural_priors(schema_contract(task_id), expression)
@@ -93,7 +95,7 @@ def value_class(value):
 
 
 def classify(law, cells, *, calibrate):
-    """Run the candidate-only check first. A calibrated run also audits its own law."""
+    """A reference that breaks the law invalidates the comparison for every draft."""
     values = [cell["actual"] for cell in cells]
     errors = [cell["error"] for cell in cells]
     decision = check(law, values, errors)
@@ -193,14 +195,15 @@ def minimize(checks, rule, original, failure):
         return {"matches": reason == "preserved", "reason": reason, **observation}
 
     trace = reduce_rows(components(original), lambda candidates: [decide(k) for k in candidates])
-    # Durations are properties of the capture, never part of a reproducible decision.
+    # Replay compares deletion decisions byte for byte across machines.
     for field in ("elapsed_seconds", "batch_seconds"):
         del trace["metrics"][field]
     final = restrict(original, trace["minimal"])
     return {"case": final, "result": checks.run(final), "signature": target, "trace": trace}
 
 
-# Operator semantics belong to the catalog. The analyzer never sees these names.
+# Several pilot operators exercise the same structural risk. Mapping them
+# here lets the analyzer rank formulas independently of the pilot vocabulary.
 _PROBE_FAMILIES = {
     "empty_entity": (IDLE,),
     "idle_date": (IDLE, DATE),
@@ -227,7 +230,7 @@ def rank_probes(priors, rules):
 
 
 def _recorded_order(rows, rules):
-    """Format 1 stored the old heuristic. Treat its schedule as a historical input."""
+    """Rescoring a format-1 recording would change which probes consumed its budget."""
     if not isinstance(rows, list) or len(rows) != len(rules):
         raise ValueError("Incomplete archived priority order.")
     for row in rows:

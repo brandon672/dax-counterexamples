@@ -1,8 +1,8 @@
-"""Validate pairs, triads, single views and bounded grids of up to 21 selections.
+"""Build Tabular queries and verify the filter context of each returned cell.
 
-The original compact pair shape remains a replay format. Full-table cases keep
-every auxiliary table and relationship in the physical model. A before/after
-change of physical facts uses two single-context requests in the same session.
+A single import serves all selections on one ledger, including bounded grids
+of up to 21 totals. A fact edit requires a second request because a measure
+can use ALL to recover a row even when the slicer hides it.
 """
 
 from copy import deepcopy
@@ -38,7 +38,7 @@ def _reference(task_id):
 
 
 def schema_contract(task_id):
-    """Expose only the same physical metadata and filter axes used by _total."""
+    """Give the risk analyzer the same relationship defaults and axes as the query."""
     spec = _MODELS[task_id]
     links = deepcopy(spec["relationships"])
     for link in links:
@@ -209,7 +209,7 @@ def visible_rows(task_id, case, side):
 
 
 def expected_value(task_id, case, side):
-    """Only the calibration path calls the frozen, independent business oracles."""
+    """Recompute the calibration target using the indicator's own date semantics."""
     choice = case[side]
     tables = _tables(task_id, case)
     if task_id <= "05":
@@ -237,9 +237,11 @@ def _total(task_id, side, choice, calibrate, *, baseline=False):
     }
     if calibrate:
         observations["ReferenceValue"] = "[StudyReference]"
+    # IFERROR uses TRUE as a marker outside the numeric/BLANK result domain.
+    # _result_columns splits it into a flag and a nullable number here, before
+    # UNION can coerce the marker to the numeric type of a neighboring total.
     observations["RawCandidate"] = "BLANK()" if baseline else "IFERROR([Candidate], TRUE())"
     fields = ",\n        ".join(f'"{name}", {value}' for name, value in observations.items())
-    # Project errors before UNION so the other side's numeric type cannot coerce them.
     return f"""SELECTCOLUMNS(
     CALCULATETABLE(
         ROW({fields}),
@@ -249,7 +251,7 @@ def _total(task_id, side, choice, calibrate, *, baseline=False):
 
 
 def make_request(task_id, expression, case, *, calibrate=True):
-    """Project each candidate error before UNION can coerce values across contexts."""
+    """Batch the totals for one ledger in the order expected by read_contexts."""
     validate_case(task_id, case)
     if type(calibrate) is not bool:
         raise ValueError("Calibration mode must be Boolean.")
@@ -265,7 +267,9 @@ def make_request(task_id, expression, case, *, calibrate=True):
                "reference": _reference(task_id) if calibrate else None,
                "queries": {"dimension": {"matrix": [query], "scalar": []}}}
     if "tables" in case:
-        # Only executed after a failed batch. Legacy replay digests stay unchanged.
+        # Some text-to-Boolean conversions abort the batch before IFERROR runs.
+        # The engine retries that total alone and checks a candidate-free twin
+        # to distinguish a measure failure from a broken filter or model.
         request["context_diagnostics"] = [
             {"isolated": "EVALUATE " + part,
              "baseline": "EVALUATE " + _total(task_id, s, case[s], calibrate, baseline=True)}

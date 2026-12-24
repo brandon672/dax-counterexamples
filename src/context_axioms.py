@@ -1,4 +1,8 @@
-"""Metamorphic contracts. This module has no access to measures, engines or answers."""
+"""Business conditions for comparing a measure across filter contexts.
+
+Moving a window forward can turn a first purchase into prior history.
+prepare() checks for such changes in the population before check() compares
+the measure's outputs."""
 from dataclasses import dataclass
 import math
 
@@ -26,8 +30,7 @@ CONTRACTS = {
     "09": (IDLE, COUNT, CUTOFF),
     "10": (ADD, IRRELEVANT),
 }
-# Keep the original fixture inventory fixed. Generated probes can also use
-# these transformations when their input preconditions hold.
+# The calibration fixtures predate the extra transformations in the search pool.
 POOL_CONTRACTS = {
     **CONTRACTS,
     **{tid: CONTRACTS[tid] + (IRRELEVANT,) for tid in ("01", "05", "06", "08", "09")},
@@ -72,13 +75,13 @@ def _eligible(tables, choice):
 
 
 def _weight(tid, tables, choice):
-    """Only the input denominator is needed. Never compute the reported metric."""
+    """The denominator determines each part's contribution to the combined rate."""
     if tid == "04":
         return len({r["SaleDate"] for r in _selected(tables["Sales"], choice, "Entity")})
     if tid == "06":
         return sum(r["Revenue"] for r in _selected(tables["Sales"], choice))
-    # A comparison day contributes its reported *prior* sales, including a zero
-    # for a complete report with no transaction. No current revenue is read.
+    # Growth uses prior sales as the weight. A day qualifies only when the
+    # store closed both reports, even if the prior day had no sales.
     previous = {r["Date"]: r["PriorDate"] for r in tables["D"]}
     complete = {(r["Store"], r["ReportDate"]) for r in tables["Reports"] if r["Complete"] == 1}
     return sum(r["Revenue"] for store in choice["entities"] for d in choice["dates"]
@@ -87,7 +90,7 @@ def _weight(tid, tables, choice):
 
 
 def _cohort_partition(rows, a, b):
-    """A later start cannot promote a new buyer to returning in part B."""
+    """Exclude splits that make a new buyer count as returning in part B."""
     first, split = min(a["dates"]), min(b["dates"])
     _require(max(a["dates"]) < split, "The first date window must precede the second.")
     # History is company-wide, including other stores and unselected gap days.
@@ -217,7 +220,7 @@ def _mutation(tid, name, case):
 
 
 def prepare(tid, case):
-    """Validate applicability before evaluation, on already schema-checked inputs."""
+    """Derive the comparison and any partition weights from a validated ledger."""
     name = case["axiom"]
     _require(name in POOL_CONTRACTS.get(tid, ()), "Unsupported measure and axiom combination.")
     weights = ()
@@ -241,7 +244,7 @@ def equal(x, y, tolerance):
 
 
 def check(law, values, errors):
-    """First layer. The only observations allowed here are candidate scalars and error bits."""
+    """Distinguish a failed evaluation from a valid BLANK before comparing cells."""
     name, eps = law.name, law.tolerance
     pair = name in PAIRS or name == "pair_invariance"
     _require(name in PAIRS | {"pair_invariance", COUNT, ADD, BOUNDS, WEIGHTED, PEAK, UPPER}, "Unknown axiom.")
@@ -255,8 +258,8 @@ def check(law, values, errors):
     if pair:
         ok = equal(*values, eps)
     elif None in values:
-        # Counts require zero for empty sets. All other triads already proved
-        # nonempty support and, for ratios, strictly positive denominators.
+        # Every partition law requires numeric parts and a numeric union.
+        # An empty count must be zero even if both parts are empty.
         ok = False
     else:
         a, b, union = values

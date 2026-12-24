@@ -1,4 +1,4 @@
-"""Project verified replay results into a portable, network-free context laboratory."""
+"""Prepare the ledgers, filter selections and certificates for the offline lab."""
 import json
 from pathlib import Path
 
@@ -15,7 +15,7 @@ from search_metrics import SEEDS
 
 
 def _ledgers(spec, case, result):
-    """Use captured IDs for the measure table and active links for auxiliary rows."""
+    """Only the measure table has recorded row IDs, so auxiliary highlights follow active links."""
     sides = ("a", "b", "union") if "union" in case else ("left", "right")
     for side, cell in zip(sides, result["cells"], strict=True):
         tables = case.get("right_tables", case["tables"]) if side == "right" else case["tables"]
@@ -23,8 +23,8 @@ def _ledgers(spec, case, result):
         entities, dates = choice["entities"], choice["dates"]
         selected = {"E": entities, "D": dates}
         grids = []
-        # A replay builds the tables in insertion order. The sealed JSON sorts
-        # their names. Show the qualifying tables before the measure in both.
+        # Sorting auxiliary tables first gives identical HTML for the replay
+        # and the archive, whose JSON keys are stored in alphabetical order.
         for name in sorted(tables, key=lambda t: (t == spec["measure_table"], t)):
             if name in selected:
                 continue
@@ -48,7 +48,7 @@ def _value(n):
 
 
 def _explain(result, case):
-    """Explain the actual reduced relation. Use targets only for differential results."""
+    """A violated law identifies conflicting values but cannot assign blame to a cell."""
     law = result["axiom"]
     values = [cell["actual"] for cell in result["cells"]]
     labels = ("Left", "Right") if len(values) == 2 else ("Part A", "Part B", "Union")
@@ -137,7 +137,7 @@ def _payload(data):
 
 
 def render(data):
-    """Return one UTF-8 HTML document. No native engine or build step is needed."""
+    """Embed the replay in a single HTML document that also works offline."""
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     payload = json.dumps(_payload(data), ensure_ascii=True, allow_nan=False,
                          sort_keys=True, separators=(",", ":"))

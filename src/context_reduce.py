@@ -1,9 +1,9 @@
-"""Joint 1-minimal witnesses for full-schema context pairs and partitions.
+"""Reduce ledger rows and filter selections together across pairs and partitions.
 
-The deletion domain contains non-dimension records and selected members.
-Physical E and D stay intact. The two states of an edited line share one
-identity, and an appended line has its own identity. Neither history nor
-unselected facts disappear as a side effect of removing a filter member.
+Clearing a slicer can expose purchases outside the current selection, so
+dropping a selected member leaves the dimension and its history intact.
+An edited line shares its key across views, while an appended line can
+be removed separately.
 """
 from copy import deepcopy
 
@@ -75,7 +75,7 @@ def _direction(cell):
 
 
 def failure_signature(result):
-    """Identify the failed relation without consulting truth for a law violation."""
+    """Distinguish, for example, a BLANK part from a union below its lower bound."""
     state, name = result["state"], result["axiom"]
     if state not in ("metamorphic_violation", "oracle_only_discrepancy"):
         return None
@@ -120,7 +120,7 @@ def minimize_context(tid, expression, case, evaluate, *, calibrate=False):
 
 
 def minimize(case, validate, observe, *, row_keys=None):
-    """Shared joint reducer. The adapter owns validity, row identity and observations."""
+    """Keep a deletion when the reduced case still exhibits the original failure subtype."""
     validate(case)
     before = observe(case)
     target = failure_signature(before)
@@ -134,7 +134,8 @@ def minimize(case, validate, observe, *, row_keys=None):
             validate(reduced)
         except ValueError as exc:
             return {"matches": False, "reason": "contract_precondition_lost", "detail": str(exc)}
-        # Missing evidence, engine failures and oracle disagreement must abort.
+        # Observation failures propagate. Treating a missing receipt as a
+        # failed deletion could certify a row we never actually tested.
         row = before if keep == initial else observe(reduced)
         signature = failure_signature(row)
         if signature == target:

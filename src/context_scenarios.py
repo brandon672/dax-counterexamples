@@ -13,11 +13,11 @@ import scenario_core
 
 
 def scenario_hash(case, *, structural=False):
-    """Ignore law labels, row/selection order and exchange of the two parts.
+    """Treat swapped parts of a partition as the same probe.
 
-    The second fingerprint also abstracts identifiers by their ledger roles,
-    dates by calendar position and amounts by sign. Preserve repeat purchases,
-    flags, nulls, history, both physical states and all selected memberships.
+    The structural fingerprint also maps dates to calendar positions and
+    amounts to signs, so rescaling revenue alone leaves the fingerprint
+    unchanged. Shared identifiers still distinguish repeat purchases.
     """
     tables = case["tables"]
     # Assign roles by first fact occurrence, independent of the E row order.
@@ -69,7 +69,7 @@ def scenario_hash(case, *, structural=False):
 
 
 def scenarios(task_id, seed):
-    """Return independent (operator, case) pairs. No formula or observed value is an input."""
+    """Build one pool per indicator and seed so all drafts face the same cases."""
     if task_id not in POOL_CONTRACTS or type(seed) is not int:
         raise ValueError("Expected a supported indicator and an integer seed.")
     generate = scenario_core.proposals if task_id <= "05" else scenario_advanced.proposals
@@ -105,7 +105,7 @@ RULES = {
 
 
 def _selection_delta(left, right):
-    """Only one new member may become visible. Neither axis can lose a member."""
+    """A single added member isolates the effect of extending one slicer."""
     added = []
     for axis in ("entities", "dates"):
         before, after = set(left[axis]), set(right[axis])
@@ -238,7 +238,7 @@ def _sales(task_id, rule, rng, variant, case):
 
 
 def legacy_pairs(task_id, seed):
-    """Generate nine legal trials without reading ledger rows or candidate outcomes."""
+    """Recreate the pilot's nine cases in their original random draw order."""
     if task_id not in RULES:
         raise ValueError("Expected a task ID of 01, 03 or 07.")
     rng = Random(f"{task_id}/{seed}")

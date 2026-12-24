@@ -1,7 +1,7 @@
-"""Online scheduling with only input geometry and past candidate observations.
+"""Schedule probes one at a time so replay follows the same choices as a live run.
 
-An ask consumes one logical probe. Follow a successful, self-consistent result
-with tell, a failed query with skip, or stop immediately on a counterexample.
+Each ask reserves one probe. A consistent result can inform the next choice
+via tell, while skip charges the visit without adding a sensitivity signal.
 """
 from dataclasses import dataclass
 from itertools import combinations
@@ -40,8 +40,8 @@ class Descriptor:
 
 
 def _profile(tables, choice):
-    # Structural approximation only. Any date role may match. No relationship
-    # resolution, business filtering or metric computation is performed here.
+    # A measure can switch date relationships. Counting matches on either
+    # date gives a rough overlap estimate before we query Tabular.
     entities, dates = set(choice["entities"]), set(choice["dates"])
     tokens, signs = set(), set()
     for rows in tables.values():
@@ -60,7 +60,7 @@ def _profile(tables, choice):
 
 
 def descriptors(pool):
-    """Strip ledger values and identifiers before passing immutable features to a policy."""
+    """Summarize selection size, overlap and sign changes for ranking within a family."""
     result = []
     for op, case in pool:
         a, b = ("a", "b") if "union" in case else ("left", "right")
@@ -105,7 +105,7 @@ def _signals(law, values, row_ids):
 
 
 class Scheduler:
-    """Shared within-family shuffles and a separate seeded ring for operator ties."""
+    """Use a common shuffle for paired runs and break family ties by seed."""
 
     def __init__(self, strategy, descriptors, seed, priors=None):
         if strategy not in STRATEGIES or type(seed) is not int:
@@ -140,12 +140,14 @@ class Scheduler:
         if self.strategy in ("random", "round_robin"):
             return -n
         if self.strategy == "static_ast":
+            # Tied families take turns so the first one cannot spend the whole budget.
             return self.prior[op], -n
         boundary, sensitivity, tight = self.signals
         transfer = boundary if {IDLE_ENTITY, IDLE_DATE, EMPTY}.intersection(OPERATORS[op]) else sensitivity
         if op == self.last:
             transfer = max(transfer, tight)
-        # One pseudo-count, one-step cross-family transfer and UCB exploration.
+        # The prior counts as one observation. Its influence fades with visits,
+        # while the transfer term carries just the most recent probe's signals.
         return ((self.prior[op] + self.reward[op]) / (1 + n)
                 + transfer + sqrt(2 * log1p(self.t) / (1 + n)))
 
@@ -177,7 +179,7 @@ class Scheduler:
         self.pending = None
 
     def skip(self):
-        """Charge an errored probe without awarding a semantic signal."""
+        """Count the visit when a result supplies no feedback to the policy."""
         if self.pending is None:
             raise RuntimeError("No pending probe.")
         self._finish((0.0, 0.0, 0.0))

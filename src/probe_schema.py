@@ -1,4 +1,4 @@
-"""Public star schemas and deterministic, input-only metamorphic probes."""
+"""Build filter changes and partitions for user-defined star schemas."""
 from datetime import date, timedelta
 from math import isfinite
 from random import Random
@@ -23,8 +23,8 @@ def _require(flag, message):
 
 def _names(obj, cap, label):
     _require(isinstance(obj, dict) and 1 <= len(obj) <= cap, f"Expected 1 to {cap} {label}.")
-    # These names are interpolated only after validation. Keys and Count also
-    # collide with the OrderedDictionary members in the Tabular fixture loader.
+    # Names become DAX identifiers. In the PowerShell loader, Keys and Count
+    # also collide with members of the OrderedDictionary that holds each row.
     for name in obj:
         _require(isinstance(name, str) and re.fullmatch(r"[^\W\d][\w -]{0,63}", name)
                  and name == name.strip()
@@ -78,13 +78,15 @@ def _links(spec, axes):
         normalized.append({**{k: link[k] for k in sorted(_FIELDS)},
                            "active": on, "crossFilteringBehavior": direction})
     _require(len(active) == 2 * len(keys), "Each fact needs one active relationship to each axis.")
+    # A second fact could see filters returned by the first through a shared
+    # dimension. Restricting the return path keeps _visibility a single pass.
     _require(not reverse or (len(keys) == 1 and reverse == 1),
              "Use one active bidirectional relationship in a single-fact star to avoid ambiguous paths.")
     return sorted(normalized, key=lambda r: (r["fromTable"], r["fromColumn"]))
 
 
 def contract(spec):
-    """Validate a serialized model and project only the static analyzer's inputs."""
+    """Validate the probe model and return its tables, axes and normalized relationships."""
     required = {"schema", "measure_table", "keys", "relationships", "axioms"}
     _require(isinstance(spec, dict) and required <= spec.keys()
              and not spec.keys() - required - {"axes", "domains"},
@@ -130,7 +132,12 @@ def contract(spec):
 
 
 def _visibility(model, keys, tables, choice):
-    """Project the active relationship graph, including its optional return edge."""
+    """Return the effective slicer members and visible row IDs before measure evaluation.
+
+    With a bidirectional store link, filtering the calendar can hide a selected
+    store if it has no transactions on those dates. The slicer selection alone
+    would then overstate the set of stores visible to VALUES.
+    """
     links = [r for r in model["relationships"] if r["active"]]
     dimensions = {table: choice[axis] for (table, _), axis in zip(model["axes"], _AXES)}
     effective = dict(choice)
@@ -180,7 +187,7 @@ def _validate_rows(spec, model, tables):
 
 
 def law(spec, case):
-    """Recheck the entire precondition on every candidate, including each deletion."""
+    """Check the law's preconditions, since a deletion can empty one side of a partition."""
     model = contract(spec)
     _require(isinstance(case, dict) and case.get("axiom") in spec["axioms"], "Undeclared axiom.")
     name = case["axiom"]
@@ -201,6 +208,8 @@ def law(spec, case):
                  "Extend one filter by one idle member.")
         axis, extra = new[0]
         target = model["axes"][_AXES.index(axis)][0]
+        # A measure can activate a different date role with USERELATIONSHIP.
+        # An idle date must therefore be absent even under inactive links.
         for link in model["relationships"]:
             if link["toTable"] == target:
                 _require(all(row[link["fromColumn"]] != extra for row in tables[link["fromTable"]]),
@@ -215,7 +224,7 @@ def law(spec, case):
 
 
 def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
-    """Generate support before values. Each selected part has a distinct anchor row."""
+    """Reserve a row per part in every fact so that both parts survive the outer filters."""
     if legacy_calendar:
         # External v1 receipts identify requests by their exact dates.
         first = date(2031, 1, 1) + timedelta(days=index * 21 + rng.randrange(10))
@@ -260,7 +269,7 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
         rows = []
         for i in range(len(anchors) + variant % 5 + rng.randrange(3)):
             row = {key: i + 1}
-            # Vary within-group multiplicity and add occasional out-of-scope rows.
+            # Rows outside the selection can become visible if DAX clears a filter.
             choice = anchors[i] if i < len(anchors) else rng.choice((selected, selected, None))
             for link in links:
                 target = link["toTable"]
@@ -275,7 +284,7 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
 
 
 def pool(spec, seed, *, legacy_calendar=False):
-    """Balance the declared laws across both axes with a distinct start per case."""
+    """Cycle through each law on both axes, varying the ledger on every pass."""
     model = contract(spec)
     _require(type(seed) is int, "Use an integer pool seed.")
     rng = Random(seed)

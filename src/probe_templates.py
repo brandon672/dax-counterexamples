@@ -1,4 +1,4 @@
-"""Editable starter models for Context Probe. CSV rows stay outside the model."""
+"""Starter schemas for Context Probe, built from examples or sampled CSV columns."""
 import csv
 from datetime import date
 from itertools import islice
@@ -84,7 +84,7 @@ def _label(name):
 
 
 def _kind(value):
-    # Keep padded identifiers as text, even if every character is a digit.
+    # Converting a store code such as 004 to an integer would merge it with 4.
     if re.fullmatch(r"[+-]?[0-9]+", value):
         if len(value) <= 20 and not re.match(r"[+-]?0[0-9]", value) and abs(int(value)) < 2**63:
             return "int64"
@@ -110,8 +110,8 @@ def _infer(name, values):
 
 
 def _domain(kind, values):
-    # Use synthetic representatives. Names, identifiers and actual amounts
-    # must not travel with the model when a user shares the generated JSON.
+    # Synthetic values preserve signs and missingness without copying
+    # customer names or invoice amounts into a shareable schema.
     if kind == "string":
         hints = ["X", "Y", "Z"][:max(1, len(set(values) - {""}))]
     else:
@@ -142,7 +142,7 @@ def _entity(fields):
 
 
 def from_csv(specs: list[str]) -> dict:
-    """Infer a draft star from one to four fact files, never an assertion of business meaning."""
+    """Infer a star schema from up to four fact files, using the first date as the active role."""
     if not 1 <= len(specs) <= 4:
         raise ValueError("Supply 1 to 4 fact tables as Table=path.csv.")
     schema, keys, domains, links = {}, {}, {}, []

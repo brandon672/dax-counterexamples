@@ -1,4 +1,4 @@
-"""Native small-scope and joint-deletion certificates with deterministic replay."""
+"""Check finite-domain coverage and single-deletion proofs against recorded Tabular results."""
 from collections import Counter
 from hashlib import sha256
 from statistics import mean
@@ -40,7 +40,7 @@ def _bounded(receipts):
 
 
 def reconstruct(data, kind, run):
-    """Rebuild the result solely from requests and receipts."""
+    """Replay the verification jobs and reconcile their native requests with the session totals."""
     if data["format"] != kind:
         raise ValueError("Incorrect certificate format.")
     evaluator = Receipts(recorded=data["receipts"])
@@ -56,6 +56,8 @@ def reconstruct(data, kind, run):
         extra = raw["result"]["axes"]["dimension"]["matrix"].get("diagnostic")
         if extra:
             batches += len(extra["rows"]) + len(extra["failures"])
+    # When reductions reuse the bounded session, the grid already accounts
+    # for its engine start.
     starts = 0 if kind == "joint-native-v1" and stats.get("continued_from") == "bounded" else 1
     if (stats["engine_starts"] != starts or len(versions) != 1
             or stats["evaluations"] != len(evaluator.used) or stats["query_batches"] != batches
@@ -107,10 +109,11 @@ def _identity(row):
 
 
 def _pool_jobs(pools, records):
-    """Select one witness per detected draft, plus two separate multi-table controls.
+    """Select one witness per detected draft and two multi-table controls.
 
-    Use the first law hit in the fixed adaptive seed-zero order. Use the first
-    differential hit only when no law violation exists anywhere in the pool.
+    A law violation can be reproduced without the reference, so even a
+    later law hit takes precedence over an earlier differential mismatch.
+    Adaptive seed zero fixes the order within each class.
     """
     search_study.calibrate(pools, records)
     for f in records:
@@ -156,6 +159,8 @@ def _prove(job, evaluator):
             or [r["removed"] for r in trace["certificate"]] != trace["minimal"]
             or any(r["matches"] for r in trace["certificate"])):
         raise ValueError("A deletion certificate did not preserve the original failure.")
+    # A failed deletion proves necessity only if its trial kept every
+    # other member of the final witness.
     for deletion in trace["certificate"]:
         expected = [k for k in trace["minimal"] if k != deletion["removed"]]
         trial = trace["evaluations"][deletion["evaluation"]]
@@ -170,7 +175,7 @@ def _scope_path(path):
 
 
 def joint_runner(pools, records, bounded):
-    """Bind witness selection to the supplied observation run, never a sibling ZIP."""
+    """Fix the reduction jobs from this run so replay checks the same starting cases."""
     jobs = [*_pool_jobs(pools, records), *_scope_jobs(bounded)]
 
     def run(receipts):
@@ -230,7 +235,7 @@ def aggregate(rows):
 
 
 def rescue_counts(data, endpoint):
-    """Use the original fault labels, restricted to the supported finite domains."""
+    """Count recoveries among previously faulty drafts whose tasks have a bounded domain."""
     if endpoint not in ("law", "combined"):
         raise ValueError("Unknown detection endpoint.")
     status = search_study.frozen_status()
