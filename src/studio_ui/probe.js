@@ -11,7 +11,9 @@ const labels = {
   superseded_or_duplicate_grain:"Repeated or superseded rows"
 };
 const drafts = new Map();
+const rules = new Map();
 let options, selected, currentTemplate, pending, revision = 0, busy = false, valid = false;
+let imported, importing = false, rulesReady = false;
 const human = value => value.replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
 function text(tag, value, cls="") {
   const node = document.createElement(tag);
@@ -21,9 +23,10 @@ function text(tag, value, cls="") {
 }
 
 async function api(path, data) {
+  const file = data instanceof ArrayBuffer;
   const init = data === undefined ? {} : {
-    method:"POST", headers:{"Content-Type":"application/json","X-DAX-Token":token},
-    body:JSON.stringify(data)
+    method:"POST", headers:{"Content-Type":file ? "application/octet-stream" : "application/json","X-DAX-Token":token},
+    body:file ? data : JSON.stringify(data)
   };
   const response = await fetch(path, init);
   const result = await response.json();
@@ -31,13 +34,99 @@ async function api(path, data) {
   return result;
 }
 
+function buildRules() {
+  for (const [law, title, note] of [
+    ["idle_member_invariance", "Idle members", "An empty member leaves the value unchanged."],
+    ["additive_partition", "Additive totals", "The two parts sum to the total."],
+    ["non_negative_subadditivity", "Distinct counts", "The total falls between the larger count and their sum."],
+    ["convex_combination_bounds", "Means and ratios", "With positive weights, the total lies between the parts."]
+  ]) {
+    const row = text("div","","rule");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = "rule-"+law;
+    check.value = law;
+    const description = text("small", note);
+    description.id = "note-"+law;
+    check.setAttribute("aria-describedby", description.id);
+    const label = text("label",title);
+    label.htmlFor = check.id;
+    label.prepend(check);
+    const axis = document.createElement("select");
+    axis.id = "axis-"+law;
+    axis.setAttribute("aria-label",title+" scope");
+    axis.add(new Option("Both axes","both"));
+    axis.add(new Option("Entity only","entity"));
+    axis.add(new Option("Date only","date"));
+    row.append(label,axis,description);
+    $("ruleList").append(row);
+    rules.set(law,{check,axis});
+  }
+}
+
+function readModel() {
+  return JSON.parse($("schema").value.replace(/^\uFEFF/, ""));
+}
+
+function formatModel(spec) {
+  const pretty = JSON.stringify(spec,null,2);
+  return bytes(pretty) <= 32768 ? pretty : JSON.stringify(spec);
+}
+
+function syncRules() {
+  const scopes = new Map();
+  const hint = $("ruleHint");
+  try {
+    const spec = readModel();
+    if (!Array.isArray(spec?.axioms)) throw new Error();
+    for (const value of spec.axioms) {
+      const [law,axis] = value.split("@");
+      if (!rules.has(law) || scopes.has(law) ||
+          ![law,law+"@entity",law+"@date"].includes(value)) throw new Error();
+      scopes.set(law,axis || "both");
+    }
+    const name = key => Array.isArray(spec.axes?.[key]) ? spec.axes[key][0] : null;
+    hint.textContent = scopes.size ?
+      "Entity · "+(name("entity") || "E")+"   /   Date · "+(name("date") || "D") :
+      "Choose at least one rule for this measure.";
+    rulesReady = true;
+  } catch {
+    // A partial edit stays intact until the JSON and its rule names are readable.
+    scopes.clear();
+    rulesReady = false;
+    hint.textContent = "Check the JSON and its axioms list to enable the selectors.";
+  }
+  hint.classList.toggle("attention",!scopes.size);
+  for (const [law, {check,axis}] of rules) {
+    check.checked = scopes.has(law);
+    axis.value = scopes.get(law) || "both";
+    axis.disabled = !check.checked;
+  }
+}
+
+function applyRules() {
+  if (!rulesReady) return;
+  const spec = readModel();
+  // Keep the author's order when changing the scope of an existing rule.
+  const order = new Set([...spec.axioms.map(value=>value.split("@")[0]), ...rules.keys()]);
+  spec.axioms = [];
+  for (const law of order) {
+    const {check,axis} = rules.get(law);
+    if (check.checked) spec.axioms.push(axis.value === "both" ? law : law+"@"+axis.value);
+  }
+  $("schema").value = formatModel(spec);
+  diagnose();
+}
+
 function contract(spec) {
   const display = $("contract");
   display.replaceChildren();
   if (!spec) return;
   const {schema, relationships, axioms} = spec;
-  display.append(text("h3", "Axioms"));
-  for (const law of axioms) display.append(text("span",human(law),"axiom"));
+  if (selected !== "custom") {
+    display.append(text("h3", "Axioms"));
+    for (const law of axioms) display.append(text("span",human(law),"axiom"));
+  }
   const detail = document.createElement("details");
   detail.open = selected !== "custom";
   detail.append(text("summary", Object.keys(schema).length+" tables · "+relationships.length+" relationships"));
@@ -71,20 +160,24 @@ function renderSignals(ranking) {
 }
 
 function controls() {
-  for (const id of ["task","schema","browse","upload","budget","bounded","formula"]) {
-    $(id).disabled = busy || !options;
+  const locked = busy || importing || !options;
+  for (const id of ["task","schema","browse","upload","budget","bounded","formula","measures"]) {
+    $(id).disabled = locked;
   }
-  for (const button of $("templates").children) button.disabled = busy;
-  $("reset").disabled = busy || selected !== "custom" ||
+  $("rules").disabled = locked || !rulesReady;
+  $("preview").disabled = busy || importing;
+  for (const button of $("templates").children) button.disabled = locked;
+  $("reset").disabled = locked || selected !== "custom" ||
     ($("schema").value === currentTemplate.schema && $("formula").value === currentTemplate.formula);
-  $("run").disabled = !valid || busy || !options?.enabled;
+  $("run").disabled = !valid || locked || !options?.enabled;
 }
 
 function input() {
   const custom = selected === "custom";
   const formula = $("formula").value;
   const schema = $("schema").value;
-  if (!formula.trim()) throw new Error("Paste a measure or expression to inspect its structure.");
+  if (!formula.trim()) throw new Error($("measurePicker").hidden ?
+    "Paste a measure or expression to inspect its structure." : "Choose an imported measure or paste a formula.");
   if (formula.includes("\0")) throw new Error("Remove the null character in the expression.");
   if (bytes(formula) > 24576) throw new Error("The measure exceeds 24 KiB.");
   if (custom && bytes(schema) > 32768) throw new Error("The schema exceeds 32 KiB.");
@@ -97,6 +190,7 @@ function input() {
 
 function diagnose() {
   valid = false;
+  if (selected === "custom") syncRules();
   controls();
   const id = ++revision;
   clearTimeout(pending);
@@ -126,7 +220,7 @@ function diagnose() {
   },150);
 }
 
-function select(key, template = currentTemplate) {
+function select(key, template = currentTemplate, fresh = false) {
   if (selected) {
     const saved = {formula:$("formula").value};
     if (selected === "custom") saved.schema = $("schema").value;
@@ -137,6 +231,7 @@ function select(key, template = currentTemplate) {
   $("task").value = key;
   const task = options.tasks.find(t=>t.id===key);
   $("custom").hidden = !!task;
+  $("measurePicker").hidden = !!task || !template.measures?.length;
   $("boundLabel").hidden = !task?.bounded;
   $("bounded").value = "";
   $("measureName").textContent = "";
@@ -145,11 +240,24 @@ function select(key, template = currentTemplate) {
   if (task) {
     $("formula").value = drafts.get(key)?.formula || "";
   } else {
+    if (fresh) drafts.delete(template.id);
     const draft = drafts.get(template.id) || template;
     $("schema").value = draft.schema;
     $("formula").value = draft.formula;
     $("fileStatus").className = "";
-    $("fileStatus").textContent = "Paste or upload up to 32 KiB. Each template keeps its edits until you leave this page.";
+    const count = template.measures?.length || 0;
+    $("fileStatus").textContent = template.file ?
+      template.file+" · "+(count ? count+" measure"+(count === 1 ? "" : "s") : "Schema imported") :
+      "Up to 16 MiB per model or 32 KiB for JSON. Files stay on this computer.";
+    $("reset").textContent = template.file ? "Restore import" : "Restore template";
+    const warnings = template.warnings || [];
+    $("importWarnings").hidden = !warnings.length;
+    $("importWarnings").replaceChildren(...warnings.map(note=>text("li",note)));
+    $("measures").replaceChildren(new Option("Choose a measure…",""));
+    for (const [i,m] of (template.measures || []).entries()) {
+      $("measures").add(new Option(m.table+" · "+m.name,String(i)));
+      if (m.definition === draft.formula) $("measures").value = String(i);
+    }
     for (const button of $("templates").children) {
       button.setAttribute("aria-pressed", String(button.dataset.template === template.id));
     }
@@ -162,31 +270,53 @@ function select(key, template = currentTemplate) {
 }
 
 function reset() {
-  if (!confirm("Replace the current schema and measure with the original "+currentTemplate.title+" example?")) return;
-  $("schema").value = currentTemplate.schema;
-  $("formula").value = currentTemplate.formula;
-  $("fileStatus").className = "";
-  $("fileStatus").textContent = currentTemplate.title+" restored. Paste or upload a contract up to 32 KiB.";
-  diagnose();
+  if (confirm("Restore the original schema and formula? Your edits to this model will be lost.")) {
+    select("custom", currentTemplate, true);
+  }
 }
 
 async function upload() {
   const file = $("upload").files[0];
   $("upload").value = "";
-  if (!file) return;
-  const id = revision;
+  if (!file || importing || busy) return;
+  importing = true;
+  controls();
+  $("fileStatus").className = "";
+  $("fileStatus").textContent = "Reading "+file.name+"…";
   try {
-    if (file.size > 32768) throw new Error("The file exceeds 32 KiB.");
-    const raw = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-    if (busy || id !== revision) return;
-    $("schema").value = raw;
-    $("fileStatus").textContent = "Loaded "+file.name+".";
-    $("fileStatus").className = "";
-    diagnose();
+    const format = file.name.toLowerCase().split(".").pop();
+    let schema, formula = $("formula").value, measures = [], warnings = [];
+    if (format === "json") {
+      if (file.size > 32768) throw new Error("The file exceeds 32 KiB.");
+      schema = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+      JSON.parse(schema);
+    } else if (format === "pbit" || format === "bim") {
+      if (file.size > 16 * 1024 * 1024) throw new Error("The model exceeds 16 MiB.");
+      const result = await api("/api/probe/import?format="+format, await file.arrayBuffer());
+      schema = formatModel(result.schema);
+      measures = result.measures.map(m=>({...m, definition:m.definition || m.name+" = "+m.expression}));
+      warnings = result.warnings;
+      formula = measures.length === 1 ? measures[0].definition : "";
+    } else {
+      throw new Error("Choose a .pbit, .bim or schema .json file.");
+    }
+    if (!imported) {
+      const button = text("button","Imported");
+      button.type = "button";
+      button.dataset.template = "imported";
+      button.addEventListener("click",()=>{
+        if (currentTemplate !== imported) select("custom",imported);
+      });
+      $("templates").append(button);
+    }
+    imported = {id:"imported",schema,formula,measures,warnings,file:file.name};
+    select("custom",imported,true);
   } catch (error) {
-    if (busy || id !== revision) return;
     $("fileStatus").className = "attention";
     $("fileStatus").textContent = error.message+" The current schema is unchanged.";
+  } finally {
+    importing = false;
+    controls();
   }
 }
 
@@ -197,6 +327,23 @@ function status(kind, title, note) {
   $("resultText").textContent = note;
   $("links").hidden = true;
   $("report").hidden = true;
+}
+
+function showReport(report, archive) {
+  $("open").href = report;
+  $("html").href = report+"?download=1";
+  $("archive").href = archive;
+  $("links").hidden = false;
+  $("report").src = report;
+  $("report").hidden = false;
+}
+
+function preview() {
+  status("recorded","Support billing · Recorded run",
+    "This example uses the bundled measure. Your current edits have not been run. Compare the groups, then expand the 1-minimal certificate.");
+  showReport("/api/probe/preview","/api/probe/preview.zip");
+  $("outcome").focus();
+  $("outcome").scrollIntoView({block:"start"});
 }
 
 async function run() {
@@ -220,12 +367,7 @@ async function run() {
     const detail = found ? s.checks+" single deletions checked." : "A limited search cannot establish correctness.";
     status(found || s.status === "runtime_error" ? "findings" : "passed",title,
            s.steps+" adaptive "+(s.steps===1 ? "probe" : "probes")+". "+detail);
-    $("open").href = state.report;
-    $("html").href = state.report+"?download=1";
-    $("archive").href = state.archive;
-    $("links").hidden = false;
-    $("report").src = state.report;
-    $("report").hidden = false;
+    showReport(state.report,state.archive);
   } catch (error) {
     status("error","Search incomplete",error.message);
   } finally {
@@ -236,7 +378,17 @@ async function run() {
   }
 }
 
+buildRules();
 $("task").addEventListener("change",()=>select($("task").value));
+$("rules").addEventListener("change",applyRules);
+$("preview").addEventListener("click",preview);
+$("measures").addEventListener("change",()=>{
+  const i = $("measures").value;
+  if (i === "") return;
+  $("formula").value = imported.measures[i].definition;
+  diagnose();
+});
+$("formula").addEventListener("input",()=>{ $("measures").value = ""; });
 $("reset").addEventListener("click",reset);
 $("browse").addEventListener("click",()=>$("upload").click());
 $("upload").addEventListener("change",upload);

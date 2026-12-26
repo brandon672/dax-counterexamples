@@ -1,7 +1,10 @@
 """Loopback-only tests for Context Probe, with a stand-in for the native job."""
+from base64 import b64encode
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 import unittest
@@ -10,6 +13,9 @@ from urllib import error, request
 
 if not __package__:
     import _checkout
+    from test_pbi_import import fixture, pbit
+else:
+    from .test_pbi_import import fixture, pbit
 
 import probe
 from studio import PROBE_BODY_LIMIT, Studio, listener
@@ -109,6 +115,74 @@ class ProbeRouteTests(unittest.TestCase):
         self.app.worker.join(5)
         self.assertEqual(self.plans[0]["expression"], "[Total] = 0")
         self.assertEqual(self.plans[0]["measure_name"], "Status")
+
+    def test_imported_models_feed_diagnostics_without_a_job(self):
+        self.app.enabled = False
+        headers = {**self.alice, "Content-Type": "application/octet-stream"}
+        model = fixture()
+        for fmt, body in (("pbit", pbit(model)), ("bim", json.dumps(model).encode("utf-8-sig"))):
+            with self.subTest(fmt=fmt):
+                code, h, result = self.call("/api/probe/import?format=" + fmt, headers, body)
+                self.assertEqual(code, 200)
+                self.assertEqual(h["Cache-Control"], "no-store")
+                self.assertNotIn("private-", json.dumps(result))
+                first, second = result["measures"]
+                self.assertEqual(first["definition"], "Revenue = SUM ( Sales[Amount] )")
+                self.assertIn("USERELATIONSHIP", second["definition"])
+                spec = result["schema"]
+                spec["axioms"] = ["additive_partition@entity"]
+                payload = dict(schema=spec, formula=second["definition"])
+                code, _, risk = self.call("/api/probe/risks", self.alice, payload)
+                self.assertEqual((code, risk["valid"], risk["measure_name"]), (200, True, "Cash Received"))
+        self.assertFalse(self.app.jobs)
+        self.assertFalse(list(self.app.workspace.iterdir()))
+
+    def test_template_import_bounds_origin_format_and_size(self):
+        route = "/api/probe/import?format=pbit"
+        raw = pbit(fixture())
+        headers = {**self.alice, "Content-Type": "application/octet-stream"}
+        for change in [{"Cookie": ""}, {"X-DAX-Token": "wrong"}, {"Origin": "https://other.invalid"}]:
+            self.assertEqual(self.call(route, {**headers, **change}, raw)[0], 403)
+        self.assertEqual(self.call(route, self.alice, raw)[0], 415)
+        self.assertEqual(self.call(route + "&path=local", headers, raw)[0], 404)
+        self.assertEqual(self.call(route, headers, b"broken ZIP")[0], 400)
+        with patch("pbi_import.MAX_MODEL_BYTES", 64):
+            self.assertEqual(self.call(route, headers, raw)[0], 413)
+        self.assertFalse(self.app.jobs)
+
+    def test_bundled_preview_replays_real_evidence_without_a_native_engine(self):
+        self.app.enabled = False
+        route = "/api/probe/preview"
+        for suffix in ("", ".zip"):
+            self.assertEqual(self.call(route + suffix)[0], 403)
+        with patch("minimize_native.NativeSession.__enter__", side_effect=AssertionError("Engine started")):
+            code, h, page = self.call(route, self.alice)
+            self.assertEqual(code, 200)
+            self.assertIn("sandbox;", h["Content-Security-Policy"])
+            self.assertIn(b"Recorded run", page)
+            self.assertIn(b"1-minimal certificate", page)
+            self.assertIn(b"8 checks", page)
+            for part in ("a", "b", "union"):
+                self.assertIn(f'for="pick-{part}"'.encode(), page)
+            _, h, saved = self.call(route + "?download=1", self.alice)
+            self.assertIn("attachment", h["Content-Disposition"])
+            self.assertEqual(page, saved)
+            _, h, data = self.call(route + ".zip", self.alice)
+            self.assertEqual(h.get_content_type(), "application/zip")
+            self.assertEqual(data, (probe.ROOT / "examples/custom-schema/sample.zip").read_bytes())
+        with patch("probe.replay_custom", side_effect=ValueError("bad certificate")):
+            self.assertEqual(self.call(route, self.alice)[0], 500)
+        self.assertFalse(self.app.jobs)
+
+    @unittest.skipUnless(os.environ.get("DAXLAB_TEST_BROWSER") == "1", "opt in with Node and Playwright")
+    def test_browser_without_desktop(self):
+        self.app.enabled = False
+        doc = fixture()
+        payload = dict(bim=json.dumps(doc), pbit=b64encode(pbit(doc)).decode(), schema=self.example["schema"])
+        script = Path(__file__).with_name("studio_probe_browser.cjs")
+        subprocess.run(["node", str(script), self.url], input=json.dumps(payload),
+                       encoding="utf8", check=True, timeout=100)
+        self.assertFalse(self.app.jobs)
 
     def test_preview_errors_and_request_boundaries(self):
         preview, run = "/api/probe/risks", "/api/probe/run"

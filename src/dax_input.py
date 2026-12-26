@@ -52,3 +52,12 @@ def parse_measure(text: str) -> tuple[str | None, str]:
             break
         head.append(token)
     return None, text
+
+
+def format_measure(name: str, expression: str) -> str:
+    """Keep a formula-bar name where possible, bracketing names like Gross profit ($)."""
+    body = expression.strip()
+    plain = f"{name} = {body}"
+    if parse_measure(plain) == (name, body):
+        return plain
+    return "[" + name.replace("]", "]]") + "] = " + body

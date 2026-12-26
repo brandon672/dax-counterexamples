@@ -20,7 +20,9 @@ python lab.py studio
 
 Open the local URL printed in the terminal, choose **Context Probe** and load **Retail sales** to try a measure that returns zero whenever two stores are selected. The static preview works offline. On Windows with Power BI Desktop, choose **Run native search** to see which filters make the example fail, then try the same check on your own formula.
 
-To work from a file instead, start with `python lab.py probe --init-schema model.json` or [build a schema from your CSV headers and sample values](docs/README.md#create-a-model-file). If you'd like to see how a measure behaves across two fact tables, the [support example](examples/custom-schema/model.json) already includes the schema for work logs and credits.
+On this branch, **Upload model** accepts a [Power BI template or Tabular model](docs/README.md#import-a-power-bi-model) alongside a schema JSON file. Pick a measure, then choose where each rule applies. Closing inventory, for example, adds across warehouses on the same day even though adding the two days' balances would count stock twice.
+
+If you don't have Power BI installed, **Preview recorded run** opens the support billing example with its original filters and deletion certificate. To try the same measure from a terminal, use the command below on a Windows machine with Power BI Desktop.
 
 ```console
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8
@@ -28,7 +30,7 @@ python lab.py probe --schema examples/custom-schema/model.json --formula example
 
 Open the HTML report in `runs/`. Expand the deletion certificate to see why each row and filter selection survived. In a 1-minimal example, deleting any one of them either removes the contradiction or breaks a condition that the test depends on. If a colleague wants to reproduce your result, they can [replay the saved ZIP](docs/README.md#inspect-a-recorded-failure) on another machine without installing Power BI or connecting to your data source.
 
-Full measure definitions, Studio templates and `--init-schema` are available in v3.0.1. If you already have a ZIP from an earlier check, you can replay it without recording the measure again.
+For the published v3.0.1 release, start with a Studio template or [create a model](docs/README.md#create-a-model-file) using `python lab.py probe --init-schema model.json`. Model import and axis selection are available in the development checkout.
 
 ## Why the total stays at zero
 

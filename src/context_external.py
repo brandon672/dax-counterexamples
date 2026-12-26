@@ -79,7 +79,7 @@ def _cell(spec, case, side, row, failed):
 
 
 def observe(spec, model, expression, case, evaluate):
-    law = schema.law(spec, case)
+    law, axis = schema.case_binding(spec, case)
     sides = ("a", "b", "union") if "union" in case else ("left", "right")
     request = _request(spec, model, expression, case, sides)
     rows, failures = checked_rows(request, evaluate(request), len(sides))
@@ -87,8 +87,12 @@ def observe(spec, model, expression, case, evaluate):
         cells = [_cell(spec, case, side, rows[i], i in failures) for i, side in enumerate(sides)]
     except (KeyError, AttributeError, TypeError) as exc:
         raise ValueError("Incomplete external context observations.") from exc
-    return dict(classify(law, cells, calibrate=False), axiom=law.name, weights=[], cells=cells,
-                requests=[input_hash(request)])
+    row = dict(classify(law, cells, calibrate=False), axiom=law.name, weights=[], cells=cells,
+               requests=[input_hash(request)])
+    # Unscoped archives predate the axis field. Their entire traces are hashed.
+    if any("@" in entry for entry in spec["axioms"]):
+        row["axis"] = axis
+    return row
 
 
 def run(plan, evaluate, *, legacy_calendar=False):

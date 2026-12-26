@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 
 from context_axioms import ADD, BOUNDS, COUNT, IDLE
+from probe_schema import bindings
 
 
 _TEMPLATE = Path(__file__).parent / "web_assets/probe_report.html"
@@ -120,7 +121,8 @@ def _witness(plan, reduced):
                     f'<label data-side="{side}" for="pick-{side}">{_SIDE[side]}'
                     f'{_card(view["actual"])}</label>')
     layout = "triad" if len(views) == 3 else "pair"
-    card = (f'<section><div class="flag">Law violation</div><h1>{_label(result["axiom"])}</h1>'
+    axis = f' · {_label(result["axis"])} axis' if "axis" in result else ""
+    card = (f'<section><div class="flag">Law violation{axis}</div><h1>{_label(result["axiom"])}</h1>'
             f'<p class="finding">{_explain(case, result)}</p>'
             f'<fieldset class="{layout}"><legend>Compare filters</legend>'
             + "".join(tabs) + "".join(map(_view, views)) + "</fieldset>"
@@ -142,10 +144,12 @@ def _witness(plan, reduced):
     return card + _detail("proof", f"1-minimal certificate · {len(checks)} checks", body)
 
 
-def render(data):
+def render(data, *, recorded=False):
     """Use native HTML controls so the Studio sandbox can disable scripts."""
     plan, steps, scope = data["plan"], data["steps"], data["scope"]
     name = "Custom schema" if plan.get("schema") else f'Task {_h(plan["task"])}'
+    if recorded:
+        name = "Recorded run · Support billing"
     errors = sum(r["state"] == "runtime_error" for r in steps)
     title = _h(plan.get("measure_name") or "Context Probe")
     sections = [f'<header><span>{title}</span><b>{name}</b></header>',
@@ -169,6 +173,11 @@ def render(data):
             text += (f'<p>Verified up to {_h(limit)} {unit} in this finite domain. '
                      f'Tabular {_h(cert["version"])}.</p><code>{_h(cert["receipts_sha256"])}</code>')
         sections.append(text + "</section>")
+    rules = plan.get("schema", {}).get("axioms", [])
+    if any("@" in rule for rule in rules):
+        scopes = [(False, [_label(law), "Both axes" if len(axes) == 2 else _label(axes[0]) + " only"])
+                  for law, axes in bindings(rules).items()]
+        sections.append(_detail("rules", "Declared rules", _table(["Law", "Scope"], scopes)))
     history = [(False, [str(i), _h(r["operator"]), _label(r["axiom"]), _outputs(r), _label(r["state"])])
                for i, r in enumerate(steps, 1)]
     if history:

@@ -20,7 +20,7 @@ Open the local address printed in your terminal, select **Context Probe** and ch
 |---|---|
 | **Retail sales** | Add a store with no sales. Does the revenue disappear? |
 | **Support billing** | Combine two teams' work logs and credits. Do their net minutes add up? |
-| **Inventory** | Include a later day without a stock count. Does the last recorded balance survive? |
+| **Inventory** | Extend the calendar to an idle day, then test whether warehouse balances add up on a single date. |
 
 Try **Retail sales** first. In the default example, `HASONEVALUE` sends the formula down a different branch as soon as a second store enters the filter.
 
@@ -33,7 +33,25 @@ While you edit, the static preview points out which parts of the formula depend 
 
 Studio accepts a full `Measure = expression`, a bare expression or a single definition such as `DEFINE MEASURE 'Work Logs'[Net Minutes] = SUM('Work Logs'[Minutes])`. Because `[Flag] = 0` looks like a definition at the start of an input, write `([Flag] = 0)` when you mean a comparison.
 
-Paste your own JSON or choose **Upload JSON** to replace the template's model. While the page stays open, you can switch to another template and return to your edits. Studio keeps results until it closes. Before ending the session, use **Save HTML** for a readable report or **Save evidence ZIP** to give a colleague a copy they can replay. Check both files for model details before sharing.
+Paste your own JSON or choose **Upload model**. While the page stays open, you can switch between **Imported** and the starter templates without losing your edits. In **Business rules**, select the properties your measure should satisfy and choose **Both axes**, **Entity only** or **Date only** for each one. The controls update the [JSON contract](#json-contract), and edits to the JSON update the controls.
+
+Before closing Studio, use **Save HTML** for a readable report or **Save evidence ZIP** to give a colleague a copy they can replay. Check both files for model details before sharing.
+
+### Import a Power BI model
+
+In the development checkout, you can start from a report you already maintain. If you have a `.pbix`, open it in Power BI Desktop and choose **File → Export → [Power BI template](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-templates)**. Upload the resulting `.pbit` or a Tabular Editor `.bim` file in Studio, then pick a measure from the list. The preview uses the model definition locally, without running Power Query or connecting to a data source.
+
+For example, if the report contains a measure called `Cash Received`, the following commands list its measures, save an editable draft and check the extracted DAX. Only the last command requires Power BI.
+
+```sh
+python lab.py probe --from-model report.pbit --list-measures
+python lab.py probe --from-model report.pbit --init-schema cash.json --extract-measure "Cash Received" --measure-out cash.dax
+python lab.py probe --schema cash.json --formula cash.dax
+```
+
+The importer looks for one to four fact tables that share an entity dimension and a calendar. It keeps inactive roles such as payment date alongside order date, while automatic date tables and unrelated calculations drop out. If the calendar joins on an integer `DateKey`, the lab generates `YYYYMMDD` keys and filters the calendar through its `dateTime` column. You can still extract a measure without `--init-schema` when the model has no suitable star.
+
+Because the check uses synthetic rows, review the chosen axes, relationship directions, sample values and rules before running it. Integer entity IDs become text labels, and fixed-point amounts use double precision. Inline any measures the selected formula calls. The importer accepts files up to 16 MiB, including a separate 16 MiB limit on the uncompressed `DataModelSchema` entry.
 
 ### Create a model file
 
@@ -54,6 +72,8 @@ The CSV option reads up to 100 rows from each of one to four comma-separated UTF
 Use ISO dates (`YYYY-MM-DD`) and replace placeholder status codes with the values your formula tests. A CSV draft assumes that adding an idle member changes nothing, so [review the rules](#json-contract) before trusting that assumption.
 
 ### Inspect a recorded failure
+
+In Studio, choose **Preview recorded run** to inspect a verified example even when **Run native search** is unavailable. The preview always uses the bundled support billing ZIP, so it leaves your current formula and model untouched.
 
 In the [support model](../examples/custom-schema/model.json), an invoice should include every team's logged minutes less its credits. The [measure](../examples/custom-schema/measure.dax) averages team balances. Run the first command anywhere to replay the recording, or the second to check the formula on a local Power BI engine.
 
@@ -79,9 +99,9 @@ Use `--schema` for your own model or `--task` for a built-in indicator. The [exa
 | `schema` | Map table names to column names and types. Use `string`, `dateTime`, `int64` or `double`. Supply two dimension tables and one to four facts, up to 24 columns per table. |
 | `axes` | Optional. Map `entity` and `date` to two-element arrays of table and column names. Defaults are `E[Entity]` (string) and `D[Date]` (dateTime). |
 | `measure_table`, `keys` | Name the measure's fact table. Map each fact to its unique generated `int64` row ID. |
-| `relationships` | Each entry names `fromTable`, `fromColumn` (fact), `toTable`, `toColumn` (axis). Each fact needs one active link to each axis. Additional roles can set `active` to `false`. The default `direction` is `oneDirection` from dimension to fact. A single-fact model may have one active `bothDirections` link. |
+| `relationships` | Each entry names `fromTable`, `fromColumn` (fact), `toTable`, `toColumn` (dimension key). All calendar links use either the date axis itself or one shared `int64` key. Each fact needs one active link to each axis. Additional roles can set `active` to `false`. The default `direction` is `oneDirection` from dimension to fact. A single-fact model may have one active `bothDirections` link. |
 | `domains` | Optional. Give each non-key fact field a list of 1–32 sample values of its type, including `null` if appropriate. Use ISO dates. The generator fills unspecified fields and constructs all keys. |
-| `axioms` | Select one or more of the laws below. Each applies to **both** entity and date partitions or extensions. |
+| `axioms` | List each selected law once. A bare name covers both axes. Append `@entity` or `@date` to limit its scope. |
 
 | Rule | Use it when the business definition requires this property |
 |---|---|
@@ -90,7 +110,9 @@ Use `--schema` for your own model or `--task` for a built-in indicator. The [exa
 | `non_negative_subadditivity` | Counts are nonnegative integers, empty populations count as zero and the union lies between the larger count and the sum. |
 | `convex_combination_bounds` | The combined value lies between the two part values. For ratios or means, check that both weights are positive. |
 
-Each rule applies to both axes. Closing inventory, for example, can add across warehouses even though adding Monday's closing stock to Tuesday's counts the same units twice. For sums and means, the generator checks that both parts have visible rows in every fact table before it asks the engine for a result. Check that the rows qualify under your business rules, since a visible row can still carry zero weight and BLANK fails the numeric partition test.
+The inventory template uses `["idle_member_invariance", "additive_partition@entity"]`. An empty warehouse or an extra day without a count should leave the balance unchanged, whereas two warehouses on the same day should contribute their combined stock. Because Monday's units may still be in stock on Tuesday, the lab never adds the two closing balances under this contract.
+
+For sums and means, the generator checks that both parts have visible rows in every fact table before it asks the engine for a result. Check that the rows qualify under your business rules, since a visible row can still carry zero weight and BLANK fails the numeric partition test.
 
 The adaptive search draws from 72 synthetic cases per custom seed, using the formula's structure and earlier observations to choose the next probe. A probe can cover several cells. If a rule fails before the budget runs out, the search stops and the reducer checks how many rows and filter selections the failure actually needs. The final certificate lists each remaining deletion.
 
@@ -171,7 +193,7 @@ Start at [probe.py](../src/probe.py) for a CLI run. If a custom result surprises
 
 | Responsibility | Entry points in `src/` | Where to look |
 |---|---|---|
-| Measure input and model | [dax_input.py](../src/dax_input.py), [probe_templates.py](../src/probe_templates.py), [probe_schema.py](../src/probe_schema.py) | Parse a pasted definition, infer a draft model and compute which members survive filter propagation. |
+| Measure input and model | [dax_input.py](../src/dax_input.py), [pbi_import.py](../src/pbi_import.py), [probe_templates.py](../src/probe_templates.py), [probe_schema.py](../src/probe_schema.py) | Extract measures, project model metadata onto a star, validate axis scopes and compute which members survive filter propagation. |
 | Native evaluation | [context_native.py](../src/context_native.py), [context_external.py](../src/context_external.py), [minimize_native.py](../src/minimize_native.py), [engine/](../src/engine/) | Build DAX projections for built-in or external tables, reuse a Tabular session and distinguish BLANK from an execution error. |
 | Business rules and test cases | [context_axioms.py](../src/context_axioms.py), [context_scenarios.py](../src/context_scenarios.py), [probe_schema.py](../src/probe_schema.py) | Check relation preconditions, generate built-in pairs and partitions or construct them from a custom contract. |
 | Search order | [context_risk.py](../src/context_risk.py), [context_policy.py](../src/context_policy.py), [context_search.py](../src/context_search.py) | Score structural risks, schedule the next probe and classify the observation. |

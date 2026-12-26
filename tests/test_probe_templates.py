@@ -17,7 +17,7 @@ class TemplateTests(unittest.TestCase):
         starters = {item["id"]: item for item in templates()}
         self.assertEqual(list(starters), ["support", "retail", "inventory"])
         self.assertEqual(len(starters["support"]["schema"]["keys"]), 2)
-        self.assertEqual(starters["inventory"]["schema"]["axioms"], [IDLE])
+        self.assertEqual(starters["inventory"]["schema"]["axioms"], [IDLE, ADD + "@entity"])
         self.assertIn(ADD, starters["retail"]["schema"]["axioms"])
         for item in starters.values():
             with self.subTest(model=item["title"]):

@@ -12,11 +12,15 @@ Replay the paper experiments offline
 PROBE_HELP = QUICK_START + """
 
 Use your own tables
+  python lab.py probe --from-model report.pbit --list-measures
+  python lab.py probe --from-model model.bim --extract-measure "Sales" --measure-out measure.dax
+  python lab.py probe --init-schema model.json --from-model report.pbit
   python lab.py probe --init-schema model.json
   python lab.py probe --init-schema shop.json --from-csv Sales=sales.csv
   python lab.py probe --schema model.json --formula measure.dax
 
   Save one Name = expression or a bare expression in a UTF-8 file.
+  In the model, use additive_partition@entity to sum across sites only.
   Use --out run.zip and --html run.html to replace local exports on reruns.
   See 'probe search --help' for budgets and 'probe init --help' for templates.
 

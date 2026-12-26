@@ -43,7 +43,7 @@ def templates():
         "domains": {"Stock": {"Units": [0, 7, 12, 35]}},
         "relationships": [_link("Stock", "Site", "Warehouses", "Site"),
                           _link("Stock", "AsOf", "Calendar", "Date")],
-        "axioms": [IDLE],
+        "axioms": [IDLE, ADD + "@entity"],
     }
     return [
         dict(id="support", title="Support billing",

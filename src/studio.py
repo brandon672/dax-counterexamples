@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from functools import partial
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ import sys
 import tempfile
 from threading import Lock, Thread
 from urllib.parse import parse_qs, urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 from lab_paths import ROOT, SOURCE_DIR
 from benchdata.catalog import english_specs
@@ -34,6 +35,7 @@ SUPPORTED = sys.platform == "win32"
 JOB_URL = re.compile(r"^/(api/jobs|results)/([0-9a-f]{32})(?:/(report\.html|evaluation\.json|suggestion\.json|suggested\.dax|native\.json|lock\.json|matrix-archive\.zip|evidence\.zip))?$")
 LEDGER_POST = {"/api/ledger/validate", "/api/ledger/inspect", "/api/ledger/lock", "/api/ledger/review", "/api/ledger/matrix"}
 PROBE_POST = {"/api/probe/risks", "/api/probe/run"}
+MODEL_UPLOADS = {f"/api/probe/import?format={fmt}": f"model.{fmt}" for fmt in ("bim", "pbit")}
 PROBE_TASKS = {
     "01": "Closing balance", "02": "Cash received", "03": "Paying customers",
     "04": "Daily mean revenue", "05": "Daily peak revenue", "06": "Gross margin",
@@ -380,6 +382,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(200,{"tasks":self.app.catalog,"enabled":self.app.enabled})
         if path == "/api/probe/options":
             return self._reply(200, probe_options(self.app.enabled))
+        if path in {"/api/probe/preview", "/api/probe/preview.zip"}:
+            from probe import replay_custom
+            from probe_report import render
+            try:
+                raw = (ROOT / "examples/custom-schema/sample.zip").read_bytes()
+                recording = replay_custom(BytesIO(raw))
+            except (BadZipFile, OSError, ValueError, KeyError, TypeError):
+                return self._error(500, "Could not verify the bundled support billing recording.")
+            if path.endswith(".zip"):
+                return self._reply(200, raw, "application/zip", download="support-recording.zip")
+            return self._reply(200, render(recording, recorded=True), "text/html; charset=utf-8",
+                               document=True, embed=True,
+                               download="support-recording.html" if download_report else None)
         if path == "/api/ledger/template":
             task = parse_qs(address.query).get("task", [])
             if len(task) != 1 or task[0] not in {"05", "07"}:
@@ -412,6 +427,8 @@ class Handler(BaseHTTPRequestHandler):
         owner, token = self.app.session(self._cookie())
         if not owner or not secrets.compare_digest(self.headers.get("X-DAX-Token","").encode(),token.encode()):
             return self._reject_post(403,"This session could not be verified. Refresh the page.")
+        if self.path in MODEL_UPLOADS:
+            return self._import_model(MODEL_UPLOADS[self.path])
         if self.path != "/api/jobs" and self.path not in LEDGER_POST | PROBE_POST:
             return self._reject_post(404,"Endpoint not found.")
         if self.headers.get_content_type() != "application/json":
@@ -442,6 +459,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400,"Choose a task and enter a DAX measure.")
         code, result = self.app.start(owner,task,formula,action)
         self._reply(code,result)
+
+    def _import_model(self, filename):
+        from dax_input import format_measure
+        from pbi_import import MAX_MODEL_BYTES, import_model
+
+        if self.headers.get_content_type() != "application/octet-stream":
+            return self._reject_post(415, "Send the model as application/octet-stream.")
+        lengths = self.headers.get_all("Content-Length", [])
+        if (self.headers.get("Transfer-Encoding") or len(lengths) != 1
+                or not re.fullmatch(r"[0-9]{1,9}", lengths[0]) or not 0 < int(lengths[0]) <= MAX_MODEL_BYTES):
+            return self._reject_post(413, "Supply a nonempty model up to 16 MiB.")
+        # Keep templates in memory. Their connection settings and query text
+        # have no place in a job's synthetic model or downloadable evidence.
+        try:
+            result = import_model(self.rfile.read(int(lengths[0])), filename)
+            for item in result["measures"]:
+                item["definition"] = format_measure(item["name"], item["expression"])
+        except (ValueError, RecursionError) as exc:
+            return self._error(400, str(exc)[:400].encode("utf-8", "replace").decode())
+        return self._reply(200, result)
 
     def _probe_post(self, owner, body):
         from probe import parse_schema, plan_risks, probe_plan

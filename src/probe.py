@@ -18,7 +18,7 @@ from context_policy import STRATEGIES
 from context_risk import AXIS_FAMILIES, FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import legacy_pairs
-from dax_input import parse_measure
+from dax_input import format_measure, parse_measure
 from daxlab import input_hash
 from lab_paths import ROOT, fresh_name
 from minimize_cases import SIX_SETTINGS, load_cases, study
@@ -583,6 +583,13 @@ def _verify_custom(data):
         raise ValueError("Custom search order, receipts or certificate changed.")
 
 
+def replay_custom(path):
+    """A saved report is reproducible only if its observations yield the same proof."""
+    data = _read_zip(path)
+    _verify_custom(data)
+    return data
+
+
 def _show_risks(ranking):
     print("Candidate-only search. Structural risk scores range from 0 to 3.")
     for item in ranking:
@@ -619,7 +626,8 @@ def _explain(row):
 def _show_counterexample(reduced, dimensions=("E", "D")):
     case, row = reduced["case"], reduced["after"]
     trace = reduced["trace"]
-    print(f"1-minimal counterexample for {case['axiom']} "
+    axis = f"@{row['axis']}" if row.get("axis") else ""
+    print(f"1-minimal counterexample for {case['axiom']}{axis} "
           f"({len(trace['certificate'])} single deletions checked)")
     for name, records in case["tables"].items():
         if name in dimensions:
@@ -686,8 +694,7 @@ def budget_search(args, parser):
             if any(v is not None for v in (args.formula, args.seed, args.budget, args.strategy,
                                             args.bounded, args.out)):
                 parser.error("A custom replay uses only the recorded plan.")
-            data = _read_zip(args.replay_custom)
-            _verify_custom(data)
+            data = replay_custom(args.replay_custom)
             _show_risks(data["ranking"])
         else:
             if not args.formula:
@@ -738,34 +745,88 @@ def budget_search(args, parser):
     search_report.show(result)
 
 
+def _new_file(path, suffix):
+    _output_path(path, suffix)
+    if path.exists():
+        raise ValueError(f"{path} already exists. Choose another name to keep your edits.")
+
+
+def _model_input(args):
+    from pbi_import import MAX_MODEL_BYTES, import_model, list_measures
+    path = args.from_model
+    with path.open("rb") as stream:
+        data = stream.read(MAX_MODEL_BYTES + 1)
+    # A measure can still be useful when the whole model cannot fit a two-axis star.
+    if args.init_schema:
+        result = import_model(data, path.name)
+        for warning in result["warnings"]:
+            print(warning, file=sys.stderr)
+        measures = result["measures"]
+        schema = result["schema"]
+    else:
+        measures, schema = list_measures(data, path.name), None
+    if args.extract_measure is None:
+        for item in measures:
+            print(f"{item['table']}[{item['name']}]")
+        if not measures:
+            print("No DAX measures found.")
+        return schema, None
+    matches = [m for m in measures if m["name"].casefold() == args.extract_measure.casefold()]
+    if len(matches) != 1:
+        raise ValueError("Choose one unambiguous measure name from --list-measures.")
+    item = matches[0]
+    return schema, format_measure(item["name"], item["expression"])
+
+
 def init_schema(args):
     from probe_schema import contract
     from probe_templates import from_csv, templates
     path = args.init_schema
-    _output_path(path, ".json")
-    if path.exists():
-        raise ValueError(f"{path} already exists. Choose another name to keep your model edits.")
-    if args.from_csv:
+    if args.from_model is None and (args.list_measures or args.extract_measure is not None):
+        raise ValueError("Supply --from-model with a .pbit or .bim file to read measures.")
+    if args.measure_out and args.extract_measure is None:
+        raise ValueError("--measure-out requires --extract-measure NAME.")
+    if not path and not (args.list_measures or args.extract_measure is not None):
+        raise ValueError("Choose --init-schema MODEL.json, --list-measures or --extract-measure NAME.")
+    if path:
+        _new_file(path, ".json")
+    if args.measure_out:
+        _new_file(args.measure_out, ".dax")
+    definition = None
+    if args.from_model:
+        spec, definition = _model_input(args)
+    elif args.from_csv:
         spec = from_csv(args.from_csv)
     else:
         template = next(t for t in templates() if t["id"] == args.template)
         spec = template["schema"]
-    body = json.dumps(spec, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    if len(body.encode()) > SCHEMA_BYTES:
-        body = json.dumps(spec, ensure_ascii=False, separators=(",", ":")) + "\n"
-    model = contract(parse_schema(body))
-    with _stage(path, replace=False) as staged:
-        staged.write_text(body, encoding="utf-8", newline="\n")
-    print(f"Created {path}. Review the keys, active dates, synthetic domains and laws before testing.")
+    with ExitStack() as stack:
+        if path:
+            body = json.dumps(spec, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+            if len(body.encode()) > SCHEMA_BYTES:
+                body = json.dumps(spec, ensure_ascii=False, separators=(",", ":")) + "\n"
+            model = contract(parse_schema(body))
+            staged = stack.enter_context(_stage(path, replace=False))
+            staged.write_text(body, encoding="utf-8", newline="\n")
+        if args.measure_out:
+            staged = stack.enter_context(_stage(args.measure_out, replace=False))
+            staged.write_text(definition + "\n", encoding="utf-8", newline="\n")
+    if definition and not args.measure_out:
+        print(definition)
+    if not path:
+        return
+    log = sys.stderr if definition and not args.measure_out else sys.stdout
+    print(f"Created {path}. Review the keys, active dates, synthetic domains and laws before testing.", file=log)
     if args.from_csv:
         for table, key in spec["keys"].items():
             active = [link["fromColumn"] for link in model["relationships"]
                       if link["fromTable"] == table and link["active"]]
             print(f"  {table}  |  row key {key}  |  active filters {', '.join(active)}")
         print("CSV samples inform types and domains. Check generated fields and replace status codes as needed.")
-    else:
+    elif not args.from_model:
         print(f"Example for {template['title']} (save as measure.dax):\n{template['formula']}")
-    print(f'python lab.py probe --schema "{path}" --formula measure.dax')
+    formula = f'"{args.measure_out}"' if args.measure_out else 'measure.dax'
+    print(f'python lab.py probe --schema "{path}" --formula {formula}', file=log)
 
 
 def main():
@@ -775,13 +836,22 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="action", help=argparse.SUPPRESS)
     init = sub.add_parser("init", description="Create an editable JSON model. No Power BI installation needed.")
-    init.add_argument("--init-schema", type=Path, required=True, metavar="MODEL.json",
+    init.add_argument("--init-schema", type=Path, metavar="MODEL.json",
                       help="Write a new model without replacing an existing schema")
     source = init.add_mutually_exclusive_group()
     source.add_argument("--template", choices=("retail", "support", "inventory"), default="retail",
                         help="Starter model (default retail)")
     source.add_argument("--from-csv", nargs="+", metavar="Table=path.csv",
                         help="Infer a draft from up to four CSV fact tables (first 100 rows each)")
+    source.add_argument("--from-model", type=Path, metavar="FILE",
+                        help="Import a .pbit template or a .bim Tabular model")
+    measures = init.add_mutually_exclusive_group()
+    measures.add_argument("--list-measures", action="store_true",
+                          help="List DAX measures without creating a schema")
+    measures.add_argument("--extract-measure", metavar="NAME",
+                          help="Print one measure definition by name or save it with --measure-out")
+    init.add_argument("--measure-out", type=Path, metavar="FILE.dax",
+                      help="Create a new UTF-8 file for the extracted definition")
     certificates = sub.add_parser("verify", help="Rebuild the integrated study or verify a separate proof pair")
     action = certificates.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, help="Run a new native verification and write a fresh ZIP")
@@ -835,7 +905,8 @@ def main():
     argv = sys.argv[1:]
     if argv and argv[0].startswith("--"):
         flags = {item.split("=")[0] for item in argv}
-        if flags & {"--init-schema", "--template", "--from-csv"}:
+        if flags & {"--init-schema", "--template", "--from-csv", "--from-model",
+                    "--list-measures", "--extract-measure", "--measure-out"}:
             argv.insert(0, "init")
         elif flags & {"--task", "--schema", "--formula", "--replay-custom"}:
             argv.insert(0, "search")

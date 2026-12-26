@@ -20,6 +20,10 @@
       <div><h1>Context Probe</h1>
         <p>Test a measure across filter contexts using synthetic rows. No reference measure is required.</p>
       </div>
+      <div class="sample">
+        <button id="preview" type="button" aria-describedby="previewHint" aria-controls="outcome">Preview recorded run</button>
+        <p id="previewHint">Support billing · No Power BI required</p>
+      </div>
     </div>
     <div class="bench">
       <section class="sheet model" aria-labelledby="modelTitle">
@@ -31,12 +35,20 @@
             <button id="reset" type="button" disabled>Restore template</button>
           </div>
           <div id="templates" role="group" aria-labelledby="templateTitle"></div>
-          <div class="row"><label for="schema">Schema JSON</label>
-            <button id="browse" type="button" disabled>Upload JSON</button>
-            <input id="upload" type="file" accept=".json,application/json" hidden>
+          <div class="row source">
+            <button id="browse" type="button" disabled aria-describedby="formats">Upload model</button>
+            <input id="upload" type="file" accept=".json,.bim,.pbit,application/json" hidden>
+            <span id="formats">.pbit · .bim · .json</span>
           </div>
-          <textarea id="schema" rows="9" spellcheck="false" autocapitalize="off" placeholder="Paste the model contract here…" disabled></textarea>
-          <p id="fileStatus" aria-live="polite">Include the schema and generation hints only. Limit 32 KiB.</p>
+          <p id="fileStatus" role="status">Up to 16 MiB per model or 32 KiB for JSON.</p>
+          <ul id="importWarnings" hidden></ul>
+          <fieldset id="rules" aria-describedby="ruleHint" disabled>
+            <legend>Business rules</legend>
+            <p id="ruleHint"></p>
+            <div id="ruleList"></div>
+          </fieldset>
+          <label for="schema">Schema JSON</label>
+          <textarea id="schema" rows="8" spellcheck="false" autocapitalize="off" placeholder="Paste the model contract here…" disabled></textarea>
         </div>
         <div id="contract"></div>
       </section>
@@ -48,6 +60,10 @@
               <p id="formulaHint">Paste a full measure definition or just the expression.</p>
             </div>
             <span class="language">DAX</span>
+          </div>
+          <div id="measurePicker" hidden>
+            <label for="measures">Imported measure</label>
+            <select id="measures"></select>
           </div>
           <div class="editor">
             <textarea id="formula" spellcheck="false" autocapitalize="off" aria-describedby="formulaHint" placeholder="Paste Measure = … or a DAX expression…" disabled></textarea>
@@ -68,7 +84,7 @@
         </section>
       </div>
     </div>
-    <section id="outcome" hidden>
+    <section id="outcome" aria-labelledby="resultTitle" tabindex="-1" hidden>
       <div class="result" id="summary" role="status">
         <div class="result-content">
           <h2 id="resultTitle"></h2><p id="resultText"></p>

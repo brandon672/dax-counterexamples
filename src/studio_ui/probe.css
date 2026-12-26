@@ -6,7 +6,12 @@ button{color:var(--teal);background:#fff;border:1px solid #a9bfb4;border-radius:
 button:enabled:hover{background:var(--pale)}
 .intro,.row,.settings,.signal-head{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;justify-content:space-between}
 .intro{margin-bottom:22px}
+.intro>div:first-child{flex:1 1 400px}
 .intro p{font-size:15px}
+.sample{display:grid;justify-items:stretch;gap:4px;text-align:center}
+#preview{background:var(--pale);border-color:#92b7a9;padding:9px 15px}
+#preview:hover{background:#d5e7df}
+#previewHint{font-size:12px}
 .bench{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:18px}
 .stack,.sheet,.contract{min-width:0}
 .sheet{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
@@ -16,12 +21,25 @@ select,input{max-width:100%;font-size:14px}
 #task{margin:9px 0 12px}
 #custom label,.settings label,#templateTitle{font-size:13px;font-weight:600;margin:0}
 #custom .row{padding:3px 0}
-#browse,#reset{border:none;padding:2px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#reset{border:none;padding:2px 0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 #templates{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5px;margin:2px 0 10px}
+#templates:has([data-template=imported]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #templates button{font-size:12px;padding:7px 4px;line-height:1.35}
 #templates [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
-#schema{font:12px/1.55 var(--mono);background:#f7faf6;resize:vertical;min-height:110px;tab-size:2}
-#fileStatus,.footnote{font-size:12px;margin-top:7px;overflow-wrap:anywhere}
+#custom .source{justify-content:flex-start;gap:5px 12px}
+#formats{font:12px var(--mono);color:var(--muted)}
+#schema{font:12px/1.55 var(--mono);background:#f7faf6;resize:vertical;min-height:110px;tab-size:2;margin-top:4px}
+#fileStatus,.footnote,#importWarnings,#ruleHint{font-size:12px;margin:5px 0;line-height:1.45;overflow-wrap:anywhere}
+#importWarnings{background:#fff4e6;border-radius:6px;color:#80400f;padding:8px 10px 8px 23px;max-height:116px;overflow:auto}
+#rules{border:0;border-block:1px solid var(--line);padding:0 0 8px;margin:12px 0;min-width:0}
+#rules legend{font-size:13px;font-weight:650;padding:0 8px 0 0}
+#rules:disabled{opacity:.72}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-items:center;padding:5px 0}
+#custom .rule label{display:flex;align-items:center;gap:7px;cursor:pointer;line-height:1.3}
+.rule input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--teal);cursor:pointer}
+.rule select{font-size:12px;padding:5px;background:var(--paper)}
+.rule select:disabled{color:var(--muted);border-color:var(--line);cursor:default}
+.rule small{grid-column:1/-1;font-size:12px;padding-left:22px;line-height:1.4;color:var(--muted)}
 #contract{border-top:1px solid var(--line);margin-top:14px;overflow-wrap:anywhere}
 #contract h3{font-size:12px;margin:12px 0 5px;color:var(--muted);font-weight:600}
 #contract ul{list-style:none;margin:0;padding:0}
@@ -31,6 +49,9 @@ select,input{max-width:100%;font-size:14px}
 #contract details{margin:9px 0 0;padding-top:7px}
 .editor-card{margin-top:0}
 .editor-head{gap:10px;overflow-wrap:anywhere}
+#measurePicker{padding:0 17px 13px;min-width:0}
+#measurePicker label{font-size:13px;font-weight:600}
+#measures{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}
 #formulaHint{font-size:12px}
 #measureName{color:var(--teal);font-weight:500}
 #measureName:not(:empty)::before{content:" · "}
@@ -51,12 +72,17 @@ select,input{max-width:100%;font-size:14px}
 .signal li+li{margin-top:4px}
 .attention{color:#963e0f}
 #summary{justify-content:space-between}
+#outcome{scroll-margin-top:10px}
+#outcome:focus{outline:none}
+#summary[data-status=recorded]{border-color:#93b7ad;background:#edf6f1}
 #report{width:100%;height:84vh;min-height:440px;background:white;border:1px solid var(--line);border-radius:10px;margin-top:12px}
 @media(max-width:950px){.settings{gap:10px}.settings #run{flex-grow:1}}
 @media(max-width:780px){
   main{padding-top:17px}
   .bench{display:flex;flex-direction:column;gap:12px;align-items:stretch}
   .intro{gap:10px;margin-bottom:14px}
+  .intro>div:first-child{flex-basis:100%}
+  .sample{width:100%}
   .intro p{font-size:14px}
   .sheet{padding:13px}
   #schema{height:128px}

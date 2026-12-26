@@ -99,6 +99,30 @@ class ExternalSchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Orphan"):
             law(spec, case)
 
+    def test_calendar_surrogate_preserves_filters_and_inactive_role_checks(self):
+        direct = sample()
+        direct["relationships"][1]["direction"] = "bothDirections"
+        keyed = deepcopy(direct)
+        keyed["schema"]["D"]["DateKey"] = "int64"
+        for link in keyed["relationships"][1:]:
+            link["toColumn"] = "DateKey"
+            keyed["schema"]["Support Logs"][link["fromColumn"]] = "int64"
+        integer_pool = pool(keyed, 42)
+        for (_, case), (_, original) in zip(integer_pool, pool(direct, 42), strict=True):
+            sides = ("a", "b", "union") if "union" in case else ("left", "right")
+            for side in sides:
+                for fn in (visible, effective):
+                    self.assertEqual(fn(keyed, case["tables"], case[side]),
+                                     fn(direct, original["tables"], original[side]))
+        case = next(case for op, case in integer_pool if op == "F2_idle_date")
+        idle = case["right"]["dates"][-1]
+        case["tables"]["Support Logs"][0]["Due"] = int(idle.replace("-", ""))
+        with self.assertRaisesRegex(ValueError, "idle member"):
+            law(keyed, case)
+        case["tables"]["D"][0]["DateKey"] += 1
+        with self.assertRaisesRegex(ValueError, "YYYYMMDD"):
+            law(keyed, case)
+
     def test_multiple_facts_revalidate_joint_deletions(self):
         spec = sample()
         spec["schema"]["Credits"] = {"Reference": "int64", "Area": "string", "On": "dateTime"}

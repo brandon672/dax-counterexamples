@@ -7,7 +7,8 @@ import re
 from context_axioms import ADD, BOUNDS, COUNT, IDLE, Law, TOLERANCE, partition_axis
 
 
-_AXES = ("entities", "dates")
+_ROLE = {"entities": "entity", "dates": "date"}
+_AXES = tuple(_ROLE)
 _DEFAULT = {"entity": ["E", "Entity"], "date": ["D", "Date"]}
 _IDLE = ("F1_idle_entity", "F2_idle_date")
 _SPLITS = ("F3_entity_split_merge", "F4_date_split_merge")
@@ -53,6 +54,7 @@ def _links(spec, axes):
     schema, keys, links = spec["schema"], spec["keys"], spec["relationships"]
     _require(isinstance(links, list) and 2 <= len(links) <= 32, "Expected 2 to 32 relationships.")
     active, used, normalized = set(), set(), []
+    targets = {}
     reverse = 0
     for link in links:
         _require(isinstance(link, dict) and _FIELDS <= link.keys()
@@ -61,10 +63,15 @@ def _links(spec, axes):
                  "Each relationship needs fromTable, fromColumn, toTable and toColumn.")
         table, col = link["fromTable"], link["fromColumn"]
         target = (link["toTable"], link["toColumn"])
-        _require(table in keys and target in axes and col in schema[table]
+        # A report filters Calendar[Date] even when the physical relationship
+        # joins two integer DateKey columns. All roles must share one lookup key.
+        dim, primary = target
+        date_key = dim == axes[1][0] and schema[dim].get(primary) == "int64"
+        _require(table in keys and (target in axes or date_key) and col in schema[table]
                  and col != keys[table] and (table, col) not in used
-                 and schema[table][col] == schema[target[0]][target[1]],
+                 and schema[table][col] == schema[dim][primary],
                  "Each foreign key must point to a matching dimension axis exactly once.")
+        _require(targets.setdefault(dim, primary) == primary, "Use one lookup key per dimension.")
         used.add((table, col))
         on = link.get("active", True)
         direction = link.get("crossFilteringBehavior", link.get("direction", "oneDirection"))
@@ -85,8 +92,22 @@ def _links(spec, axes):
     return sorted(normalized, key=lambda r: (r["fromTable"], r["fromColumn"]))
 
 
-def contract(spec):
-    """Validate the probe model and return its tables, axes and normalized relationships."""
+def bindings(axioms):
+    """Map each law to its public axis names, preserving the original two-axis shorthand."""
+    _require(isinstance(axioms, list) and 1 <= len(axioms) <= len(_LAWS),
+             "Choose at least one axiom and list each law once.")
+    result = {}
+    for entry in axioms:
+        _require(isinstance(entry, str), "Use an axiom name, optionally followed by @entity or @date.")
+        name, separator, role = entry.partition("@")
+        _require(name in _LAWS, "Choose a supported axiom from " + ", ".join(_LAWS) + ".")
+        _require(not separator or role in _ROLE.values(), "The axis suffix must be @entity or @date.")
+        _require(name not in result, f"List {name} once. Omit the suffix to test both axes.")
+        result[name] = (role,) if separator else tuple(_ROLE.values())
+    return result
+
+
+def _validated(spec):
     required = {"schema", "measure_table", "keys", "relationships", "axioms"}
     _require(isinstance(spec, dict) and required <= spec.keys()
              and not spec.keys() - required - {"axes", "domains"},
@@ -112,10 +133,7 @@ def contract(spec):
         _require(isinstance(key, str) and schema[table].get(key) == "int64",
                  f"Expected a unique int64 row key for {table}.")
     links = _links(spec, axes)
-    laws = spec["axioms"]
-    _require(isinstance(laws, list) and 1 <= len(laws) <= len(_LAWS)
-             and all(a in _LAWS for a in laws) and len(set(laws)) == len(laws),
-             "Choose distinct supported axioms from " + ", ".join(_LAWS) + ".")
+    scopes = bindings(spec["axioms"])
     domains = spec.get("domains", {})
     _require(isinstance(domains, dict) and domains.keys() <= keys.keys(), "Give domains by fact table.")
     for table, hints in domains.items():
@@ -128,7 +146,22 @@ def contract(spec):
                      f"Expected 1 to 32 typed domain values for {table}[{col}].")
             _require(len({v.casefold() if isinstance(v, str) else v for v in values}) == len(values),
                      f"Duplicate domain value in {table}[{col}].")
-    return dict(schema=schema, measure_table=spec["measure_table"], axes=axes, relationships=links)
+    model = dict(schema=schema, measure_table=spec["measure_table"], axes=axes, relationships=links)
+    return model, scopes
+
+
+def contract(spec):
+    """Project only physical model fields into Tabular and the structural risk scanner."""
+    return _validated(spec)[0]
+
+
+def _dimension_keys(model):
+    return {r["toTable"]: r["toColumn"] for r in model["relationships"]}
+
+
+def _join_value(member, axis, key):
+    """Synthesize YYYYMMDD only when a calendar has a separate integer key."""
+    return member if axis == key else int(member.replace("-", ""))
 
 
 def _visibility(model, keys, tables, choice):
@@ -139,7 +172,10 @@ def _visibility(model, keys, tables, choice):
     would then overstate the set of stores visible to VALUES.
     """
     links = [r for r in model["relationships"] if r["active"]]
-    dimensions = {table: choice[axis] for (table, _), axis in zip(model["axes"], _AXES)}
+    lookup = _dimension_keys(model)
+    roles = {t: role for (t, _), role in zip(model["axes"], _AXES)}
+    dimensions = {table: {_join_value(v, field, lookup[table]): v for v in choice[axis]}
+                  for (table, field), axis in zip(model["axes"], _AXES)}
     effective = dict(choice)
     visible = {}
     for fact, key in keys.items():
@@ -149,9 +185,9 @@ def _visibility(model, keys, tables, choice):
         visible[fact] = sorted(row[key] for row in rows)
         for r in paths:
             if r["crossFilteringBehavior"] == "bothDirections":
-                axis = _AXES[model["axes"].index((r["toTable"], r["toColumn"]))]
+                target = r["toTable"]
                 reached = {row[r["fromColumn"]] for row in rows}
-                effective[axis] = [v for v in choice[axis] if v in reached]
+                effective[roles[target]] = [v for k, v in dimensions[target].items() if k in reached]
     return effective, visible
 
 
@@ -180,16 +216,29 @@ def _validate_rows(spec, model, tables):
         ids = [row[key].casefold() if isinstance(row[key], str) else row[key] for row in rows]
         _require(len(set(ids)) == len(ids), f"Duplicate key in {table}.")
     members = {table: {row[field] for row in tables[table]} for table, field in model["axes"]}
+    lookup = _dimension_keys(model)
+    for table, field in model["axes"]:
+        key = lookup[table]
+        if field != key:
+            _require(all(r[key] == _join_value(r[field], field, key) for r in tables[table]),
+                     "Calendar keys must match their dates as YYYYMMDD.")
+    primary = {t: {row[k] for row in tables[t]} for t, k in lookup.items()}
     for link in model["relationships"]:
-        _require(all(row[link["fromColumn"]] in members[link["toTable"]]
+        _require(all(row[link["fromColumn"]] in primary[link["toTable"]]
                      for row in tables[link["fromTable"]]), "Orphan foreign key.")
     return {axis: members[name] for axis, (name, _) in zip(_AXES, model["axes"])}
 
 
 def law(spec, case):
     """Check the law's preconditions, since a deletion can empty one side of a partition."""
-    model = contract(spec)
-    _require(isinstance(case, dict) and case.get("axiom") in spec["axioms"], "Undeclared axiom.")
+    return case_binding(spec, case)[0]
+
+
+def case_binding(spec, case):
+    """Derive the actual axis from the filters, including during reduction and replay."""
+    model, scopes = _validated(spec)
+    _require(isinstance(case, dict) and isinstance(case.get("axiom"), str)
+             and case["axiom"] in scopes, "Undeclared axiom.")
     name = case["axiom"]
     sides = ("left", "right") if name == IDLE else ("a", "b", "union")
     _require(case.keys() == {"tables", "axiom", *sides}, "Invalid case shape.")
@@ -207,23 +256,26 @@ def law(spec, case):
         _require(len(new) == 1 and all(set(case["left"][axis]) <= set(case["right"][axis]) for axis in _AXES),
                  "Extend one filter by one idle member.")
         axis, extra = new[0]
-        target = model["axes"][_AXES.index(axis)][0]
+        target, field = model["axes"][_AXES.index(axis)]
+        idle_key = _join_value(extra, field, _dimension_keys(model)[target])
         # A measure can activate a different date role with USERELATIONSHIP.
         # An idle date must therefore be absent even under inactive links.
         for link in model["relationships"]:
             if link["toTable"] == target:
-                _require(all(row[link["fromColumn"]] != extra for row in tables[link["fromTable"]]),
+                _require(all(row[link["fromColumn"]] != idle_key for row in tables[link["fromTable"]]),
                          "An idle member cannot appear under any relationship.")
     else:
-        partition_axis(*(case[s] for s in sides))
+        axis = partition_axis(*(case[s] for s in sides))
         if name != COUNT:
             for side in ("a", "b"):
                 _require(all(_visibility(model, spec["keys"], tables, case[side])[1].values()),
                          "Each numeric partition needs visible rows in every fact.")
-    return Law(name, tolerance=TOLERANCE)
+    role = _ROLE[axis]
+    _require(role in scopes[name], f"{name} is not declared for the {role} axis.")
+    return Law(name, tolerance=TOLERANCE), role
 
 
-def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
+def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar, *, snapshot):
     """Reserve a row per part in every fact so that both parts survive the outer filters."""
     if legacy_calendar:
         # External v1 receipts identify requests by their exact dates.
@@ -235,9 +287,12 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
     entities = list("ABCDE")
     split = name != IDLE
     e_count = 1 + (split and axis == "entities") + variant % 3
-    d_count = 1 + (split and axis == "dates") + (variant // 2) % 3
+    d_count = 1 if snapshot and name == ADD else 1 + (split and axis == "dates") + (variant // 2) % 3
     selected = dict(entities=entities[:e_count], dates=dates[1:d_count+1])
-    extra = "E" if axis == "entities" else dates[-1 if variant % 2 else 0]
+    # For closing balances, extend beyond the last report first, then before
+    # the first report. Unscoped recordings retain their original alternation.
+    extend_end = (variant % 2 == 0) if snapshot else (variant % 2 == 1)
+    extra = "E" if axis == "entities" else dates[-1 if extend_end else 0]
     available = {table: [v for v in values if split or v != extra]
                  for (table, _), values in zip(model["axes"], (entities, dates))}
     case = {"axiom": name}
@@ -262,8 +317,13 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
                 fields[field] = rng.choice(domain)
         return fields
 
-    tables = {table: [record(table, {field: value}) for value in values]
-              for (table, field), values in zip(model["axes"], (entities, dates))}
+    lookup = _dimension_keys(model)
+    axis_fields = dict(model["axes"])
+    roles = {t: role for (t, _), role in zip(model["axes"], _AXES)}
+    tables = {}
+    for (table, field), values in zip(model["axes"], (entities, dates)):
+        key = lookup[table]
+        tables[table] = [record(table, {field: v, key: _join_value(v, field, key)}) for v in values]
     for table, key in sorted(spec["keys"].items()):
         links = [r for r in model["relationships"] if r["fromTable"] == table]
         rows = []
@@ -275,25 +335,27 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar):
                 target = link["toTable"]
                 domain = available[target]
                 if choice and link["active"]:
-                    ref = (target, link["toColumn"])
-                    domain = choice[_AXES[model["axes"].index(ref)]]
-                row[link["fromColumn"]] = rng.choice(domain)
+                    domain = choice[roles[target]]
+                row[link["fromColumn"]] = _join_value(rng.choice(domain), axis_fields[target], lookup[target])
             rows.append(record(table, row))
         tables[table] = rows
     return dict(case, tables=tables)
 
 
 def pool(spec, seed, *, legacy_calendar=False):
-    """Cycle through each law on both axes, varying the ledger on every pass."""
-    model = contract(spec)
+    """Cycle through declared bindings in the same order used by older recordings."""
+    model, scopes = _validated(spec)
     _require(type(seed) is int, "Use an integer pool seed.")
     rng = Random(seed)
     result = []
-    schedule = [(name, axis) for name in _LAWS if name in spec["axioms"] for axis in _AXES]
+    schedule = [(name, axis) for name in _LAWS for axis in _AXES if _ROLE[axis] in scopes.get(name, ())]
+    # Snapshot balances can add across warehouses on a common day even if
+    # the last recorded dates differ in a longer reporting window.
+    snapshot = scopes.get(ADD) == ("entity",)
     for i in range(72):
         variant, j = divmod(i, len(schedule))
         name, axis = schedule[j]
-        case = _fixture(spec, model, rng, i, variant, name, axis, legacy_calendar)
+        case = _fixture(spec, model, rng, i, variant, name, axis, legacy_calendar, snapshot=snapshot)
         law(spec, case)
         operators = _IDLE if name == IDLE else _SPLITS
         result.append((operators[_AXES.index(axis)], case))
