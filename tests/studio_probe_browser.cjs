@@ -70,12 +70,13 @@ async function exercise(browser, width, height) {
     assert(await report.locator("#view-"+part).isVisible());
   }
   await page.locator("#outcome").evaluate(el => el.scrollIntoView({block:"start"}));
-  await report.locator("html").evaluate(el => el.scrollTop = 0);
+  // The report runs in a script-free sandbox. Keep the viewport under
+  // browser control while exercising the radio buttons and details element.
   await capture("preview");
   await report.locator("#proof summary").click();
   assert.equal(await report.locator("#proof tbody tr").count(),8);
   assert(await report.locator("html").evaluate(el => el.scrollWidth <= innerWidth));
-  await report.locator("#proof").evaluate(el => el.scrollIntoView({block:"center"}));
+  await report.locator("#proof summary").scrollIntoViewIfNeeded();
   await capture("certificate");
   for (const [link,ext] of [["#archive","zip"],["#html","html"]]) {
     const download = page.waitForEvent("download");

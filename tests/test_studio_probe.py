@@ -159,6 +159,7 @@ class ProbeRouteTests(unittest.TestCase):
             code, h, page = self.call(route, self.alice)
             self.assertEqual(code, 200)
             self.assertIn("sandbox;", h["Content-Security-Policy"])
+            self.assertNotIn(b"<script", page.lower())
             self.assertIn(b"Recorded run", page)
             self.assertIn(b"1-minimal certificate", page)
             self.assertIn(b"8 checks", page)
