@@ -4,13 +4,13 @@ Hongyu Wang (brandon672) · Technical report · Research series 3.0
 
 ## Abstract
 
-Adding a store with no transactions should leave a retailer’s count of returning buyers unchanged. One Power BI measure lost its only buyer. To test whether such contradictions could be found without a reference answer, we applied a fixed pool of filter changes and ledger edits to 35 executable DAX drafts across ten indicators. Of 11 drafts known to fail on held-out ledgers, eight violated at least one relation between their outputs. Adaptive search found all eight within twelve probes per draft in every replicate, whereas static ordering had the lowest mean cost to first detection with a trusted reference. Exhaustive checks over four small domains exposed the three failures that no ordering of the original probes could reveal without a reference. Reducing rows and selections together removed 88.52% of the fact rows across the primary counterexamples. Although a public regression guard preserved twelve correct cells on one draft, two rounds of local model repair gained no held-out cells.
+An analyst may know how a filter should affect a measure long before they can compute the right answer. We use this asymmetry to test 35 executable DAX drafts across ten business indicators. Of the 11 drafts that failed on held-out ledgers, eight contradicted a business rule in our initial pool. An adaptive schedule found all eight within twelve probes per draft in every replicate, while static ordering gave the lowest mean cost to first detection with a reference. Exhaustive checks in four small domains exposed the remaining three failures through output relations alone. Joint reduction removed 88.52% of fact rows from the primary witnesses. In a two-turn repair study, a public regression guard protected twelve correct cells on one draft, but no arm gained a held-out cell.
 
 ## 1. Filter-Context Errors Beyond Six-Cell Screens
 
-A retailer wants to count people who bought from a selected store during the reporting window and had bought anywhere in the chain before the window began. For a matrix with two stores, Power BI evaluates the measure once per store subtotal and again in the combined filter context of the grand total.
+In self-service business intelligence, an analyst can [ask a large language model](https://learn.microsoft.com/en-us/dax/dax-copilot) to translate a business rule into Data Analysis Expressions (DAX) directly in Power BI. How should the analyst check the result? The very reason for requesting a measure may be the lack of a working formula to serve as a reference oracle for differential testing.
 
-On task 07, the GPT-4.1 mini draft passed every detail and subtotal. The grand total was 0 instead of 2. Because `SELECTEDVALUE(E[Entity])` returned BLANK with both stores in scope [2], the draft filtered current sales to a blank store identifier and found no buyers to match against earlier purchases.
+A reviewer can inspect the result set of a SQL query for a given execution. In Power BI and Analysis Services Tabular, however, the engine evaluates a measure afresh under each combination of slicers, matrix rows and columns. A grand total drops grouping filters that held at the detail level, while context transition inside an iterator can introduce filters from the current row. Every detail can be right and the total silently wrong.
 
 **Table 1. Screening outcomes [1].** Among executable drafts (Ran), Exact counts those correct on all 27 cells and Wrong those with a held-out error. Detail and Mixed count wrong drafts accepted by each screen.
 
@@ -24,15 +24,17 @@ On task 07, the GPT-4.1 mini draft passed every detail and subtotal. The grand t
 | Phi-4-mini | 10 | 0 | 0 | 0 | 0 | 0 |
 | All | 60 | 35 | 24 | 11 | 1 | 2 |
 
-At a budget of six inspections, a reviewer can check each store on all three dates or exchange three detail cells for two subtotals and the grand total. The mixed screen kept the first and last dates for A and the middle date for B. It caught the missing buyers but skipped two zeros reported as BLANK, one by Qwen at Ash and one by GPT-4.1 at Alder on task 03. Among the eighteen additional cells per draft on two held-out ledgers, the Cedar subtotal exposed a second error in Qwen’s measure. It counted three returning buyers instead of two.
+In the six-cell study [1], two stores over three dates exhausted the budget on detail alone. The mixed screen kept the first and last dates for A and the middle date for B, trading the other three details for both subtotals and the total. On returning buyers (07), this caught a GPT-4.1 mini draft that passed every detail and subtotal yet reported 0 buyers instead of 2. The exchange also hid two errors, since Qwen at Ash (07) and GPT-4.1 at Alder (03) each returned BLANK for an omitted zero.
+
+Both screens require a correct value for each cell, yet an analyst may know only that adding an idle store should leave the count unchanged. We turn such expectations into tests, search small ledgers exhaustively in the native engine and isolate the rows and filters responsible for a contradiction.
 
 ---
 
 ## 2. Metamorphic Relations over Filter Contexts
 
-Cedar had no opening-day sales, so `MIN(Sales[SaleDate])` moved Qwen’s cutoff forward to the store’s first transaction. A first purchase at another store on day one now qualified as history when the buyer reached Cedar.
+A returning buyer must have bought at a selected store during the reporting window and anywhere in the chain before it began. Among the eighteen additional cells per draft on two held-out ledgers, one subtotal illustrates how easily a formula can blur those boundaries.
 
-Changing a filter can move this inferred boundary even when the calendar selection stays fixed. A metamorphic test [3] checks a relation between results, given a change to the ledger or selection that meets the relation’s preconditions.
+Qwen counted three returning buyers at Cedar instead of two. Because Cedar had no opening-day sales, `MIN(Sales[SaleDate])` shifted the cutoff to the first day that store traded. A purchase elsewhere on opening day now qualified as history, even though the reviewer had left the calendar selection untouched.
 
 **Table 2. The ordinary probe pool.** From 38 indicator–relation bindings and seed 1729, the generator creates 684 probes across 11 laws, yielding 468 pairs and 216 triads shared by drafts of the same indicator.
 
@@ -52,15 +54,15 @@ Changing a filter can move this inferred boundary even when the calendar selecti
 
 ### Paired contexts and relationship paths
 
-Paired results must agree, including BLANK status. For cash receipts (02), an order placed this month but paid next month should leave this month’s receipts unchanged. Both exact GPT-5.5 drafts use `USERELATIONSHIP` for the normally inactive receipt date and disable the order-date filter.
+In a paired metamorphic test [3], the output must survive a prescribed input change with its BLANK status intact. For example, an order placed this month but paid next month (02) should leave this month’s receipts unchanged, although the active relationship follows the order date. Both exact GPT-5.5 drafts use `USERELATIONSHIP` for the inactive receipt date and disable the order-date filter.
 
-An idle member has no relevant facts, whereas an irrelevant row must preserve eligibility and history. A repeat purchase preserves buyer membership (03, 07), a line split preserves daily revenue (04), and a date edit for open orders (09) preserves the cutoff.
+An idle member lacks relevant facts, while an irrelevant row must preserve eligibility and history. Other edits preserve buyer membership after a repeat purchase (03, 07), daily revenue after splitting a line (04) or the closing date for open orders (09).
 
 ### Partitions and their union
 
-In a triad, a and b are outputs on disjoint nonempty selections and u is the output on their union, with the other axis fixed. We require u = a + b for eligible partitions of balances (01), receipts (02) and comparable-store sales (10). For distinct counts, max(a, b) ≤ u ≤ a + b. The counts must be nonnegative integers, with zero for an empty population.
+In a triad, a and b are results on disjoint nonempty selections and u is the result on their union, with the other axis fixed. Balances (01), receipts (02) and comparable-store sales (10) require u = a + b on eligible partitions. For distinct counts, max(a, b) ≤ u ≤ a + b because a buyer can appear in both parts. Counts are nonnegative integers, with zero for an empty population.
 
-For daily means, gross margins and comparable growth (04, 06, 08), positive input weights x and y imply both a convex bound and u = (xa + yb)/(x + y). An unexpected BLANK fails a numeric triad, and comparisons are exact except for an absolute tolerance of `1e-8` on these three indicators. For peaks (05), a date split preserves the larger peak, whereas the store bound u ≤ a + b requires common support or nonnegative contributions.
+Positive weights x and y imply u = (xa + yb)/(x + y) for daily means, margins and growth (04, 06, 08), placing u between a and b. Only these three indicators allow an absolute tolerance of `1e-8`, and an unexpected BLANK fails a numeric triad. Splitting dates preserves the larger peak (05), but the store bound u ≤ a + b needs common support or nonnegative contributions.
 
 ---
 
@@ -68,7 +70,9 @@ For daily means, gross margins and comparable growth (04, 06, 08), positive inpu
 
 ### Native evaluation and two detection criteria
 
-We ran the drafts, deliberately faulty controls and references in Power BI Desktop Tabular 17.0.83.18 on the same pool within each indicator. Because a single ledger edit can require two separate requests, evaluating 3,768 formula–case combinations took 4,512 native requests and produced 8,724 scalar observations. Each request recorded the grouping level, selected members and visible row identifiers, with a separate flag for execution errors.
+A partition needs three scalar evaluations, and changing the ledger can require two separate requests. We count each pair or triad as one probe, retaining request counts so that we can examine the cost of that convention.
+
+For each indicator, Power BI Desktop Tabular 17.0.83.18 evaluated every executable draft, a deliberately faulty control and a reference on the same pool. Across 3,768 formula–case combinations, we recorded 4,512 native requests and 8,724 scalar observations, including grouping levels, selected members, visible row identifiers and a separate execution error flag.
 
 **Table 3. Outcomes per formula–case evaluation.** Execution errors take precedence, followed by law violations. Where the law holds, a native reference checked against Python separates differential errors from exact matches.
 
@@ -78,27 +82,27 @@ We ran the drafts, deliberately faulty controls and references in Power BI Deskt
 | Controls | 10 | 123 | 257 | 0 | 304 | 684 |
 | References | 10 | 0 | 0 | 0 | 684 | 684 |
 
-We scored every order twice, counting law violations alone under the oracle-free criterion (L) and adding reference discrepancies under L+R. Execution errors formed a separate category. Although all ten controls violated a law in the ordinary pool, GPT-4.1 returned BLANK on both sides of a reduced pair for task 03 where both answers should have been zero. The two wrong answers agreed exactly.
+All ten controls violated a law somewhere in the pool, but a faulty measure can make the same mistake twice. In a reduced pair for paying customers (03), GPT-4.1 returned BLANK on both sides. The pair passes the oracle-free test (L) because the two results agree, even though a reviewer with a reference (L+R) can see that both should be zero.
 
 ### Choosing the next probe
 
-From the schema and DAX expression alone, the analyzer resolves local aliases and scores structural cues on a scale from zero to three. For example, `MAX('D'[Date])` raises the prior for adding idle dates, whereas `SELECTEDVALUE(E[Entity])` raises it for idle stores. Other cues concern filter removal, iteration grain, BLANK handling and inactive relationships.
+Six families extend or partition either axis, test empty sets and zeros, or insert rows that distinguish date windows and relationship paths. From the schema and expression alone, the analyzer resolves local aliases and scores structural cues from zero to three. A calendar anchor such as `MAX('D'[Date])` favors idle dates, while `SELECTEDVALUE(E[Entity])` suggests idle stores. Other cues include filter removal, iteration grain, BLANK handling and inactive relationships.
 
-The six families extend or split either axis, test empty sets and zeros, or insert rows that distinguish date windows and relationship paths. Each prior p is the family’s largest associated score divided by three. Random draws probes uniformly without replacement. Rotation chooses a least visited family, whereas Static sorts by p before considering visit counts, so equally ranked families take turns according to a seeded permutation.
+Each family receives a prior p equal to its highest associated score divided by three. Random samples uniformly without replacement, Rotation visits a least-used family and Static ranks by p before rotating within ties. A seeded permutation resolves any remaining family ties.
 
-After t probes, Adaptive scores each family using its visit count n and accumulated reward R.
+Adaptive treats p as one initial observation, combining it after t probes with a family’s visit count n and cumulative reward R.
 
 > score = (p + R)/(1 + n) + transfer + √(2 log(1 + t)/(1 + n))
 
-A consistent result earns the maximum of three signals in [0, 1], measuring zero or BLANK outputs, sensitivity to visible rows and proximity to an inequality boundary. At the next step, the first signal transfers to idle and empty cases, the second to partitions and decoys, and the third sets a floor for the last family visited. Within a family, the corresponding signals favor narrow selections, contrasting support or extreme overlap. Errors and violations earn no reward.
+The exploration term [4] keeps rarely visited families competitive. After a consistent result, the reward is the largest of three signals in [0, 1]. A zero or BLANK favors idle and empty cases on the next step, sensitivity to visible rows favors partitions and decoys, and proximity to a bound sets a floor for the last family visited. Within families these signals favor narrow selections, contrasting support or extreme overlap. Errors and violations earn no reward.
 
-The exploration term [4] favors infrequently visited families, so a low initial score need not postpone a probe until every higher tier is exhausted. No policy sees indicator IDs, model names, reference values or benchmark scores.
+Because no policy sees indicator IDs, model names, reference values or benchmark scores, we can score the same order under both criteria.
 
 ---
 
 ## 4. Budgeted Search across Ten Business Indicators
 
-For each of twenty paired seeds, we held the drafts and ledgers fixed and revealed a candidate result only after the policy had spent a probe. Although the 4,400 trajectories include both controls and references, Table 4 reports only the model drafts.
+For each of twenty paired seeds, we fixed the formulas and ledgers and revealed a result only after the policy spent a probe. Of the 4,400 trajectories, Table 4 includes only those for model drafts, excluding controls and references.
 
 **Table 4. Mean distinct drafts detected at each budget and at exhaustion (All).** Mean and median give queries to first counterexample (QFC), and Area averages (N − QFC + 1)/N for pool size N. Both summaries use the 160 reachable draft–seed pairs for L and 220 for L+R.
 
@@ -113,25 +117,27 @@ For each of twenty paired seeds, we held the drafts and ledgers fixed and reveal
 | L+R Static | 7.75 | 9.80 | 10.70 | 11.00 | 11.00 | 11.00 | 11.00 | 11 | 1.44 | 1 | 0.9938 |
 | L+R Adaptive | 7.75 | 8.85 | 9.15 | 9.75 | 9.75 | 9.75 | 10.60 | 11 | 3.80 | 1 | 0.9609 |
 
-**Figure 1. Mean drafts detected at the seven finite budgets in Table 4.** Both panels show probes per draft on a log scale, with different vertical scales to separate closely spaced curves.
+**Figure 1. Mean drafts detected at the seven finite budgets in Table 4.** The panels share a logarithmic probe axis but use different vertical ranges to separate the curves near saturation.
 
 ### The first probe and the cost of waiting
 
-With laws alone, Rotation found the most failures at the first probe, whereas Random led at two and three. At five probes, Rotation averaged 6.45 detections and Adaptive 6.40, with 10th and 90th percentiles of 6.0 and 7.1 for Adaptive. Later discoveries changed the ranking. Adaptive averaged 3.59 probes to first detection and reached all eight detectable failures by twelve probes in every replicate, whereas Static averaged four detections at that budget.
+With laws alone, Rotation led on the first probe and Random at two and three. At five, Rotation averaged 6.45 detections and Adaptive 6.40, with 10th and 90th percentiles of 6.0 and 7.1 for Adaptive.
 
-With a reference, Static led on mean QFC at 1.44 probes and detected all eleven failures by five probes. The two BLANKs on task 03 illustrate the distinction. Under L+R the evaluator can credit that probe immediately, although the adaptive policy sees a consistent pair and may reward it.
+The advantage of feedback emerged later. By twelve probes Adaptive had found all eight reachable failures in every replicate, whereas Static still averaged four detections. Adaptive took 3.59 probes on average to find a first counterexample, or 4.60 native requests excluding reduction and bounded checks. Since a two-request edit earns no credit with one request left, a budget of twelve requests yielded 7.40 detections under L.
 
-Charging for native requests changes the comparison because an edit requiring two requests earns no credit when only one remains. Under L, Adaptive averaged 4.60 requests to first detection and reached 7.40 drafts at twelve requests, excluding reduction and bounded checking.
+With a reference, Static found all eleven failures by five probes and led on mean QFC at 1.44. The BLANKs on task 03 help explain the reversal. Although L+R credits that discrepancy, Adaptive sees a consistent pair and can reward it.
+
+Three faults escaped L even at exhaustion. No reordering could expose them, so we changed which ledgers the engine evaluated.
 
 ---
 
 ## 5. Small-Scope Exhaustive Checking in Tabular
 
-Three failures survived every ordinary law check. On task 03, adding an idle date to a ledger containing one voided sale left the GPT-4.1 count of paying customers at BLANK. Starting with an empty ledger and inserting the same sale instead changed the result from 0 to BLANK. Neither ledger contained a paying customer. Because the draft tested for customer identifiers before applying the paid-sale filter, a voided row was enough to bypass its empty-ledger branch. On small ledgers, both this draft and Qwen’s count also violated partition laws.
+On a ledger with one voided sale, GPT-4.1 reported BLANK for paying customers (03) both before and after an idle date was added. We then started with an empty ledger and inserted the same sale instead. The count changed from 0 to BLANK because the draft checked for customer identifiers before filtering for payment. Neither ledger contained a paying customer.
 
 ### Enumeration under symmetry
 
-Following the small-scope hypothesis [5] and bounded exhaustive testing [6], we enumerated ledgers with two entities and zero to three rows. We retained one ledger per equivalence class under entity permutations, also allowing customer identifiers to be renamed in the count domains provided BLANK remained fixed. Only the daily mean permits date permutations, since reversing two dates can change which account balance is current or whether a buyer has an earlier purchase.
+Following the small-scope hypothesis [5], we enumerated ledgers with two entities and zero to three rows. Each representative stands for all permutations of the entities [6], with the same renaming applied at both ends of a transition. Counts also permit renaming buyers, keeping BLANK fixed. Only daily revenue permits permuting dates, since balances and buyer histories depend on chronology.
 
 **Table 5. Finite domains.** Filters and Laws count selections and checks per formula over canonical ledgers (Reps). The runs include one reference and one control per indicator, with calibrated certificates counted under Pass.
 
@@ -142,33 +148,53 @@ Following the small-scope hypothesis [5] and bounded exhaustive testing [6], we 
 | 04 | 1330 | 147 | 3087 | 6681 | 5 | 3 |
 | 07 | 165 | 45 | 405 | 471 | 6 | 3 |
 
-We allowed repeated facts except for balances (01), which have unique account–day keys, two days and values of zero or one. Paying customers (03) use one day, two named buyers or BLANK, and Paid or Void status. Returning buyers (07) use two ordered days and two buyers, whereas daily revenue (04) uses three days and amounts −1, 0 and 1.
+For balances (01), each account can report zero or one at most once per day over two days. The remaining domains allow repeated rows. Paying customers (03) span one day with Paid or Void status and two buyers or BLANK. Returning buyers (07) use two buyers over two ordered days, while revenue (04) spans three days with amounts −1, 0 and 1.
 
-We applied the same renaming to both ends of each transition, testing every nonempty selection on the 358 representatives. Repeating the 4,200 base selections across formulas and adding the transitions permitted by each contract yielded 34,141 cell evaluations and 42,608 law checks. All four reference measures earned calibrated certificates, as did nine of the 14 drafts evaluated in these domains.
+Over 358 representatives, we tested all 4,200 nonempty selections with each applicable formula, recording 34,141 cells and 42,608 law checks. All four references and nine of 14 drafts earned calibrated certificates.
 
-### A zero-amount transaction changes the denominator
+### A zero sale outside the selection
 
-Store A records −1 on each of the first two days, while B records zero on the third. Select A and split after day one. Each part now contains one trading day at A, but the GPT-4.1 mini draft uses `ALL(E)` when it identifies trading days and computes revenue. B’s zero sale changes only the denominator.
+In its draft for daily mean revenue (04), GPT-4.1 mini removes the store filter twice.
 
-The resulting mean of −2/3 lies between the reported part means of −1 and −1/2, so a range check accepts it. Since A traded on one day in each part, the weighted identity gives the two reported means equal weight and requires a combined mean of −3/4. This contradiction and the two count failures brought detection by laws alone to 11 of 11 known failures.
+```dax
+AVERAGEX(
+    FILTER(
+        VALUES(D[Date]),
+        CALCULATE(COUNTROWS(Sales), ALL(E)) > 0
+    ),
+    CALCULATE(SUM(Sales[Revenue]), ALL(E))
+)
+```
+
+Through [context transition](https://learn.microsoft.com/en-us/dax/calculate-function-dax), each `CALCULATE` filters the current date, but `ALL(E)` clears the store selection. If A records −1 on each of the first two days and B records zero on the third, selecting A still counts B’s trading day in the denominator.
+
+Split the window after day one. The reported −2/3 lies between −1 and −1/2, yet A traded once in each part, so the two outputs imply −3/4 under equal weighting. This contradiction is visible without knowing A’s true mean of −1. Together with partition violations by GPT-4.1 and Qwen on task 03, it brought detection by laws alone to 11 of 11.
 
 ---
 
 ## 6. Joint Reduction of Rows and Filter Selections
 
-Two purchases suffice to reproduce the missing buyer. In the reduced GPT-4.1 mini example for task 07, one customer buys at H before the reporting window and at A during it. With A selected, the measure returns 1. Adding an idle store reduces that count to 0, although both views expose exactly the same current transaction.
+The daily-mean example fits on three lines of a ledger. Failures found in a larger search can be harder to interpret, particularly when a measure reaches beyond the rows shown in the visual. On task 07, for instance, the GPT-4.1 mini draft begins by fixing three values in the incoming filter context.
 
-Here `ALL(E)` serves a legitimate purpose. By clearing both the date and store filters with `ALL(D)` and `ALL(E)`, the draft can recover the earlier purchase at H and establish prior membership. A reducer that began with visible sales alone would erase the very transaction that qualifies the buyer.
+```dax
+VAR CurrentStartDate = MIN(D[Date])
+VAR CurrentEntity = SELECTEDVALUE(E[Entity])
+VAR SelectedDates = VALUES(D[Date])
+```
+
+In the reduced example, a customer buys at H before the window opens and at A during it. Selecting A gives one returning buyer, but adding idle store I drops the count to zero even though the same sale remains visible.
+
+With two stores selected, `SELECTEDVALUE` returns BLANK [2]. Neither store satisfies the predicate `Sales[Store] = CurrentEntity`, and the final `+ 0` turns the empty count into a plausible number. Restricting the ledger to visible rows would destroy this failure because `ALL(D)` and `ALL(E)` legitimately reach beyond the selection to recover the earlier purchase.
 
 ### Failure predicate and deletion units
 
-For each faulty draft, we took the first law violation in the adaptive trajectory at seed zero or, if none occurred, the first reference discrepancy. Alongside these eight law violations and three differential witnesses, we reduced five bounded witnesses and two multi-table controls separately, allowing a draft to contribute to both sets.
+At seed zero, we took each faulty draft’s first Adaptive law violation or, failing that, its first reference discrepancy. These eight violations and three differential witnesses form the primary set. We separately reduced five bounded witnesses and two multi-table controls, allowing drafts to recur.
 
-Our adaptation of delta debugging [7] treats each fact row, reporting row and selected dimension member as a unit that can be deleted across views. Shared rows retain their identity across edits, and a selected member leaves every view in which it occurs, including the union. Physical dimensions stay intact to preserve foreign keys.
+Our adaptation of `ddmin` [7] deletes fact rows, reporting rows and selected members jointly across views. Shared rows keep their identity across edits, and a member leaves every selection containing it, including the union. Physical dimensions remain intact for foreign keys.
 
-Before running a subset or complement proposed by `ddmin`, we checked the schema and the original law’s preconditions. A reduction had to preserve the failure class, relation and subtype, including BLANK positions or the direction of a violated bound. We rejected execution errors and required every reference discrepancy to keep its direction at the affected coordinate.
+Before evaluating a subset or complement, we checked the schema and the law’s preconditions. We rejected execution errors and preserved the failure class, relation and subtype, including BLANK positions, the direction of a violated bound or the direction of a discrepancy at its coordinate.
 
-In the returning-buyer example, deleting either purchase made both views return zero. Removing A or the sole date emptied a required selection, whereas removing the idle store eliminated the change of context itself.
+Deleting either purchase makes both counts zero. Removing A or the sole date empties a required selection, while removing I eliminates the filter change itself.
 
 **Table 6. Pooled sizes before and after reduction.** Each selected entity and date counts once across views (Members), and the percentage gives the share of input rows discarded within each panel.
 
@@ -180,27 +206,27 @@ In the returning-buyer example, deleting either purchase made both views return 
 
 ### Eligibility across tables
 
-The growth control (08) averaged two growth rates equally, even though their eligible prior sales gave the parts weights of 9 and 60. The reducer retained four reporting records alongside three sales because removing a report can disqualify a day even when every sale on that day remains in the ledger.
+The growth control (08) averaged rates with equal weights despite eligible prior sales of 9 and 60. Its witness retained four reporting records alongside three sales because removing a report can disqualify a day without removing any sale.
 
-In the primary set, reduction left 14 of 122 fact rows and cut the combined count of rows and selected members from 176 to 46. Of the 46 remaining single deletions, 35 broke a precondition, seven changed the subtype and four eliminated the discrepancy. Together, the 91 single deletions across 18 proofs establish 1-minimality under each recorded predicate.
+Across primary witnesses, 14 of 122 fact rows survived and the combined size fell from 176 to 46. Of the 46 single deletions, 35 broke a precondition, seven changed the subtype and four eliminated the discrepancy. The 91 checks across 18 proofs establish 1-minimality under the recorded predicates.
 
 ---
 
 ## 7. Two-Turn Repair under a Public Regression Guard
 
-A smaller witness isolates a failing filter, but the rows it discards may illustrate behavior that a revision should preserve. We therefore varied the evidence shown to the repairer and the rule for accepting its proposals in a two-turn experiment based on counterexample-guided inductive synthesis (CEGIS) [8].
+A row can be dispensable for reproducing a failure yet indispensable for testing a proposed fix. In the earlier commercial study [1], numeric feedback repaired 19 held-out cells and broke 24. We therefore varied the size of the example shown to the model and the acceptance rule for revisions in a two-turn study informed by counterexample-guided inductive synthesis (CEGIS) [8].
 
 ### Feedback and acceptance
 
-Alongside the business specification, current formula and public screen errors, Numeric supplied the coordinates, filters and values of synthetic failures. Unreduced added the full ledger and relation, whereas Reduced supplied the corresponding 1-minimal views. All three accepted the latest proposal.
+Each prompt supplied the specification, current formula and public screen errors. For synthetic failures, Numeric reported coordinates, filters and values. Unreduced added the full ledger and the relation under test, while Reduced supplied the corresponding 1-minimal views instead. All three accepted the latest proposal.
 
-For every draft, Guarded and Reduced began with identical prompts. The guard rejected a revision if it failed to execute or lost a previously satisfied obligation on the public screen or either size of an applicable example. After a veto, the next prompt included the rejected formula and regression evidence. Accepted revisions added newly satisfied obligations, all drawn from public targets.
+Although Guarded began with the same prompt as Reduced, it vetoed a proposal if execution failed or a previously correct public cell or synthetic obligation regressed. The guard checked both sizes of each applicable example. After a veto the incumbent remained in place, and the next prompt included the rejected formula and regression evidence. Each accepted revision added newly satisfied obligations to the protected set.
 
-A single local repairer, Qwen2.5-Coder-7B-Instruct Q4_K_M, ran under llama.cpp b8500 with greedy decoding, seed 42 and a 1,024-token output cap. All arms shared the same drafts and example bank within each panel, with nine synthetic examples from the earlier schedule for GPT and six from the revised search for Qwen.
+One local repairer, Qwen2.5-Coder-7B-Instruct Q4_K_M on llama.cpp b8500, ran throughout with greedy decoding, seed 42 and a 1,024-token cap. All arms shared drafts and examples within each panel, using nine synthetic examples from the earlier schedule for GPT and six from the revised search for Qwen.
 
-All 44 trials completed both turns. Once a public replay locked the final selections, a separate process opened both held-out ledgers and compared the same 18 coordinates per draft before and after repair.
+After both turns of all 44 trials, a replay of the public checks locked the final selections. A separate process then opened the two held-out ledgers and compared the same 18 cells per draft before and after repair.
 
-**Table 7. Held-out cell transitions by draft origin.** A draft is solved only if all its hidden cells pass. Errors can overlap losses, whereas vetoes occur during public evaluation.
+**Table 7. Held-out cell transitions by draft origin.** A draft is solved only if all its hidden cells pass. Error cells may also count as losses. Vetoes refer to public checks.
 
 | Drafts | Arm | Solved | Gain | Loss | Correct | Errors | Vetoes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -213,51 +239,53 @@ All 44 trials completed both turns. Once a public replay locked the final select
 | Qwen | reduced | 0/4 | 0 | 12 | 17/72 | 0 | 0 |
 | Qwen | guarded | 0/4 | 0 | 0 | 29/72 | 0 | 2 |
 
-No arm gained a held-out cell in either panel. For the seven GPT drafts, the repairer repeated its current formula on 46 of 56 turns, and all four arms retained the same 47 correct cells.
+No arm gained a held-out cell. For the seven GPT drafts, the model repeated its current formula on 46 of 56 turns and every arm retained the same 47 passes.
 
-On Qwen 07, Reduced and Guarded initially proposed the same formula, which broke eight public cells and four synthetic values. While the guard vetoed both proposals, the unguarded revision returned BLANK on all 18 hidden cells, losing twelve passes that Unreduced also preserved.
+On Qwen 07, Reduced and Guarded first proposed the same edit, breaking eight public cells and four synthetic values. The guard vetoed both turns. Without that protection, Reduced ended with BLANK on all 18 hidden cells, losing twelve passes that Unreduced also preserved.
 
-For Qwen 03, two failed grouped queries under Numeric accounted for 18 error cells, thirteen of which had previously passed. Task 07 accounts for the remaining twelve of Numeric’s 25 regressions.
+Of Numeric’s 25 losses, twelve came from task 07 and thirteen from two failed grouped queries on Qwen 03, which left 18 cells in error.
 
 ---
 
 ## 8. Limitations and Threats to Validity
 
-### Validity of the business relation
+### When the business rule fails
 
-Suppose two stores each earn one unit on the same day. A convex bound would reject the correct result because the consolidated mean is two, even though each store averages one unit per trading day. To rule out this false alarm on task 04, the generator requires disjoint trading days for the relevant store partitions, even when both denominators are positive.
+A rule that holds for one store may fail when a report combines several stores. Suppose two stores each earn one unit on the same day. Both average one unit per trading day, so a convex bound would flag the correct chain-wide mean of two. The denominator explains the discrepancy. Because the stores share a trading day, the sum of their day counts exceeds the number of days the chain traded. On task 04 we therefore require disjoint trading days in the relevant store partitions, even when both denominators are positive.
 
-Signed peaks pose the reverse problem. If A records −1 on the first day and B records −1 on the second, with no other sales, the consolidated peak is −1. This exceeds the sum of the individual peaks, −2, because neither store contributes on the other’s trading day.
+Signed peaks illustrate a different problem. If A records −1 on the first day and B records −1 on the second, with no other sales, the consolidated peak is −1. That exceeds the sum of the two individual peaks, −2, because neither store contributes on the other’s trading day.
 
-For a returning-buyer count, even the meaning of membership can depend on the partition. A buyer new to the chain in the first period can return in the second yet remain new over the full window, a change our date splits exclude. Since a closing balance can likewise add across accounts but count stock twice across dates, a custom contract needs a justification for each axis.
+For returning buyers, the window itself determines membership. A customer new to the chain in the first period can return in the second yet remain new over the full window, a transition excluded from our date splits. Closing balances likewise add across accounts on a common date, but adding successive balances can count the same stock twice. Each axis needs its own business justification.
 
-### Coverage and selection
+### Agreement, coverage and symmetry
 
-Although the ordinary pool raised no false alarms on the 24 previously exact drafts or ten references, calibration cannot detect a business misunderstanding shared by the generator and both references. Our panel excludes drafts that could not execute. Even a constant measure satisfies idle-member invariance, regardless of the quantity a report is meant to show.
+The ordinary pool raised no false alarms on the 24 previously exact drafts or ten references. A misunderstanding shared by the generator and both references would escape that calibration, however, and our panel excludes drafts that could not execute. At the other extreme, even a constant measure passes every idle-member check.
 
-Each certificate binds the formula, finite domain, contracts, engine version and receipt digest, but its interpretation depends on the assumed symmetries. A formula that tests for store A, a surrogate identifier, row order or the earliest calendar date can distinguish inputs the enumeration treats as equivalent. On task 07 the control disagreed with the reference on 33 cells while satisfying every bounded law. A larger ordinary case exposed the error.
+A certificate identifies the formula, finite domain, contracts, engine version and receipt digest. Its coverage depends on which inputs the measure can distinguish, since a test for store A, a particular surrogate key, row order or the earliest calendar date can invalidate an assumed symmetry.
+
+Even if every renaming is sound, the choice of domain still matters. On task 07, the control satisfied every bounded law despite disagreeing with the reference on 33 cells. A larger case in the ordinary pool exposed the fault, reversing the pattern we saw for the three model drafts in Section 5.
 
 ### Dependence on the benchmark
 
-The benchmark informed the contracts and operators, including the daily-mean domain added after we inspected a miss. We revised axis routing and tie breaking together, so replaying the same observations cannot isolate their individual effects. The paired seeds vary probe order alone. Because the rewards depend on earlier observations, importing a regret guarantee from a standard bandit model would require additional assumptions.
+We designed the contracts and operators with access to the benchmark, adding the daily-mean domain after inspecting a miss. Because we changed axis routing and tie breaking together, replay cannot isolate the effects of those changes. The paired seeds vary probe order alone, and the history dependence of the rewards precludes a direct appeal to standard bandit regret guarantees.
 
-A different deletion order or a change in amounts may yield a smaller witness even after every single deletion has failed. Because a veto changes the next prompt, comparing Guarded with Reduced measures feedback and acceptance together. Estimating their interaction with witness size would require a guarded full-ledger arm.
+A different deletion order or a change in amounts may yield a smaller witness even after every single deletion fails. In repair, a veto changes the next prompt, so the comparison of Guarded with Reduced includes subsequent feedback. Estimating the interaction with witness size would require a guarded full-ledger arm.
 
-The earlier single-turn study [1] used different repairers and output budgets. Although the held-out ledgers remained closed during repair, their earlier scores determined which drafts entered the trial. Since the twelve preserved cells belong to a single draft, they represent one instance of protection.
-
-Static ordering led when a reference was available. Without one, changing the ledger could expose a contradiction that no further inspection of the same cases would reveal.
+The single-turn study [1] used different repairers and output budgets. Although the hidden ledgers stayed closed during repair, earlier scores determined which drafts entered the trial. All twelve protected cells came from one draft, so treating them as independent successes would overstate the evidence for the guard.
 
 ---
 
 ## 9. Related Work and Reproducibility
 
-Distilled test suites for text-to-SQL [9] distinguish queries by varying the database. In a Power BI matrix, a reviewer can also vary the selection on a fixed ledger, as the returning-buyer example demonstrates. Two formulas can agree at every store, for example, yet disagree as soon as the filter ceases to identify a single store.
+Distilled test suites for text-to-SQL [9] separate queries by varying the database. A Power BI reviewer can also distinguish measures on a fixed ledger, for example by adding a store that changes the selection without bringing any new transactions into view.
 
-Metamorphic testing [3] supplies the relation between results, while small-scope analysis [5] and symmetry reduction [6] determine which ledgers the engine visits. Delta debugging [7] reduces the ledger and its selections together. Our repair loop combines execution feedback [10] with a CEGIS-style acceptance test [8], in which obligations accumulate as the formula passes more checks on a fixed bank.
+Metamorphic testing [3] lets us judge that change without a reference. Small-scope analysis [5] and symmetry reduction [6] determine which ledgers to visit, and delta debugging [7] shrinks each ledger together with its filters. Our repair loop combines execution feedback [10] with a CEGIS-style guard [8] that accumulates obligations from a fixed public bank.
+
+The choice of search depends on what the reviewer knows. With a reference, static ordering gave the quickest first detection on average. Without one, three drafts required a change of ledger before their own answers exposed a contradiction.
 
 ### Reproducing the evidence
 
-Run these commands from the repository root with Python 3.11 or later. Using archived observations, they reproduce the screens, search and deletion proofs, verify the repair lock and check all seven tables and both PDF copies. Replay requires neither Power BI nor model credentials.
+From the repository root, use Python 3.11 or later to replay the screens, search and deletion proofs, verify the repair lock and check the seven tables and both PDF copies. Replay needs neither Power BI nor model credentials.
 
 ```console
 python lab.py replay --cross-model
@@ -266,7 +294,7 @@ python studies/context-search/cegis_repair.py replay
 python studies/papers/check_context.py
 ```
 
-The offline lab at `docs/context-search.html` displays individual witnesses, while `examples/custom-schema/` provides a two-fact contract outside the study. For typesetting instructions, see `studies/papers/README.md`.
+The offline viewer `docs/context-search.html` displays individual witnesses. See `studies/papers/README.md` for build instructions. The two-fact model in `examples/custom-schema/` falls outside the study.
 
 **Acknowledgments.** I used OpenAI Codex for assistance with implementation, experimental checks, analysis and editing.
 

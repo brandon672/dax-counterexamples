@@ -148,7 +148,7 @@ def page(c, number, blocks, leading, title):
         face, size, lead, shade, gap = "Serif", 10.7, leading, INK, 7.6
         if text.startswith("#"):
             level = len(text.split(" ")[0])
-            face, size, lead, shade = [("SansBold", 24, 28, INK), ("SansBold", 16.4, 20.4, GREEN),
+            face, size, lead, shade = [("SansBold", 20.6, 25, INK), ("SansBold", 16.4, 20.4, GREEN),
                                       ("SansBold", 11.7, 15, GREEN)][level-1]
             text = text.lstrip("# ")
             if j:
@@ -159,15 +159,17 @@ def page(c, number, blocks, leading, title):
             face, size, lead, shade = "Sans", 9.6, 12.8, SUB
         elif text.startswith("> ") or text.startswith("~~~"):
             box = text.startswith("~~~")
-            text = "<br/>".join(text.splitlines()[1:-1]) if box else text[2:]
+            lines = text.splitlines()[1:-1] if box else [text[2:]]
             face, size, lead = ("Mono", 9.5, 13.5) if box else ("SansBold", 11.6, 16)
-            height = lead * (4 if box else 1) + 14
+            if any(fonts.stringWidth(line, face, size) > WIDTH - 24 for line in lines):
+                raise ValueError(f"Display exceeds the text width on page {number}")
+            height = lead * len(lines) + 14
             c.setFillColor(color(PALE))
             c.rect(LEFT, top-height, WIDTH, height, fill=1, stroke=0)
             c.setFillColor(color(GREEN))
             c.rect(LEFT, top-height, 2, height, fill=1, stroke=0)
             c.setFont(face, size)
-            for k, row in enumerate(text.split("<br/>")):
+            for k, row in enumerate(lines):
                 c.drawString(LEFT+12, top-7-size-k*lead, row)
             top -= height + 9
             continue
@@ -175,8 +177,6 @@ def page(c, number, blocks, leading, title):
             face, size, lead, gap = "Serif", 9.6, 12.6, 5
         style = dict(BODY, fontName=face, fontSize=size, leading=lead, textColor=color(shade))
         content = inline(text)
-        if number == 1 and j == 0:
-            content = content.replace(" to DAX", "<br/>to DAX")
         paragraph = Paragraph(content, ParagraphStyle("text", **style))
         _, height = paragraph.wrap(WIDTH, H)
         top -= height
@@ -202,7 +202,7 @@ def build(output, font_dir):
         c.addOutlineEntry(TOPICS[n-1], str(n))
         blocks = section.strip().split("\n\n")
         # Keep type sizes and table geometry stable across the nine sections.
-        leading = [15.1, 14.8, 15.0, 15.1, 16.0, 15.0, 15.6, 15.0, 14.9][n-1]
+        leading = [14.5, 14.5, 14.5, 14.4, 14.0, 14.0, 14.2, 15.0, 14.0][n-1]
         end = page(c, n, blocks, leading, title)
         print(n, TOPICS[n-1], f"bottom {end:.0f} pt")
         if end < 70:

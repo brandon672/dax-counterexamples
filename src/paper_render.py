@@ -49,6 +49,7 @@ html[lang="en"] h1 {font-size:23pt;letter-spacing:-.025em}
 html[lang="en"] p {text-align:left}
 html[lang="en"] :is(td,th) {overflow-wrap:normal}
 @media print {
+  html[lang="en"] table.short:has(th:nth-child(6)) :is(th,td) {padding-inline:1.5mm}
   html[lang="en"] hr {height:0;border:0;margin:0;break-after:page}
   html[lang="en"] hr+h2 {margin-top:0}
 }

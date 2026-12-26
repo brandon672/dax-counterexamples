@@ -66,6 +66,19 @@ class ContextPaperTests(unittest.TestCase):
                     with self.subTest(page=page, value=value), self.assertRaisesRegex(ValueError, "figures"):
                         paper.verify("\n---\n".join(sections), self.pdf, self.mirror)
 
+    def test_archived_dax_must_match_both_the_text_and_the_printed_listing(self):
+        title = self.md.splitlines()[0][2:]
+        with patch.object(paper, "evidence_tables", return_value=self.tables):
+            for page, lines in paper.dax_excerpts().items():
+                line = next(s for s in lines if "ALL(E)" in s or "SELECTEDVALUE" in s)
+                with self.subTest(page=page), self.assertRaisesRegex(ValueError, "DAX excerpt"):
+                    paper.verify(self.md.replace(line, line + " + 1"), self.pdf, self.mirror)
+                pages = paper.pdf_pages(self.pdf, title)
+                pages[page-1].remove(line)
+                with self.subTest(page=page), patch.object(paper, "pdf_pages", return_value=pages), \
+                        self.assertRaisesRegex(ValueError, "PDF DAX excerpt"):
+                    paper.verify(self.md, self.pdf, self.mirror)
+
     def test_reject_table_drift_and_missing_rows(self):
         with patch.object(paper, "evidence_tables", return_value=self.tables):
             for index, table in enumerate(self.tables, 1):

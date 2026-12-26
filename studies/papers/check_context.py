@@ -283,6 +283,7 @@ def check_links(markdown):
 
 
 TABLE = re.compile(r"(?m)(?:^\|[^\n]+(?:\n|$))+")
+DAX = re.compile(r"(?ms)^```dax\n(.+?)\n```$")
 # The renderer writes ASCII column labels and cells as individual PDF text runs.
 PDF_TEXT = re.compile(rb"\(((?:\\.|[^\\()])*)\)\s*Tj")
 
@@ -327,6 +328,13 @@ def check_figures(text, expected, label):
     require(not missing, f"{label} figures ({', '.join(missing)})")
 
 
+def dax_excerpts():
+    """The complete daily mean and the opening bindings of the returning-buyer draft."""
+    revenue, buyers = load("cross-model/six-settings.zip",
+                           "openai-4.1-mini-16384/04", "openai-4.1-mini-16384/07")
+    return {5: revenue["raw"].splitlines(), 6: buyers["raw"].splitlines()[:3]}
+
+
 def check_manuscript(markdown):
     check_links(markdown)
     observed = TABLE.findall(markdown)
@@ -337,6 +345,10 @@ def check_manuscript(markdown):
     require(markdown.startswith("# ") and markdown.partition("\n")[2].lstrip().startswith(BYLINE), "author byline")
     sections = markdown.strip().split("\n---\n")
     require(len(sections) == 9, "section breaks")
+    excerpts = dax_excerpts()
+    for page, section in enumerate(sections, 1):
+        blocks = [block.splitlines() for block in DAX.findall(section)]
+        require(blocks == ([excerpts[page]] if page in excerpts else []), f"DAX excerpt in section {page}")
     for page, values in figures(expected).items():
         check_figures(TABLE.sub("", sections[page-1]), values, f"section {page}")
     return expected
@@ -403,6 +415,9 @@ def verify(markdown, pdf, mirror):
     pages = pdf_pages(pdf, title)
     # Skip the running header and footer when checking the visible title.
     require(" ".join(pages[0][4:]).startswith(f"{title} {BYLINE}"), "printed title and byline")
+    for page, lines in dax_excerpts().items():
+        runs = pages[page-1]
+        require(any(runs[i:i+len(lines)] == lines for i in range(len(runs))), f"PDF DAX excerpt on page {page}")
     for page, table in enumerate(tables, 1):
         runs = pages[page-1]
         printed = [s for row in cells(table) for s in row]
@@ -424,4 +439,4 @@ if __name__ == "__main__":
     else:
         verify(PAPER.with_suffix(".md").read_text(encoding="utf8"), PAPER.with_suffix(".pdf").read_bytes(),
                (ROOT / "docs/context-search.pdf").read_bytes())
-        print("Verified links, key figures, seven evidence tables, the nine-page PDF and its identical Pages copy.")
+        print("Verified links, key figures, two DAX excerpts, seven evidence tables, the nine-page PDF and its identical Pages copy.")

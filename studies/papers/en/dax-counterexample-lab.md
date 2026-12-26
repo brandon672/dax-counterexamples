@@ -4,11 +4,11 @@ Hongyu Wang (brandon672) · DAX Counterexample Lab · Technical report v2.1.0 ·
 
 ## Abstract
 
-A Power BI measure can give the right answer for every store and still give the wrong answer for the company. We study how a reviewer might detect such errors with six cells to inspect. Six model settings produced 60 DAX measures for ten business questions. Each draft was tested on three ledgers in the native Power BI engine. Of 35 executable drafts, 11 gave a wrong value on a held-out ledger. Checking six detail cells missed one of the 11. Checking three details, two subtotals and one grand total missed two others. Two of the disagreements occurred on the same returning-buyer question. We used delta debugging to reduce one of these errors to three transactions, then checked every possible single-row deletion. In a single repair round, numeric feedback fully repaired one of seven commercial drafts on two held-out ledgers. Adding reduced screening transactions fully repaired two. Both revisions of the returning-buyer measure still failed at the grand total.
+When a reviewer can check six cells in a Power BI matrix, each total costs a daily observation. We compared two allocations on 60 DAX measures generated under six model settings for ten business questions. Of 35 drafts that ran on all three ledgers in Power BI, 11 gave incorrect results on held-out data. Checking six details missed one of the 11. Substituting two subtotals and a grand total for three details exposed that error, but allowed two others through. Two of the misses arose on the same returning-buyer question. Using delta debugging, we reduced one failure to three transactions and checked that no single deletion preserved the same two-store failure. In one round of repair on seven commercial drafts, numeric feedback yielded one fully correct revision across two held-out ledgers. Adding transactions from the reduced screening ledger yielded two fully correct revisions, although neither treatment corrected the returning-buyer totals.
 
 ## 1. One buyer, two stores, one wrong total
 
-A retailer wants to count people who bought during the selected dates and had bought at any store before the selection began. In the ledger below, buyer J returns to Cedar. Buyer A has no recorded history. The report selects January 28-30, 2026.
+In the report for January 28–30, 2026, a returning buyer must have bought during that window and at any store before it began. The ledger below records both visits by J at Cedar, while A’s only recorded purchase is at Juniper.
 
 | Source row | Date | Store | Buyer | Role in the report |
 | ---: | --- | --- | --- | --- |
@@ -16,17 +16,17 @@ A retailer wants to count people who bought during the selected dates and had bo
 | 3 | January 28 | Juniper | A | First purchase |
 | 10 | January 30 | Cedar | J | Returning purchase |
 
-The GPT-4.1 mini measure reports 1 for Cedar and 0 for Juniper. Both subtotals and both occupied store-day cells agree with the business rule. Across the two stores the measure returns 0. J is still a returning buyer, so the company total should be 1.
+The measure from GPT-4.1 mini correctly reports 1 for Cedar and 0 for Juniper, and both occupied store-day cells agree with the ledger. Yet J disappears from the company count, which falls to 0 instead of 1.
 
-DAX evaluates a measure in each cell's filter context. A total can invoke an expression with different visible dates, stores or accounts from any detail cell [1]. This report asks which errors a fixed review budget can expose, and how small a ledger can be while preserving an observed error. The table above is the computed result of the reduction in Section 5. [Interactive ledger](https://brandon672.github.io/dax-counterexamples/)
+Adding the subtotals would give the right answer here, since J appears at just one store during the selection. Power BI, however, evaluates the DAX expression again in the filter context of the grand total [1]. A formula that relies on one store being visible can therefore pass every check made at the store level and still fail for the company. Section 5 explains how we isolated these three transactions. [Interactive ledger](https://brandon672.github.io/dax-counterexamples/)
 
-One further question concerns the developer who receives a failed check. Does a small ledger help a model repair its own formula when the numeric discrepancy is already known? We returned to seven executable commercial drafts and compared those two forms of feedback on the same held-out cells.
+Given a fixed budget, which daily check should a reviewer give up to inspect the total? We trace the consequences of that choice, then ask whether the transactions behind a failed check help a model revise its formula.
 
 ---
 
 ## 2. A paired review with a six-cell budget
 
-Each of ten indicators defines a business question, a schema, a reference DAX measure and an independent Python calculation. For each question we froze three synthetic ledgers before collecting drafts. The screening ledger is available to both review procedures. Two held-out ledgers test whether a formula that clears a review can still give a wrong answer elsewhere. The models received the Chinese question, schema, relationships and matrix layout. The transaction rows, reference answers and earlier drafts were withheld.
+For each of ten indicators, we specified a schema and business question, implemented a DAX reference and computed answers independently in Python. Before collecting drafts we froze three synthetic ledgers per question, reserving one for screening and two for testing whether an accepted measure would fail on other data. The models received the Chinese question, schema, relationships and matrix layout, but no transaction rows, reference values or earlier drafts.
 
 | Indicator | Business question | Indicator | Business question |
 | ---: | --- | ---: | --- |
@@ -36,22 +36,22 @@ Each of ten indicators defines a business question, a schema, a reference DAX me
 | 04 | Mean daily revenue on trading days | 09 | Open orders at period end |
 | 05 | Peak consolidated daily revenue | 10 | Revenue of continuously open stores |
 
-Each ledger has two entities and three selected dates. The nine scheduled cells are the six entity-date combinations, both entity subtotals and the grand total. We use A and B for the entities in ledger order and 1-3 for the selected dates in time order. Each subtotal covers all three dates. The grand total covers both entities.
+Each ledger supplies two entities, A and B in ledger order, and three dates numbered 1–3 chronologically. The nine matrix cells comprise their six intersections, one subtotal per entity over all three dates and a grand total spanning both entities. The mixed review, for instance, checks A’s subtotal but skips A2, the second date for that entity.
 
 | Review | Six cells inspected on the screening ledger |
 | --- | --- |
 | Detail | A1, A2, A3, B1, B2, B3 |
 | Mixed | A1, A3, B2, subtotal A, subtotal B, grand total |
 
-A review accepts a draft if all six inspected cells match the reference. A draft is executable if it returns a number or BLANK at all 27 scheduled cells. Exactness requires agreement at all 27. The miss denominator is the set of executable drafts with at least one wrong held-out value among the 18 held-out coordinates. A review misses such a draft when it accepts it on the screening ledger. Both reviews inspect the same draft.
+We score each draft twice, accepting it under either screen only if all six cells that screen inspects match the reference. Across all three ledgers, a measure is executable if all 27 cells yield a number or BLANK, and exact if all 27 agree with the reference. To count misses, we restrict the denominator to executable drafts with at least one error among the 18 held-out cells. Within this set, every draft a screen accepts counts as a miss.
 
-Power BI Desktop Tabular 17.0.83.18 executed the queries. The scorer verifies the row coordinates, grouping level, filter members and agreement of Python and native DAX references. BLANK and numeric zero have distinct scores. As a calibration, ten deliberately incorrect control measures ran on the same ledgers. All ten failed a held-out check. The detail review accepted seven on the screening ledger and the mixed review accepted none. The model results below exclude these authored controls. [Frozen design and calibration](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/cross-model)
+We ran the queries in Power BI Desktop Tabular 17.0.83.18, checking coordinates, grouping levels, filter members and agreement between the Python and DAX references. The scorer treats BLANK and numeric zero as distinct values, so a blank count fails wherever the business rule requires zero. For calibration, we also ran ten deliberately incorrect measures on the same ledgers. All ten failed on held-out data, yet the detail review accepted seven and the mixed review accepted none. Because we designed these errors ourselves, we report them separately from model results. [Frozen design and calibration](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/cross-model)
 
 ---
 
 ## 3. Sixty drafts and their native outcomes
 
-The study has six settings and five model identities. The top two settings use the same GPT-5.5 snapshot with different reasoning efforts. All 60 study slots have a returned formula. The archive contains 180 primary measure-ledger evaluations and three additional diagnostic recordings for one runtime failure.
+Six settings represent five model identities, since two settings vary the reasoning effort of one GPT-5.5 snapshot. With a formula for each of the 60 slots and three ledgers per formula, the archive contains 180 primary evaluations plus three diagnostic recordings for one runtime failure.
 
 | Setting | Executable | Exact | Hidden-wrong / executable | Detail misses | Mixed misses |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -63,19 +63,19 @@ The study has six settings and five model identities. The top two settings use t
 | Phi-4-mini | 0 | 0 | — | — | — |
 | **All settings** | **35/60** | **24/60** | **11/35** | **1/11** | **2/11** |
 
-A dash denotes an empty denominator. Across the executable drafts, 770 of 945 numeric or BLANK results matched the reference, and 175 disagreed. Of the remaining 25 drafts, 24 failed at definition. GPT-4.1's returning-buyer draft compiled, but the grouped query failed on all three ledgers. The error recurred in 27 isolated coordinate queries. The corresponding reference-only queries all succeeded. Those 27 cells have no observed candidate value.
+A dash indicates an empty denominator. Of the 945 numbers or BLANKs returned by executable drafts, 770 matched the references and 175 disagreed. Of the remaining 25 drafts, 24 failed at definition and one compiled but failed in the grouped query on all three ledgers. The latter was GPT-4.1’s returning-buyer measure. When we queried each of its 27 coordinates separately to isolate the failure, every candidate query failed again even though every corresponding reference query succeeded. None of those 27 cells has an observed candidate value.
 
 ### Collection conditions
 
-For the medium setting of `gpt-5.5-2026-04-23`, the original cap was 4,096 output tokens. Four responses exhausted that budget in reasoning and returned no formula (01, 07, 08, 10). A transport interruption left no receipt for 06. We retained the five delivered answers and collected those five missing answers at 16,384 tokens. The medium row therefore measures amended collection. The low setting used 16,384 tokens throughout. The 4,096-token pilot remains separately archived.
+With the original 4,096-token output cap for `gpt-5.5-2026-04-23` at medium effort, four responses (01, 07, 08, 10) exhausted the budget during reasoning. A transport interruption left no receipt for 06. We kept the five delivered answers and collected the five missing formulas with a 16,384-token cap. The medium row thus combines two collection conditions, whereas the low setting used 16,384 tokens throughout. The archive retains the 4,096-token pilot separately.
 
-The non-reasoning snapshots `gpt-4.1-2025-04-14` and `gpt-4.1-mini-2025-04-14` used temperature zero and a 16,384-token cap. The local instruct models used pinned Q4_K_M weights, greedy decoding and a 4,096-token cap. GPT-4.1 solved weighted gross margin. Its mini counterpart solved paying customers, peak daily revenue and continuously open stores. Ten selected prompts per setting support that description of the observed drafts. Ranking model families would require a broader and differently sampled study. [Outputs, receipts and ten-by-six matrix](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/studies/cross-model/six-settings.zip)
+For the non-reasoning snapshots `gpt-4.1-2025-04-14` and `gpt-4.1-mini-2025-04-14`, we used temperature zero and a 16,384-token cap. The local instruct models used pinned Q4_K_M weights, greedy decoding and a 4,096-token cap. GPT-4.1 solved weighted gross margin, and its mini counterpart solved paying customers, peak daily revenue and continuously open stores. A ranking of model families would require a broader sample, since each setting contributed only one draft per question on ten selected prompts. [Outputs, receipts and ten-by-six matrix](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/studies/cross-model/six-settings.zip)
 
 ---
 
 ## 4. The screens disagree in both directions
 
-Eight of the 11 executable drafts with a held-out error failed both screens. Three passed exactly one. Two of those answered the same returning-buyer question.
+Of the 11 executable drafts with a held-out error, eight failed both screens and three passed exactly one. Two of those three answered the same returning-buyer question, with each screen catching the defect the other missed.
 
 | Draft | Detail review | Mixed review | Observed held-out disagreement |
 | --- | --- | --- | --- |
@@ -85,27 +85,27 @@ Eight of the 11 executable drafts with a held-out error failed both screens. Thr
 
 ### Two failures on returning buyers
 
-On each of the three ledgers, the GPT-4.1 mini draft matched six detail values and both subtotals. Its only error was the grand total, which was 2 on every ledger. The formula sets the store to `SELECTEDVALUE(E[Entity])`, then filters current buyers to that store. With both stores visible this expression returns BLANK [2]. No named store matches, and the final addition of zero yields 0. The mixed screen included precisely the level at which this assumption broke.
+On each of the three ledgers, GPT-4.1 mini returned all six details and both subtotals correctly. Its formula restricts current purchases to the store identified by `SELECTEDVALUE(E[Entity])`, which returns BLANK when both stores are visible [2]. No named store matches that filter. Adding zero gives a grand total of 0 on every ledger, even though the reference counts 2. Only the mixed review inspected that total.
 
-The Qwen draft failed on a different cell of the screening ledger. At Ash on April 8, 2025 it returned BLANK where no returning buyer should give a count of 0. The detail review found it. The mixed review omitted that detail and all six of its inspected values matched. On the first held-out ledger Qwen both returned BLANK for a zero at Cedar and overcounted its subtotal, returning 3 for 2. Checking both subtotals on the first ledger had given the reviewer no indication of this later subtotal error.
+Qwen’s draft, in contrast, passed all six mixed checks but returned BLANK instead of 0 at Ash on April 8, 2025, a detail the mixed review skipped. On the first held-out ledger, Qwen gave BLANK for a zero at Cedar and counted 3 buyers instead of 2 in the Cedar subtotal. The cutoff `MIN(Sales[SaleDate])` advanced to Cedar’s first visible sale. Because Cedar had no sales on the opening day, A’s purchase that day at Juniper counted as prior history. Neither screening subtotal revealed this error.
 
 ### A third miss with every aggregate correct
 
-For distinct paying customers, the GPT-4.1 draft agreed with every subtotal and grand total on all three ledgers. Each ledger nevertheless had one zero-count detail returned as BLANK. The mixed review skipped the failing screening detail at Alder on February 2, 2024. The held-out errors occurred at Delta on May 5, 2025 and Iris on September 1, 2026.
+At Alder on February 2, 2024, GPT-4.1 found a customer ID on a voided sale. Its test for an empty cell therefore failed to anticipate that the payment filter would remove the only sale, leaving a count of BLANK instead of 0. The mixed review skipped this cell. Every subtotal and grand total was correct across all three ledgers, yet the detail error recurred at Delta on May 5, 2025 and Iris on September 1, 2026.
 
 ### Related work
 
-SQLBI's returning-customer patterns make the scope of purchase history an explicit business choice [5]. DAXBench tests generated measures with native probes and structural checks [6]. The dax-parity tool compares Power BI values with an independent SQL calculation across selected slices [7]. Our paired screens ask which errors remain visible when a reviewer has time for six cells.
+SQLBI’s returning-customer patterns explain why the scope of purchase history matters [5]. DAXBench combines native probes with structural checks [6], while dax-parity compares selected Power BI slices with SQL results [7]. The paired reviews here isolate the effect of choosing which six cells to inspect.
 
-Distilled test suites [4] and SQLDriller [8] expose text-to-SQL errors through database instances. Our witnesses also fix the visual level and date window. Chen et al. use execution feedback to debug generated code [9]. Section 6 tests what a few transaction rows add to a numeric discrepancy.
+Distilled test suites [4] and SQLDriller [8] use database instances to expose text-to-SQL errors. For a DAX measure, the visual level and reporting window also help define the failure we seek to preserve. Section 6 builds on execution feedback for debugging [9] by varying how much of the ledger a model sees during repair.
 
 ---
 
 ## 5. Reducing a ledger while retaining its failure
 
-We adapt delta debugging [3] to delete transaction or snapshot rows. The strict predicate requires at least two entities with surviving in-period facts. Every occupied detail and every represented entity subtotal must agree with both references. The target grand total must keep its error class, here a positive reference and a returned zero or BLANK. The expression, relationships, full calendar and report window stay fixed. An execution failure cannot satisfy the predicate.
+To isolate the rows responsible for a wrong total, we adapted delta debugging [3] to transaction and snapshot ledgers. Under the strict predicate, at least two entities must retain in-period facts, with every occupied detail and represented subtotal matching both references. Against a positive reference total, a candidate that originally returned zero must still return zero, and one that returned BLANK must still return BLANK. An execution error fails this test.
 
-The reducer tests partitions and their complements, caches each tested row set, then checks every possible single-row deletion from the final ledger. A structural rejection can be decided by counting represented entities. All other decisions require a native evaluation. Each strategy opens one private Tabular process and reuses its catalog connection, refreshing the physical facts for each distinct subset. The certificate establishes 1-minimality for fact-row deletion under the stated predicate.
+We test partitions and their complements, caching each subset while the formula, relationships, calendar and selection stay fixed. If too few entities remain, a count alone suffices to reject the subset. Otherwise we refresh the physical facts and evaluate the measure, reusing one private Tabular process and catalog connection per strategy. The result is 1-minimal if no further single-row deletion preserves the failure, a condition we check exhaustively.
 
 | Case and method | Rows before / after | Native evaluations | Elapsed | Final total, expected / actual |
 | --- | ---: | ---: | ---: | --- |
@@ -114,21 +114,21 @@ The reducer tests partitions and their complements, caches each tested row set, 
 | B · Sequential deletion | 28 / 3 | 29 | 17.04 s | 1 / 0 |
 | C · Balance, historical predicate | 9 / 2 | 3 | 5.78 s | 86 / BLANK |
 
-**Case A.** Removing row 2 from the three-row ledger in Section 1 eliminates J's earlier purchase. Both stores remain and the reference and candidate both return 0. A separate native run after removing row 3 gave Cedar a subtotal of 1 and the company a total of 0 against a reference of 1. The Juniper dimension member remains visible at the total even though only Cedar has current sales. Removing row 10 instead leaves only Juniper active, with subtotal and total both 0 in both measures. Both single-store subsets fall outside the two-store predicate.
+**Case A.** Without row 2, J has no earlier purchase, so both measures return 0 even though both stores remain active. Deleting row 3 or 10 leaves only one active store, but the two deletions have different consequences for the total. In a separate native run without row 3, Cedar’s subtotal remained 1 but the total was still 0 against a reference of 1 because Juniper remained visible in the dimension. Without row 10, only Juniper had current sales, and both measures returned 0 at its subtotal and the total.
 
-**Case B.** We added 18 one-visit buyers, giving 28 rows in fixed date and ID order. Both strategies began with an empty cache and independently certified their results. Ddmin tested 40 distinct row sets and discarded 21 structurally. Sequential deletion tested 31 sets and discarded two structurally. Ddmin saved ten native evaluations in this paired run, and the two methods found different three-row witnesses. The times include process startup, certification and shutdown.
+**Case B.** After adding 18 one-visit buyers, we gave both methods the same 28 rows in date and ID order and an empty cache each. They independently certified different three-row witnesses. Of 40 distinct subsets tested by ddmin, 21 failed the entity count, compared with two of 31 under sequential deletion. Thus ddmin examined more subsets yet saved ten native evaluations in this run, whose timings include startup, certification and shutdown.
 
-**Case C.** Qwen A originally returned BLANK for both account subtotals and the total of 155. A01 last reported 94 on March 25, and B02 reported 61 on March 29. Qwen selects March 31, when neither account reported. Deleting rows cannot create a March 31 snapshot. Of all 512 subsets, 392 retain two active accounts, and each still fails the strict subtotal requirement. Under the recorded historical predicate, all occupied details must agree, both numeric subtotals must return BLANK and a positive grand total must return BLANK. The reducer retained 94 and −8. Deleting either row leaves one account. [Native traces and deletion certificates](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization)
+**Case C.** A01 last reported 94 on March 25 and B02 reported 61 on March 29, giving 155 overall. Qwen A returned BLANK at both subtotals and the total because it selected March 31, when neither account reported. Of 512 subsets, all 392 retaining two accounts fail the strict subtotal test because deleting rows cannot introduce a March 31 snapshot. The historical predicate instead requires correct occupied details but BLANK for both numeric subtotals and for a positive grand total. The reducer retained 94 and −8, with either deletion leaving only one account. [Native traces and deletion certificates](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization)
 
 ---
 
 ## 6. Counterexample-Guided Repair on Commercial Models
 
-The eligible cohort comprised all executable GPT-4.1 and GPT-4.1 mini drafts with at least one incorrect held-out cell. Three came from GPT-4.1 and four from GPT-4.1 mini. Each draft went back to its original April 14, 2025 snapshot in two independent, single-turn requests at temperature 0 with a 16,384-token output cap.
+We selected all seven executable commercial drafts with held-out errors, three from GPT-4.1 and four from GPT-4.1 mini. For each draft we sent two independent single-turn requests to the original April 14, 2025 snapshot, setting the temperature to 0 and the output cap to 16,384 tokens.
 
-Both requests supplied the original task and draft. Arm A identified the failing coordinates of the screening ledger with their expected and observed values. Arm B supplied those same discrepancies and the surviving screening transactions for one failing coordinate. The dates and stores in the published three-row example belong to a held-out ledger. For the returning-buyer repair we reduced the screening ledger separately, retaining three transactions from Elm and Ash.
+Both arms included the original task, the draft and the expected and observed values at every failing coordinate in a full nine-cell screening audit. Arm A stopped there. Arm B added the reduced screening transactions for one discrepancy. Since the three rows in Section 1 came from a held-out ledger, we reduced a separate returning-buyer example from the screening data, retaining three transactions at Elm and Ash.
 
-For each draft we preferred a failing grand total, otherwise taking the first failing coordinate in entity-major order. Reduction preserved the direction and value classes of the discrepancy. The returning-buyer witness also required two active stores and correct details and subtotals. Each final subset contained one to three facts and passed every single-row deletion check. Feedback used the full nine-cell screening audit. All 14 requests were frozen before generation.
+We chose the grand total when it failed, otherwise taking the first failure in entity-major order. Every reduction preserved the direction and value classes of the discrepancy. For returning buyers, we also required two active stores with correct details and subtotals. After checking every single deletion from the final witnesses of one to three facts, we froze all 14 requests before generation.
 
 | Original draft | Initially correct / 18 | A · values | B · values and rows |
 | --- | ---: | ---: | ---: |
@@ -141,39 +141,39 @@ For each draft we preferred a failing grand total, otherwise taking the first fa
 | GPT-4.1 mini · 09, open orders | 0 | 0* | 7 |
 | **Correct hidden cells / 126** | **47** | **42** | **62** |
 
-Each revision was scored at nine coordinates on each held-out ledger. All 14 responses contained a formula. The starred zeros denote grouped-query failure (03) and definition failure (09), each affecting 18 cells. All seven B revisions executed.
+We scored all 14 returned formulas at nine coordinates on each held-out ledger. The starred zeros mark a grouped-query failure on 03 and a definition failure on 09, each affecting 18 cells in A. All seven B revisions executed.
 
-A fully repaired **1/7** drafts, corrected **19/79** initially wrong cells and lost **24/47** initially correct cells. Sixteen losses followed the grouped-query failure. B fully repaired **2/7**, corrected **22/79** and lost **7/47**. Both arms repaired mini 04. Only B repaired 03. Five pairs had no fully correct revision. On mini 07, both revisions still returned 0 for both hidden totals of 2 and each lost four former passes. On mini 02, A retained more correct cells overall. These seven selected drafts and one response per condition support a paired description, with limited evidence about how other models or repeated attempts would behave. [Requests, responses and native scores](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/repair)
+Arm A repaired **1/7** drafts in full, gaining **19/79** initially wrong cells but losing **24/47** correct ones, including 16 lost to the grouped-query failure. With the transaction rows, B repaired **2/7**, gaining **22/79** and losing **7/47**. Most of the difference therefore came from retaining correct answers. Both arms solved mini 04, but only B solved 03, leaving five pairs without a fully correct revision. On mini 07, each revision lost four previous passes and still gave 0 for both held-out totals of 2. On mini 02, however, A retained more correct cells overall. One response per condition on seven selected drafts leaves open how other models or repeated attempts would fare. [Requests, responses and native scores](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/repair)
 
 ---
 
 ## 7. When the business interpretation changes
 
-The following studies use different formulas or scoring rules. They explain three other ways in which a plausible DAX result can depend on a reporting choice. Their counts are separate from the 60-draft comparison.
+So far we have held the reporting rules fixed. To see how those rules affect the verdict on a measure, we examine three studies with different formulas or scoring conventions and report their counts separately from the 60 drafts.
 
 ### The date field in the visual
 
-At the Huai Street store in March 2024, four sales generated revenue of 242 and cost of 120. The consolidated margin is 122/242, or 50.41%. On March 8, 12 and 19 the daily margins were 0%, 60% and −25%. Grouping by the sales table's date, an archived Qwen draft returned BLANK on all three days. Grouping the same transactions by the date dimension made all three daily answers correct. The subtotal and grand total still returned BLANK. The draft called `SELECTEDVALUE(D[Date])`. A sale-date grouping left all 31 dimension dates visible under the one-way relationship. A dimension-date grouping selected one date at detail level.
+In March 2024, four sales at Huai Street generated revenue of 242 at a cost of 120, giving a consolidated margin of 122/242, or 50.41%. The daily margins for March 8, 12 and 19 were 0%, 60% and −25%, yet an archived Qwen measure returned BLANK on all three days. The visual grouped the transactions by the sales table’s date. Because the relationship carried filters only from the calendar to sales, `SELECTEDVALUE(D[Date])` still saw all 31 calendar dates in each daily cell. Grouping by the calendar date instead isolated one date per detail and restored all three margins, though the subtotal and grand total remained BLANK.
 
-Across four ledgers the change lifted this draft from 3/28 to 17/28 correct matrix cells. An archived Phi draft scored 28/28 under both axes. Matching scalar and grouped queries on the same field gave identical results at all 56 paired coordinates per field. [Date-axis evidence](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/matrix-context/frozen)
+Across four ledgers, switching date fields increased Qwen’s correct cell count from 3/28 to 17/28, while an archived Phi draft scored 28/28 on both. When we kept the field fixed and varied the query form instead, scalar and grouped queries agreed at all 56 paired coordinates per field. [Date-axis evidence](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/matrix-context/frozen)
 
 ### Missing reports and zero customers
 
-In an earlier distinct-customer task, Store C had no sales rows. The same empty ledger could mean that no one bought anything or that the store had yet to report. A daily report needs a separate close status to distinguish a confirmed zero from a pending count. The original prompt specified neither convention. Accepting BLANK or zero only where the selection contained no sales rows and the reference expected zero raised exact held-out first drafts from 1/24 to 2/24 and archived revisions from 0/37 to 3/37. All three revisions descend from the same draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/docs/reviews/audit/audit.md)
+In an earlier distinct-customer task, Store C had no sales rows, either because no customer bought anything or because the store had yet to report. The prompt left the interpretation open, and a daily report would need a separate closing status to distinguish a confirmed zero from a pending count. To measure the sensitivity of the scores, we accepted either zero or BLANK only where the reference expected zero and the selection contained no sales rows. The number of exact answers on held-out data rose from 1/24 to 2/24 among first drafts and from 0/37 to 3/37 among archived revisions. All three successful revisions came from the same draft. [Scoring sensitivity audit](https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/docs/reviews/audit/audit.md)
 
 ### Replacing BLANK with zero
 
-A separate ablation scored 24 first drafts on 24 challenge ledgers across 12 tasks. Each draft was evaluated on its own two ledgers. On this set, unconditional zero replacement fixed ten cells and broke eleven. Requiring an explicit empty-set-zero clause and development evidence fixed three and broke none. The development checks required successful execution, at least one correct nonzero result, and only discrepancies of BLANK returned for a required zero. Wording alone fixed seven with no breaks. Development evidence alone fixed four with no breaks. The combined rule therefore gave up useful edits without demonstrating a reduction in breakage relative to either simpler selective rule. Applying unconditional replacement to 12 correct references broke 20 cells and left only seven references fully correct. A zero-revenue margin and a zero-customer count require different business decisions. [Policy ablation and data](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/blank-policy)
+For a separate ablation, we evaluated 24 first drafts on 24 challenge ledgers across 12 tasks, each draft on the two ledgers for its task. Replacing every BLANK with zero fixed ten cells and broke eleven. For a more selective edit, we required both explicit instructions to return zero for an empty set and supporting development evidence. A draft had to execute, return at least one correct nonzero value and err only by giving BLANK for a required zero. Together these conditions fixed three cells, compared with seven for wording alone and four for development evidence alone. None of the selective rules broke a cell, so combining them sacrificed useful corrections without reducing observed breakage. Even among 12 correct references, unconditional replacement broke 20 cells and left only seven fully correct. The distinction depends on the quantity being reported. A store can have zero customers, for example, but its margin is undefined when revenue is zero. [Policy ablation and data](https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/blank-policy)
 
 ---
 
 ## 8. Scope and reproducibility
 
-The ten indicators and synthetic ledgers come from one project. Their authors also specified the contracts and reference calculations. No independent organization supplied validation ledgers. Each setting contributed one final draft per question. Shared questions, related revisions and multiple cells of one measure create dependent observations. The results support the observed paired disagreements under this particular budget.
+Pairing the screens lets us trace each disagreement to a particular choice of cells, given the same formula and six checks to allocate. The ten indicators, reference calculations and synthetic ledgers all came from one project, with no independent organization contributing validation data. Each setting supplied just one final draft per question. Because the models shared questions, revisions shared an original draft and many cells depended on one formula, treating every observation as independent would overstate the evidence.
 
 ### Reproducibility
 
-Python 3.11 or later can replay the released prompts, native observations, repair scores and deletion certificates offline. Fresh native runs require 64-bit Windows, Windows PowerShell and Power BI Desktop.
+Python 3.11 or later suffices to replay the released prompts, native observations, repair scores and deletion certificates offline. To evaluate the measures afresh, run the native engine on 64-bit Windows with Windows PowerShell and Power BI Desktop.
 
 ```console
 python lab.py replay
