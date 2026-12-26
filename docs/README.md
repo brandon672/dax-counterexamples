@@ -1,10 +1,10 @@
 # Run the lab
 
-[Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.1 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1)
+[Import a model](#import-a-power-bi-model) · [中文上手指南](#中文上手指南) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.1 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1)
 
-[Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results.
+[Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results. The v3.1 development branch adds Power BI model import, separate rules for each axis and a recorded Studio preview. These features are absent from the v3.0.1 release archive.
 
-For a first look, open [the local context lab](context-search.html) in your browser and select **Witnesses**. On task 07, select the GPT-4.1 mini draft and switch between its original filter and the one that includes an idle store. The same sale remains visible. The buyer count drops from one to zero because selecting an extra store changes the value that `SELECTEDVALUE` returns to the measure.
+For a first look, open [the local context lab](context-search.html) in your browser and select **Witnesses**. On task 07, choose the GPT-4.1 mini draft and add an idle store to the filter. Although the same sale remains visible, the buyer count drops from one to zero because `SELECTEDVALUE` can no longer identify a single store.
 
 Run the commands below from the repository root with Python 3.11 or later, substituting `py -3` for `python` on Windows if you prefer. Offline replay uses the standard library on Windows, macOS and Linux, whereas a fresh evaluation needs Windows x64, Windows PowerShell and Power BI Desktop.
 
@@ -14,7 +14,7 @@ Run the commands below from the repository root with Python 3.11 or later, subst
 python lab.py studio
 ```
 
-Open the local address printed in your terminal, select **Context Probe** and choose **Custom schema**. Each template pairs an editable model with a faulty measure, so you can follow a failure through to the offending expression before substituting your own.
+Open the local address printed in your terminal and select **Context Probe**. If you want to see the results before setting up a model, [preview the recorded billing check](#inspect-a-recorded-failure). Under **Custom schema**, each template pairs an editable model with a faulty measure, so you can trace a failure back to the expression before substituting your own.
 
 | Template | First check |
 |---|---|
@@ -33,13 +33,13 @@ While you edit, the static preview points out which parts of the formula depend 
 
 Studio accepts a full `Measure = expression`, a bare expression or a single definition such as `DEFINE MEASURE 'Work Logs'[Net Minutes] = SUM('Work Logs'[Minutes])`. Because `[Flag] = 0` looks like a definition at the start of an input, write `([Flag] = 0)` when you mean a comparison.
 
-Paste your own JSON or choose **Upload model**. While the page stays open, you can switch between **Imported** and the starter templates without losing your edits. In **Business rules**, select the properties your measure should satisfy and choose **Both axes**, **Entity only** or **Date only** for each one. The controls update the [JSON contract](#json-contract), and edits to the JSON update the controls.
+You can paste your own JSON or choose **Upload model**. While the page stays open, switching between **Imported** and a starter template preserves your edits. Under **Business rules**, pick **Both axes**, **Entity only** or **Date only** for each property your measure should satisfy. Studio keeps the selectors and the [JSON contract](#json-contract) in sync, whichever you edit.
 
 Before closing Studio, use **Save HTML** for a readable report or **Save evidence ZIP** to give a colleague a copy they can replay. Check both files for model details before sharing.
 
 ### Import a Power BI model
 
-In the development checkout, you can start from a report you already maintain. If you have a `.pbix`, open it in Power BI Desktop and choose **File → Export → [Power BI template](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-templates)**. Upload the resulting `.pbit` or a Tabular Editor `.bim` file in Studio, then pick a measure from the list. The preview uses the model definition locally, without running Power Query or connecting to a data source.
+If you have a `.pbix`, open it in Power BI Desktop and choose **File → Export → [Power BI template](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-templates)**. In Studio, choose **Upload model** and select the resulting `.pbit` or a Tabular Editor `model.bim`. A single measure opens automatically. If the model contains several, choose one under **Imported measure**. Studio reads the definition locally, without running Power Query or connecting to a data source.
 
 For example, if the report contains a measure called `Cash Received`, the following commands list its measures, save an editable draft and check the extracted DAX. Only the last command requires Power BI.
 
@@ -51,7 +51,9 @@ python lab.py probe --schema cash.json --formula cash.dax
 
 The importer looks for one to four fact tables that share an entity dimension and a calendar. It keeps inactive roles such as payment date alongside order date, while automatic date tables and unrelated calculations drop out. If the calendar joins on an integer `DateKey`, the lab generates `YYYYMMDD` keys and filters the calendar through its `dateTime` column. You can still extract a measure without `--init-schema` when the model has no suitable star.
 
-Because the check uses synthetic rows, review the chosen axes, relationship directions, sample values and rules before running it. Integer entity IDs become text labels, and fixed-point amounts use double precision. Inline any measures the selected formula calls. The importer accepts files up to 16 MiB, including a separate 16 MiB limit on the uncompressed `DataModelSchema` entry.
+The model tells us which tables connect, but it cannot tell us whether the measure should add across stores or dates. An import starts with the idle-member rule on both axes, so review **Business rules** alongside the selected fields, relationship directions and sample values.
+
+When the lab builds synthetic rows, integer entity IDs become text labels and fixed-point amounts use double precision. If the formula calls another measure, inline its expression before testing, taking care to preserve any context transition inside iterators. The file size limit is 16 MiB, and the same limit applies separately to the uncompressed `DataModelSchema` entry in a template.
 
 ### Create a model file
 
@@ -110,13 +112,25 @@ Use `--schema` for your own model or `--task` for a built-in indicator. The [exa
 | `non_negative_subadditivity` | Counts are nonnegative integers, empty populations count as zero and the union lies between the larger count and the sum. |
 | `convex_combination_bounds` | The combined value lies between the two part values. For ratios or means, check that both weights are positive. |
 
-The inventory template uses `["idle_member_invariance", "additive_partition@entity"]`. An empty warehouse or an extra day without a count should leave the balance unchanged, whereas two warehouses on the same day should contribute their combined stock. Because Monday's units may still be in stock on Tuesday, the lab never adds the two closing balances under this contract.
+In **Inventory**, a warehouse with no stock records or an extra day without a count should leave the balance unchanged. The template therefore sets **Idle members** to **Both axes**. Because Monday's units may still be in stock on Tuesday, **Additive totals** applies to **Entity only**, comparing warehouses on the same date. The corresponding `axioms` list is `["idle_member_invariance", "additive_partition@entity"]`.
 
 For sums and means, the generator checks that both parts have visible rows in every fact table before it asks the engine for a result. Check that the rows qualify under your business rules, since a visible row can still carry zero weight and BLANK fails the numeric partition test.
 
 The adaptive search draws from 72 synthetic cases per custom seed, using the formula's structure and earlier observations to choose the next probe. A probe can cover several cells. If a rule fails before the budget runs out, the search stops and the reducer checks how many rows and filter selections the failure actually needs. The final certificate lists each remaining deletion.
 
 Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row bound, run `python lab.py probe --task 03 --formula examples/empty-paid-set.dax --budget 1 --bounded 1` on Windows with Power BI Desktop. Although the first probe passes, the bounded check finds a ledger where adding one voided sale changes the paying-customer count from zero to BLANK.
+
+## 中文上手指南
+
+想看看工具怎样找出总计里的错误，可以在项目根目录运行 `python lab.py studio`，打开终端显示的本机网址，进入 **Context Probe**。下面用到的模型导入、按轴选规则和录制预览都在 v3.1 开发分支中，下载的 v3.0.1 源码包仍保留当时的功能。
+
+**先看一次实测。** 即使电脑没装 Power BI，也能点 **Preview recorded run**，对照客服计费案例中的 A 组、B 组和两组合计。两组分别报了 37 分钟和 27 分钟，合计应为 64 分钟，公式却给出了 33⅔ 分钟。展开 **1-minimal certificate**，可以逐项查看为什么不能再删一行记录或一个筛选项。这里回放的是随项目保存的样例，编辑器里的公式不会被执行或覆盖。
+
+**换成自己的报表。** 如果手里只有 `.pbix`，先在 Power BI Desktop 的“文件 → 导出”中选“Power BI 模板”，生成 `.pbit`。在 **Custom schema** 下点 **Upload model**，选这份模板或 Tabular Editor 导出的 `model.bim`。若有多条度量值，从 **Imported measure** 选一条即可。工具只在本机读取模型定义，再用模拟数据试算。检查导入提示时，尤其要看公式引用的字段是否保留，以及日期筛选究竟沿着下单日还是收款日生效。
+
+**按业务口径选规则。** 比如核对期末库存，同一天各仓库的结存应该能加起来，但昨天和今天的库存里可能有同一批货。在 **Business rules** 中把 **Additive totals** 设为 **Entity only**，工具就只按仓库拆分验算。如果增加空仓库或没有盘点记录的日期都不应影响结存，再把 **Idle members** 设为 **Both axes**。这正是 **Inventory** 模板的设置。勾选结果会写进 **Schema JSON**，手改 JSON 后控件也会跟着变。
+
+模型导入和静态检查只需 Python 3.11 或更高版本。要用 **Run native search** 试算自己的公式，电脑还需要 64 位 Windows、Windows PowerShell 和 Power BI Desktop。想在命令行中提取公式，参见[模型导入示例](#import-a-power-bi-model)。同事发来的证据包也能[离线复核](#inspect-a-recorded-failure)，把命令中 `--replay-custom` 后面的样例路径换成收到的 ZIP 文件路径即可。
 
 ## Replay the research
 
@@ -126,12 +140,12 @@ Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row b
 | `python lab.py probe verify` | [Context study](../studies/context-search/README.md) · Rebuild the four search policies and verify bounded checks and deletion proofs. |
 | `python studies/context-search/cegis_repair.py replay` | The [two-turn repair study](../studies/context-search/cegis.md), including the public regression guard and held-out scores. |
 | `python lab.py minimize` | The recorded ddmin searches, their native results and a single-deletion check for every remaining row. |
-| `python lab.py studio` | A local workbench. Select **Context Probe** to inspect a formula against a built-in task or an uploaded JSON schema. |
+| `python lab.py studio` | In **Context Probe**, choose a built-in task, upload a `.pbit`, `.bim` or schema JSON file, or preview the recorded billing example. |
 | `python lab.py bench list` | The twelve tasks in the original benchmark, with their identifiers for use with `bench prompt` and `bench check`. |
 
 ### Reproduce the v3.0 research report
 
-For [Searching for Counterexamples to DAX Measures](context-search.pdf), run `python studies/papers/check_context.py` to check the [manuscript](../studies/papers/en/context-search.md) against the archived results. To inspect the numbers behind the figures, rebuild the self-contained report and its five JSON tables.
+For [Searching for Counterexamples to DAX Measures](context-search.pdf), `python studies/papers/check_context.py` compares the [manuscript](../studies/papers/en/context-search.md) and printed tables with the archived results. It also matches the two DAX listings to the original model responses. To inspect the numbers behind the figures, rebuild the self-contained report and its five JSON tables.
 
 ```console
 python lab.py probe replay --html runs/context-search.html --out runs/context-tables

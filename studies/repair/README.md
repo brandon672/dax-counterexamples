@@ -1,6 +1,8 @@
 # Paired commercial-model repair
 
-Seven executable commercial drafts missed at least one held-out cell in the original study. Each model revised its own draft once per arm. A received the failing screening coordinates and their expected and actual values. B received the same feedback plus one to three screening transactions. Both arms used temperature 0 and a 16,384-token output cap. Each revision was scored on all nine coordinates of each of the two held-out ledgers.
+When a model revises a faulty DAX measure, correcting one total can undo a calculation that already worked. We therefore tracked which cells changed in each direction for all seven commercial drafts that ran successfully but failed at least one held-out check.
+
+Each model revised its own draft once in each of two independent arms, with temperature 0 and a 16,384-token output cap. Arm A identified the failing screening coordinates and supplied their expected and observed values. Arm B added one to three transactions from the screening ledger, so both prompts described the same numerical errors. Each score below counts correct answers across all nine coordinates on each of two held-out ledgers.
 
 | Original model | Task | Original | Numeric feedback (A) | With transactions (B) |
 | --- | --- | ---: | ---: | ---: |
@@ -13,12 +15,16 @@ Seven executable commercial drafts missed at least one held-out cell in the orig
 | GPT-4.1 mini | 09 | 0 | 0 | 7 |
 | **Correct cells out of 126** | | **47** | **42** | **62** |
 
-A repaired 19 previously wrong cells and lost 24 previously correct cells. Its revision for GPT-4.1 task 03 failed each native matrix query and each individual-coordinate probe on both ledgers. This accounted for 16 lost cells. Its GPT-4.1 mini revision for task 09 failed to compile. B repaired 22 previously wrong cells and lost seven previously correct cells. All seven B revisions ran on both ledgers. Only mini task 04 reached 18/18 in both arms. Full-size task 03 also reached 18/18 in B.
+The largest difference between arms came from preserving correct answers. With numeric feedback alone, A repaired 19 cells but lost 24 previously correct ones. Of those losses, 16 came from the GPT-4.1 revision on task 03, which failed every native matrix query and every individual-coordinate probe on both ledgers. The GPT-4.1 mini revision on task 09 failed to compile.
 
-Run the following command from the checkout root to verify the screen-only transaction witnesses, reconstruct the frozen requests and rescore the native recordings against the Python reference.
+With the extra transactions, B gained 22 cells and lost seven. All seven revisions in B ran on both ledgers, but the result depended on the draft. Both arms reached 18/18 on mini task 04, while only B reached 18/18 on the full-size model’s task 03. On the mini model’s receipts measure, however, numeric feedback alone yielded more correct answers.
+
+From the checkout root, one offline command verifies the screening witnesses, reconstructs the frozen requests and rescores the native recordings against the Python reference.
 
 ```sh
 python studies/repair/repair.py replay
 ```
 
-[requests.json](requests.json) contains the prospective protocol and the exact 14 payloads. [screen-feedback.json](screen-feedback.json) contains only the additional transaction examples sent to B. Task 07 uses screening rows 1, 4 and 5. The public three-transaction demonstration is from a different ledger. [screen-witnesses.zip](screen-witnesses.zip) records the corresponding screening reductions and single-deletion checks. [repairs.zip](repairs.zip) contains the original API response text and receipts, all 28 native hidden-grid recordings, grouped-failure diagnostics and the 252 scored cell transitions.
+The protocol and all 14 payloads were fixed before collection in [requests.json](requests.json). To isolate what B received beyond the numeric feedback, [screen-feedback.json](screen-feedback.json) records just the additional transaction examples. For task 07, those were screening rows 1, 4 and 5. The public three-transaction demonstration uses a different ledger, so its rows never entered the repair prompt.
+
+The reductions and single-deletion checks in [screen-witnesses.zip](screen-witnesses.zip) establish how those examples were selected. For each revision, [repairs.zip](repairs.zip) links the original API text and receipts to the engine evidence, covering all 28 native held-out recordings, grouped-query failure diagnostics and 252 scored cell transitions.

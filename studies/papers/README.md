@@ -7,9 +7,11 @@
 
 ## Searching for Counterexamples to DAX Measures
 
-The [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) asks how far a reviewer can get without a trusted answer. It compares four schedules on the same synthetic probes, examines the failures exposed only by a bounded search and follows reduced counterexamples into a four-arm, two-turn repair study. Inspect the recorded violations and deletion checks in the [online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) or open the [offline copy](../../docs/context-search.html).
+An analyst who asks a model to write a measure may already know that adding an idle store should leave a customer count unchanged. That expectation gives the reviewer a test even when nobody can supply the correct count. The [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) compares four ways to schedule such tests on the same synthetic inputs. When every schedule misses a fault, the paper examines whether exhaustive checks on smaller ledgers expose it. A four-arm, two-turn repair experiment then tests what happens when a model sees the reduced examples.
 
-Run these commands from the repository root with Python 3.11 or later to verify the paper, replay the search and reconstruct both repair panels offline.
+The [online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) and its [offline copy](../../docs/context-search.html) let you switch between filter selections and inspect the effect of each deletion.
+
+With Python 3.11 or later, the following commands verify the paper, replay the search and reconstruct both repair panels offline from the repository root.
 
 ```console
 python studies/papers/check_context.py
@@ -17,21 +19,25 @@ python lab.py probe verify
 python studies/context-search/cegis_repair.py replay
 ```
 
-See the [search protocol](../context-search/README.md), [repair protocol](../context-search/cegis.md) and [custom schema example](../../docs/README.md#audit-a-measure-on-your-own-schema) for the scope of each result.
+The [search protocol](../context-search/README.md) describes how the probes were chosen, and the [repair protocol](../context-search/cegis.md) explains which failures the model could see. For a measure of your own, the [custom schema example](../../docs/README.md#audit-a-measure-on-your-own-schema) shows how to specify the relevant rules.
 
-Only the evidence archives have pinned hashes. The checker reconstructs all seven tables and checks the figures cited in the surrounding text. It compares both DAX listings in the manuscript and the nine-page PDF with the archived GPT-4.1 mini responses, then checks the printed title, author, tables, figures and citation URLs. The Pages PDF must match the paper copy byte for byte. Use `python studies/papers/check_context.py --tables` to inspect the derived rows.
+Because the checker pins hashes only for the evidence archives, the prose can change without a new checksum. The checker reconstructs all seven tables and checks the figures cited in the surrounding text. It compares both DAX listings in the manuscript and the nine-page PDF with the archived GPT-4.1 mini responses, then verifies the printed title, author, tables, figures and citation URLs. The Pages copy must match the paper PDF byte for byte. To inspect the derived rows, use `python studies/papers/check_context.py --tables`.
 
-You can edit prose without updating a checksum. To publish edits, run `python studies/papers/render_context.py --out studies/papers/en/context-search.pdf`, inspect the layout and copy the PDF to `docs/context-search.pdf`. Run the checker again. It cannot tell whether every sentence in the PDF has been updated, so review the edited passages as well. Only typesetting requires ReportLab 4.4.9 and the Georgia, Segoe UI and Consolas fonts. The renderer defaults to the Windows fonts directory and accepts `--fonts` for another installation.
+Only typesetting requires ReportLab 4.4.9 and the Georgia, Segoe UI and Consolas fonts. The renderer looks in the Windows fonts directory by default, with `--fonts` available for another installation.
+
+After editing, run `python studies/papers/render_context.py --out studies/papers/en/context-search.pdf` and review the changed passages and page layout. Because the checker verifies selected claims and code listings, an outdated sentence elsewhere in the PDF could still pass. Once the PDF reads correctly, copy it to `docs/context-search.pdf` and rerun the checker.
 
 ## Six Checks for a DAX Measure
 
-The [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) follows sixty draft measures through native evaluation, two six-cell screens and the reduction of a wrong company total to three transactions. The paired repair study follows seven drafts through one round of feedback and a fresh held-out evaluation. The paper also covers closing balances, date axes, missing reports and zero replacement. [Interactive example](https://brandon672.github.io/dax-counterexamples/)
+The [v2.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) asks which daily observations a reviewer can afford to trade for totals when only six cells can be checked against known answers. We evaluated sixty draft measures under both allocations in Power BI, then reduced one incorrect company total to three transactions. [Interactive example](https://brandon672.github.io/dax-counterexamples/)
 
-To rebuild the PDF from the repository root, use `python src/paper_render.py studies/papers/en/dax-counterexample-lab.md` with a local Chromium-based browser. The [six-setting study](../cross-model/README.md) and [row-deletion certificates](../minimization/README.md) document the inputs and recorded outcomes.
+For seven drafts, we compared two forms of feedback by scoring each model’s single revision per condition on held-out ledgers. Studies of closing balances, date axes, missing reports and zero replacement illustrate how the business interpretation can change a verdict.
+
+The [six-setting study](../cross-model/README.md) documents the inputs and outcomes, while the [row-deletion certificates](../minimization/README.md) explain why each remaining transaction matters. With a local Chromium-based browser installed, you can rebuild the PDF from the repository root using `python src/paper_render.py studies/papers/en/dax-counterexample-lab.md`.
 
 ## Earlier reports
 
-The four earlier English reports and their original Chinese editions are retained as historical reading copies.
+For readers tracing a result back to its original study, the archive pairs four earlier English reports with their Chinese editions.
 
 | Study | English report | Chinese report |
 | --- | --- | --- |

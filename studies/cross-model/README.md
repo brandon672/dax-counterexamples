@@ -1,6 +1,6 @@
 # Can a six-cell screen catch an incorrect DAX measure?
 
-A retailer can count paying customers correctly in every store and still double-count a customer who shopped at two stores. This study asks whether spending three of six checks on subtotals and the grand total helps catch errors that survive a detail-only screen. The unit of comparison is one first-draft measure per model and business question. Both screens score the same expression. The [six-setting results](#closing-the-model-comparison) give the final model comparison.
+A retailer can count paying customers correctly at each store and still count someone twice across the chain. If a reviewer has time to check six cells, is it worth giving up three daily observations to inspect the subtotals and grand total? We applied both screens to the same first draft for each model setting and business question. The [six-setting results](#closing-the-model-comparison) trace each disagreement to the cell that one screen omitted.
 
 ## Ten business questions
 
@@ -19,22 +19,24 @@ A retailer can count paying customers correctly in every store and still double-
 
 ## The paired screens
 
-Write the two entities as A and B in the ledger’s declared order and the three selected dates as 1, 2 and 3 in chronological order. The native matrix contains six detail cells, two entity subtotals and one grand total. Every subtotal retains all three selected dates. The grand total retains both entities.
+Each ledger lists two entities, A and B in the declared order, and three dates numbered 1, 2 and 3 in chronological order. Their six intersections form the detail cells of a nine-cell matrix. Each entity subtotal spans all three dates, and the grand total includes both entities.
 
 | Screen | Detail cells checked | Aggregate cells checked | Total checks |
 |---|---|---|---:|
 | Detail only | A1, A2, A3, B1, B2, B3 | None | 6 |
 | Mixed | A1, A3, B2 | A subtotal, B subtotal, grand total | 6 |
 
-Each question has one screening ledger and two distinct held-out ledgers. Both arms use the same screening ledger. Cross-month receipts retain their receipt-date relationship at all nine coordinates. Open orders use the last visible date at each coordinate. Comparable-store eligibility always uses the full operating windows, even when a detail cell shows one day. These rules allow all ten tasks to share the same nine coordinates and six-check budget.
+For each question, both screens inspect the same ledger before we evaluate the draft on two distinct held-out ledgers. The layout stays fixed across all ten tasks, although the dates have different roles. For example, receipts follow the receipt-date relationship at all nine coordinates, even if the order falls in another month. Open orders use the last date visible in each cell, while comparable stores must qualify over the full operating windows even for a single-day detail.
 
-A screen passes only if every checked value matches. Report how many of each model’s ten first drafts compile and return a number or BLANK at all 27 coordinates. Among these executable drafts, count those with any wrong value on the 18 held-out coordinates. For each screen, report how many of those hidden-wrong drafts it accepted. The miss rate is undefined when there are no hidden-wrong drafts. Report the paired disagreements by indicator. Record provider failures and execution errors separately so they cannot enter the denominator for silent mistakes. The calibration measures are excluded from model results.
+A screen accepts a draft only if all six inspected values match the reference. Of the ten first drafts per setting, we count a draft as executable if it compiles and returns a number or BLANK at all 27 coordinates. Provider failures and execution errors are recorded separately because neither gives a full set of values to inspect for silent mistakes.
+
+Among executable drafts, the denominator for both screens is the number with at least one error on the 18 held-out coordinates. A miss occurs when a screen accepts one of those drafts. If none qualify, the miss rate is undefined. To see which errors the screens caught differently, we compare their verdicts by indicator and keep the calibration measures separate from model results.
 
 ## Reproduce the calibration
 
-Power BI Desktop Tabular 17.0.83.18 returned all nine coordinates for each of the 30 ledgers. Python and DAX agreed at all 270 coordinates. All ten authored control measures ran successfully and produced an incorrect result on at least one held-out ledger. The detail-only screen accepted seven of those controls (01, 03, 05–09). The mixed screen accepted zero. These counts describe the ten authored mistakes. Model estimates require the first-draft collection.
+Power BI Desktop Tabular 17.0.83.18 returned nine values for each of the 30 ledgers, with Python and DAX agreeing at all 270 coordinates. Each of the ten deliberately faulty controls ran successfully and failed on at least one held-out ledger. The detail-only screen accepted seven of them (01, 03, 05–09), while the mixed screen accepted zero. Because we chose the errors in these controls, their rejection rates tell us how the screens behave on those particular mistakes. The model comparison below uses the collected first drafts.
 
-From the repository root, run
+From the repository root, you can replay the calibration and inspect the proposed model requests offline.
 
 ```console
 python studies/cross-model/study.py replay
@@ -42,13 +44,13 @@ python studies/cross-model/generate.py dry-run
 python studies/cross-model/generate.py --help
 ```
 
-`replay` checks the frozen prompts, ledgers and source digests, then recomputes the independent Python answers against the archived native Tabular outputs at all 270 coordinates. It also checks the executable wrong expression for each indicator. Every control must yield a wrong value on at least one held-out ledger. The calibration contains designed errors; a model’s behavior must be measured with its own drafts.
+After checking the frozen prompts, ledgers and source digests, `replay` independently recomputes the Python answers and compares them with the archived Tabular outputs at all 270 coordinates. It also verifies that each calibration expression executes and yields a wrong value on at least one held-out ledger.
 
-Generation sends only the common instruction, Chinese business question, schema, relationship directions and matrix context. Model calls receive no transaction rows, calibration formulas, reference answers or prior responses. The two held-out ledgers are withheld from generation and screening. The source and freeze archive contain both ledgers for independent replay, so anyone with the study files can inspect them.
+Each model saw only the common instruction, the Chinese business question, the schema, relationship directions and matrix context. We withheld transaction rows, calibration formulas, reference answers and prior responses. The two held-out ledgers were unavailable during generation and screening, although both appear in the source and freeze archive for independent replay.
 
 ## Original collection plan
 
-The original offline dry run builds 40 request payloads without credentials or network calls. It assigns ten first attempts per model with a 4,096-token output cap. The final study used the two local models and OpenAI snapshots. The Groq option below was never sampled. A single draft supplies both screening arms and both held-out evaluations.
+The original offline dry run builds 40 request payloads without using credentials or contacting a provider. Each planned model has ten first attempts with a 4,096-token output cap, and one draft supplies both screening verdicts and both held-out evaluations. The final collection included the two local models and OpenAI snapshots. Groq remained an option in the plan, but we never sampled it.
 
 | CLI model | Backend and pinned target | Decoding |
 |---|---|---|
@@ -57,9 +59,9 @@ The original offline dry run builds 40 request payloads without credentials or n
 | `qwen-coder-7b` | Local llama.cpp b8500, Qwen2.5-Coder-7B-Instruct Q4_K_M | Temperature 0, top-k 1, top-p 1, repeat penalty 1 and seed 42. |
 | `phi4-mini` | Local llama.cpp b8500, Phi-4-mini-instruct Q4_K_M | Same local decoding settings and 8,192-token context window as Qwen. |
 
-The hosted runs need `OPENAI_API_KEY` and `GROQ_API_KEY` respectively. The open-weight run pins the Groq endpoint and model ID. Its response receipt records the served ID and fingerprint when returned. The provider supplies no verified weight digest. The local runs use the project’s locked GGUF files under `DAXLAB_LLM_HOME` or the directory supplied with `--runtime-dir`. The provider references cover the [OpenAI model](https://developers.openai.com/api/docs/models/gpt-5.5), [Groq model](https://console.groq.com/docs/model/openai/gpt-oss-120b) and [Groq temperature handling](https://console.groq.com/docs/openai#temperature).
+The hosted options require `OPENAI_API_KEY` or `GROQ_API_KEY`, respectively. For Groq, the runner pins the endpoint and model ID and records the served ID and fingerprint when available. The provider supplies no verified weight digest. Local runs use the locked GGUF files under `DAXLAB_LLM_HOME` or the directory specified with `--runtime-dir`. The provider references cover the [OpenAI model](https://developers.openai.com/api/docs/models/gpt-5.5), [Groq model](https://console.groq.com/docs/model/openai/gpt-oss-120b) and [Groq temperature handling](https://console.groq.com/docs/openai#temperature).
 
-After the freeze has been committed and credentials are available, this command collects the ten OpenAI drafts. Select another CLI model from the table for its ten drafts. Keep the output directory when resuming so the runner can recognize previously recorded attempts.
+With the freeze committed and credentials available, the following command requests ten new OpenAI drafts. Choosing another CLI model from the table requests its ten drafts instead. When resuming a collection, the runner looks in the same output directory for recorded attempts.
 
 ```console
 python studies/cross-model/generate.py run --model openai --out runs/cross-model
@@ -67,11 +69,11 @@ python studies/cross-model/generate.py run --model openai --out runs/cross-model
 
 ## December 6 protocol amendment
 
-Four medium-effort responses (01, 07, 08, 10) used all 4,096 output tokens for reasoning and returned no measure. The provider returned no receipt for 06 after a connection error. The original ten attempts, their native checks and their hashes are preserved in `runs/cross-model/archives/openai-4096-first-pass.zip`. Output limits in the Responses API cover reasoning as well as visible tokens. [OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning)
+The first medium-effort collection yielded only five formulas. As the [OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) explains, the Responses API counts reasoning and visible text against the same output limit. Four responses (01, 07, 08, 10) spent all 4,096 output tokens on reasoning and returned no DAX. A connection error on 06 left no receipt. The pilot archive at `runs/cross-model/archives/openai-4096-first-pass.zip` preserves the original ten attempts, native checks and hashes.
 
-The amended comparison uses the same prompts, ledgers, references and screen coordinates. Each new request starts a fresh conversation. Its model receives only the frozen public instructions and task. The medium arm carries forward the five original delivered formulas (02–05 and 09) and requests fresh drafts for 01, 06, 07, 08 and 10 with a 16,384-token ceiling. The low arm runs all ten at 16,384 tokens on the same dated GPT-5.5 snapshot. The two local GGUF baselines use their original 4,096-token ceiling and frozen greedy decoding. The open-weight 120B run and counterexample reduction are deferred.
+We kept the prompts, ledgers, references and screen coordinates fixed, starting a fresh conversation with only the frozen public instructions and task for each new request. The medium arm retained the five delivered formulas (02–05 and 09) and requested fresh drafts for 01, 06, 07, 08 and 10 with a 16,384-token ceiling. On the same dated GPT-5.5 snapshot, the low arm used 16,384 tokens throughout. Both local GGUF models kept their original 4,096-token cap and frozen greedy decoding. At this point we deferred the open-weight 120B run and counterexample reduction.
 
-The ten-task medium result therefore describes a two-stage collection policy. Report it alongside the original collection yield. Only the five newly requested medium tasks share the same ceiling with their low-effort counterparts, and those five were selected by their original delivery outcome. The comparison supports descriptive counts by indicator. Every accepted first response is scored as received, including responses with an incorrect formula. Transport retries, output truncation, definition errors and wrong values are recorded separately.
+The ten-task medium result therefore describes a two-stage collection policy. Only five medium drafts share the low arm’s ceiling, and their original delivery outcomes determined which five received it. We report the original yield alongside the amended counts so that readers can interpret the indicator-level comparison in light of that selection. We scored each delivered first response as received, keeping wrong values distinct from transport retries, output truncation and definition errors.
 
 | Model setting | Returned a formula | Executable on all ledgers | All 27 checks correct | Wrong on held-out ledgers among executable formulas |
 |---|---:|---:|---:|---:|
@@ -80,24 +82,30 @@ The ten-task medium result therefore describes a two-stage collection policy. Re
 | Qwen2.5-Coder-7B | 10/10 | 4/10 | 0/10 | 4/4 |
 | Phi-4-mini | 10/10 | 0/10 | 0/10 | Undefined |
 
-Among Qwen's four executable formulas with a hidden error, the detail-only screen accepted none and the mixed screen accepted one. On task 07, Qwen returned BLANK for Ash on April 8, 2025, where the required returning-buyer count was zero. The mixed screen omitted this detail. The GPT settings had no hidden-wrong formulas, and Phi had no executable formulas from which to estimate a screen miss rate. Both GPT settings passed all 135 coordinates on the five indicators collected at the same 16,384-token cap.
+The detail-only screen rejected all four executable Qwen formulas with held-out errors, but the mixed screen accepted one. On task 07, Qwen returned BLANK at Ash on April 8, 2025, where the required returning-buyer count was zero. The mixed screen skipped that detail.
+
+Neither GPT setting produced a draft with a held-out error, and Phi produced no executable formula, so none of those settings has an estimable miss rate. On the five indicators collected at the same 16,384-token cap, both GPT settings passed all 135 coordinates.
 
 ### Replaying the four settings
 
-[Download the recorded runs](recordings.zip). The bundle includes the 4,096-token pilot, the 15 follow-up requests, both local runs, the full native responses and the indicator-by-indicator comparison. Its manifest lists the SHA-256 digest of each file. To reproduce the comparison offline from the repository root, extract it into a fresh directory:
+[Download the recorded runs](recordings.zip) to reproduce the four-setting comparison offline. The bundle includes the 4,096-token pilot, the 15 follow-up requests, both local runs, full native responses and results by indicator. Its manifest lists a SHA-256 digest for each file. From the repository root, these commands extract the recordings into a fresh directory and replay them.
 
 ```console
 python -m zipfile -e studies/cross-model/recordings.zip runs/cross-model-replay
 python studies/cross-model/compare.py --root runs/cross-model-replay --replay
 ```
 
-Open `runs/cross-model-replay/comparison/comparison.md` for the results. For a new collection, `python studies/cross-model/followup.py dry-run` constructs the 15 amended OpenAI requests offline. Its `run` command resumes collection from the original study directory and records individual attempts and their retry counts.
+The comparison appears in `runs/cross-model-replay/comparison/comparison.md`. If you are planning a new collection, `python studies/cross-model/followup.py dry-run` constructs the 15 amended OpenAI requests offline. Its `run` command resumes collection from the original study directory, recording each attempt and its retry count.
 
 ## Closing the model comparison
 
-We selected a standard and a mini snapshot from the same non-reasoning family before collecting another answer. GPT-4.1 (`gpt-4.1-2025-04-14`) and GPT-4.1 mini (`gpt-4.1-mini-2025-04-14`) each received all ten frozen prompts with temperature 0 and a 16,384-token output ceiling. Both use the direct Responses API. The two new arms share a USD 2 budget, including reservations for transport retries with unknown usage. These are legacy API comparators. OpenAI lists January 14, 2027 as the scheduled shutdown for both snapshots. [GPT-4.1](https://developers.openai.com/api/docs/models/gpt-4.1) · [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [Deprecation schedule](https://developers.openai.com/api/docs/deprecations)
+To compare two non-reasoning models from the same family, we selected the standard and mini snapshots before collecting another answer. GPT-4.1 (`gpt-4.1-2025-04-14`) and GPT-4.1 mini (`gpt-4.1-mini-2025-04-14`) each received the ten frozen prompts through the direct Responses API, with temperature 0 and a 16,384-token output ceiling. Their shared USD 2 budget included reservations for transport retries when usage was unknown.
 
-The first returned measure is scored against the same 27 native coordinates per indicator. The earlier GPT-5.5 medium result still combines five original 4,096-token drafts and five 16,384-token follow-ups. The two local models use their frozen 4,096-token cap. The six-setting comparison ends with these twenty additional requests for first drafts. Both snapshots returned ten formulas on their first attempts. At the published standard rates, the receipts imply USD 0.015808 for GPT-4.1 (2,452 input and 1,363 output tokens) and USD 0.0035632 for mini (2,452 input and 1,614 output tokens). Neither used cached input tokens.
+The collection plan used legacy API snapshots, for which OpenAI listed January 14, 2027 as the scheduled shutdown date. [GPT-4.1](https://developers.openai.com/api/docs/models/gpt-4.1) · [GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [Deprecation schedule](https://developers.openai.com/api/docs/deprecations)
+
+Both snapshots returned ten formulas on the first attempt, closing the six-setting comparison with twenty additional requests. At the published standard rates, the receipts imply USD 0.015808 for GPT-4.1 (2,452 input and 1,363 output tokens) and USD 0.0035632 for mini (2,452 input and 1,614 output tokens). Neither used cached input tokens.
+
+We scored the first returned measure at the same 27 native coordinates per indicator. As in the four-setting comparison, GPT-5.5 medium combines five original 4,096-token drafts with five 16,384-token follow-ups, and both local models retain their frozen 4,096-token cap.
 
 | Model setting | Completed formulas / 10 | Executable / 10 | All 27 correct / 10 | Wrong on hidden / executable | Detail misses / hidden-wrong | Mixed misses / hidden-wrong |
 |---|---:|---:|---:|---:|---:|---:|
@@ -108,25 +116,27 @@ The first returned measure is scored against the same 27 native coordinates per 
 | Qwen2.5-Coder-7B | 10/10 | 4/10 | 0/10 | 4/4 | 0/4 | 1/4 |
 | Phi-4-mini | 10/10 | 0/10 | 0/10 | — (0 executable) | — (0 eligible) | — (0 eligible) |
 
-Across the 11 executable drafts with an error on a held-out ledger, the detail screen accepted one and the mixed screen accepted two. The three misses came from three different drafts. These counts describe ten selected business questions with one draft per setting.
+Among the 11 executable drafts with a held-out error, the detail screen accepted one and the mixed screen accepted two. Each miss involved a different draft, with one draft per setting on each of ten selected business questions.
 
-The two screens disagreed on **the same returning-buyer question (07)** in opposite directions. GPT-4.1 mini returned the right six details and both subtotals on each ledger. The grand total was 2 on all three ledgers and the formula returned 0 each time. Only the mixed screen rejected it. Qwen made an error on the Ash detail that the mixed screen skipped, then returned 3 for Cedar's held-out subtotal of 2. Only the detail screen rejected that draft. A third disagreement came from GPT-4.1 on distinct paying customers (03): it returned BLANK where the count was zero in one detail on each ledger, with every aggregate correct.
+Two of the misses arose on **the same returning-buyer question (07)**. GPT-4.1 mini got all six details and both subtotals right on every ledger, yet it returned 0 for a grand total of 2 on all three. Only the mixed screen inspected that total. Qwen failed the Ash detail that the mixed screen skipped, then returned 3 instead of 2 for Cedar’s held-out subtotal. Only the detail screen caught that draft.
 
-GPT-4.1 solved weighted gross margin (06). The mini snapshot solved distinct paying customers (03), peak consolidated daily revenue (05) and comparable-store revenue (10). GPT-4.1 also produced one measure, on question 07, that compiled but failed during evaluation. The engine tried to convert the store name `Elm` to a Boolean. Its reference measure returned all 27 expected values across the three ledgers. This run contributes neither numeric answers nor a screening verdict.
+The third disagreement involved GPT-4.1 on distinct paying customers (03). Every aggregate was correct, but one detail on each ledger showed BLANK where the count should have been zero.
+
+GPT-4.1 solved weighted gross margin (06), while the mini snapshot solved distinct paying customers (03), peak consolidated daily revenue (05) and comparable-store revenue (10). On question 07, GPT-4.1 produced a measure that compiled but failed during evaluation because the engine tried to convert the store name `Elm` to a Boolean. Although its reference returned all 27 expected values across the three ledgers, the draft supplied neither numeric answers nor a screening verdict.
 
 ### Replaying all six settings
 
-[Download the six-setting evidence bundle](six-settings.zip). Extract it from the repository root and replay both the native recordings and the frozen references offline.
+[Download the six-setting evidence bundle](six-settings.zip) for the complete comparison. From the repository root, the commands below extract the bundle and replay both the native recordings and frozen references offline.
 
 ```console
 python -m zipfile -e studies/cross-model/six-settings.zip runs/six-setting-replay
 python studies/cross-model/compare.py --six --root runs/six-setting-replay --replay
 ```
 
-Open `runs/six-setting-replay/six-settings/comparison.md` for the ten-by-six table. Its companion `summary.json` gives the expected and observed values for every numerical or BLANK disagreement. For a credential-free check of the twenty API payloads and shared budget, run `python studies/cross-model/standard.py dry-run`.
+The ten-by-six table appears in `runs/six-setting-replay/six-settings/comparison.md`, with the expected and observed values for every numeric or BLANK discrepancy in `summary.json`. To inspect the twenty API payloads and shared budget without credentials, use `python studies/cross-model/standard.py dry-run`.
 
 ## Counterexample reduction
 
-The separate [row-reduction experiment](../minimization/README.md) starts with the recorded GPT-4.1 mini answer to task 07. It holds the original calendar and filters fixed while allowing unoccupied store-days to disappear. The same ddmin implementation also runs on a 28-transaction stress ledger and on the earlier Qwen A closing-balance measure. That balance measure's original subtotals were already wrong, so the reduction report records a separate historical predicate for it.
+The [row-reduction experiment](../minimization/README.md) asks which transactions are necessary for the GPT-4.1 mini answer on task 07 to fail at the grand total. With the calendar and filters held fixed, ddmin allows a store-day to disappear if the remaining transactions still reproduce the failure. We also applied it to a 28-transaction stress ledger and to the earlier Qwen A closing-balance measure.
 
-The original paired-screen study keeps its frozen six-cell grid and scores. Row deletion changes only the inputs to the later diagnostic experiment.
+Since that balance measure already had incorrect subtotals, the reduction report defines a separate historical predicate to preserve its observed failure. Row deletion affects only the later diagnostic study, leaving the original six-cell grid and scores intact.

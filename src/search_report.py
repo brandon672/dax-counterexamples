@@ -78,48 +78,60 @@ def render(result):
     stats, inventory = result["engine"], result["inventory"]
     lines = [
         "# Budgeted counterexample search", "",
-        "The [revised protocol](protocol.md) freezes axis routing and seeded tie handling "
-        "at commit `7fc09b4`. We reran the schedulers on the same observations after inspecting "
-        "the first comparison. This measures order on a known panel. Generalization to unseen "
-        "tasks remains untested.", "",
-        "Run `python lab.py probe search` to verify [the native recording](evidence.zip) and replay "
-        "the four policies. Add `--traces runs/orders.json` to export zero-based pool indices and "
-        "one-based first-hit costs. Each formula uses its own pool in the order returned by "
-        "`scenarios(task_id, 1729)`.", "",
-        f"One Power BI Desktop Tabular session opened {stats['catalog_sessions']} catalogs, "
-        f"served {stats['evaluations']:,} requests in {stats['query_batches']:,} batches and took "
-        f"{stats['elapsed_seconds']:.2f} seconds. The {sum(r['cases'] for r in inventory):,} "
-        f"formula–probe combinations contain {sum(r['cells'] for r in inventory):,} observations. "
-        f"Replaying {len(SEEDS)} paired order seeds per policy yields "
-        f"{len(result['traces']):,} trajectories without new engine calls.", "",
+        "The four policies eventually visit every probe, so the practical difference is how many "
+        "failures a reviewer can find before the budget runs out. After inspecting the first "
+        "comparison, we revised how the scheduler assigns risk to each axis and breaks ties "
+        "between families. We fixed the [revised protocol](protocol.md) at commit `7fc09b4` "
+        "and replayed the same observations, leaving performance on unseen tasks untested.", "",
+        f"In {stats['elapsed_seconds']:.2f} seconds, one Power BI Desktop Tabular session opened "
+        f"{stats['catalog_sessions']} catalogs and served {stats['evaluations']:,} requests in "
+        f"{stats['query_batches']:,} batches. Because the {sum(r['cases'] for r in inventory):,} "
+        f"formula–probe combinations already contain all {sum(r['cells'] for r in inventory):,} "
+        f"observations, replay across {len(SEEDS)} paired seeds per policy yields "
+        f"{len(result['traces']):,} trajectories without further engine calls.", "",
+        "The command `python lab.py probe search` verifies [the native recording](evidence.zip) "
+        "and replays all four policies. With `--traces runs/orders.json`, it also exports the "
+        "zero-based indices of the selected probes and the one-based costs of first detection. "
+        "Each index refers to the pool returned by `scenarios(task_id, 1729)` for that indicator.", "",
         "## Previously exact formulas", "",
-        "Panel counts are distinct formulas flagged anywhere in the pool. The GPT-5.5 panel is "
-        "included in the 27-cell exact panel. Original correctness applies only to that frozen grid. "
-        "Each official reference must agree with the Python oracle and satisfy every applicable law.", "",
+        "Each of the last three columns counts a formula once if any probe flags it. The GPT-5.5 "
+        "drafts also appear in the larger group of drafts that passed the original 27-cell grid, "
+        "so the two rows overlap. For the official references, a pass requires agreement with "
+        "the Python oracle as well as compliance with every applicable law.", "",
         *_table(["Panel", "Formulas", "Probes", "Cells", "Law", "Combined", "Runtime"],
                 _status(inventory)),
         "## Budget curves", "",
-        "Each cell gives the mean number of distinct formulas detected and the interpolated "
-        "10th–90th percentile range across scheduling seeds. All exhausts each pool. "
-        "Law uses only candidate outputs. Combined also counts reference discrepancies. "
-        "Runtime failures count toward cost only. Mean and median QFC and normalized area "
-        "condition on reachable formula–seed pairs. For full cost N, area averages "
-        "(N − QFC + 1) / N over every reachable pair. A dash indicates no reachable formula.", "",
+        "Under **Law**, the candidate’s own outputs must contradict a business rule. **Combined** "
+        "also credits a discrepancy with the reference, even when two wrong answers agree. "
+        "An execution failure consumes budget without counting as a detection.", "",
+        "At each finite budget, the tables give the mean number of distinct formulas detected "
+        "across scheduling seeds, with interpolated 10th–90th percentiles in brackets. "
+        "**All** counts the formulas reachable when each pool is exhausted.", "",
+        "Only reachable formula–seed pairs contribute to the mean and median queries to first "
+        "counterexample (QFC) and the normalized area (nAUC). A first hit at QFC counts toward "
+        "every integer budget through the full cost N, so nAUC averages (N − QFC + 1) / N "
+        "over those pairs. A dash marks a group with no reachable formula.", "",
     ]
     for unit, heading in (("probes", "Logical probes"), ("requests", "Cold native requests")):
         lines.extend([f"### {heading}", ""])
-        if unit == "requests":
-            lines.extend(["A physical edit costs two requests, a shared-ledger pair or triad one. "
-                          "An incomplete next probe earns no credit and cannot be skipped.", ""])
+        if unit == "probes":
+            lines.extend(["A pair and a triad each cost one probe, even though a triad evaluates "
+                          "the measure on both parts and their union.", ""])
+        else:
+            lines.extend(["A pair or triad on one ledger costs a single request, but a physical "
+                          "edit costs two because the engine must evaluate both versions. If the "
+                          "next probe exceeds the remaining budget, it earns no credit and the "
+                          "scheduler cannot skip ahead to a cheaper probe.", ""])
         for group, label in GROUPS.items():
             rows = [r for r in result["summary"] if r["unit"] == unit and r["group"] == group]
             lines.extend([f"**{label} ({rows[0]['formulas']})**", "",
                           *_table(_header(), map(_curve, rows))])
 
     lines.extend(["## Individual formulas", "",
-                  "Each policy cell gives the detection rate at five logical probes and mean QFC. "
-                  "The table includes every originally faulty draft, any newly flagged draft and all "
-                  "faulty controls. A dash means that even the full pool has no hit at that endpoint.", ""])
+                  "For every originally faulty draft, any newly flagged draft and all faulty "
+                  "controls, each policy column pairs the detection rate at five logical probes "
+                  "with mean QFC. A zero rate can still accompany a later hit, while a dash means "
+                  "the full pool contains no hit at that endpoint.", ""])
     for group in ("draft", "control"):
         keys = {(r["task"], r["label"]) for r in inventory if r["group"] == group
                 and (not r.get("original_exact") or r["law"] or r["oracle_only"] or r["runtime"])}
@@ -127,8 +139,10 @@ def render(result):
         lines.extend([f"### {GROUPS[group]}", "",
                       *_table(["Task", "Formula", "Endpoint", *STRATEGIES], map(_detail, rows))])
     lines.extend(["## Case inventory", "",
-                  "The last three columns count disjoint outcomes per formula. Remaining probes "
-                  "are consistent and exact. Runtime errors are reported independently.", ""])
+                  "Here each row counts probes for one formula, so several failures can reflect "
+                  "the same defect. The last three columns separate law violations, discrepancies "
+                  "found only by comparison and runtime errors. Every remaining probe satisfies "
+                  "its law and agrees with the reference.", ""])
     for group, label in GROUPS.items():
         rows = []
         for r in inventory:

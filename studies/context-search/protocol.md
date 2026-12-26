@@ -1,50 +1,70 @@
 # Four scheduling policies on a fixed context pool
 
-## Axis and tie revision
-
-The first comparison below is archived. Its results informed a design review. This revision is a paired reanalysis on the same 684 contexts and 55 formulas, with unchanged cost units, endpoints and seeds. It is exploratory. We freeze the following changes before recomputing the curves.
-
-* Route non-date external single-member reads to F1 and calendar anchors to F2. F1 no longer inherits generic consolidation signals. Keep the previous ordinal scale and the F3–F6 links.
-* Shuffle the canonical six-family ring with a separate `Random(f"families:{seed}")` and omit unavailable families. Keep the original within-family `Random(seed)` permutation. Round robin selects the least visited family. Static AST maximizes (prior, negative visits). Adaptive retains its reward, transfer and exploration terms. All three take the first tied family on the seeded ring.
-* Recompute witness selection in the new seed-zero order. Record fresh native requests where the previous receipts cannot support the new reduction.
-
-The finite check adds null customer IDs to 03, unique account-day snapshots with balances 0 and 1 to 01, and three exchangeable days with signed unit or zero revenue to 04. All use two entities and up to three rows. Test every nonempty selection on each representative. The date permutation applies only to the trading-day mean. Three days permit unequal trading-day support even within a two-part partition. Keep the original law preconditions and separately report that this domain was designed after seeing the missed draft.
-
-## Original block protocol
-
-This protocol fixes the policy and analysis before the new native capture. The stage 3 reference, control and Qwen 07 results were already known. This is an internal comparison on a reused benchmark. No model calls or new cases enter the study.
+A reviewer with a small query budget has to decide which filters to change first. We gave four policies the same probes and compared the cost of finding a first counterexample. Because every policy eventually visits the entire pool, any difference in detection at a smaller budget comes from the order of the probes.
 
 ## Sampling and blindness
 
-Use the unchanged stage 3 pools (seed 1729), all 35 executable originals in the frozen six-setting archive, and separate groups of ten controls and ten official references. Each formula sees every case for its indicator. Collect the native observations once. Only the reference catalogs install StudyReference. Check them against Python. All other catalogs run candidate-only. Compare observations with the verified reference after scheduling.
+The [six-setting study](../cross-model/README.md) supplied all 35 executable drafts, which we analyzed separately from ten deliberately faulty controls and ten official references. Each of the 55 formulas received every case for its indicator.
 
-One replicate is a full run over the same formulas with an independent scheduling seed from 0 through 19. Use the same seeded shuffle across policies, restricted to each family for within-family ties. No replacement. Canonical F1 through F6 break family ties. Seeds change scheduling only. A run observes a case only after choosing it. Neither task IDs, model labels, benchmark results nor reference values are scheduler inputs.
+We fixed the original scheduling and scoring rules before recording the full panel, although the [pool audit](README.md#unranked-scenario-pool) had already established results for the references, controls and Qwen’s returning-buyer draft (07). Reusing the 684 contexts generated with seed 1729 meant that the scheduling comparison required no new model calls or test cases.
+
+We collected native observations once, then replayed them under each policy. Only the reference catalogs contained `StudyReference`, whose results we checked against Python. Because the other catalogs contained only the candidate under test, a draft could not consult the reference during evaluation.
+
+Each replicate covers the entire panel under an independent scheduling seed from 0 through 19. The seed changes only the order of probes, which all policies draw without replacement. Within a replicate, `Random(seed)` shuffles the pool once for all four policies. Restricting that permutation to a family gives the order for ties within it.
+
+During replay, a policy sees the recorded result of a probe only after selecting it. The scheduler receives no task IDs, model labels, benchmark scores or reference values. We finish all traversals before comparing candidates with the verified references, so the same order supports both detection criteria.
 
 ## Policies
 
-- **random** follows the full uniform permutation.
-- **round_robin** chooses the least visited available family in canonical order.
-- **static_ast** exhausts families by decreasing prior. The prior p is the maximum linked structural score divided by 3, the full scale of the frozen analyzer. The family links are unchanged from stage 3.
-- **adaptive** chooses the available family maximizing
+Both comparisons use the same four policies, although the revised analysis separates the two idle axes and changes how families break ties.
 
-  `(p + sum of its past rewards) / (1 + visits) + transfer + sqrt(2 log(1 + t) / (1 + visits))`.
+- **random** follows the full uniform permutation, ignoring family membership.
+- **round_robin** chooses the available family with the fewest visits, giving each family a turn before returning to any of them.
+- **static_ast** ranks each family by its strongest linked structural signal. Dividing that score by 3, the maximum on the analyzer’s ordinal scale, gives the prior p.
+- **adaptive** starts with the same prior but updates the ranking after each observation. After t completed probes, it chooses the available family with the highest score under the following rule.
 
-Here t counts completed probes. One prior observation makes the first choice identical to the static policy. The square-root term favors unvisited families. This is a UCB-inspired heuristic, with no claim of a regret bound. A reward measures sensitivity, not correctness. The constants set a single prior observation and the usual square-root exploration scale. There is no fitted parameter or outcome-based selection of a configuration.
+`(p + sum of its past rewards) / (1 + visits) + transfer + sqrt(2 log(1 + t) / (1 + visits))`
 
-After a self-consistent observation compute three signals in [0, 1].
+Here `visits` counts the probes already drawn from that family. Since the prior contributes one observation, the first choice matches the static policy’s. As the prior loses influence, the square-root term favors families with fewer visits. We used the usual exploration scale from upper confidence bound (UCB) methods without fitting parameters or selecting a configuration by its results. Because rewards depend on the sequence of observations, we claim no regret bound.
 
-1. Boundary b is one if any value is zero or blank.
-2. Sensitivity s is the maximum across pairs of observed sides. For identical visible row sets it is one if either value is zero or blank and zero otherwise. For different sets it is one for equal outputs or a blank transition. Otherwise use the absolute change divided by the larger absolute value, capped at one.
-3. Tightness h uses the count interval [max(a,b), a+b] or the convex interval [min(a,b), max(a,b)]. Subtract twice the nearest boundary distance divided by interval width from one. A collapsed interval scores one. For a peak upper bound subtract the slack a+b-u divided by max(|a|+|b|,|u|) from one, scoring one for zero scale. Clip to [0,1]. Other laws get zero.
+## Original block protocol
 
-Credit max(b,s,h) to the visited family. Only the last observation transfers b to F1/F2/F5 and s to F3/F4/F6. Take the maximum with h for the source family. Within the chosen family maximize `max(b*narrow, s*contrast, h*extreme)` with seeded ties. Narrow is the reciprocal of the smaller selection width (entity count times date count). For the two input sides, profile rows containing a selected entity and a selected date in any role. J is Jaccard overlap of field-tagged text and identifier tokens excluding the selected entities, zero for an empty union. M indicates mixed signs among non-ID numeric fields. Contrast is max(M,1-J). Extreme is max(M,J,absolute width difference divided by total width). These descriptors use only raw input geometry.
+Breaking family ties in canonical order from F1 through F6 gave **round_robin** the same starting family across seeds. For **static_ast**, the first family in a tie kept winning until it ran out of probes, so equally ranked families ran in consecutive blocks. The links between structural signals and probe families came from the earlier pool audit, which grouped idle dates and idle entities under a shared cue.
+
+## Axis and tie revision
+
+After examining the original results, we revised the [scheduler](../../src/context_policy.py) and fixed the changes before recomputing the curves. This exploratory reanalysis uses the same formulas, contexts, costs, endpoints and seeds. Since both changes entered the comparison together, the paired results cannot isolate their separate effects.
+
+**Axis routing.** Single-member reads on a non-date external axis now raise the prior for idle entities (F1), while calendar anchors raise the prior for idle dates (F2). We removed the generic consolidation signal from F1 but retained the ordinal scale and the links for F3–F6.
+
+**Family ties.** A separate `Random(f"families:{seed}")` stream shuffles the canonical six-family ring before unavailable families drop out, leaving the original within-family permutation intact. Round robin still chooses a least-visited family, while Static AST now maximizes (prior, negative visits) so that families tied on the prior take turns. Adaptive retains the original reward, transfer and exploration terms. All three policies resolve remaining ties by taking the first eligible family on the seeded ring.
+
+**Witness selection and finite checks.** We selected witnesses again in the revised seed-zero order, recording fresh native requests wherever the earlier receipts could not support the new reduction. The separate bounded check added null customer IDs to 03 and unique account-day snapshots with balances 0 and 1 to 01. For daily mean revenue (04), we added three exchangeable days with signed unit or zero revenue.
+
+With two entities and at most three rows in each domain, we tested every nonempty selection on every representative under the original law preconditions. Only the trading-day mean admits date permutations. We designed that domain after seeing the missed draft because three days allow unequal numbers of trading days in a two-part partition.
+
+## Adaptive feedback
+
+A self-consistent result can still reveal that a measure is sensitive to a filter. The scheduler summarizes that sensitivity with three signals in [0, 1], each computed from the latest probe.
+
+1. **Boundary b.** The signal is one if any output is zero or BLANK, and zero otherwise.
+2. **Sensitivity s.** We take the largest score across all pairs of observed sides. If the visible row sets agree, a pair scores one when either value is zero or BLANK and zero otherwise. For different sets, equal outputs or a transition to or from BLANK score one. In the remaining cases, we divide the absolute change by the larger absolute value and cap the ratio at one.
+3. **Tightness h.** For a numeric triad with part values a and b and union value u, the count interval is [max(a,b), a+b] and the convex interval is [min(a,b), max(a,b)]. Unless the interval collapses, h is one minus twice the distance from u to the nearer boundary divided by the interval width. A collapsed interval scores one. For a peak upper bound, h is one minus the slack a+b-u divided by max(|a|+|b|,|u|), with a score of one at zero scale. We clip h to [0,1] and assign zero to other laws and triads containing BLANK.
+
+While the visited family accumulates max(b,s,h) as its reward, only the latest observation contributes to transfer. The next step transfers b to F1/F2/F5 and s to F3/F4/F6. For the family that produced the observation, transfer is the larger of that value and h.
+
+Within the chosen family, Adaptive maximizes `max(b*narrow, s*contrast, h*extreme)`, using the seeded order to break ties. These descriptors depend only on the two input sides. The width of a selection is its entity count times its date count, so narrow is the reciprocal of the smaller width.
+
+For each side we profile rows containing both a selected entity and a selected date in any role, since a measure can switch date relationships. J is the Jaccard overlap of field-tagged text and identifier tokens, excluding the selected entities and taking zero for an empty union. M records whether numeric fields other than IDs contain both positive and negative values across the two sides. With these inputs, contrast is max(M,1-J) and extreme is max(M,J,absolute width difference divided by total width).
 
 ## Endpoints and costs
 
-A law hit is a candidate-only metamorphic violation. Combined detection also counts reference-only differences. Report runtime failures separately. Charge failed probes and give no feedback reward. Continue the traversal after a hit for inventory only, using zero reward and resetting the transfer on a violation. Evaluate both endpoints on the same order. No retrospective label affects later choices.
+A **Law** hit requires a contradiction in the candidate’s outputs, while **Combined** also counts disagreements with the reference when the relation holds. Runtime failures consume budget but count separately from semantic failures. Both an execution error and a law violation earn zero reward and clear the transfer signal. After a hit, traversal continues to complete the inventory without letting a retrospective label influence later choices.
 
-Report counts of distinct formulas reached by budgets 1, 2, 3, 5, 8, 12, 20 and All, as means and inclusive interpolated 10th–90th percentiles across the 20 paired seeds. All exhausts each formula's pool. One logical probe is a pair or triad. Also score strict cold request prefixes, charging two requests for a physical mutation and one otherwise. No partial credit, skipping an expensive next probe or inter-case caching. Report diagnostic batches separately.
+We count distinct formulas detected at per-formula budgets of 1, 2, 3, 5, 8, 12, 20 and All, where All exhausts each formula’s pool. The [budget tables](budgets.md) report means and inclusive, interpolated 10th–90th percentiles across the 20 paired seeds, separating drafts, controls and references throughout.
 
-Mean and median queries to first counterexample (QFC) condition on reachable formula–seed pairs. Normalized area is the average of (N−QFC+1)/N on the same pairs over all integer budgets through each formula's full cost N. Report full reachability alongside it. Unreachable groups have undefined QFC and area. Compare per-formula hit rates at k=5 and mean QFC, retaining ties. Separate original drafts, controls and references throughout.
+Although either a pair or a triad costs one logical probe, changing the physical ledger costs two native requests instead of one. The cold request budget covers only the longest complete prefix of the schedule, with no partial credit or caching across cases. A policy therefore cannot skip an expensive probe to reach a cheaper one. We record diagnostic batches separately.
 
-Audit the 24 previously exact drafts (including all 20 GPT-5.5 drafts) and ten references explicitly. A new discrepancy requires inspecting the raw observations and contract. Report any change in prior exact status. Reject a law violation on an exact observation. The calibration panel is finite. Seed variation quantifies order sensitivity on these fixed inputs only.
+Mean and median queries to first counterexample (QFC) include only formula–seed pairs for which the endpoint is reachable. A first hit at QFC persists through every integer budget up to the full cost N, contributing (N−QFC+1)/N to the normalized area. We average this fraction over the same reachable pairs and report full reachability alongside it. If a group has no reachable pair, QFC and area are undefined. The per-formula comparison retains ties in hit rates at k=5 and in mean QFC.
+
+The audit covers all 24 previously exact drafts, including the 20 GPT-5.5 drafts, and the ten references. A new discrepancy triggers a review of the raw observations and contract, with any change in prior exact status recorded in the results. If a law flags an observation that matches the reference, calibration fails. Even when all checks pass, variation across seeds describes sensitivity to order on this fixed panel alone.

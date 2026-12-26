@@ -42,9 +42,11 @@ Two hand-specified controls tested the measurement procedure. Counting distinct 
 
 ## Scope and reproduction
 
-The prompts specify the aggregation rule. Only occupied store-days enter the matrix. The project prepared all three synthetic ledgers and selected the measures and models. The project initiator commissioned Codex to design, implement and document the experiment. The runner recorded the model responses and native results.
+Each prompt stated the aggregation rule, and only store-days with transactions entered the matrix. We chose the measures and models and prepared all three synthetic ledgers, so the comparison covers a single study design. The runner recorded the model responses and native results automatically.
 
-Replay from the repository root with Python 3.11 or later and a new output directory.
+OpenAI Codex assisted with the study design, implementation and writing.
+
+The replay uses Python 3.11 or later and writes to a new directory relative to the repository root.
 
 ```console
 python studies/rollup-transfer/run_study.py replay --out runs/rollup-check

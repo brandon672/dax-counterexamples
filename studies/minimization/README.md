@@ -1,10 +1,10 @@
 # Reducing an incorrect DAX total to its source rows
 
-The returning-buyer measure from GPT-4.1 mini counts one buyer correctly in Cedar and zero in Juniper, then returns zero across the two stores. Three transactions suffice to reproduce the error. The closing-balance measure from Qwen fails differently. Its two account subtotals already return BLANK on the original ledger. The same reducer can preserve that failure when asked to keep the recorded subtotal errors.
+A reduction is useful only if the smaller ledger still explains the original error. For GPT-4.1 mini, three transactions suffice to show how a measure can count one returning buyer in Cedar and zero in Juniper, yet return zero across both stores. Requiring correct subtotals isolates that particular failure. Qwen’s closing-balance measure, however, already returns BLANK for both accounts, so the same reducer needs a different condition to preserve what went wrong.
 
 ## Native results
 
-All four runs used Power BI Desktop Tabular 17.0.83.18. Each row in the table represents a fresh engine process and one persistent catalog connection. Elapsed time includes engine startup, refreshes, search, single-deletion certification and shutdown. Native evaluations count distinct candidate ledgers actually sent to Tabular. Each evaluation ran one grouped matrix query.
+For each of the four runs, we started a fresh Power BI Desktop Tabular 17.0.83.18 process and kept one catalog connection open throughout the search. Native evaluations count the distinct candidate ledgers that reached Tabular, each requiring one grouped matrix query. Elapsed time includes engine startup, refreshes, search, single-deletion certification and shutdown.
 
 | Case and method | Source rows | Final rows | Original total, expected → returned | Final total, expected → returned | Native evaluations | Elapsed |
 |---|---:|---:|---|---|---:|---:|
@@ -15,7 +15,7 @@ All four runs used Power BI Desktop Tabular 17.0.83.18. Each row in the table re
 
 ### A · Which three transactions are necessary?
 
-The starting ledger is `holdout-a` for task 07. The measure comes from the recorded first answer of `gpt-4.1-mini-2025-04-14`. It uses `SELECTEDVALUE(E[Entity])` to filter current purchases to one store. At the grand total two stores are in scope, the single-store expression returns BLANK, and no purchase matches that filter. [Source study](../cross-model/README.md#closing-the-model-comparison)
+On task 07, the first answer from `gpt-4.1-mini-2025-04-14` filters current purchases to the store identified by `SELECTEDVALUE(E[Entity])`. That works within a single store. At the grand total, however, the expression returns BLANK because two stores are in scope, leaving no purchases that match the filter. Starting from `holdout-a`, we looked for the transactions needed to reproduce this discrepancy. [Source study](../cross-model/README.md#closing-the-model-comparison)
 
 | Line ID | Store | Date | Buyer | What it establishes |
 |---:|---|---|---|---|
@@ -23,7 +23,7 @@ The starting ledger is `holdout-a` for task 07. The measure comes from the recor
 | 3 | Juniper | 2026-01-28 | A | A second store has an in-period purchase. A has no earlier purchase. |
 | 10 | Cedar | 2026-01-30 | J | J purchased again in the selected period. |
 
-Cedar’s subtotal is 1 and Juniper’s is 0. The candidate returns both correctly, as well as both occupied daily cells. At the grand total it returns 0 where the reference counts J once.
+Cedar’s subtotal is 1 and Juniper’s is 0, and the draft gets both subtotals and both occupied daily cells right. At the grand total the reference counts J once, but the draft returns 0. Each row plays a different role in sustaining that contrast.
 
 | Single row removed from the three-row witness | What remains | Why the predicate fails |
 |---|---|---|
@@ -31,48 +31,60 @@ Cedar’s subtotal is 1 and Juniper’s is 0. The candidate returns both correct
 | 3 | Cedar 2 and 10 | Only Cedar has an in-period purchase. |
 | 10 | Cedar 2 and Juniper 3 | Only Juniper has an in-period purchase. Cedar 2 predates the period. |
 
-An entity counts as represented when it has at least one surviving fact in the selected period. A history row alone cannot supply the second store. The date dimension and chosen period stay fixed, so deleting an early purchase cannot move the definition of “returning.” For each surviving in-period entity-day we verify its fact IDs, row count, date scope, native reference and candidate. We also verify every represented subtotal, including zero, and the overall total. This allows the number of checked details to fall as rows are removed.
+A store counts as represented only if it retains a fact in the reporting period, so an earlier purchase alone cannot supply the second store. The date dimension and selection stay fixed throughout the search. Otherwise, deleting an early purchase could also change what it means to be a returning buyer.
+
+As rows disappear, fewer store-days need checking. For every surviving in-period store-day, we verify the fact IDs, row count, date scope and values from the native reference and candidate. The check extends to every represented subtotal, including zero, and to the grand total.
 
 ### B · Cost of finding the witness
 
-We added 18 one-visit buyers to the original ten transactions, cycled them across the two stores and the five existing calendar dates, and sorted by date and line ID. This is a constructed stress ledger for the frozen formula. Each strategy started with the same input, row order and empty cache. Sequential deletion revisits retained rows until a full pass makes no change.
+To see how the search cost changed on a larger ledger, we added 18 one-visit buyers to the original ten transactions. We cycled them across the two stores and five existing calendar dates, then sorted the result by date and line ID. Both strategies received the same ordered rows and frozen formula, each starting with an empty cache. Sequential deletion revisited retained rows until a full pass made no change.
 
 | Method | Candidate visits including cache hits | Distinct row subsets | Rejected for entity count before Tabular | Native evaluations | Final line IDs |
 |---|---:|---:|---:|---:|---|
 | ddmin | 66 | 40 | 21 | 19 | 1, 4, 18 |
 | Sequential deletion | 35 | 31 | 2 | 29 | 2, 10, 25 |
 
-Here ddmin examined more distinct subsets. Many small partitions could be rejected by counting represented stores. It needed ten fewer native evaluations and about 4.42 fewer seconds in this paired run. Both results are 1-minimal for the same predicate. The different line IDs show that a ledger can contain multiple witnesses. The timing describes one paired run, with no estimate of run-to-run variation.
+Although ddmin examined more distinct subsets, a simple count of represented stores ruled out many small partitions before the engine had to run. This saved ten native evaluations and about 4.42 seconds in the paired run. The two strategies retained different line IDs, yet each result was 1-minimal for the same failure condition. A single paired run gives no estimate of timing variation across runs.
 
 ### C · Why the strict predicate rejects the original closing balance
 
-Qwen A chose the last date on the calendar, March 31, 2025. The ledger contains no snapshot on that date. It returned BLANK for the A01 and B02 subtotals, whose references are 94 and 61, and for the grand total, whose reference is 155. Deleting rows cannot introduce a March 31 snapshot. Every represented account still has a numeric reference for its latest surviving snapshot. As a result, no subset of this ledger with two represented accounts can have all subtotals correct. We enumerated all 512 row subsets in Python. The same argument applies to all 392 that still represent two accounts. [Original ledger and formula](../account-balance/README.md)
+Qwen A took the last calendar date, March 31, 2025, as the reporting date for both accounts. Since neither account reported that day, the measure returned BLANK at both subtotals and at the grand total. The reference used each account’s last available snapshot, giving 94 for A01 and 61 for B02, or 155 overall.
 
-The archive records the strict starting verdict as `subtotal_mismatch`. A separately labeled run requires every occupied detail to agree, each represented account’s numeric subtotal to come back BLANK, and the positive grand total to come back BLANK. Under that historical predicate, ddmin retained snapshot 103 (A01, 94) and snapshot 104 (B02, −8). The reference total is now 86. Deleting 103 leaves only B02 and deleting 104 leaves only A01. Both deletions fail the two-account requirement. The strict and historical decisions use the same candidate measure, period and native observations.
+Deleting rows cannot introduce a March 31 snapshot. As long as an account remains represented, its latest surviving snapshot still gives a numeric subtotal in the reference. We enumerated all 512 row subsets in Python and found 392 with both accounts represented, each of which fails the strict subtotal check for this reason. [Original ledger and formula](../account-balance/README.md)
+
+The archive therefore records `subtotal_mismatch` at the start of the strict run. A separate historical predicate requires correct occupied details but preserves BLANK at each numeric account subtotal and at the positive grand total. Both verdicts use the same candidate, reporting period and native observations.
+
+Under the historical predicate, ddmin retained snapshot 103 (A01, 94) and snapshot 104 (B02, −8), leaving a reference total of 86. Deleting 103 leaves only B02, while deleting 104 leaves only A01. Either deletion breaks the two-account requirement.
 
 ## Run and audit
 
-From the repository root, replay the [archived experiment](evidence.zip) with Python. Replay needs the checkout's source studies and Python standard library. It recomputes each independent Python reference, the failure predicate, the subset search, cache decisions and the single-deletion certificate from the recorded native results.
+With the checkout’s source studies and the Python standard library, you can replay the entire [archived experiment](evidence.zip) or inspect one case. Both commands run from the repository root and reconstruct the independent Python references, failure predicates, subset searches, cache decisions and single-deletion certificates from recorded engine results.
 
 ```console
 python lab.py minimize
 python lab.py minimize replay --case A
 ```
 
-To run the experiment again, use 64-bit Windows PowerShell and an installed Power BI Desktop. The default output goes to `runs/minimize/<case>/evidence.zip`. Each strategy opens its own local Tabular process. Within that process the runner updates the physical fact rows and refreshes the model, which also removes deleted rows from expressions that clear filters.
+A fresh run requires 64-bit Windows PowerShell and Power BI Desktop, with results written by default to `runs/minimize/<case>/evidence.zip`. Each strategy opens its own local Tabular process. Because a DAX measure can clear filters, the runner changes the physical fact rows and refreshes the model so that a deleted row really is absent.
 
 ```console
 python lab.py minimize run --case B
 python lab.py minimize replay --case B --archive runs/minimize/B/evidence.zip
 ```
 
-The ZIP has one JSON record per run and a checksum manifest. Each run contains its source input, untouched formula and reference, native receipts, every round's candidate sets and their verdicts, timing, and each final one-row deletion. A structural rejection records the reason and represented entities. A matching ledger must execute successfully, have two represented entities and retain the requested total mismatch. **1-minimal** means that removing any single remaining fact row loses the signature. The certificate applies to fact rows with the formula, dimensions and reporting period fixed.
+The ZIP pairs a checksum manifest with one JSON record per run. Each record includes the input, unchanged formula and reference, native receipts, timing, every round’s candidate sets and verdicts, and each final one-row deletion. When a structural check rules out a subset, the record identifies the represented entities and explains the rejection.
 
-The row-search function accepts an ordered sequence of row IDs and a batch verdict callback. Cases supply their request matrix, reference calculation and requested output class. A new adapter can use the same partition search and final certificate. [Search algorithm](../../src/ddmin.py) · [Case adapters and predicates](../../src/minimize_cases.py) · [Native session](../../src/minimize_native.py)
+To qualify as a witness, a ledger must execute successfully, represent two entities and preserve the requested total mismatch under the case predicate. A witness is **1-minimal** if deleting any single remaining fact row loses that failure, with the formula, dimensions and reporting period fixed.
+
+The search takes an ordered list of row IDs and a callback that evaluates candidate subsets in batches. A new case can reuse the same partition search and final certificate by supplying its own request matrix, reference calculation and required output class.
+
+[Search algorithm](../../src/ddmin.py) · [Case adapters and predicates](../../src/minimize_cases.py) · [Native session](../../src/minimize_native.py)
 
 ### Single-store deletions in the interactive witness
 
-The reduction skipped two subsets because only one store had transactions in the reporting period. A supplementary Tabular session evaluated both subsets with the original store and date filters. Removing line 3 leaves Cedar's returning buyer and yields a grand total of 1 in the reference and 0 in the model. Removing line 10 leaves Juniper's new buyer and yields 0 in both. The unoccupied store has no subtotal row in the native matrix. Both deletions still fail the original two-store requirement. [Requests and engine results](single-store.json)
+The reducer skipped two subsets because each left only one store with a purchase in the reporting period. To see what the measure would display anyway, we evaluated both in a supplementary Tabular session with the original store and date filters.
+
+Removing line 3 leaves Cedar’s returning buyer, yet Juniper remains visible in the dimension. The grand total is 1 in the reference and 0 in the model. Removing line 10 leaves only Juniper’s new buyer in the period, so both measures return 0. In each case the native matrix omits the unoccupied store’s subtotal, and neither deletion meets the original two-store requirement. [Requests and engine results](single-store.json)
 
 ```console
 python studies/minimization/single_store.py replay

@@ -22,6 +22,35 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 @media(max-width:840px){.mast{flex-wrap:wrap;padding:12px 0 8px;row-gap:8px}.links{width:100%;justify-content:space-between;flex-wrap:wrap}.links .paperlink{padding:5px 8px;gap:5px}}
 @media(max-width:430px){.paperlink b{display:none}.edition{padding-left:8px}}
 @media(max-width:380px){.ledger .period{display:none}.wrap{width:calc(100% - 24px)}.ledger td,.ledger th{padding-inline:4px}.tabs{gap:15px}}
+.guide{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;background:#eaf0e8;border:1px solid #ccd9cb;border-radius:10px;color:var(--green)}
+.guide-entry{display:grid;grid-template-columns:36px 1fr 18px;align-items:center;gap:15px;padding:17px 21px;color:inherit;text-decoration:none;border-radius:9px 0 0 9px}
+button.guide-entry{border:0;border-left:1px solid #c4d3c4;border-radius:0 9px 9px 0;background:none;text-align:left}
+.guide-entry:hover,.guide-entry:focus-visible{background:#dfe9dd;text-decoration:none}
+.guide-entry svg{width:36px;height:36px;padding:7px;border-radius:50%;background:#fbfcf7;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.guide-entry strong{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:650 16px/1.35 var(--sans)}
+.guide-entry small{display:block;color:#455d53;font-size:14px;line-height:1.4;margin-top:3px}
+.guide-entry em{font:11px/1.45 var(--mono);border:1px solid #a8bea9;border-radius:4px;padding:1px 6px}
+.guide-entry .sign{font:21px/1 var(--sans);text-align:center}
+.guide button .sign:after{content:"+"}.guide button[aria-expanded=true] .sign:after{content:"−"}
+.guide-body{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:36px;border-top:1px solid #c4d3c4;padding:16px 24px 18px;color:var(--ink);font-size:14px}
+.guide-body p+p{margin-top:8px}.guide-body a{font-weight:600;white-space:nowrap}
+.guide-body kbd{display:block;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 10px;font:14px var(--mono);user-select:all}
+#witness .intro{padding-top:27px}
+@media(max-width:950px){
+  .guide-entry{padding:15px;gap:10px;grid-template-columns:32px 1fr 18px}
+  .guide-entry svg{width:32px;height:32px}.guide-body{padding:15px 16px}
+}
+@media(max-width:760px){
+  .guide{grid-template-columns:1fr;margin-top:14px}
+  .guide-body{grid-template-columns:1fr;gap:10px}
+  button.guide-entry{border-left:none;border-top:1px solid #c4d3c4;border-radius:0 0 9px 9px}
+  .guide-entry{padding:11px 13px;border-radius:9px 9px 0 0}.guide-entry strong{font-size:15px;gap:6px}
+  .guide-entry small{font-size:13px}.guide-entry em{font-size:10px}
+  #witness .intro{padding-top:21px}
+}
+@media(max-width:560px){
+  .tabs{flex-wrap:wrap;gap:0 17px}.tabs a{padding:8px 0 6px}
+}
 </style></head><body>
 <a href="#content" class="skip">Skip to evidence</a>
 <header class="topbar"><div class="mast wrap"><a href="#witness" class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DAX Counterexample Lab</a><span class="edition">v3.0.1</span>
@@ -40,6 +69,25 @@ main{min-height:70vh}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12}.intro{paddin
 </div></nav>
 <main id="content" class="wrap">
 <section id="witness" role="tabpanel" aria-labelledby="tab-witness" tabindex="0">
+<aside class="guide" aria-label="Explore the study or test a measure">
+<a class="guide-entry" href="./context-search.html">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 12l3-4 3 2 2-3"/></svg>
+<span><strong>Context Search Lab</strong><small>Explore 684 probes across 10 indicators and inspect bounded checks.</small></span>
+<span class="sign" aria-hidden="true">→</span>
+</a>
+<button class="guide-entry" type="button" id="studio-guide" aria-expanded="false" aria-controls="studio-steps">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M6 8l3 3-3 3m6 0h5"/></svg>
+<span><strong>Local Studio <em>v3.1 preview</em></strong><small>Check a measure from your .pbit template or model.bim.</small></span>
+<span class="sign" aria-hidden="true"></span>
+</button>
+<div class="guide-body" id="studio-steps" hidden>
+<div><p>From the repository root, start Studio with Python 3.11 or later.</p>
+<p><kbd>python lab.py studio</kbd></p>
+<p>Open the local address and choose <b>Context Probe</b>.</p></div>
+<div><p>Select <b>Upload model</b>, pick a measure and choose the axes to test. On Windows with Power BI Desktop, <b>Run native search</b> checks it locally on synthetic rows. <a href="https://github.com/brandon672/dax-counterexamples/blob/main/docs/README.md#import-a-power-bi-model">Model import guide</a></p>
+<p>Without Power BI, choose <b>Preview recorded run</b> to inspect a saved failure and its deletion checks.</p></div>
+</div>
+</aside>
 <div class="intro"><p class="eyebrow">Returning buyers · GPT-4.1 mini · Task 07</p><h1>Three transactions, one missing buyer</h1><p class="lead">Both stores report the right count. At the grand total the same DAX measure loses the only returning buyer. Remove one transaction to test why each row matters.</p></div>
 <div class="workspace">
 <article class="card"><div class="cardhead"><h2>Transaction ledger</h2><span class="step" id="row-count">3 of 3 rows</span></div><p class="scope">Reporting dates &nbsp; 28–30 January 2026</p>
@@ -255,6 +303,11 @@ IF(ISINSCOPE(D[Date]), Result, Result) + 0</code></pre></details>
 (() => {
   "use strict";
   const get = id => document.getElementById(id);
+  const studioGuide = get("studio-guide"), studioSteps = get("studio-steps");
+  studioGuide.addEventListener("click", () => {
+    studioSteps.hidden = !studioSteps.hidden;
+    studioGuide.setAttribute("aria-expanded", String(!studioSteps.hidden));
+  });
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function activate(name) {
     const current = tabs.find(tab => tab.hash === "#" + name) || tabs[0];

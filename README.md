@@ -1,36 +1,65 @@
 # DAX Counterexample Lab
 
-In a Power BI matrix of returning buyers, every daily count for every store agrees with the sales ledger. Even the store subtotals are correct. Cedar has one returning buyer, Juniper none. **The grand total says zero.**
+In a Power BI report, Cedar has one returning buyer and Juniper has none. A measure written by GPT-4.1 mini gets every daily count and both store subtotals right. **The grand total says zero.** [Try removing one of the three transactions](https://brandon672.github.io/dax-counterexamples/) and see which changes make zero the right answer.
 
-A syntax error would have stopped the review, but this DAX measure compiled and passed all six daily checks. Because Power BI evaluates the measure again at the total, selecting a second store can change the result even when that store has no sales.
+## Why check a measure across filters?
 
-Paste a definition such as `Store Revenue = SUM ( Sales[Amount] )` into **Context Probe** and choose a rule your measure should obey. For example, adding an idle store should leave revenue unchanged. The lab tests that relationship on synthetic data in Power BI, so you can check your own DAX or a model's first draft without writing a reference measure.
+When a large language model (LLM) writes DAX for a single store, the formula can appear to work because each row in the matrix supplies the store name. As soon as a slicer adds a second store or the matrix requests a total, Power BI evaluates the expression again, and that assumption can fail silently.
 
-If the measure breaks a rule, the lab reduces the failure to a **1-minimal counterexample** you can inspect. For four built-in tasks, you can also run an exhaustive check on small ledgers in Power BI, grouping equivalent cases such as those that differ only in store names.
+Even without a trusted formula to compare against, the analyst may know that selecting an idle store should leave the buyer count unchanged. **Metamorphic testing** turns that expectation into a check by comparing the same measure under two related filters, without a reference answer.
 
-[Try the three-row demo](https://brandon672.github.io/dax-counterexamples/) · [Open the context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Read the v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.1](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1) (2026-12-23)
+[Context Search Lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.1](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1) (2026-12-23) · [中文上手指南](docs/README.md#中文上手指南)
 
 ## Check your own measure
 
-Run Studio from the repository root with Python 3.11 or later.
+From the repository root, start the local workbench with Python 3.11 or later.
 
 ```console
 python lab.py studio
 ```
 
-Open the local URL printed in the terminal, choose **Context Probe** and load **Retail sales** to try a measure that returns zero whenever two stores are selected. The static preview works offline. On Windows with Power BI Desktop, choose **Run native search** to see which filters make the example fail, then try the same check on your own formula.
+Open the printed address and choose **Context Probe**. If you don't have Power BI Desktop, **Preview recorded run** lets you inspect a support billing example, switch filters and see why each surviving row matters. You can also try **Retail sales** and edit the DAX to see the static diagnosis change.
 
-On this branch, **Upload model** accepts a [Power BI template or Tabular model](docs/README.md#import-a-power-bi-model) alongside a schema JSON file. Pick a measure, then choose where each rule applies. Closing inventory, for example, adds across warehouses on the same day even though adding the two days' balances would count stock twice.
+### Import a report in the v3.1 preview
 
-If you don't have Power BI installed, **Preview recorded run** opens the support billing example with its original filters and deletion certificate. To try the same measure from a terminal, use the command below on a Windows machine with Power BI Desktop.
+1. In the development checkout, choose **Custom schema** and then **Upload model** to open a Power BI template (`.pbit`), Tabular Editor's `model.bim` or a schema JSON file. If you have a `.pbix`, [export a template first](docs/README.md#import-a-power-bi-model).
+2. Select an imported measure or paste a definition such as `Store Revenue = SUM ( Sales[Amount] )`. Review the inferred relationships and sample values, since Studio tests a synthetic ledger without querying your data source.
+3. Under **Business rules**, choose where each rule holds. Closing inventory, for example, adds across warehouses on a given day, but summing successive balances can count the same stock twice. The **Inventory** template limits **Additive totals** to **Entity only** (`additive_partition@entity`), while a rule without a suffix applies to both axes.
+4. On Windows with Power BI Desktop, choose **Run native search**. If the measure violates a rule, the report shows the filters and values side by side, with a ledger reduced to the rows needed to reproduce the failure.
+
+For a terminal workflow, suppose your report contains a measure called `Cash Received`. Replace the file and measure names as needed, then review `model.json` before the last command. Only that last step needs Power BI.
+
+```console
+python lab.py probe --from-model report.pbit --list-measures
+python lab.py probe --from-model report.pbit --init-schema model.json --extract-measure "Cash Received" --measure-out cash.dax
+python lab.py probe --schema model.json --formula cash.dax
+```
+
+The published v3.0.1 release supports Studio templates, [CSV and JSON schemas](docs/README.md#create-a-model-file) and `python lab.py probe --init-schema model.json`. To try a complete example without preparing a model, run the support billing check on Windows.
 
 ```console
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8
 ```
 
-Open the HTML report in `runs/`. Expand the deletion certificate to see why each row and filter selection survived. In a 1-minimal example, deleting any one of them either removes the contradiction or breaks a condition that the test depends on. If a colleague wants to reproduce your result, they can [replay the saved ZIP](docs/README.md#inspect-a-recorded-failure) on another machine without installing Power BI or connecting to your data source.
+## From a measure to a counterexample
 
-For the published v3.0.1 release, start with a Studio template or [create a model](docs/README.md#create-a-model-file) using `python lab.py probe --init-schema model.json`. Model import and axis selection are available in the development checkout.
+The analyzer uses the structure of the DAX expression and the model relationships to decide which filters to try first. As Tabular returns values, the scheduler adjusts the next choice. If the regular probes find no violation, four built-in tasks also offer exhaustive checks over small ledgers, grouping cases that differ only by an allowed renaming.
+
+```mermaid
+flowchart LR
+    accTitle: DAX filter context search
+    accDescr: A model, a measure and rules scoped by axis guide adaptive probes. Four built-in tasks also support bounded enumeration. A violation is reduced and saved for offline replay.
+    schema[".pbit / .bim<br/>CSV / JSON schema"] --> prior["Task-agnostic<br/>AST risk priors"]
+    dax["DAX measure"] --> prior
+    rules["Axis-scoped<br/>business rules"] --> probe["Online adaptive<br/>Tabular probes"]
+    prior --> probe
+    probe --> reduce["Joint multi-axis<br/>ddmin"]
+    probe -.->|Optional| bounded["Small-scope<br/>symmetry enumeration"]
+    bounded --> reduce
+    reduce --> proof["1-minimal witness<br/>Offline replay ZIP"]
+```
+
+Open the HTML report in `runs/` and expand the deletion certificate. A witness is **1-minimal** when removing any one remaining row or filter member either eliminates the contradiction or breaks a precondition of the test. A colleague can [replay the ZIP](docs/README.md#inspect-a-recorded-failure) without Power BI or access to your original report.
 
 ## Why the total stays at zero
 
@@ -42,13 +71,13 @@ For the [three-row example](docs/index.html#witness), count anyone who bought be
 | 3 | Juniper | Jan 28 | A buys during the period. |
 | 10 | Cedar | Jan 30 | J buys again during the period. |
 
-Cedar has one returning buyer, whereas Juniper has none. The GPT-4.1 mini draft gets both subtotals right because `SELECTEDVALUE(E[Entity])` identifies a single store in each row. At the total it returns BLANK, so the formula looks for current purchases with a blank store identifier.
+At Cedar, J qualifies as a returning buyer. At Juniper, A has no earlier purchase. The GPT-4.1 mini draft gets both subtotals right because `SELECTEDVALUE(E[Entity])` identifies a single store in each row. At the total it returns BLANK, so the formula looks for current purchases with a blank store identifier.
 
 [Remove line 3](https://brandon672.github.io/dax-counterexamples/) and watch the total. Although Juniper now has no sales, its name remains in the store dimension and the total still reads zero. Removing line 2 or line 10 instead breaks J's purchase history, so zero becomes correct.
 
 ## Six settings, ten business questions
 
-With a budget of six cells, one screen checked every daily value whereas the other traded three daily checks for two subtotals and a grand total. On the same question, the mixed screen caught the missing buyer but skipped a daily cell where Qwen returned BLANK for zero.
+A reviewer who can check six cells has a choice. Spending the entire budget on daily values covers every store-day, while trading three of those checks for two subtotals and a grand total tests how the measure behaves at a different level. On the returning-buyer question, the mixed screen caught the missing buyer but skipped a daily cell where Qwen returned BLANK for zero.
 
 | Model setting | Executable / 10 | Exact / 10 | Hidden-wrong drafts | Missed by detail | Missed by mixed |
 |---|---:|---:|---:|---:|---:|

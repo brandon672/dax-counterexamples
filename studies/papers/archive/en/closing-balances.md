@@ -34,9 +34,11 @@ The deliberately faulty control in the last column looks up the latest **actual 
 
 All six responses yielded distinct expressions. Four failed at definition, including all three from Phi and one from Qwen. Held-out data exposed errors in both executable Qwen measures. The detail-only screen falsely accepted one of the two. The mixed-level screen accepted neither. Wording A missed three screening cells. Wording B missed all nine, and both screens rejected it. Among all 84 ways to choose six of the nine cells, the six account-days were the only set that missed A's error. A passed the three BLANK probes. B incorrectly returned 230, −400 and 1,105. [Response-level records](https://github.com/brandon672/dax-counterexamples/blob/90e4da1/studies/account-balance/REPORT.md)
 
-This task was chosen because reporting dates can differ across accounts. Only two responses entered the false-acceptance denominator. These observations identify a reproducible failure mechanism. Its frequency in enterprise reports remains unknown. The project initiator commissioned Codex to design, implement and document the experiment. Model responses and engine readings were recorded automatically.
+We chose closing balances because accounts can report on different days. With only two responses in the false-acceptance denominator, we can reproduce the date error but cannot estimate its frequency in enterprise reports. The runner captured the model responses and native readings automatically.
 
-From the repository root, use Python 3.11 or later and a fresh output directory.
+OpenAI Codex assisted with the study design, implementation and writing.
+
+The replay uses Python 3.11 or later and writes to a new directory relative to the repository root.
 
 ```console
 python studies/account-balance/run_balance.py replay --out runs/balance-replay
