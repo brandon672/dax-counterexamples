@@ -249,6 +249,11 @@ class PostHocReplayTests(unittest.TestCase):
         self.assertGreater(gap("none", "all"), 0)
         for kind, value in (("draft", "07 Qwen2.5-Coder-7B"), ("task", "07"), ("family", "Qwen2.5-Coder")):
             self.assertLess(gap(kind, value), 0)
+        omitted = next(r for r in data if (r["detector"], r["unit"], r["omit"], r["excluded"]) ==
+                       ("B", "probes", "draft", "07 Qwen2.5-Coder-7B"))
+        self.assertEqual((omitted["n"], omitted["reachable"]), (10, 7))
+        self.assertEqual((omitted["adaptive_k12"], omitted["round_robin_k12"]), (7, 7))
+        self.assertEqual(round(140 * (omitted["round_robin"] - omitted["adaptive"])), -80)
 
     def test_union_is_scored_on_identical_orders_with_two_cost_units(self):
         def means(unit):

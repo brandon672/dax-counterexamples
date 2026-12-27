@@ -23,7 +23,7 @@ A and B can be evaluated without knowing the correct result. We finish the point
 
 ### Contracts drawn from the original questions
 
-The [core](../cross-model/core_tasks.py) and [advanced](../cross-model/advanced_tasks.py) specifications determine the following bindings. We first score the two nullability rules on the six requested tasks (02, 03, 04, 05, 07, 09), then evaluate A over all ten tasks with the additional count and support checks.
+The [core](../cross-model/core_tasks.py) and [advanced](../cross-model/advanced_tasks.py) specifications determine the following bindings. We compare two profiles. The restricted profile applies two nullability rules to six indicators (02, 03, 04, 05, 07, 09). The full profile A covers all ten indicators and includes the count and eligibility checks.
 
 | Tasks | Single-cell checks and evidence required |
 | --- | --- |
@@ -164,7 +164,7 @@ The first command rebuilds the results in memory, checks all four CSV files byte
 | --- | --- |
 | [Inventory](posthoc-inventory.csv) | One row per formula. The four rule columns count failing scalar observations. `checked` counts cells with an applicable check. `six` counts probes flagged by the restricted profile, with empty fields outside its scope. A–D, both and unique counts are probes. |
 | [Curves](posthoc-curves.csv) | All four panels, tests, policies and cost units. Each budget includes the seed mean and inclusive interpolated 10th and 90th percentiles. Blank conditional summaries indicate no reachable hit. |
-| [Sensitivity](posthoc-sensitivity.csv) | Panel size, reachability, means and full area for each omission, including an unmodified baseline. |
+| [Sensitivity](posthoc-sensitivity.csv) | Panel size, reachability, mean QFC, mean detections at budget 12 and full area for each omission, including an unmodified baseline. |
 | [Contributions](posthoc-contributions.csv) | Per-draft means. Each `vs_*` term is (baseline mean − Adaptive mean) divided by the reachable draft count. Positive terms favor Adaptive. They sum to its mean advantage over that baseline. Unreachable drafts have blank entries. |
 
 [Original archive](../context-search/evidence.zip) SHA-256 `646de4d4aef07239194df671a85639fb7e45286e1df1022c08ca02b72a6b360b`

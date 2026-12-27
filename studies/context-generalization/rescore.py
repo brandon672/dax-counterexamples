@@ -94,9 +94,10 @@ def by_subset(grid, wrong, drafts, unit, mode):
     for kind, omitted, keys in exclusions(wrong, drafts):
         row = dict(unit=unit, detector=mode, omit=kind, excluded=omitted)
         for policy in STRATEGIES:
-            p = performance(grid, keys, mode, unit, policy)
+            p = performance(grid, keys, mode, unit, policy, curve=True)
             row.update(n=p["n"], reachable=p["reachable"])
             row[policy] = p["mean"]
+            row[policy + "_k12"] = p["k12"]
             row[policy + "_full_area"] = p["full_area"]
         yield row
 
