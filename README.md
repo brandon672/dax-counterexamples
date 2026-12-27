@@ -8,7 +8,7 @@ When a large language model (LLM) writes DAX for a single store, the formula can
 
 Even without a trusted formula to compare against, the analyst may know that selecting an idle store should leave the buyer count unchanged. **Metamorphic testing** turns that expectation into a check by comparing the same measure under two related filters, without a reference answer.
 
-[Context Search Lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.0.1](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1) (2026-12-23) · [中文上手指南](docs/README.md#中文上手指南)
+[Context Search Lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.1.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0) (2026-12-24) · [中文上手指南](docs/README.md#中文上手指南)
 
 ## Check your own measure
 
@@ -20,9 +20,9 @@ python lab.py studio
 
 Open the printed address and choose **Context Probe**. If you don't have Power BI Desktop, **Preview recorded run** lets you inspect a support billing example, switch filters and see why each surviving row matters. You can also try **Retail sales** and edit the DAX to see the static diagnosis change.
 
-### Import a report in the v3.1 preview
+### Import a Power BI model
 
-1. In the development checkout, choose **Custom schema** and then **Upload model** to open a Power BI template (`.pbit`), Tabular Editor's `model.bim` or a schema JSON file. If you have a `.pbix`, [export a template first](docs/README.md#import-a-power-bi-model).
+1. In **Context Probe**, choose **Custom schema** and then **Upload model** to open a Power BI template (`.pbit`), Tabular Editor's `model.bim` or a schema JSON file. If you have a `.pbix`, [export a template first](docs/README.md#import-a-power-bi-model).
 2. Select an imported measure or paste a definition such as `Store Revenue = SUM ( Sales[Amount] )`. Review the inferred relationships and sample values, since Studio tests a synthetic ledger without querying your data source.
 3. Under **Business rules**, choose where each rule holds. Closing inventory, for example, adds across warehouses on a given day, but summing successive balances can count the same stock twice. The **Inventory** template limits **Additive totals** to **Entity only** (`additive_partition@entity`), while a rule without a suffix applies to both axes.
 4. On Windows with Power BI Desktop, choose **Run native search**. If the measure violates a rule, the report shows the filters and values side by side, with a ledger reduced to the rows needed to reproduce the failure.
@@ -35,7 +35,7 @@ python lab.py probe --from-model report.pbit --init-schema model.json --extract-
 python lab.py probe --schema model.json --formula cash.dax
 ```
 
-The published v3.0.1 release supports Studio templates, [CSV and JSON schemas](docs/README.md#create-a-model-file) and `python lab.py probe --init-schema model.json`. To try a complete example without preparing a model, run the support billing check on Windows.
+If you don’t have a template, start with [CSV or JSON](docs/README.md#create-a-model-file) or generate a sample schema with `python lab.py probe --init-schema model.json`. To try a complete example without preparing a model, run the support billing check on Windows.
 
 ```console
 python lab.py probe --schema examples/custom-schema/model.json --formula examples/custom-schema/measure.dax --budget 8
@@ -110,7 +110,7 @@ With Python alone, run `python lab.py probe verify` to reconstruct the search re
 
 | Study | Paper files | Explore |
 |---|---|---|
-| **v3.0.1 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
+| **v3.1.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
 | **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
 
 For a walkthrough of the recorded failure and a guide to the [source layout](docs/README.md#source-map), see the [command guide](docs/README.md).

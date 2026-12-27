@@ -1,8 +1,8 @@
 # Run the lab
 
-[Import a model](#import-a-power-bi-model) · [中文上手指南](#中文上手指南) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.0.1 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.0.1)
+[Import a model](#import-a-power-bi-model) · [中文上手指南](#中文上手指南) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0) · 2026-12-24
 
-[Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results. The v3.1 development branch adds Power BI model import, separate rules for each axis and a recorded Studio preview. These features are absent from the v3.0.1 release archive.
+[Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results. You can also open a Power BI template, select a measure and decide which rules apply across stores, dates or both.
 
 For a first look, open [the local context lab](context-search.html) in your browser and select **Witnesses**. On task 07, choose the GPT-4.1 mini draft and add an idle store to the filter. Although the same sale remains visible, the buyer count drops from one to zero because `SELECTEDVALUE` can no longer identify a single store.
 
@@ -122,7 +122,7 @@ Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row b
 
 ## 中文上手指南
 
-想看看工具怎样找出总计里的错误，可以在项目根目录运行 `python lab.py studio`，打开终端显示的本机网址，进入 **Context Probe**。下面用到的模型导入、按轴选规则和录制预览都在 v3.1 开发分支中，下载的 v3.0.1 源码包仍保留当时的功能。
+想看看工具怎样找出总计里的错误，可以在项目根目录运行 `python lab.py studio`，打开终端显示的本机网址，进入 **Context Probe**。下载 v3.1.0 源码包后，解压就能看录制样例，也可以直接导入自己的模型，分别设置门店和日期上的检查规则。
 
 **先看一次实测。** 即使电脑没装 Power BI，也能点 **Preview recorded run**，对照客服计费案例中的 A 组、B 组和两组合计。两组分别报了 37 分钟和 27 分钟，合计应为 64 分钟，公式却给出了 33⅔ 分钟。展开 **1-minimal certificate**，可以逐项查看为什么不能再删一行记录或一个筛选项。这里回放的是随项目保存的样例，编辑器里的公式不会被执行或覆盖。
 

@@ -6,11 +6,11 @@ authors:
   - family-names: Wang
     given-names: Hongyu
     website: "https://github.com/brandon672"
-version: "3.0.1"
-date-released: 2026-12-23
+version: "3.1.0"
+date-released: 2026-12-24
 repository-code: "https://github.com/brandon672/dax-counterexamples"
 license: MIT
-abstract: "DAX Counterexample Lab tests measures on synthetic filter contexts in Microsoft Tabular. It searches for violations of user-declared relations, minimizes the failing ledgers and replays the evidence offline. The accompanying study compares four search policies on ten business indicators, checks four bounded domains and evaluates two rounds of repair with a public regression guard."
+abstract: "DAX Counterexample Lab tests measures on synthetic filter contexts in Microsoft Tabular. Analysts can import a Power BI template or model.bim, specify which rules hold across entities or dates and replay a reduced counterexample offline. The accompanying study compares four search policies on ten business indicators, checks four bounded domains and evaluates two rounds of repair with a public regression guard."
 keywords:
   - DAX
   - Power BI
