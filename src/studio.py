@@ -481,13 +481,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._reply(200, result)
 
     def _probe_post(self, owner, body):
-        from probe import parse_schema, plan_risks, probe_plan
+        from probe import GENERATORS, parse_schema, plan_risks, probe_plan
         preview = self.path == "/api/probe/risks"
         try:
             data = loads(body.decode("utf-8"))
             if (not isinstance(data, dict) or ("task" in data) == ("schema" in data)
-                    or data.keys() - {"task", "schema", "formula", "budget", "bounded"}):
+                    or data.keys() - {"task", "schema", "formula", "budget", "bounded", "generator"}):
                 return self._error(400, "Choose a built-in task or supply a schema.")
+            if "generator" in data and ("schema" not in data or data["generator"] not in GENERATORS.values()):
+                return self._error(400, "Choose a supported row generator for a custom schema.")
             formula = data.get("formula")
             if not isinstance(formula, str) or not formula.strip() or "\x00" in formula:
                 return self._error(400, "Enter a measure definition or DAX expression.")
@@ -512,10 +514,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400, "The probe request must be valid UTF-8 JSON with unique fields.")
         try:
             schema = parse_schema(model.removeprefix("\ufeff")) if model is not None else None
-            plan = probe_plan(task=task, schema=schema, expression=formula, budget=budget, bounded=bound)
+            plan = probe_plan(task=task, schema=schema, expression=formula, budget=budget, bounded=bound,
+                              generator=data.get("generator"))
             if preview:
-                return self._reply(200, {"valid": True, "ranking": plan_risks(plan),
-                                         "measure_name": plan.get("measure_name")})
+                result = {"valid": True, "ranking": plan_risks(plan), "measure_name": plan.get("measure_name")}
+                if schema is not None:
+                    from dax_conditions import analyze
+                    from probe_schema import contract
+                    scan = analyze(contract(schema), plan["expression"])
+                    result["conditions"] = [atom["text"] for atom in scan["atoms"]]
+                    result["unsupported"] = scan["unsupported"]
+                return self._reply(200, result)
         except (ValueError, KeyError, TypeError, RecursionError) as exc:
             # A partial edit is a preview result, while the same input at
             # submission time is an invalid job request.

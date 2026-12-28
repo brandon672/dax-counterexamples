@@ -63,6 +63,10 @@ select,input{max-width:100%;font-size:14px}
 .settings #run{margin-left:auto;padding:9px 15px}
 #run:enabled:hover{background:#083f3b}
 #engine{padding:8px 16px 13px;font-size:12px}
+#conditionPreview{border-top:1px solid var(--line);padding:10px 16px 13px;overflow-wrap:anywhere;background:#f7faf6}
+#conditionTitle{font-size:13px;margin:0 0 3px}
+#conditionHint{font-size:12px}
+#conditionList{font:12px/1.5 var(--mono);max-height:125px;overflow:auto;margin:6px 0 0;padding:0 0 0 18px}
 .signals{margin-top:15px;overflow-wrap:anywhere}
 .signals>p{margin:4px 0 8px}
 .live{padding:1px 7px;background:var(--pale);color:var(--teal);border-radius:4px;font-size:12px;font-weight:600}

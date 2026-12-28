@@ -70,12 +70,23 @@
           </div>
           <div class="settings">
             <label for="budget">Probe budget <input id="budget" type="number" min="1" max="60" value="5" required disabled></label>
+            <label for="generator" id="generatorLabel">Test rows
+              <select id="generator" disabled>
+                <option value="conditioned-v1">Condition-aware</option>
+                <option value="baseline-v2">Random baseline</option>
+              </select>
+            </label>
             <label for="bounded" id="boundLabel" hidden>Bounded check
               <select id="bounded"><option value="">Off</option><option value="1">1 row</option><option value="2">2 rows</option><option value="3">3 rows</option></select>
             </label>
             <button id="run" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Run native search</button>
           </div>
           <p id="engine"></p>
+          <div id="conditionPreview" hidden>
+            <h3 id="conditionTitle"></h3>
+            <p id="conditionHint"></p>
+            <ul id="conditionList"></ul>
+          </div>
         </section>
         <section class="sheet signals" aria-labelledby="riskTitle">
           <div class="row"><h2 id="riskTitle">Static risk signals</h2><span class="live" id="scan">Loading</span></div>

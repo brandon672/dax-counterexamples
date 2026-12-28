@@ -20,6 +20,8 @@ Use your own tables
   python lab.py probe --schema model.json --formula measure.dax
 
   Save one Name = expression or a bare expression in a UTF-8 file.
+  Custom probes target recognized filters. Use --generator baseline
+  to compare the original inputs, then check which rows actually matched.
   In the model, use additive_partition@entity to sum across sites only.
   Use --out run.zip and --html run.html to replace local exports on reruns.
   See 'probe search --help' for budgets and 'probe init --help' for templates.

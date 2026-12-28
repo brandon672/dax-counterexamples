@@ -159,9 +159,24 @@ function renderSignals(ranking) {
   }
 }
 
+function previewConditions(result) {
+  const {conditions,unsupported} = result;
+  if (!conditions) return;
+  const aware = $("generator").value === "conditioned-v1";
+  $("conditionTitle").textContent = "Row conditions · "+conditions.length+" recognized";
+  $("conditionHint").textContent = !aware ? "Random rows follow the schema without using these conditions." :
+    conditions.length ? "The generator targets these values within the model’s allowed domains." :
+    "Without a recognized condition, the generator samples from the schema.";
+  const list = $("conditionList");
+  list.replaceChildren(...conditions.map(c=>text("li",c)));
+  for (const reason of unsupported) list.append(text("li","Unresolved · "+reason,"attention"));
+  list.hidden = !list.childElementCount;
+  $("conditionPreview").hidden = false;
+}
+
 function controls() {
   const locked = busy || importing || !options;
-  for (const id of ["task","schema","browse","upload","budget","bounded","formula","measures"]) {
+  for (const id of ["task","schema","browse","upload","budget","generator","bounded","formula","measures"]) {
     $(id).disabled = locked;
   }
   $("rules").disabled = locked || !rulesReady;
@@ -182,7 +197,8 @@ function input() {
   if (bytes(formula) > 24576) throw new Error("The measure exceeds 24 KiB.");
   if (custom && bytes(schema) > 32768) throw new Error("The schema exceeds 32 KiB.");
   if (!$("budget").checkValidity()) throw new Error("Enter a whole number from 1 to 60.");
-  const query = {formula,budget:$("budget").valueAsNumber,...(custom ? {schema} : {task:selected})};
+  const query = {formula,budget:$("budget").valueAsNumber,
+    ...(custom ? {schema,generator:$("generator").value} : {task:selected})};
   if (!$("boundLabel").hidden && $("bounded").value) query.bounded = Number($("bounded").value);
   if (bytes(JSON.stringify(query)) > 96 * 1024) throw new Error("The request exceeds 96 KiB.");
   return query;
@@ -197,6 +213,7 @@ function diagnose() {
   $("outcome").hidden = true;
   $("report").removeAttribute("src");
   $("scan").textContent = "Checking…";
+  $("conditionPreview").hidden = true;
   $("risks").replaceChildren();
   if (selected === "custom") contract(null);
   pending = setTimeout(async()=>{
@@ -208,6 +225,7 @@ function diagnose() {
       if (query.schema) contract(JSON.parse(query.schema.replace(/^\uFEFF/, "")));
       $("measureName").textContent = result.measure_name || "";
       renderSignals(result.ranking);
+      previewConditions(result);
       $("scan").textContent = "Live · local";
       valid = true;
     } catch (error) {
@@ -231,6 +249,7 @@ function select(key, template = currentTemplate, fresh = false) {
   $("task").value = key;
   const task = options.tasks.find(t=>t.id===key);
   $("custom").hidden = !!task;
+  $("generatorLabel").hidden = !!task;
   $("measurePicker").hidden = !!task || !template.measures?.length;
   $("boundLabel").hidden = !task?.bounded;
   $("bounded").value = "";
@@ -362,11 +381,15 @@ async function run() {
     if (state.status !== "reviewed") throw new Error(state.message || "Incomplete native run.");
     const s = state.summary;
     const found = s.status === "violation";
-    const title = found ? human(s.axiom)+" violated" : s.status === "runtime_error" ?
-      "The measure failed to execute" : "No violation in the tested contexts";
-    const detail = found ? s.checks+" single deletions checked." : "A limited search cannot establish correctness.";
-    status(found || s.status === "runtime_error" ? "findings" : "passed",title,
-           s.steps+" adaptive "+(s.steps===1 ? "probe" : "probes")+". "+detail);
+    const failed = s.status === "runtime_error";
+    const title = found ? human(s.axiom)+" violated" : failed ?
+      "The measure failed to execute" : "No violation observed";
+    const note = [s.steps+" adaptive "+(s.steps===1 ? "probe" : "probes")+"."];
+    if (found) note.push(s.checks+" single deletions checked.");
+    else if (failed) note.push("Check the error cells in the search history.");
+    else if (s.quality) note.push("Evidence quality: "+s.quality.level+".",...s.quality.reasons);
+    else note.push("A limited search cannot establish correctness.");
+    status(found || failed ? "findings" : "observed",title,note.join(" "));
     showReport(state.report,state.archive);
   } catch (error) {
     status("error","Search incomplete",error.message);
@@ -397,7 +420,7 @@ $("schema").addEventListener("input",()=>{
   $("fileStatus").textContent = "Editing model contract · 32 KiB limit.";
   diagnose();
 });
-for (const id of ["formula","budget","bounded"]) $(id).addEventListener("input",diagnose);
+for (const id of ["formula","budget","generator","bounded"]) $(id).addEventListener("input",diagnose);
 $("run").addEventListener("click",run);
 $("formula").addEventListener("keydown",event=>{
   if ((event.ctrlKey || event.metaKey) && event.key==="Enter") {

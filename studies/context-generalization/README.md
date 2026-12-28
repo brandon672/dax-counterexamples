@@ -151,6 +151,8 @@ A prospective comparison would freeze eligibility rules, budgets and a new set o
 
 ## Offline reproduction
 
+The [input coverage study](conditions/README.md) uses a separate synthetic development panel to test whether generated rows reach formula filters. Its recordings are excluded from the fixed-order analysis above.
+
 From the repository root with Python 3.11 or later, run
 
 ```sh

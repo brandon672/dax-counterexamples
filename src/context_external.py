@@ -95,10 +95,29 @@ def observe(spec, model, expression, case, evaluate):
     return row
 
 
+def inputs(spec, expr, seed, generator):
+    """Keep the sampler version independent of the search strategy."""
+    import condition_pool
+    import dax_conditions
+    analysis = dax_conditions.analyze(schema.contract(spec), expr)
+    if generator == "baseline-v2":
+        pool = schema.pool(spec, seed)
+    elif generator == condition_pool.VERSION:
+        pool = condition_pool.pool(spec, seed, analysis)
+    else:
+        raise ValueError("Unknown input generator.")
+    return pool, analysis
+
+
 def run(plan, evaluate, *, legacy_calendar=False):
     spec, expr = plan["schema"], plan["expression"]
     model = schema.contract(spec)
-    pool = schema.pool(spec, plan["seed"], legacy_calendar=legacy_calendar)
+    if "generator" in plan:
+        if legacy_calendar:
+            raise ValueError("External v1 uses only the archived calendar.")
+        pool, analysis = inputs(spec, expr, plan["seed"], plan["generator"])
+    else:
+        pool = schema.pool(spec, plan["seed"], legacy_calendar=legacy_calendar)
     laws = [schema.law(spec, case) for _, case in pool]
     steps, reduction = [], None
 
@@ -118,4 +137,8 @@ def run(plan, evaluate, *, legacy_calendar=False):
             reduction = minimize(case, lambda c: schema.law(spec, c), measure, row_keys=spec["keys"])
             reduction["initial"] = case
             break
-    return dict(steps=steps, reduction=reduction, scope=None, pool_sha256=input_hash(pool))
+    result = dict(steps=steps, reduction=reduction, scope=None, pool_sha256=input_hash(pool))
+    if "generator" in plan:
+        from probe_quality import diagnose
+        result["quality"] = diagnose(spec, analysis, pool, steps, plan["generator"])
+    return result

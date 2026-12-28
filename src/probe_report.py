@@ -49,6 +49,66 @@ def _detail(name, title, body):
     return f'<details id="{name}"><summary>{title}</summary>{body}</details>'
 
 
+def _coverage(q):
+    total, eligible = q["contexts"], q["eligible"]
+
+    def ratio(n):
+        if n is None or not total:
+            return "unknown"
+        return f"{n}/{total} ({n/total:.1%})"
+
+    unresolved = q.get("unknown_contexts")
+    note = f" Indeterminate matches: {unresolved}." if unresolved else ""
+    return (f"Contexts with visible rows: {ratio(q['nonempty'])}. "
+            f"Contexts with a matching row: {ratio(eligible)}.{note} "
+            f"Distinct outputs: {q['distinct_outputs']}. "
+            f"Filter selections: {q['selections']}. Grouping shapes: {q['states']}.")
+
+
+_SAMPLING_NOTE = ("Counts include each appearance of a row under the outer filters of a search probe. "
+                  "They exclude later attempts to shrink a witness. "
+                  "Input matches do not establish which DAX branches ran.")
+
+
+def quality_lines(q):
+    """Compact text for both live probes and offline replays."""
+    lines = [f"Evidence quality: {q['level']} ({q['generator']})", *q["reasons"], _coverage(q),
+             f"Recognized conditions: {len(q['conditions'])}"]
+    for c in q["conditions"]:
+        lines.append(f"  {c['text']}  |  matched {c['yes']}, missed {c['no']}, unknown {c['unknown']}")
+    for b in q["boundaries"]:
+        lines.append(f"  {b['text']}  |  below {b['below']}, equal {b['equal']}, above {b['above']}")
+    lines.extend(f"  Unresolved: {item}" for item in q["unsupported"])
+    lines.append(_SAMPLING_NOTE)
+    return lines
+
+
+def _quality(q):
+    conditions = q["conditions"]
+    body = [f'<section id="quality"><h2>Evidence quality: {_h(q["level"])}</h2>']
+    if q["reasons"]:
+        body.append("<ul>" + "".join(f"<li>{_h(r)}</li>" for r in q["reasons"]) + "</ul>")
+    body.append(f'<p>{_h(_coverage(q))}</p>')
+    body.append(f'<p class="note">{_h(q["generator"])} · Recognized conditions: {len(conditions)}. '
+                f'{_SAMPLING_NOTE}</p></section>')
+    if conditions:
+        rows = ((False, [_h(c[k]) for k in ("text", "yes", "no", "unknown")]) for c in conditions)
+        details = _table(["Condition", "Matched", "Missed", "Unknown"], rows)
+        if q["boundaries"]:
+            bounds = ((False, [_h(b[k]) for k in ("text", "below", "equal", "above")]) for b in q["boundaries"])
+            details += "<h3>Thresholds</h3>" + _table(["Boundary", "Below", "Equal", "Above"], bounds)
+        body.append(_detail("conditions", "Row matches and boundaries", details))
+    if q.get("groups"):
+        groups = ((False, [_h(g["operator"]), _SIDE[g["side"]], _h(g["entities"]),
+                           _h(g["dates"]), _h(g["observations"])]) for g in q["groups"])
+        body.append(_detail("groups", "Filter and grouping states",
+                            _table(["Operator", "View", "Entities", "Dates", "Observations"], groups)))
+    if q["unsupported"]:
+        why = "".join(f"<li>{_h(item)}</li>" for item in q["unsupported"])
+        body.append(_detail("unsupported", f'Unsupported conditions · {len(q["unsupported"])}', f"<ul>{why}</ul>"))
+    return "".join(body)
+
+
 def _external_views(model, case, result):
     axes = model.get("axes", {"entity": ["E", "Entity"], "date": ["D", "Date"]})
     sides = ("a", "b", "union") if "union" in case else ("left", "right")
@@ -157,10 +217,14 @@ def render(data, *, recorded=False):
                 f'· Native requests {len(data["receipts"])}</p>']
     if data["reduction"]:
         sections.append(_witness(plan, data["reduction"]))
+    elif errors or scope and scope["counts"]["errors"]:
+        sections.append('<section><h1>Execution errors</h1><p>Some contexts failed to evaluate. '
+                        'Inspect the error cells before interpreting the other results.</p></section>')
     else:
-        state = "Execution errors" if errors or scope and scope["counts"]["errors"] else "No violation observed"
-        sections.append(f'<section><h1>{state}</h1><p>The run found no semantic contradiction. '
-                        'Other inputs or untested rules may still expose one.</p></section>')
+        sections.append('<section><h1>No violation observed</h1><p>Other inputs or untested rules '
+                        'may still expose a contradiction.</p></section>')
+    if data.get("quality"):
+        sections.append(_quality(data["quality"]))
     if scope:
         counts = scope["counts"]
         text = (f'<section><h2>Bounded checks · {_label(scope["status"])}</h2>'

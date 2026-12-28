@@ -392,6 +392,7 @@ def render_report(data):
 CUSTOM_FORMAT = "dax-custom-search-v2"
 EXTERNAL_V1 = "dax-schema-probe-v1"
 EXTERNAL_FORMAT = "dax-schema-probe-v2"
+GENERATORS = {"baseline": "baseline-v2", "conditioned": "conditioned-v1"}
 SCHEMA_BYTES = 32 * 1024
 
 
@@ -435,7 +436,7 @@ def probe_plan(*, expression, **options):
 
 
 def _validated_plan(*, task=None, schema=None, expression, measure_name=None, budget=5,
-                    seed=0, strategy="adaptive", bounded=None):
+                    seed=0, strategy="adaptive", bounded=None, generator=None):
     """Check the plan before Studio allocates a worker or the CLI opens a catalog."""
     if (task is None) == (schema is None):
         raise ValueError("Choose exactly one built-in task or external schema.")
@@ -449,6 +450,10 @@ def _validated_plan(*, task=None, schema=None, expression, measure_name=None, bu
         raise ValueError("Bounded domains are defined only for 01, 03, 04 and 07 with 1 to 3 rows.")
     plan = dict(task=task, expression=expression, seed=seed, strategy=strategy,
                 budget=budget, bounded=bounded)
+    if generator is not None:
+        if schema is None or generator not in GENERATORS.values():
+            raise ValueError("Choose a supported generator for an external schema.")
+        plan["generator"] = generator
     if measure_name is not None:
         if not isinstance(measure_name, str) or not measure_name.strip() or not measure_name.isprintable():
             raise ValueError("Use a nonempty, single-line measure name.")
@@ -491,6 +496,12 @@ def _live(plan, *, progress=False):
     from axiom_study import Receipts
     from minimize_native import NativeSession
     version = EXTERNAL_FORMAT if "schema" in plan else CUSTOM_FORMAT
+    # Only new recordings get the current default. A missing generator in an
+    # archived v1/v2 plan identifies the exact historical pool and result shape.
+    if "schema" in plan and "generator" not in plan:
+        plan = dict(plan, generator=GENERATORS["conditioned"])
+    elif "schema" not in plan:
+        plan = dict(plan, diagnostics="inputs-v1")
     with NativeSession() as session:
         data = _custom(plan, Receipts(session=session), progress=progress, version=version)
     _verify_custom(data)
@@ -523,9 +534,12 @@ def execute_plan(plan, output):
     reduced = data["reduction"]
     errors = (any(s["state"] == "runtime_error" for s in data["steps"])
               or (data["scope"] and data["scope"]["counts"]["errors"]))
-    return dict(status="violation" if reduced else "runtime_error" if errors else "no_violation",
-                axiom=reduced["case"]["axiom"] if reduced else None,
-                steps=len(data["steps"]), checks=len(reduced["trace"]["certificate"]) if reduced else 0)
+    summary = dict(status="violation" if reduced else "runtime_error" if errors else "no_violation",
+                   axiom=reduced["case"]["axiom"] if reduced else None,
+                   steps=len(data["steps"]), checks=len(reduced["trace"]["certificate"]) if reduced else 0)
+    if q := data.get("quality"):
+        summary["quality"] = dict(level=q["level"], reasons=q["reasons"][:1])
+    return summary
 
 
 def _custom(plan, evaluate, *, progress=False, version=CUSTOM_FORMAT):
@@ -572,8 +586,13 @@ def _custom(plan, evaluate, *, progress=False, version=CUSTOM_FORMAT):
         if progress:
             print(f"Reducing {case['axiom']}...", flush=True)
         reduced = minimize_context(tid, expression, case, evaluate, calibrate=False)
-    return {"format": version, "plan": plan, "ranking": ranking, "steps": steps,
+    data = {"format": version, "plan": plan, "ranking": ranking, "steps": steps,
             "scope": scope, "reduction": reduced, "receipts": evaluate.used}
+    if version == CUSTOM_FORMAT and plan.get("diagnostics") == "inputs-v1":
+        from context_scenarios import scenarios
+        from probe_quality import fixed_inputs
+        data["quality"] = fixed_inputs(tid, expression, scenarios(tid, DEFAULT_SEED), steps)
+    return data
 
 
 def _verify_custom(data):
@@ -672,12 +691,20 @@ def _show_custom(data):
             from probe_schema import contract
             dimensions = [t for t, _ in contract(data["plan"]["schema"])["axes"]]
         _show_counterexample(data["reduction"], dimensions)
+    elif errors or (scope and scope["counts"]["errors"]):
+        print("Execution errors prevented a complete comparison.")
     else:
-        print("No semantic violation found in the checked cases. Unchecked inputs may still fail.")
+        print("No violation observed in the checked cases.")
         print("Self-consistency alone does not establish that a formula computes the intended measure.")
+    if q := data.get("quality"):
+        from probe_report import quality_lines
+        for line in quality_lines(q):
+            print(line)
 
 
 def budget_search(args, parser):
+    if args.generator and not args.schema:
+        parser.error("--generator requires --schema. Replay uses the recorded generator.")
     if args.task or args.schema or args.replay_custom:
         if args.report or args.traces or args.check:
             parser.error("Study output options do not apply to a custom search.")
@@ -706,7 +733,7 @@ def budget_search(args, parser):
             schema = parse_schema(args.schema.read_text("utf-8-sig")) if args.schema else None
             plan = probe_plan(task=args.task, schema=schema, expression=args.formula.read_text("utf-8-sig"),
                               seed=args.seed if args.seed is not None else 0, strategy=args.strategy or "adaptive",
-                              budget=args.budget or 5, bounded=args.bounded)
+                              budget=args.budget or 5, bounded=args.bounded, generator=GENERATORS.get(args.generator))
             data = _live(plan, progress=True)
         _save_custom(data, out=args.out, html=args.html)
         if args.out:
@@ -872,6 +899,8 @@ def main():
     budgets.add_argument("--out", type=Path, help="Save or replace a local ZIP with the measure and results")
     budgets.add_argument("--formula", type=Path, help="UTF-8 file with a measure definition or bare expression")
     budgets.add_argument("--strategy", choices=STRATEGIES, help="Live policy (default adaptive)")
+    budgets.add_argument("--generator", choices=tuple(GENERATORS),
+                         help="External schemas only. Target known filters (conditioned, default) or sample the original pool (baseline).")
     budgets.add_argument("--seed", type=int, help="Live order seed (default 0)")
     budgets.add_argument("--budget", type=int, choices=range(1, 73), metavar="K", help="Live probe limit (default 5)")
     budgets.add_argument("--report", type=Path, help="Write the budget tables to a fresh Markdown file")
