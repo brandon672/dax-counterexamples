@@ -110,8 +110,9 @@ def bindings(axioms):
 def _validated(spec):
     required = {"schema", "measure_table", "keys", "relationships", "axioms"}
     _require(isinstance(spec, dict) and required <= spec.keys()
-             and not spec.keys() - required - {"axes", "domains"},
-             "Supply schema, measure_table, keys, relationships and axioms. Optional fields are axes and domains.")
+             and not spec.keys() - required - {"axes", "domains", "query_axioms", "hierarchy"},
+             "Supply schema, measure_table, keys, relationships and axioms. "
+             "Optional fields are axes, domains, query_axioms and hierarchy.")
     schema, keys = spec["schema"], spec["keys"]
     _names(schema, 6, "tables")
     for name, columns in schema.items():
@@ -147,6 +148,9 @@ def _validated(spec):
             _require(len({v.casefold() if isinstance(v, str) else v for v in values}) == len(values),
                      f"Duplicate domain value in {table}[{col}].")
     model = dict(schema=schema, measure_table=spec["measure_table"], axes=axes, relationships=links)
+    if "query_axioms" in spec or "hierarchy" in spec:
+        from shape_cases import validate_options
+        validate_options(spec, model)
     return model, scopes
 
 

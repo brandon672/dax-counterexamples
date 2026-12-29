@@ -660,6 +660,14 @@ def _show_counterexample(reduced, dimensions=("E", "D")):
                 print("    " + " | ".join(rows[0]))
                 for record in rows:
                     print("    " + " | ".join(value(record[k]) for k in rows[0]))
+    if "groups" in case:
+        for cell in row["cells"]:
+            print(f"  {cell['shape']} -> {value(cell['actual'])}   visible {cell['visible_by_table']}")
+            for i, (table, col) in enumerate(cell["fields"]):
+                print(f"    {table}[{col}]  ISINSCOPE={cell['scope'][i]}  "
+                      f"HASONEVALUE={cell['one'][i]}  rolled={cell['rolled'][i]}")
+        print("The two views have the same effective members and fact rows but different values.")
+        return
     sides = ("a", "b", "union") if "union" in case else ("left", "right")
     for side, cell in zip(sides, row["cells"], strict=True):
         pick = case[side]
@@ -675,6 +683,11 @@ def _show_custom(data):
     errors = sum(s["state"] == "runtime_error" for s in steps)
     print(f"Completed search probes = {len(steps)}, runtime errors = {errors}, "
           f"recorded native requests = {len(data['receipts'])}.")
+    if data.get("shape_version"):
+        paired = [step for step in steps if "groups" in step]
+        print(f"Matrix comparisons = {len(paired)}. Grouping tests require explicit query_axioms.")
+        for step in paired:
+            print(f"  {step['cells'][1]['shape']}  {step['axiom']}  {step['state']}")
     if scope:
         counts = scope["counts"]
         print(f"Bounded {scope['status']} on canonical representatives only "

@@ -1,0 +1,70 @@
+{
+  "schema": {
+    "Store": {
+      "StoreName": "string",
+      "Region": "string"
+    },
+    "Calendar": {
+      "Day": "dateTime"
+    },
+    "Sales": {
+      "ID": "int64",
+      "Shop": "string",
+      "Sold": "dateTime",
+      "Amount": "int64"
+    }
+  },
+  "keys": {
+    "Sales": "ID"
+  },
+  "measure_table": "Sales",
+  "axes": {
+    "entity": [
+      "Store",
+      "StoreName"
+    ],
+    "date": [
+      "Calendar",
+      "Day"
+    ]
+  },
+  "relationships": [
+    {
+      "fromTable": "Sales",
+      "fromColumn": "Shop",
+      "toTable": "Store",
+      "toColumn": "StoreName"
+    },
+    {
+      "fromTable": "Sales",
+      "fromColumn": "Sold",
+      "toTable": "Calendar",
+      "toColumn": "Day"
+    }
+  ],
+  "hierarchy": [
+    [
+      "Store",
+      "Region"
+    ],
+    [
+      "Store",
+      "StoreName"
+    ]
+  ],
+  "axioms": [
+    "idle_member_invariance",
+    "additive_partition"
+  ],
+  "query_axioms": [
+    "subtotal_consistency"
+  ],
+  "domains": {
+    "Sales": {
+      "Amount": [
+        40,
+        60
+      ]
+    }
+  }
+}

@@ -49,7 +49,7 @@ def _request(spec, model, expression, case, sides):
                 for s, part in zip(sides, parts, strict=True)]}
 
 
-def _cell(spec, case, side, row, failed):
+def _cell(spec, case, side, row, failed, *, scope_value=0):
     choice = case[side]
     # A bidirectional link lets the filtered fact table narrow its dimension.
     # VALUES can therefore omit a selected member with no surviving facts.
@@ -58,7 +58,7 @@ def _cell(spec, case, side, row, failed):
     entities = sorted(e.replace("%", "%25").replace("|", "%7C") for e in effective["entities"])
     members = row["EntityMembers"]
     dates = row["DateMembers"]
-    if (row["PairSide"] != side or type(row["ScopeValue"]) is not int or row["ScopeValue"] != 0
+    if (row["PairSide"] != side or type(row["ScopeValue"]) is not int or row["ScopeValue"] != scope_value
             or any(x is not None and not isinstance(x, str) for x in (members, dates))
             or (sorted(members.split("|")) if members else []) != entities
             or (dates or "") != ",".join(sorted(effective["dates"]))):
@@ -130,15 +130,43 @@ def run(plan, evaluate, *, legacy_calendar=False):
         steps.append(dict(result, operator=op, index=index))
         return project_observation(result["cells"])
 
-    for index, decision in online_search(plan["strategy"], descriptors(pool), laws, query,
-                                         plan["seed"], priors(model, expr), budget=plan["budget"]):
+    # A declared matrix comparison takes the first slot, then alternates with
+    # the existing policy. Matrix observations never enter its feedback loop.
+    shapes = []
+    if spec.get("query_axioms"):
+        import shape_cases
+        import shape_native
+        import shape_reduce
+        shapes = shape_cases.pool(spec, model, pool)
+    ordinary = online_search(plan["strategy"], descriptors(pool), laws, query,
+                             plan["seed"], priors(model, expr), budget=plan["budget"])
+    diagnostic_pool = list(pool)
+    for slot in range(plan["budget"]):
+        if shapes and slot % 2 == 0:
+            case = shapes[slot // 2]
+            target = shape_cases.validate(spec, model, case)
+            row = shape_native.observe(spec, model, expr, case, evaluate)
+            # Diagnostics count the same native row in each view. The right
+            # view has a wider outer slicer, narrowed by its grouping keys.
+            operator = row["cells"][1]["shape"]
+            steps.append(dict(row, index=len(diagnostic_pool)))
+            diagnostic_pool.append((operator, dict(tables=case["tables"], left=target, right=target)))
+            if row["state"] == "metamorphic_violation":
+                reduction = shape_reduce.minimize(
+                    spec, case, lambda c: shape_cases.validate(spec, model, c),
+                    lambda c: shape_native.observe(spec, model, expr, c, evaluate))
+                break
+            continue
+        index, decision = next(ordinary)
         if decision == "metamorphic_violation":
             case = pool[index][1]
             reduction = minimize(case, lambda c: schema.law(spec, c), measure, row_keys=spec["keys"])
             reduction["initial"] = case
             break
     result = dict(steps=steps, reduction=reduction, scope=None, pool_sha256=input_hash(pool))
+    if shapes:
+        result.update(shape_version="matrix-v1", shape_pool_sha256=input_hash(shapes))
     if "generator" in plan:
         from probe_quality import diagnose
-        result["quality"] = diagnose(spec, analysis, pool, steps, plan["generator"])
+        result["quality"] = diagnose(spec, analysis, diagnostic_pool, steps, plan["generator"])
     return result

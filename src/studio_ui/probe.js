@@ -12,6 +12,7 @@ const labels = {
 };
 const drafts = new Map();
 const rules = new Map();
+const matrixRules = new Map();
 let options, selected, currentTemplate, pending, revision = 0, busy = false, valid = false;
 let imported, importing = false, rulesReady = false;
 const human = value => value.replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
@@ -62,6 +63,26 @@ function buildRules() {
     $("ruleList").append(row);
     rules.set(law,{check,axis});
   }
+  for (const [law, title, note] of [
+    ["grouping_invariance", "Grouped values", "Grouping by a store, date or both leaves the filtered value unchanged."],
+    ["subtotal_consistency", "Subtotals and totals", "A matrix rollup agrees with the same selection in a slicer."],
+    ["hierarchy_rollup_consistency", "Hierarchy rollups", ""]
+  ]) {
+    const row = text("div","","rule");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = "matrix-"+law;
+    check.value = law;
+    const description = text("small",note);
+    description.id = "note-"+law;
+    check.setAttribute("aria-describedby",description.id);
+    const label = text("label",title);
+    label.htmlFor = check.id;
+    label.prepend(check);
+    row.append(label,description);
+    $("matrixList").append(row);
+    matrixRules.set(law,{check,description});
+  }
 }
 
 function readModel() {
@@ -76,6 +97,7 @@ function formatModel(spec) {
 function syncRules() {
   const scopes = new Map();
   const hint = $("ruleHint");
+  let shapes = [], levels = [];
   try {
     const spec = readModel();
     if (!Array.isArray(spec?.axioms)) throw new Error();
@@ -85,6 +107,13 @@ function syncRules() {
           ![law,law+"@entity",law+"@date"].includes(value)) throw new Error();
       scopes.set(law,axis || "both");
     }
+    shapes = spec.query_axioms === undefined ? [] : spec.query_axioms;
+    if (!Array.isArray(shapes) || shapes.some(k => !matrixRules.has(k)) ||
+        new Set(shapes).size !== shapes.length) throw new Error();
+    if (Array.isArray(spec.hierarchy) && spec.hierarchy.every(level =>
+        Array.isArray(level) && level.length === 2 && level.every(v=>typeof v==="string"))) {
+      levels = spec.hierarchy.map(([t,c])=>t+"["+c+"]");
+    }
     const name = key => Array.isArray(spec.axes?.[key]) ? spec.axes[key][0] : null;
     hint.textContent = scopes.size ?
       "Entity · "+(name("entity") || "E")+"   /   Date · "+(name("date") || "D") :
@@ -93,6 +122,7 @@ function syncRules() {
   } catch {
     // A partial edit stays intact until the JSON and its rule names are readable.
     scopes.clear();
+    shapes = [];
     rulesReady = false;
     hint.textContent = "Check the JSON and its axioms list to enable the selectors.";
   }
@@ -101,6 +131,15 @@ function syncRules() {
     check.checked = scopes.has(law);
     axis.value = scopes.get(law) || "both";
     axis.disabled = !check.checked;
+  }
+  for (const [law, {check,description}] of matrixRules) {
+    check.checked = shapes.includes(law);
+    if (law === "hierarchy_rollup_consistency") {
+      // Keep an orphaned selection editable after someone removes a level in JSON.
+      check.disabled = levels.length < 2 && !check.checked;
+      description.textContent = levels.length >= 2 ? levels.join(" → ") :
+        "Declare a hierarchy in the schema to compare parent and leaf levels.";
+    }
   }
 }
 
@@ -114,6 +153,10 @@ function applyRules() {
     const {check,axis} = rules.get(law);
     if (check.checked) spec.axioms.push(axis.value === "both" ? law : law+"@"+axis.value);
   }
+  const queryOrder = new Set([...(spec.query_axioms || []), ...matrixRules.keys()]);
+  const enabled = [...queryOrder].filter(law=>matrixRules.get(law).check.checked);
+  if (enabled.length) spec.query_axioms = enabled;
+  else delete spec.query_axioms;
   $("schema").value = formatModel(spec);
   diagnose();
 }
@@ -180,6 +223,7 @@ function controls() {
     $(id).disabled = locked;
   }
   $("rules").disabled = locked || !rulesReady;
+  $("matrixRules").disabled = locked || !rulesReady;
   $("preview").disabled = busy || importing;
   for (const button of $("templates").children) button.disabled = locked;
   $("reset").disabled = locked || selected !== "custom" ||
@@ -384,7 +428,7 @@ async function run() {
     const failed = s.status === "runtime_error";
     const title = found ? human(s.axiom)+" violated" : failed ?
       "The measure failed to execute" : "No violation observed";
-    const note = [s.steps+" adaptive "+(s.steps===1 ? "probe" : "probes")+"."];
+    const note = [s.steps+" "+(s.steps===1 ? "probe" : "probes")+"."];
     if (found) note.push(s.checks+" single deletions checked.");
     else if (failed) note.push("Check the error cells in the search history.");
     else if (s.quality) note.push("Evidence quality: "+s.quality.level+".",...s.quality.reasons);
@@ -404,6 +448,7 @@ async function run() {
 buildRules();
 $("task").addEventListener("change",()=>select($("task").value));
 $("rules").addEventListener("change",applyRules);
+$("matrixRules").addEventListener("change",applyRules);
 $("preview").addEventListener("click",preview);
 $("measures").addEventListener("change",()=>{
   const i = $("measures").value;

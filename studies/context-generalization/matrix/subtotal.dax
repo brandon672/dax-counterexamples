@@ -1,0 +1,2 @@
+Revenue =
+IF(ISINSCOPE(Store[StoreName]) && NOT(ISINSCOPE('Calendar'[Day])), 0, SUM(Sales[Amount]))

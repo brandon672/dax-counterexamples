@@ -30,7 +30,7 @@ def _card(value):
 
 
 def _outputs(row):
-    return " · ".join("Error" if c["error"] else _value(c["actual"]) for c in row["cells"])
+    return " · ".join("Error" if c["error"] else _value(c["actual"]) for c in row["cells"]) or "No comparison"
 
 
 def _table(headers, rows, *, ledger=False):
@@ -165,8 +165,83 @@ def _view(view):
     return "".join(body) + "</div>"
 
 
+_MATRIX_CSS = """
+.matrix{table-layout:fixed;border:1px solid var(--line);margin-top:12px}
+.matrix th:first-child{width:40%}
+.matrix th[scope=row]{font-weight:500}
+.matrix td{font:13px/1.5 ui-monospace,Consolas,monospace}
+.matrix .reading td{font:650 clamp(15px,3vw,23px)/1.25 system-ui}
+.matrix .delta td{font-weight:650;background:#fff2df;color:#714120}
+.matrix .field th{color:var(--teal);background:var(--mint);font-family:ui-monospace,Consolas,monospace}
+.matrix th,.matrix td{padding:8px;overflow-wrap:anywhere}
+@media(max-width:480px){.matrix th,.matrix td{font-size:11px;padding:6px 4px}}
+"""
+
+
+def _shape_comparison(step):
+    """Keep both observations on screen, including on a narrow report iframe."""
+    if len(step["cells"]) != 2:
+        return "<p>No comparable pair was recorded.</p>"
+    left, right = step["cells"]
+    cells = (left, right)
+
+    def line(label, values, css=""):
+        columns = "".join(f"<td>{_h(v)}</td>" for v in values)
+        return f'<tr class="{css}"><th scope="row">{_h(label)}</th>{columns}</tr>'
+
+    def joined(values):
+        return ", ".join(map(str, values)) or "None"
+
+    def reading(c):
+        return "Error" if c["error"] else "BLANK" if c["actual"] is None else c["actual"]
+
+    body = [line("Output", map(reading, cells), "reading")]
+    for attr, caption in (("selection", "Selected"), ("members", "Effective")):
+        for axis in ("entities", "dates"):
+            body.append(line(f"{caption} {axis}", (joined(c[attr][axis]) for c in cells)))
+    for table in left["visible_by_table"]:
+        body.append(line(f"{table} · visible IDs", (joined(c["visible_by_table"][table]) for c in cells)))
+    for i, (table, col) in enumerate(right["fields"]):
+        body.append(f'<tr class="field"><th colspan="3">{_h(table)}[{_h(col)}]</th></tr>')
+        for attr, caption in (("scope", "ISINSCOPE"), ("one", "HASONEVALUE"), ("rolled", "Rolled up")):
+            flags = [c[attr][i] for c in cells]
+            body.append(line(caption, ("True" if v else "False" for v in flags),
+                             "delta" if flags[0] != flags[1] else ""))
+    headers = "".join(f'<th scope="col">{_label(c["shape"])}</th>' for c in cells)
+    levels = " → ".join(f'{_h(g["table"])}[{_h(g["column"])}] '
+                        + ("(rolled up)" if g["rolled"] else f'= {_value(g["value"])}') for g in step["groups"])
+    return (f'<p class="note">Matrix levels · {levels}</p>'
+            f'<table class="matrix" aria-label="Native query comparison"><thead><tr><th scope="col">Observation</th>'
+            f'{headers}</tr></thead><tbody>{"".join(body)}</tbody></table>')
+
+
+def _shape_witness(plan, reduced):
+    result, case = reduced["after"], reduced["case"]
+    left, right = result["cells"]
+    changed = [f'{_h(t)}[{_h(c)}]' for i, (t, c) in enumerate(right["fields"])
+               if left["scope"][i] != right["scope"][i]]
+    explanation = ("The visible facts and effective members agree. "
+                   + ("Grouping changes ISINSCOPE for " + ", ".join(changed) + ". " if changed else
+                      "The matrix rolls its grouping fields up to a total. ")
+                   + "The selected rule requires both views to return the same value.")
+    body = (f'<section><div class="flag">Matrix rule violation</div><h1>{_label(result["axiom"])}</h1>'
+            f'<p class="finding">{explanation}</p>{_shape_comparison(result)}'
+            '<p class="note">ISINSCOPE records a grouping level. HASONEVALUE tests how many distinct values '
+            'remain visible. An outer filter can restrict a column to one value without grouping by it.</p>')
+    spec = plan["schema"]
+    visible = left["visible_by_table"]
+    for table, key in spec["keys"].items():
+        columns = list(spec["schema"][table])
+        rows = [(r[key] in visible[table], [_value(r[c]) for c in columns]) for r in case["tables"][table]]
+        body += f'<h3>{_h(table)} <small>Visible rows highlighted</small></h3>'
+        body += _table(columns, rows, ledger=True) if rows else "<p>No records remain.</p>"
+    return body + "</section>" + _certificate(reduced["trace"], matrix=True)
+
+
 def _witness(plan, reduced):
     case, result, trace = reduced["case"], reduced["after"], reduced["trace"]
+    if "groups" in case:
+        return _shape_witness(plan, reduced)
     if plan.get("schema"):
         views = list(_external_views(plan["schema"], case, result))
     else:
@@ -187,6 +262,12 @@ def _witness(plan, reduced):
             f'<fieldset class="{layout}"><legend>Compare filters</legend>'
             + "".join(tabs) + "".join(map(_view, views)) + "</fieldset>"
             '<p class="note">Highlighted rows pass the outer filters. The measure can change those filters.</p></section>')
+    if any(len(_value(v["actual"])) > 9 for v in views):
+        card += _detail("precision", "Full precision", _outputs(result))
+    return card + _certificate(trace)
+
+
+def _certificate(trace, *, matrix=False):
     checks = []
     if not trace["one_minimal"] or [v["removed"] for v in trace["certificate"]] != trace["minimal"]:
         raise ValueError("Incomplete 1-minimal certificate.")
@@ -196,12 +277,11 @@ def _witness(plan, reduced):
             raise ValueError("A deletion still preserves the violation.")
         outcome = _outputs(item["result"]) if "result" in item else _h(item.get("detail", "Precondition lost"))
         checks.append((False, [_h(test["removed"]), _label(item["reason"]), outcome]))
-    body = ('<p>No single record or selected member can be removed while preserving the same violation. '
+    items = "record, selected member or grouping level" if matrix else "record or selected member"
+    body = (f'<p>No single {items} can be removed while preserving the same violation. '
             'Other deletion orders may yield smaller examples.</p>'
             + _table(["Removed", "Decision", "Outputs or precondition"], checks))
-    if any(len(_value(v["actual"])) > 9 for v in views):
-        card += _detail("precision", "Full precision", _outputs(result))
-    return card + _detail("proof", f"1-minimal certificate · {len(checks)} checks", body)
+    return _detail("proof", f"1-minimal certificate · {len(checks)} checks", body)
 
 
 def render(data, *, recorded=False):
@@ -225,6 +305,16 @@ def render(data, *, recorded=False):
                         'may still expose a contradiction.</p></section>')
     if data.get("quality"):
         sections.append(_quality(data["quality"]))
+    pairs = [(i, r) for i, r in enumerate(steps, 1) if "groups" in r]
+    if pairs:
+        comparisons = []
+        for i, r in pairs:
+            title_ = f'Step {i} · {_label(r["axiom"])} · {_label(r["state"])}'
+            comparisons.append(_detail(f"matrix-{i}", title_, _shape_comparison(r)))
+        sections.append('<section id="matrix"><h2>Matrix comparisons</h2>'
+                        '<p class="note">Each pair shows the original search inputs before reduction. '
+                        'Inapplicable pairs do not count as successful checks.</p>'
+                        + "".join(comparisons) + "</section>")
     if scope:
         counts = scope["counts"]
         text = (f'<section><h2>Bounded checks · {_label(scope["status"])}</h2>'
@@ -255,4 +345,6 @@ def render(data, *, recorded=False):
                             "".join(hints) or "<p>No matching structural signals.</p>"))
     sections.append(_detail("formula", "Inspect DAX", f'<pre>{_h(plan["expression"])}</pre>'))
     template = _TEMPLATE.read_text(encoding="utf-8")
+    if pairs or data["reduction"] and "groups" in data["reduction"]["case"]:
+        template = template.replace("</style>", _MATRIX_CSS + "</style>", 1)
     return template.replace("__REPORT__", "\n".join(sections)).replace("__TITLE__", title, 1)

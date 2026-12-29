@@ -153,6 +153,8 @@ A prospective comparison would freeze eligibility rules, budgets and a new set o
 
 The [input coverage study](conditions/README.md) uses a separate synthetic development panel to test whether generated rows reach formula filters. Its recordings are excluded from the fixed-order analysis above.
 
+The [matrix study](matrix/README.md) holds visible keys and effective members fixed while changing the grouping in a native query. Its [one-sale example](matrix/scope-double.html) shows why a store filter and a store row can give different answers even when both select exactly one store.
+
 From the repository root with Python 3.11 or later, run
 
 ```sh

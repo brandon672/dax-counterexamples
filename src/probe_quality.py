@@ -82,7 +82,8 @@ def _summarize(model, analysis, pool, steps, generator, view):
                 counts["errors"] += 1
             else:
                 outputs.add(cell["actual"])
-            filters.add(tuple(tuple(sorted(case[side][k])) for k in ("entities", "dates")))
+            outer = cell.get("selection", case[side])
+            filters.add(tuple(tuple(sorted(outer[k])) for k in ("entities", "dates")))
             shape = (op, side, len(axes["entities"]), len(axes["dates"]))
             shapes[shape] += 1
             per_atom = []
