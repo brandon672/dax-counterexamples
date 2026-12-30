@@ -1,0 +1,9 @@
+id,tier,family,domain,repo,revision,path,spdx,license_blob,history_entries
+S01,priority,credit,Consumer credit,PopaCatalinAndrei/bank-credits-sql-powerbi,4aac5d33e59af05044d8ae121e31f17135840b8e,Bank Credits (Finance).pbit,MIT,74d3a8da4d3d4813b2eaab8567125f6fc1699542,1
+S02,priority,siop,Industrial planning,rajmodi262/siop-inventory-optimization-hub,43f3c56c65b25af4fd379423916fe6ecfd79e8ed,powerbi/SIOP_Project.pbip/SIOP.Dataset/model.bim,MIT,5734cca1ccc6d84be8fa718e1c4a05e2fe27c08b,1
+S03,priority,us-tracking,Public health,microsoft/powerbi-desktop-samples,6f90467ca56e9e9eee26d9413496ac3caafcc98e,powerbi-service-samples/COVID-19 US Tracking Sample.pbit,MIT,4b1ad51b2f0efc36f38aa3349a9f30fbd9217547,1
+S04,priority,statements,Financial reporting,seedmetrics/PowerBI,831ba0d07710b8b89f6eecfb05eb30312d16f5dc,Financial Reporting v2.0.pbit,MIT,e1444aadab5606a1796b52fb38d50784bd8d33f0,12
+S05,priority,sqlnexus,Database performance,kendalvandyke/SqlNexus-PowerBI-Templates,8b6c9f8120e1995c2037566188d6400352aef724,SQL Nexus - Performance Reports.pbit,MIT,f0d1df446168787ec9c230d3a3345b2692389265,9
+S06,reserve,db-cost,Cloud chargeback,lipinght/Databricks-cost-analysis-using-powerbi,6deaa4a529e1273c72cf904db29d7dcf964edf7b,Template/cost_analysis_v2.pbit,MIT,a7664362a196004a223f1fe6c06c434f1b8ab3ba,1
+S07,reserve,network,Network operations,auvik/powerbi-templates,45c03a45df5e6694414899406c34a5090b62f39b,templates/v2.0/Auvik_Power_BI_Template_2.0_Full.pbit,Apache-2.0,261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64,1
+S08,reserve,planner,Task management,ben-howard/PowerBI-Planner,d38120c41a3bc2e111f96920494c8f9c9fbe8b27,Planner V8.0.pbit,MIT,eaac9180deb9d6f6b28dad92aadd7f7a4e82eefe,1
