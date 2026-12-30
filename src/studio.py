@@ -461,8 +461,8 @@ class Handler(BaseHTTPRequestHandler):
         self._reply(code,result)
 
     def _import_model(self, filename):
-        from dax_input import format_measure
-        from pbi_import import MAX_MODEL_BYTES, import_model
+        from model_fidelity import import_model
+        from pbi_import import MAX_MODEL_BYTES
 
         if self.headers.get_content_type() != "application/octet-stream":
             return self._reject_post(415, "Send the model as application/octet-stream.")
@@ -474,11 +474,17 @@ class Handler(BaseHTTPRequestHandler):
         # have no place in a job's synthetic model or downloadable evidence.
         try:
             result = import_model(self.rfile.read(int(lengths[0])), filename)
-            for item in result["measures"]:
-                item["definition"] = format_measure(item["name"], item["expression"])
+            # Many targets can share a large dependency closure. Bound the
+            # expanded browser response independently of the input ZIP size.
+            encoder = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            payload = bytearray()
+            for part in encoder.iterencode(result):
+                payload.extend(part.encode("utf-8"))
+                if len(payload) > MAX_MODEL_BYTES:
+                    return self._error(413, "The expanded import exceeds 16 MiB. Export a smaller model.")
         except (ValueError, RecursionError) as exc:
             return self._error(400, str(exc)[:400].encode("utf-8", "replace").decode())
-        return self._reply(200, result)
+        return self._reply(200, payload)
 
     def _probe_post(self, owner, body):
         from probe import GENERATORS, parse_schema, plan_risks, probe_plan

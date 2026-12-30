@@ -1,5 +1,6 @@
 """Build filter changes and partitions for user-defined star schemas."""
 from datetime import date, timedelta
+from decimal import Decimal
 from math import isfinite
 from random import Random
 import re
@@ -12,7 +13,7 @@ _AXES = tuple(_ROLE)
 _DEFAULT = {"entity": ["E", "Entity"], "date": ["D", "Date"]}
 _IDLE = ("F1_idle_entity", "F2_idle_date")
 _SPLITS = ("F3_entity_split_merge", "F4_date_split_merge")
-_TYPES = ("string", "int64", "double", "dateTime")
+_TYPES = ("string", "int64", "double", "decimal", "dateTime")
 _LAWS = (IDLE, ADD, COUNT, BOUNDS)
 _FIELDS = {"fromTable", "fromColumn", "toTable", "toColumn"}
 
@@ -39,6 +40,11 @@ def _valid(kind, value):
         return type(value) is int and -(2**63) < value < 2**63
     if kind == "double":
         return type(value) in (int, float) and abs(value) <= 1.7976931348623157e308 and isfinite(value)
+    if kind == "decimal":
+        if type(value) not in (int, float) or abs(value) >= 922337203685478 or not isfinite(value):
+            return False
+        amount = Decimal(str(value)).normalize()
+        return len(amount.as_tuple().digits) <= 15 and amount.as_tuple().exponent >= -4
     if not (isinstance(value, str) and 0 < len(value) <= 96 and value.isprintable() and value == value.strip()):
         return False
     if kind == "dateTime":
@@ -110,14 +116,14 @@ def bindings(axioms):
 def _validated(spec):
     required = {"schema", "measure_table", "keys", "relationships", "axioms"}
     _require(isinstance(spec, dict) and required <= spec.keys()
-             and not spec.keys() - required - {"axes", "domains", "query_axioms", "hierarchy"},
+             and not spec.keys() - required - {"axes", "domains", "query_axioms", "hierarchy", "measures"},
              "Supply schema, measure_table, keys, relationships and axioms. "
-             "Optional fields are axes, domains, query_axioms and hierarchy.")
+             "Optional fields are axes, domains, query_axioms, hierarchy and measures.")
     schema, keys = spec["schema"], spec["keys"]
     _names(schema, 6, "tables")
     for name, columns in schema.items():
         _names(columns, 24, f"columns of {name}")
-        _require(all(t in _TYPES for t in columns.values()), "Types are string, int64, double and dateTime.")
+        _require(all(t in _TYPES for t in columns.values()), "Types are string, int64, double, decimal and dateTime.")
     axes = spec.get("axes", _DEFAULT)
     _require(isinstance(axes, dict) and axes.keys() == _DEFAULT.keys(), "Define entity and date axes.")
     for role, kind in (("entity", "string"), ("date", "dateTime")):
@@ -151,6 +157,9 @@ def _validated(spec):
     if "query_axioms" in spec or "hierarchy" in spec:
         from shape_cases import validate_options
         validate_options(spec, model)
+    if "measures" in spec:
+        from model_fidelity import validate_measures
+        validate_measures(spec)
     return model, scopes
 
 
@@ -312,7 +321,8 @@ def _fixture(spec, model, rng, index, variant, name, axis, legacy_calendar, *, s
 
     hints = spec.get("domains", {})
     defaults = {"string": ["X", "Y", "Z"], "dateTime": dates,
-                "int64": [-1, 0, 1, 2, 5], "double": [-1.5, 0.0, 1.0, 2.5]}
+                "int64": [-1, 0, 1, 2, 5], "double": [-1.5, 0.0, 1.0, 2.5],
+                "decimal": [-1.25, 0, 1.75, 2.5]}
 
     def record(table, fields):
         for field, kind in sorted(model["schema"][table].items()):

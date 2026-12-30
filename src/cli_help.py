@@ -13,6 +13,9 @@ PROBE_HELP = QUICK_START + """
 
 Use your own tables
   python lab.py probe --from-model report.pbit --list-measures
+  python lab.py probe --from-model model.bim --model-report graph.json
+  python lab.py probe --from-model model.bim --audit-model audit.zip --rules rules.json
+  python lab.py probe --replay-model audit.zip
   python lab.py probe --from-model model.bim --extract-measure "Sales" --measure-out measure.dax
   python lab.py probe --init-schema model.json --from-model report.pbit
   python lab.py probe --init-schema model.json

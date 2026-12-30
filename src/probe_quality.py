@@ -25,7 +25,7 @@ def _visible(model, spec, case, side, cell):
 
 def _boundary(model, atom):
     kind = model["schema"][atom["table"]][atom["column"]]
-    return (kind in ("double", "int64", "dateTime")
+    return (kind in ("double", "decimal", "int64", "dateTime")
             and atom["op"] in ("=", "==", "<>", "<", ">", "<=", ">=")
             and len(atom["values"]) == 1 and atom["values"][0] is not None)
 

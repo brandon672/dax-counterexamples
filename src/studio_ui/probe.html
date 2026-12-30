@@ -41,6 +41,7 @@
             <span id="formats">.pbit · .bim · .json</span>
           </div>
           <p id="fileStatus" role="status">Up to 16 MiB per model or 32 KiB for JSON.</p>
+          <div id="fidelity" hidden></div>
           <ul id="importWarnings" hidden></ul>
           <fieldset id="rules" aria-describedby="ruleHint" disabled>
             <legend>Business rules</legend>
@@ -69,6 +70,7 @@
           <div id="measurePicker" hidden>
             <label for="measures">Imported measure</label>
             <select id="measures"></select>
+            <div id="dependencies" aria-live="polite" hidden></div>
           </div>
           <div class="editor">
             <textarea id="formula" spellcheck="false" autocapitalize="off" aria-describedby="formulaHint" placeholder="Paste Measure = … or a DAX expression…" disabled></textarea>

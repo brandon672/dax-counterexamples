@@ -35,6 +35,8 @@ def _choices(kind, literals, domain, date_key):
         elif kind == "int64" and type(v) in (int, float):
             n = floor(v)
             values.extend((n, n - 1, n + 1))
+        elif kind == "decimal" and type(v) in (int, float):
+            values.extend(round(v + step, 4) for step in (0, -0.0001, 0.0001))
         elif kind == "double" and type(v) in (int, float):
             step = max(1, ulp(v))
             values.extend((v, v - step, v + step))
@@ -45,7 +47,7 @@ def _choices(kind, literals, domain, date_key):
         numbers = sorted(set(v for v in literals if type(v) in (int, float)))
         values.extend(a / 2 + b / 2 for a, b in zip(numbers, numbers[1:]))
     values.extend({"string": ["X", "Y", "Z", "Other"], "dateTime": ["2025-06-01"],
-                   "double": [1, 0, -1], "int64": [1, 0, -1]}[kind])
+                   "double": [1, 0, -1], "int64": [1, 0, -1], "decimal": [1, 0, -1]}[kind])
     return list(dict.fromkeys(v for v in values if schema._valid(kind, v)))
 
 

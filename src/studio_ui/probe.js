@@ -94,6 +94,109 @@ function formatModel(spec) {
   return bytes(pretty) <= 32768 ? pretty : JSON.stringify(spec);
 }
 
+function target() {
+  return selected === "custom" ? currentTemplate.measures?.[currentTemplate.index] : undefined;
+}
+
+function draftKey() {
+  if (selected !== "custom") return selected;
+  return currentTemplate.id === "imported" ? "imported:"+currentTemplate.index : currentTemplate.id;
+}
+
+function original() {
+  const m = target();
+  if (!m) return currentTemplate;
+  // An unsupported calculated calendar may still have useful physical
+  // date roles. Show the generic draft read-only, never as a runnable target.
+  const inspect = m.issues.length && m.issues.every(reason=>reason.startsWith("calculated_"));
+  return {schema:m.schema ? formatModel(m.schema) : inspect ? currentTemplate.schema : "", formula:m.definition};
+}
+
+// Rule changes are part of the experiment. A change to the expression,
+// dependencies or physical model creates a different target.
+function sameTarget(m) {
+  if (!m?.schema || $("formula").value !== m.definition.replace(/\r\n?/g,"\n")) return false;
+  const physical = ({axioms,query_axioms,...rest})=>JSON.stringify(rest);
+  try {
+    return physical(m.schema) === physical(readModel());
+  } catch {
+    return false;
+  }
+}
+
+function displayMetrics(node, pairs) {
+  const list = document.createElement("dl");
+  for (const [name,value] of pairs) list.append(text("dt",name),text("dd",value ?? "Not assessed"));
+  node.append(list);
+}
+
+function showCoverage(summary) {
+  const card = $("fidelity");
+  card.replaceChildren();
+  card.hidden = !summary;
+  if (!summary) return;
+  card.append(text("strong",summary.reconstructable+" of "+summary.total+" measures can be reconstructed"));
+  const session = currentTemplate.measures.filter(m=>m.latest?.steps && m.latest.errors===0);
+  if (session.length) {
+    const compared = session.filter(m=>m.latest.evaluated > 0);
+    card.append(text("p","Latest runs in this session · "+session.length+" executed without errors · "+
+      compared.length+" with an applicable comparison."));
+  }
+  const detail = document.createElement("details");
+  detail.append(text("summary","Model coverage at import"));
+  displayMetrics(detail,[
+    ["Source measures",summary.total], ["DAX extracted",summary.extracted],
+    ["References parsed",summary.parsed], ["Dependencies supported",summary.reconstructable],
+    ["Native execution",summary.executed], ["Rules and inputs usable",summary.eligible], ["Tested",summary.tested]
+  ]);
+  const reasons = Object.entries(summary.unsupported || {});
+  if (reasons.length) {
+    detail.append(text("strong","Unsupported measures by reason"));
+    displayMetrics(detail,reasons.map(([reason,n])=>[human(reason),n]));
+  }
+  detail.append(text("p","Import inspects definitions only. Synthetic probes cannot establish agreement with the original model or business correctness."));
+  card.append(detail);
+}
+
+function pathLabel(link) {
+  const arrow = [link.direction,link.crossFilteringBehavior].includes("bothDirections") ? " ↔ " : " → ";
+  const role = (link.active ?? link.isActive ?? true) ? "" : " · inactive";
+  return link.toTable+"["+link.toColumn+"]"+arrow+link.fromTable+"["+link.fromColumn+"]"+role;
+}
+
+function showDependencies(m) {
+  const card = $("dependencies");
+  card.replaceChildren();
+  card.hidden = !m;
+  if (!m) return;
+  const blocked = !m.schema;
+  card.dataset.blocked = String(blocked);
+  card.append(text("strong", blocked ? "Unsupported · inspection only" :
+    m.dependencies.length+" supporting measure"+(m.dependencies.length===1 ? "" : "s")+" · synthetic model"));
+  if (m.latest) card.append(text("p","Last run of the imported definition · "+m.latest.steps+" probes · "+
+    m.latest.evaluated+" applicable · "+m.latest.errors+" failed."));
+  const notes = [...m.issues,...(m.warnings || [])];
+  if (notes.length) {
+    const messages = document.createElement("ul");
+    messages.append(...notes.map(note=>text("li",note)));
+    card.append(messages);
+  }
+  const detail = document.createElement("details");
+  detail.append(text("summary","Imported dependencies and filter paths"));
+  const direct = new Set(m.direct);
+  const indirect = m.dependencies.filter(name=>!direct.has(name));
+  const rows = [
+    ["Direct",m.direct.join(" · ") || "None resolved"],
+    ["Indirect",indirect.join(" · ") || "None resolved"],
+    ["Tables",m.tables.join(" · ") || "None resolved"],
+    ["Columns",m.columns.map(([t,c])=>t+"["+c+"]").join(" · ") || "None resolved"]
+  ];
+  displayMetrics(detail,rows);
+  for (const link of m.schema?.relationships || []) detail.append(text("p",pathLabel(link)));
+  detail.append(text("p","This list describes the imported definition. The editor uses the current schema and formula."));
+  card.append(detail);
+}
+
 function syncRules() {
   const scopes = new Map();
   const hint = $("ruleHint");
@@ -178,10 +281,7 @@ function contract(spec) {
   }
   detail.append(text("h3","Filter paths"));
   for (const link of relationships) {
-    const arrow = [link.direction,link.crossFilteringBehavior].includes("bothDirections") ? " ↔ " : " → ";
-    const role = (link.active ?? link.isActive ?? true) ? "" : " · inactive";
-    detail.append(text("p",link.toTable+"["+link.toColumn+"]"+arrow+
-                            link.fromTable+"["+link.fromColumn+"]"+role,"columns"));
+    detail.append(text("p",pathLabel(link),"columns"));
   }
   display.append(detail);
 }
@@ -219,19 +319,24 @@ function previewConditions(result) {
 
 function controls() {
   const locked = busy || importing || !options;
+  const blocked = target()?.schema === null;
   for (const id of ["task","schema","browse","upload","budget","generator","bounded","formula","measures"]) {
     $(id).disabled = locked;
   }
+  $("schema").readOnly = blocked;
+  $("formula").readOnly = blocked;
   $("rules").disabled = locked || !rulesReady;
   $("matrixRules").disabled = locked || !rulesReady;
   $("preview").disabled = busy || importing;
   for (const button of $("templates").children) button.disabled = locked;
-  $("reset").disabled = locked || selected !== "custom" ||
-    ($("schema").value === currentTemplate.schema && $("formula").value === currentTemplate.formula);
-  $("run").disabled = !valid || locked || !options?.enabled;
+  const base = original();
+  $("reset").disabled = locked || blocked || selected !== "custom" ||
+    ($("schema").value === base.schema && $("formula").value === base.formula);
+  $("run").disabled = !valid || locked || blocked || !options?.enabled;
 }
 
 function input() {
+  if (target()?.schema === null) throw new Error("Unsupported dependencies. Select another measure or start a custom formula.");
   const custom = selected === "custom";
   const formula = $("formula").value;
   const schema = $("schema").value;
@@ -274,7 +379,7 @@ function diagnose() {
       valid = true;
     } catch (error) {
       if (id !== revision) return;
-      $("measureName").textContent = "";
+      $("measureName").textContent = target()?.schema === null ? target().name : "";
       $("scan").textContent = "Check input";
       $("risks").replaceChildren(text("p",error.message,"attention"));
     }
@@ -282,12 +387,18 @@ function diagnose() {
   },150);
 }
 
-function select(key, template = currentTemplate, fresh = false) {
+function select(key, template = currentTemplate, fresh = false, index = null) {
   if (selected) {
     const saved = {formula:$("formula").value};
     if (selected === "custom") saved.schema = $("schema").value;
-    drafts.set(selected === "custom" ? currentTemplate.id : selected, saved);
+    drafts.set(draftKey(), saved);
   }
+  // A target owns its dependency closure and edits. Even a second upload
+  // with the same file name gets a fresh set of target drafts.
+  if (template.id === "imported" && fresh && currentTemplate !== template) {
+    for (const k of drafts.keys()) if (k.startsWith("imported:")) drafts.delete(k);
+  }
+  if (index !== null) template.index = index;
   currentTemplate = template;
   selected = key;
   $("task").value = key;
@@ -303,8 +414,8 @@ function select(key, template = currentTemplate, fresh = false) {
   if (task) {
     $("formula").value = drafts.get(key)?.formula || "";
   } else {
-    if (fresh) drafts.delete(template.id);
-    const draft = drafts.get(template.id) || template;
+    if (fresh) drafts.delete(draftKey());
+    const draft = drafts.get(draftKey()) || original();
     $("schema").value = draft.schema;
     $("formula").value = draft.formula;
     $("fileStatus").className = "";
@@ -312,15 +423,17 @@ function select(key, template = currentTemplate, fresh = false) {
     $("fileStatus").textContent = template.file ?
       template.file+" · "+(count ? count+" measure"+(count === 1 ? "" : "s") : "Schema imported") :
       "Up to 16 MiB per model or 32 KiB for JSON. Files stay on this computer.";
-    $("reset").textContent = template.file ? "Restore import" : "Restore template";
+    $("reset").textContent = target() ? "Restore measure" : template.file ? "Restore import" : "Restore template";
+    showCoverage(template.fidelity);
     const warnings = template.warnings || [];
     $("importWarnings").hidden = !warnings.length;
     $("importWarnings").replaceChildren(...warnings.map(note=>text("li",note)));
-    $("measures").replaceChildren(new Option("Choose a measure…",""));
+    $("measures").replaceChildren(new Option("Custom formula · choose a measure…",""));
     for (const [i,m] of (template.measures || []).entries()) {
-      $("measures").add(new Option(m.table+" · "+m.name,String(i)));
-      if (m.definition === draft.formula) $("measures").value = String(i);
+      $("measures").add(new Option(m.table+" · "+m.name+(m.schema ? "" : " · Unsupported"),String(i)));
     }
+    $("measures").value = template.index || "";
+    showDependencies(target());
     for (const button of $("templates").children) {
       button.setAttribute("aria-pressed", String(button.dataset.template === template.id));
     }
@@ -348,7 +461,7 @@ async function upload() {
   $("fileStatus").textContent = "Reading "+file.name+"…";
   try {
     const format = file.name.toLowerCase().split(".").pop();
-    let schema, formula = $("formula").value, measures = [], warnings = [];
+    let schema, formula = target() ? "" : $("formula").value, measures = [], warnings = [], fidelity;
     if (format === "json") {
       if (file.size > 32768) throw new Error("The file exceeds 32 KiB.");
       schema = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
@@ -356,10 +469,11 @@ async function upload() {
     } else if (format === "pbit" || format === "bim") {
       if (file.size > 16 * 1024 * 1024) throw new Error("The model exceeds 16 MiB.");
       const result = await api("/api/probe/import?format="+format, await file.arrayBuffer());
-      schema = formatModel(result.schema);
-      measures = result.measures.map(m=>({...m, definition:m.definition || m.name+" = "+m.expression}));
+      schema = result.schema ? formatModel(result.schema) : "";
+      measures = result.measures;
+      fidelity = result.fidelity;
       warnings = result.warnings;
-      formula = measures.length === 1 ? measures[0].definition : "";
+      formula = "";
     } else {
       throw new Error("Choose a .pbit, .bim or schema .json file.");
     }
@@ -372,7 +486,8 @@ async function upload() {
       });
       $("templates").append(button);
     }
-    imported = {id:"imported",schema,formula,measures,warnings,file:file.name};
+    imported = {id:"imported",schema,formula,measures,warnings,fidelity,file:file.name,
+                index:measures.length === 1 ? "0" : ""};
     select("custom",imported,true);
   } catch (error) {
     $("fileStatus").className = "attention";
@@ -416,6 +531,8 @@ async function run() {
   $("run").textContent = "Running…";
   status("running","Searching filter contexts","The local engine will minimize the first semantic violation.");
   try {
+    const item = target();
+    const track = sameTarget(item);
     const job = await api("/api/probe/run",input());
     let state;
     do {
@@ -424,6 +541,11 @@ async function run() {
     } while (state.status === "running");
     if (state.status !== "reviewed") throw new Error(state.message || "Incomplete native run.");
     const s = state.summary;
+    if (track && item === target() && Number.isInteger(s.evaluated) && Number.isInteger(s.errors)) {
+      item.latest = {steps:s.steps, evaluated:s.evaluated, errors:s.errors};
+      showCoverage(currentTemplate.fidelity);
+      showDependencies(item);
+    }
     const found = s.status === "violation";
     const failed = s.status === "runtime_error";
     const title = found ? human(s.axiom)+" violated" : failed ?
@@ -450,13 +572,7 @@ $("task").addEventListener("change",()=>select($("task").value));
 $("rules").addEventListener("change",applyRules);
 $("matrixRules").addEventListener("change",applyRules);
 $("preview").addEventListener("click",preview);
-$("measures").addEventListener("change",()=>{
-  const i = $("measures").value;
-  if (i === "") return;
-  $("formula").value = imported.measures[i].definition;
-  diagnose();
-});
-$("formula").addEventListener("input",()=>{ $("measures").value = ""; });
+$("measures").addEventListener("change",()=>select("custom",imported,false,$("measures").value));
 $("reset").addEventListener("click",reset);
 $("browse").addEventListener("click",()=>$("upload").click());
 $("upload").addEventListener("change",upload);

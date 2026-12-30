@@ -4,7 +4,7 @@ Keep the wider slicer on the grouped query. Applying a filter to the group
 key before SUMMARIZECOLUMNS would change the population seen by ALLSELECTED.
 """
 from context_axioms import equal, TOLERANCE
-from context_external import _cell, _column
+from context_external import _cell, _column, _external_task
 from context_native import checked_rows
 from matrix_queries import _quote
 from request_identity import input_hash
@@ -84,11 +84,10 @@ def _request(spec, model, expr, case, target):
     sides = ("left", "right")
     parts = [_part(spec, model, case, target, side) for side in sides]
     query = "EVALUATE UNION(\n" + ",\n".join(parts) + "\n) ORDER BY [PairSide]"
-    task = {k: model[k] for k in ("schema", "relationships", "measure_table")}
     diagnostics = [dict(isolated="EVALUATE " + part,
                         baseline="EVALUATE " + _part(spec, model, case, target, side, baseline=True))
                    for side, part in zip(sides, parts)]
-    return dict(protocol=5, task=dict(task, id="context-external"), formula=expr, reference=None,
+    return dict(protocol=5, task=_external_task(spec, model), formula=expr, reference=None,
                 case=dict(tables=case["tables"]), queries=dict(dimension=dict(matrix=[query], scalar=[])),
                 context_diagnostics=diagnostics)
 

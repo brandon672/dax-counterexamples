@@ -5,7 +5,7 @@ function Get-ColumnDefinitions($Schema, [string]$Table) {
     if ($null -eq $found) { throw 'Unknown table in fixture.' }
     $columns = [ordered]@{}
     foreach ($field in $found.Value.PSObject.Properties) {
-        if ($field.Value -notin @('string', 'int64', 'double', 'dateTime')) { throw 'Unsupported fixture column type.' }
+        if ($field.Value -notin @('string', 'int64', 'double', 'decimal', 'dateTime')) { throw 'Unsupported fixture column type.' }
         $columns[$field.Name] = $field.Value
     }
     if (-not $columns.Count) { throw 'Fixture table requires at least one column.' }
@@ -23,6 +23,20 @@ function Get-DaxLiteral($Value, [string]$Kind) {
             if ([double]::IsNaN($number) -or [double]::IsInfinity($number)) { throw 'Fixture numbers must be finite.' }
             return $number.ToString('R', $culture)
         }
+        'decimal' {
+            # ConvertFrom-Json reads fractional numbers as doubles. Use the
+            # round-trip spelling, then reject values that CURRENCY would round.
+            if ($Value -is [double]) {
+                $number = [decimal]::Parse($Value.ToString('R', $culture), [Globalization.NumberStyles]::Float, $culture)
+            } elseif ($Value -is [int] -or $Value -is [long] -or $Value -is [decimal]) {
+                $number = [decimal]$Value
+            } else { throw 'Expected a numeric fixed-point value.' }
+            if ($number -lt -922337203685477.5807d -or $number -gt 922337203685477.5807d -or
+                [decimal]::Round($number, 4) -ne $number -or [double]$number -ne [double]$Value) {
+                throw 'Fixture value is outside the four-place currency domain.'
+            }
+            return $number.ToString('0.0000', $culture)
+        }
         'dateTime' {
             $day = Read-IsoDate $Value
             return 'dt"' + $day.ToString('yyyy-MM-dd', $culture) + '"'
@@ -32,7 +46,7 @@ function Get-DaxLiteral($Value, [string]$Kind) {
 }
 
 function New-FixtureTable($Name, $Columns, $Rows) {
-    $typeNames = @{string = 'STRING'; int64 = 'INTEGER'; double = 'DOUBLE'; dateTime = 'DATETIME'}
+    $typeNames = @{string = 'STRING'; int64 = 'INTEGER'; double = 'DOUBLE'; decimal = 'CURRENCY'; dateTime = 'DATETIME'}
     $schema = foreach ($key in $Columns.Keys) { (Quote-DaxText $key) + ',' + $typeNames[$Columns[$key]] }
     $records = foreach ($row in $Rows) {
         $fields = foreach ($key in $Columns.Keys) {

@@ -1,0 +1,173 @@
+{
+  "name": "ShopLedger",
+  "compatibilityLevel": 1500,
+  "model": {
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Store",
+        "columns": [
+          {
+            "name": "Shop",
+            "dataType": "string",
+            "isKey": true
+          },
+          {
+            "name": "Region",
+            "dataType": "string"
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "Calendar",
+        "columns": [
+          {
+            "name": "Day",
+            "dataType": "dateTime",
+            "isKey": true
+          },
+          {
+            "name": "Period",
+            "dataType": "string"
+          }
+        ],
+        "measures": []
+      },
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "ID",
+            "dataType": "int64",
+            "isKey": true
+          },
+          {
+            "name": "Shop",
+            "dataType": "string"
+          },
+          {
+            "name": "OrderDay",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "PaymentDay",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "Amount",
+            "dataType": "decimal"
+          },
+          {
+            "name": "Units",
+            "dataType": "int64"
+          },
+          {
+            "name": "Note",
+            "dataType": "string"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Booked",
+            "expression": "SUM(Sales[Amount])"
+          },
+          {
+            "name": "Received",
+            "expression": "CALCULATE([Booked], USERELATIONSHIP(Sales[PaymentDay], 'Calendar'[Day]))"
+          },
+          {
+            "name": "By Shop",
+            "expression": "SUMX(VALUES(Store[Shop]), [Booked])"
+          },
+          {
+            "name": "Collected by Shop",
+            "expression": "SUMX(VALUES(Store[Shop]), Sales[Received])"
+          },
+          {
+            "name": "Nested Collections",
+            "expression": "SUMX(VALUES(Store[Shop]), SUMX(VALUES('Calendar'[Day]), [Received]))"
+          },
+          {
+            "name": "Collections after Refunds",
+            "expression": "VAR Receipts = [Collected by Shop] RETURN Receipts - Credits[Refunds]"
+          },
+          {
+            "name": "Volume",
+            "expression": "SUM(Sales[Units])"
+          }
+        ]
+      },
+      {
+        "name": "Credits",
+        "columns": [
+          {
+            "name": "ID",
+            "dataType": "int64",
+            "isKey": true
+          },
+          {
+            "name": "Shop",
+            "dataType": "string"
+          },
+          {
+            "name": "Issued",
+            "dataType": "dateTime"
+          },
+          {
+            "name": "Value",
+            "dataType": "decimal"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Refunds",
+            "expression": "SUM(Credits[Value])"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Shop",
+        "fromTable": "Sales",
+        "fromColumn": "Shop",
+        "toTable": "Store",
+        "toColumn": "Shop",
+        "isActive": true
+      },
+      {
+        "name": "Sales_OrderDay",
+        "fromTable": "Sales",
+        "fromColumn": "OrderDay",
+        "toTable": "Calendar",
+        "toColumn": "Day",
+        "isActive": true
+      },
+      {
+        "name": "Credits_Shop",
+        "fromTable": "Credits",
+        "fromColumn": "Shop",
+        "toTable": "Store",
+        "toColumn": "Shop",
+        "isActive": true
+      },
+      {
+        "name": "Credits_Issued",
+        "fromTable": "Credits",
+        "fromColumn": "Issued",
+        "toTable": "Calendar",
+        "toColumn": "Day",
+        "isActive": true
+      },
+      {
+        "name": "paid",
+        "fromTable": "Sales",
+        "fromColumn": "PaymentDay",
+        "toTable": "Calendar",
+        "toColumn": "Day",
+        "isActive": false
+      }
+    ]
+  }
+}

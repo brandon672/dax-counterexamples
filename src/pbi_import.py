@@ -85,7 +85,7 @@ def _index(rows):
     return result
 
 
-def _read(data, filename):
+def _read(data, filename, *, catalog_only=False):
     raw, encoding = _schema_bytes(data, filename)
     try:
         doc = json.loads(raw.decode(encoding), object_pairs_hook=_unique, parse_constant=_nonfinite)
@@ -97,6 +97,8 @@ def _read(data, filename):
     if not isinstance(doc, dict) or not _items(doc, "tables"):
         raise ValueError("No model tables found. Export the database definition with its tables.")
     tables = _index(r for r in doc["tables"] if not _name(r).casefold().startswith(_AUTO_DATE))
+    if catalog_only:
+        return doc, tables
     measures = []
     for table in tables.values():
         # A dedicated measures table can be calculated and have no relationships.
@@ -321,7 +323,7 @@ def _project(tables, columns, links, measures):
             warnings.append(f"{name} uses double for fixed-point amounts. Review rounding-sensitive measures.")
 
     if measures:
-        warnings.append("Measures are imported as DAX text. Inline dependencies on other measures before testing.")
+        warnings.append("This is a generic star draft. Select a target measure to reconstruct its dependencies.")
     hosts = {m["table"] for m in measures}
     host = next((name for name in facts if name in hosts), facts[0])
     spec = dict(schema=schema, axes=dict(entity=list(entity), date=list(day)), keys=keys,

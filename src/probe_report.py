@@ -344,6 +344,12 @@ def render(data, *, recorded=False):
     sections.append(_detail("signals", f"Static risk signals · {len(hints)}",
                             "".join(hints) or "<p>No matching structural signals.</p>"))
     sections.append(_detail("formula", "Inspect DAX", f'<pre>{_h(plan["expression"])}</pre>'))
+    dependencies = plan.get("schema", {}).get("measures", [])
+    if dependencies:
+        bodies = "".join(f'<h3>{_h(m["table"])}[{_h(m["name"])}]</h3><pre>{_h(m["expression"])}</pre>'
+                         for m in dependencies)
+        sections.append(_detail("dependencies", f"Native model measures · {len(dependencies)}",
+                                "<p>Evaluated on synthetic rows in their declared home tables.</p>" + bodies))
     template = _TEMPLATE.read_text(encoding="utf-8")
     if pairs or data["reduction"] and "groups" in data["reduction"]["case"]:
         template = template.replace("</style>", _MATRIX_CSS + "</style>", 1)

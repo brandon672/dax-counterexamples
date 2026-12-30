@@ -57,6 +57,18 @@ select,input{max-width:100%;font-size:14px}
 #measurePicker{padding:0 17px 13px;min-width:0}
 #measurePicker label{font-size:13px;font-weight:600}
 #measures{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}
+#fidelity,#dependencies{border-radius:6px;background:#f2f7f4;padding:9px 11px;margin-top:8px;overflow-wrap:anywhere}
+#fidelity p,#dependencies p,#fidelity li,#dependencies li{font-size:12px;line-height:1.5}
+#fidelity ul,#dependencies ul{padding-left:16px;max-height:122px;overflow:auto;margin:4px 0}
+#dependencies[data-blocked=true]{background:#fff4e6}
+#fidelity details,#dependencies details{margin-top:5px;padding-top:5px}
+#fidelity dl,#dependencies dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12px;margin:6px 0}
+#fidelity dd,#dependencies dd{margin:0;font-variant-numeric:tabular-nums}
+#fidelity dd{text-align:right;font-weight:600}
+#dependencies dd{font-family:var(--mono)}
+#dependencies dt,#fidelity dt{color:var(--muted)}
+#dependencies summary,#fidelity summary{font-size:12px}
+#dependencies strong,#fidelity strong{font-size:13px}
 #formulaHint{font-size:12px}
 #measureName{color:var(--teal);font-weight:500}
 #measureName:not(:empty)::before{content:" · "}

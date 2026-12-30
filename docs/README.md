@@ -53,7 +53,19 @@ The importer looks for one to four fact tables that share an entity dimension an
 
 The model tells us which tables connect, but it cannot tell us whether the measure should add across stores or dates. An import starts with the idle-member rule on both axes, so review **Business rules** alongside the selected fields, relationship directions and sample values.
 
-When the lab builds synthetic rows, integer entity IDs become text labels and fixed-point amounts use double precision. If the formula calls another measure, inline its expression before testing, taking care to preserve any context transition inside iterators. The file size limit is 16 MiB, and the same limit applies separately to the uncompressed `DataModelSchema` entry in a template.
+Select a target before testing a chain of measures. The targeted export keeps the supporting measures in their original tables, so calling one inside an iterator still triggers context transition. It preserves fixed-point amounts to four decimal places. A generic draft can still approximate these amounts as doubles. Integer entity keys use synthetic labels for joins, and a direct numeric dependency on such a key prevents reconstruction. The file size limit is 16 MiB, with the same limit applied separately to the uncompressed `DataModelSchema` entry.
+
+### Inspect dependencies and measure coverage
+
+Studio shows direct and indirect dependencies, retained relationships and any blockers under the imported measure. An unsupported target is available for inspection only. A count of measures with resolvable names says little about whether their inputs exercise the intended rules, so the [development comparison](../studies/context-generalization/fidelity/README.md) reports these stages separately.
+
+```sh
+python lab.py probe --from-model model.bim --model-report runs/graph.json
+python lab.py probe --from-model model.bim --audit-model runs/audit.zip --rules rules.json --model-report runs/observed.json
+python lab.py probe --replay-model runs/audit.zip
+```
+
+Only the second command starts local Tabular. For a measure that should agree across equivalent slicer and matrix views, put `{"Cash Received": "grouping_invariance"}` in `rules.json`. Use exact names. Targets omitted from the file receive execution checks only. Omit `--rules` for an execution census without business verdicts. The ZIP includes DAX bodies and model identifiers for offline reconstruction, so keep it private when working with a confidential model. It excludes source partitions, connection settings and report data.
 
 ### Create a model file
 

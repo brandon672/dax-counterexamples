@@ -31,6 +31,7 @@ For a terminal workflow, suppose your report contains a measure called `Cash Rec
 
 ```console
 python lab.py probe --from-model report.pbit --list-measures
+python lab.py probe --from-model report.pbit --model-report runs/dependencies.json
 python lab.py probe --from-model report.pbit --init-schema model.json --extract-measure "Cash Received" --measure-out cash.dax
 python lab.py probe --schema model.json --formula cash.dax
 ```

@@ -18,7 +18,7 @@ from context_policy import STRATEGIES
 from context_risk import AXIS_FAMILIES, FAMILIES, prioritize
 from context_search import PairedChecks, coverage, relation, search
 from context_scenarios import legacy_pairs
-from dax_input import format_measure, parse_measure
+from dax_input import parse_measure
 from daxlab import input_hash
 from lab_paths import ROOT, fresh_name
 from minimize_cases import SIX_SETTINGS, load_cases, study
@@ -537,6 +537,10 @@ def execute_plan(plan, output):
     summary = dict(status="violation" if reduced else "runtime_error" if errors else "no_violation",
                    axiom=reduced["case"]["axiom"] if reduced else None,
                    steps=len(data["steps"]), checks=len(reduced["trace"]["certificate"]) if reduced else 0)
+    if "schema" in plan:
+        summary["evaluated"] = sum(s["state"] in ("metamorphic_violation", "self_consistent")
+                                   for s in data["steps"])
+        summary["errors"] = sum(s["state"] == "runtime_error" for s in data["steps"])
     if q := data.get("quality"):
         summary["quality"] = dict(level=q["level"], reasons=q["reasons"][:1])
     return summary
@@ -683,6 +687,8 @@ def _show_custom(data):
     errors = sum(s["state"] == "runtime_error" for s in steps)
     print(f"Completed search probes = {len(steps)}, runtime errors = {errors}, "
           f"recorded native requests = {len(data['receipts'])}.")
+    if measures := data["plan"].get("schema", {}).get("measures"):
+        print("Native model measures  " + ", ".join(f"{m['table']}[{m['name']}]" for m in measures))
     if data.get("shape_version"):
         paired = [step for step in steps if "groups" in step]
         print(f"Matrix comparisons = {len(paired)}. Grouping tests require explicit query_axioms.")
@@ -792,22 +798,34 @@ def _new_file(path, suffix):
 
 
 def _model_input(args):
-    from pbi_import import MAX_MODEL_BYTES, import_model, list_measures
+    from pbi_import import MAX_MODEL_BYTES
+    from model_fidelity import import_model
+    import model_audit
     path = args.from_model
     with path.open("rb") as stream:
         data = stream.read(MAX_MODEL_BYTES + 1)
-    # A measure can still be useful when the whole model cannot fit a two-axis star.
-    if args.init_schema:
-        result = import_model(data, path.name)
+    result = import_model(data, path.name)
+    measures, schema = result["measures"], result["schema"]
+    summary = model_audit.inventory(result)
+    if args.audit_model:
+        from minimize_native import NativeSession
+        _new_file(args.audit_model, ".zip")
+        rules = parse_schema(args.rules.read_text(encoding="utf-8-sig")) if args.rules else {}
+        model_audit.check_rules(result, rules)
+        with NativeSession() as session:
+            recording = model_audit.capture(data, path.name, rules, session)
+        summary = model_audit.replay(recording)
+        _write_zip(args.audit_model, recording)
+    if args.model_report:
+        with _stage(args.model_report, replace=False) as tmp:
+            tmp.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.extract_measure is None:
+        if args.init_schema and not schema:
+            raise ValueError("Unsupported star. " + " ".join(result["warnings"]))
         for warning in result["warnings"]:
             print(warning, file=sys.stderr)
-        measures = result["measures"]
-        schema = result["schema"]
-    else:
-        measures, schema = list_measures(data, path.name), None
-    if args.extract_measure is None:
-        for item in measures:
-            print(f"{item['table']}[{item['name']}]")
+        for line in model_audit.describe(summary):
+            print(line)
         if not measures:
             print("No DAX measures found.")
         return schema, None
@@ -815,18 +833,54 @@ def _model_input(args):
     if len(matches) != 1:
         raise ValueError("Choose one unambiguous measure name from --list-measures.")
     item = matches[0]
-    return schema, format_measure(item["name"], item["expression"])
+    if not item["expression"]:
+        raise ValueError("Unsupported measure without a DAX expression.")
+    detail = next(m for m in summary["measures"] if m["name"] == item["name"])
+    for line in model_audit.describe(dict(summary, measures=[detail])):
+        print(line, file=sys.stderr)
+    if item["schema"]:
+        schema = item["schema"]
+    elif args.init_schema:
+        # Older template exports use CALENDARAUTO. They can still supply an
+        # editable draft but the source table expression cannot be reproduced.
+        calendar = schema and schema["axes"]["date"][0]
+        if (not schema or item["dependencies"] or
+                any(reason not in (f"calculated_table: {calendar}",
+                                   f"calculated_column: {calendar}[{schema['axes']['date'][1]}]")
+                    for reason in item["issues"])):
+            raise ValueError("Unsupported dependency closure. Extract text without --init-schema.")
+        print("Unsupported calculated calendar. Exporting only a synthetic draft, not a reconstruction.",
+              file=sys.stderr)
+    return schema, item["definition"]
 
 
 def init_schema(args):
     from probe_schema import contract
     from probe_templates import from_csv, templates
     path = args.init_schema
+    if args.replay_model:
+        if any((path, args.from_model, args.from_csv, args.rules, args.measure_out, args.model_report)):
+            raise ValueError("Use --replay-model by itself.")
+        from model_audit import describe, replay as replay_model
+        for line in describe(replay_model(_read_zip(args.replay_model))):
+            print(line)
+        return
+    if args.rules and not args.audit_model:
+        raise ValueError("--rules requires --audit-model.")
+    if args.audit_model and path:
+        raise ValueError("Use --audit-model separately from --init-schema.")
+    if args.model_report or args.audit_model:
+        if not args.from_model:
+            raise ValueError("Supply --from-model to inspect model dependencies.")
+        if args.model_report:
+            _new_file(args.model_report, ".json")
+            if path and path.resolve() == args.model_report.resolve():
+                raise ValueError("Choose distinct schema and model report files.")
     if args.from_model is None and (args.list_measures or args.extract_measure is not None):
         raise ValueError("Supply --from-model with a .pbit or .bim file to read measures.")
     if args.measure_out and args.extract_measure is None:
         raise ValueError("--measure-out requires --extract-measure NAME.")
-    if not path and not (args.list_measures or args.extract_measure is not None):
+    if not path and not (args.list_measures or args.extract_measure is not None or args.audit_model or args.model_report):
         raise ValueError("Choose --init-schema MODEL.json, --list-measures or --extract-measure NAME.")
     if path:
         _new_file(path, ".json")
@@ -887,7 +941,15 @@ def main():
                         help="Import a .pbit template or a .bim Tabular model")
     measures = init.add_mutually_exclusive_group()
     measures.add_argument("--list-measures", action="store_true",
-                          help="List DAX measures without creating a schema")
+                          help="Inspect dependencies, relationships and unsupported targets offline")
+    measures.add_argument("--audit-model", type=Path, metavar="RUN.zip",
+                          help="Run synthetic native comparisons for reconstructable measures and record them")
+    measures.add_argument("--replay-model", type=Path, metavar="RUN.zip",
+                          help="Replay a model audit offline")
+    init.add_argument("--model-report", type=Path, metavar="GRAPH.json",
+                      help="Save the dependency graph and fidelity counts")
+    init.add_argument("--rules", type=Path, metavar="RULES.json",
+                      help="For --audit-model only, map opted-in measure names to grouping_invariance")
     measures.add_argument("--extract-measure", metavar="NAME",
                           help="Print one measure definition by name or save it with --measure-out")
     init.add_argument("--measure-out", type=Path, metavar="FILE.dax",
@@ -948,7 +1010,8 @@ def main():
     if argv and argv[0].startswith("--"):
         flags = {item.split("=")[0] for item in argv}
         if flags & {"--init-schema", "--template", "--from-csv", "--from-model",
-                    "--list-measures", "--extract-measure", "--measure-out"}:
+                    "--list-measures", "--extract-measure", "--measure-out", "--audit-model",
+                    "--model-report", "--replay-model", "--rules"}:
             argv.insert(0, "init")
         elif flags & {"--task", "--schema", "--formula", "--replay-custom"}:
             argv.insert(0, "search")

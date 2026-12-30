@@ -36,11 +36,19 @@ def _total(spec, axes, side, choice, *, baseline=False):
     {_result_columns(obs)})"""
 
 
+def _external_task(spec, model):
+    task = {k: model[k] for k in ("schema", "relationships", "measure_table")}
+    # The task participates in both the receipt digest and the catalog cache
+    # key. A changed dependency must invalidate both, even for the same target.
+    if spec.get("measures"):
+        task["measures"] = spec["measures"]
+    return dict(task, id="context-external")
+
+
 def _request(spec, model, expression, case, sides):
     parts = [_total(spec, model["axes"], s, case[s]) for s in sides]
     query = "EVALUATE UNION(\n" + ",\n".join(parts) + "\n) ORDER BY [PairSide]"
-    task = {k: model[k] for k in ("schema", "relationships", "measure_table")}
-    return {"protocol": 5, "task": dict(task, id="context-external"),
+    return {"protocol": 5, "task": _external_task(spec, model),
             "formula": expression, "reference": None, "case": {"tables": case["tables"]},
             "queries": {"dimension": {"matrix": [query], "scalar": []}},
             "context_diagnostics": [

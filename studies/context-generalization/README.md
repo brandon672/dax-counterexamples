@@ -155,6 +155,8 @@ The [input coverage study](conditions/README.md) uses a separate synthetic devel
 
 The [matrix study](matrix/README.md) holds visible keys and effective members fixed while changing the grouping in a native query. Its [one-sale example](matrix/scope-double.html) shows why a store filter and a store row can give different answers even when both select exactly one store.
 
+The [model fidelity study](fidelity/README.md) follows a target through its supporting measures and filter paths. It separates what the importer can read from what Tabular can execute, then checks matched cells on a complete development model and its smaller projections.
+
 From the repository root with Python 3.11 or later, run
 
 ```sh

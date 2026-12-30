@@ -146,7 +146,8 @@ class _Scan:
             return self.issue("Expected a qualified physical column.")
         table, column = ref
         kind = self.model.schema[table][column]
-        expected = {"dateTime": (date,), "string": (str,), "double": (int, float), "int64": (int, float)}
+        expected = {"dateTime": (date,), "string": (str,), "double": (int, float),
+                    "decimal": (int, float), "int64": (int, float)}
         if any(type(v) not in expected.get(kind, ()) for v in values):
             return self.issue(f"Literal type does not match {table}[{column}] ({kind}).")
         if kind == "string" and op in ("<", "<=", ">", ">="):
