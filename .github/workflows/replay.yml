@@ -99,3 +99,5 @@ jobs:
         run: python -c "from pathlib import Path as P; a=P('studies/papers/en/dax-counterexample-lab.pdf').read_bytes(); assert a.startswith(b'%PDF-') and a == P('docs/dax-counterexample-lab.pdf').read_bytes()"
       - name: Check v3 figures, seven evidence tables, PDF content and Pages copy
         run: python studies/papers/check_context.py
+      - name: Recompute EXT-1 eligibility and verify its pre-outcome locks offline
+        run: python studies/external-validation/census.py --check
