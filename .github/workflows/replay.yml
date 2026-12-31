@@ -101,3 +101,15 @@ jobs:
         run: python studies/papers/check_context.py
       - name: Recompute EXT-1 eligibility and verify its pre-outcome locks offline
         run: python studies/external-validation/census.py --check
+      - name: Reconstruct the scalar and relational post-hoc comparison
+        run: python studies/context-generalization/reassess.py --check
+      - name: Replay the conditioned input panel
+        run: python studies/context-generalization/conditions/compare_inputs.py --check
+      - name: Replay matrix queries and their deletion certificates
+        run: python studies/context-generalization/matrix/compare_shapes.py --check
+      - name: Verify the development model inventory
+        run: python studies/context-generalization/fidelity/verify_models.py --check
+      - name: Verify the new manuscript, printed results and static copy
+        run: python studies/papers/semantic_audit.py
+      - name: Check balanced task assignments and empty forms without participant records
+        run: python studies/developer-study/design.py --check

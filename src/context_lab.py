@@ -115,6 +115,25 @@ def _witness(row, formula, spec):
             "views": list(_ledgers(spec, row["case"], row["after"]))}
 
 
+def _walkthrough(row):
+    """Show accepted reductions only. Other successful candidates may be siblings."""
+    trace = row["trace"]
+    path = []
+    for step in trace["rounds"]:
+        if step["accepted"] is None:
+            continue
+        trial = trace["evaluations"][step["accepted"]]
+        cells = trial["verdict"]["result"]["cells"]
+        kept = [r["LineID"] for r in row["initial"]["tables"]["Sales"]
+                if f"Sales LineID={r['LineID']}" in trial["remaining"]]
+        if (not trial["verdict"]["matches"] or len(cells) != 2
+                or cells[0]["visible_rows"] != cells[1]["visible_rows"]):
+            raise ValueError("The guided idle-store replay lost its matched filter pair.")
+        path.append({"id": trial["id"], "rows": kept, "visible": cells[0]["visible_rows"],
+                     "outputs": [c["actual"] for c in cells]})
+    return {"rows": row["initial"]["tables"]["Sales"], "path": path}
+
+
 def _payload(data):
     tasks = {task["id"]: {"name": task["name"], "formulas": {}, "witnesses": []}
              for task in study.task_list()}
@@ -129,7 +148,10 @@ def _payload(data):
     for row in verification["minimal"]["results"]:
         tid = row["task"]
         formula = tasks[tid]["formulas"][row["label"]]
-        tasks[tid]["witnesses"].append(_witness(row, formula, contracts[tid]))
+        witness = _witness(row, formula, contracts[tid])
+        if tid == "07" and row["label"] == "GPT-4.1 mini" and row["source"] == "pool":
+            witness["walkthrough"] = _walkthrough(row)
+        tasks[tid]["witnesses"].append(witness)
     bounded = verification["bounded"]
     checks = [{key: value for key, value in row.items() if key != "case"} for row in bounded["results"]]
     return {"tasks": tasks, "quadrants": data["quadrants"], "seeds": len(SEEDS),

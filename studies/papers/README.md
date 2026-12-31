@@ -1,9 +1,31 @@
 # Research papers
 
+Start with [When a DAX Total Looks Plausible](https://brandon672.github.io/dax-counterexamples/semantic-audit.pdf). The first report measures what a reviewer can miss with six cells. The second searches across related contexts and reduces a failure to its essential inputs. The third asks how much of that work a simpler check could have done, and where a real matrix adds information.
+
 | Version | English paper | Files |
 |---|---|---|
+| [v3.2.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.2.0) · 2026-12-31 | **When a DAX Total Looks Plausible** | [PDF](en/semantic-audit.pdf) · [Markdown](en/semantic-audit.md) |
 | [v3.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0) · 2026-12-24 | Searching for Counterexamples to DAX Measures | [PDF](en/context-search.pdf) · [Markdown](en/context-search.md) |
 | v2.1.0 release | Six Checks for a DAX Measure | [PDF](en/dax-counterexample-lab.pdf) · [Markdown](en/dax-counterexample-lab.md) |
+
+## When a DAX Total Looks Plausible
+
+The new report compares scalar contracts with cross-filter relations on archived drafts. It separately studies generated inputs and real matrix queries on constructed controls. The [registered external census](../external-validation/README.md) stopped before detection. No estimates of field accuracy or developer productivity follow from these results.
+
+Run `python studies/papers/semantic_audit.py --replay` from the source root to verify the evidence and manuscript offline. For individual checks, use the commands below.
+
+```console
+python -B studies/context-generalization/reassess.py --check
+python -B studies/context-generalization/conditions/compare_inputs.py --check
+python -B studies/context-generalization/matrix/compare_shapes.py --check
+python -B studies/context-generalization/fidelity/verify_models.py --check
+python -B studies/external-validation/census.py --check
+python -B studies/papers/semantic_audit.py
+```
+
+The last check rebuilds the empirical tables and abstract, matches the DAX listing to the native recording, and compares all nine pages of printed text and links with the manuscript. Use `--tables` to inspect the computed rows. To typeset the paper and its Pages copy, use `python studies/papers/render_audit.py` with the same fonts and ReportLab described below.
+
+[Developer pilot design](../developer-study/README.md) · [Recorded matrix example](../context-generalization/matrix/scope-double.html)
 
 ## Searching for Counterexamples to DAX Measures
 

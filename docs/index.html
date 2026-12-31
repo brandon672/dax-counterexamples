@@ -51,17 +51,27 @@ button.guide-entry{border:0;border-left:1px solid #c4d3c4;border-radius:0 9px 9p
 @media(max-width:560px){
   .tabs{flex-wrap:wrap;gap:0 17px}.tabs a{padding:8px 0 6px}
 }
+.intake-shape{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;color:var(--green);font:600 15px/1.5 var(--mono);text-align:center;padding:18px 0 7px}
+.intake-shape span{padding:9px 0;background:var(--light);border-radius:6px}
+.intake-shape b{grid-column:1/-1;width:fit-content;justify-self:center;padding:9px 16px;background:var(--dark);border-radius:6px;color:white}
+.intake-shape i{font-style:normal;font-size:23px;line-height:1}
+.intake-credit{font-size:14px;color:var(--muted);max-width:89ch;margin-top:18px;overflow-wrap:anywhere}
+@media(max-width:1010px){.mast{flex-wrap:wrap;padding:12px 0 8px;row-gap:8px}.links{width:100%;justify-content:space-between;flex-wrap:wrap;gap:7px 12px}}
+@media(max-width:750px){.tabs{flex-wrap:wrap;gap:0 17px}}
+@media(max-width:480px){.links{justify-content:flex-start;gap:5px 16px}.links .paperlink{padding:3px 6px}.tabs a{padding:6px 0 4px}}
 </style></head><body>
 <a href="#content" class="skip">Skip to evidence</a>
-<header class="topbar"><div class="mast wrap"><a href="#witness" class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DAX Counterexample Lab</a><span class="edition">v3.1.0</span>
+<header class="topbar"><div class="mast wrap"><a href="#witness" class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DAX Counterexample Lab</a><span class="edition">v3.2.0</span>
 <nav class="links" aria-label="Project links">
 <a href="https://github.com/brandon672/dax-counterexamples">GitHub</a>
 <a href="./context-search.html">Context lab</a>
-<a class="paperlink" href="./context-search.pdf">v3.0 Paper <b>PDF</b></a>
+<a class="paperlink" href="./semantic-audit.pdf">Latest paper <b>PDF</b></a>
+<a href="./context-search.pdf">v3.0 Paper</a>
 <a href="./dax-counterexample-lab.pdf">v2.1.0 Paper</a>
 </nav></div></header>
 <nav class="switch" aria-label="Study views"><div class="wrap tabs" role="tablist" aria-label="Evidence">
 <a id="tab-witness" href="#witness" role="tab" aria-controls="witness" aria-selected="true" tabindex="0">Three-row witness</a>
+<a id="tab-eligibility" href="#eligibility" role="tab" aria-controls="eligibility" aria-selected="false" tabindex="-1">External models</a>
 <a id="tab-matrix" href="#matrix" role="tab" aria-controls="matrix" aria-selected="false" tabindex="-1">Model matrix</a>
 <a id="tab-balance" href="#balance" role="tab" aria-controls="balance" aria-selected="false" tabindex="-1">Closing balance</a>
 <a id="tab-huai-street" href="#huai-street" role="tab" aria-controls="huai-street" aria-selected="false" tabindex="-1">Huai Street</a>
@@ -70,14 +80,14 @@ button.guide-entry{border:0;border-left:1px solid #c4d3c4;border-radius:0 9px 9p
 <main id="content" class="wrap">
 <section id="witness" role="tabpanel" aria-labelledby="tab-witness" tabindex="0">
 <aside class="guide" aria-label="Explore the study or test a measure">
-<a class="guide-entry" href="./context-search.html">
+<a class="guide-entry" href="./context-search.html#walkthrough">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6.5 12l3-4 3 2 2-3"/></svg>
-<span><strong>Context Search Lab</strong><small>Explore 684 probes across 10 indicators and inspect bounded checks.</small></span>
+<span><strong>Context Search Lab <em>Guided replay</em></strong><small>Reduce 15 sales to two, then inspect the deletion proof. Explore 684 probes across 10 indicators.</small></span>
 <span class="sign" aria-hidden="true">→</span>
 </a>
 <button class="guide-entry" type="button" id="studio-guide" aria-expanded="false" aria-controls="studio-steps">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3M6 8l3 3-3 3m6 0h5"/></svg>
-<span><strong>Local Studio <em>v3.1.0</em></strong><small>Check a measure from your .pbit template or model.bim.</small></span>
+<span><strong>Local Studio <em>v3.2.0</em></strong><small>Check your .pbit or model.bim, or replay the study offline.</small></span>
 <span class="sign" aria-hidden="true"></span>
 </button>
 <div class="guide-body" id="studio-steps" hidden>
@@ -85,7 +95,7 @@ button.guide-entry{border:0;border-left:1px solid #c4d3c4;border-radius:0 9px 9p
 <p><kbd>python lab.py studio</kbd></p>
 <p>Open the local address and choose <b>Context Probe</b>.</p></div>
 <div><p>Select <b>Upload model</b>, pick a measure and choose the axes to test. On Windows with Power BI Desktop, <b>Run native search</b> checks it locally on synthetic rows. <a href="https://github.com/brandon672/dax-counterexamples/blob/main/docs/README.md#import-a-power-bi-model">Model import guide</a></p>
-<p>Without Power BI, choose <b>Preview recorded run</b> to inspect a saved failure and its deletion checks.</p></div>
+<p>Without Power BI, choose <b>Preview recorded run</b> to inspect a saved failure and its deletion checks.</p><p>Reproduce the latest paper offline with <code style="overflow-wrap:anywhere">python studies/papers/semantic_audit.py --replay</code>.</p></div>
 </div>
 </aside>
 <div class="intro"><p class="eyebrow">Returning buyers · GPT-4.1 mini · Task 07</p><h1>Three transactions, one missing buyer</h1><p class="lead">Both stores report the right count. At the grand total the same DAX measure loses the only returning buyer. Remove one transaction to test why each row matters.</p></div>
@@ -129,6 +139,16 @@ VAR Result =
 RETURN
 IF(ISINSCOPE(D[Date]), Result, Result) + 0</code></pre></details>
 <details class="detail"><summary>Inspect the occupied daily cells</summary><div class="scroll"><table class="compact"><thead><tr><th scope="col">Store and date</th><th scope="col">Reference</th><th scope="col">Model</th></tr></thead><tbody id="daily"><tr><th scope="row">Cedar · 30 Jan</th><td>1</td><td>1</td></tr><tr><th scope="row">Juniper · 28 Jan</th><td>0</td><td>0</td></tr></tbody></table></div></details>
+<article class="record" aria-labelledby="research-heading">
+<h3 id="research-heading"><a href="./semantic-audit.pdf">When a DAX Total Looks Plausible</a></h3>
+<p>The <a href="./dax-counterexample-lab.pdf">first report</a> asks which errors a six-cell review can miss. The <a href="./context-search.pdf">second</a> searches for a smaller example. The latest study asks which failures a simple rule could catch and when a matrix changes the answer.</p>
+<details class="detail"><summary>Read the findings and limitations</summary>
+<p>On archived drafts, scalar checks flagged 10/11 known faults and cross-filter relations flagged 8/11. Together they flagged 11/11, yet missed 190/528 discrepant probes.</p>
+<p>With relations alone, adaptive search averaged 3.59 probes to a first hit and round robin averaged 4.91. Rescoring the same orders with both checks reversed the ranking (5.00 versus 2.72). Each mean covers reachable drafts only.</p>
+<p>At 204 native requests per arm, replacing some filter probes with matrix queries raised detection from 2/9 to 9/9 planted faults on a development panel.</p>
+<p>EXT-1 extracted 493 measure definitions. None passed the preregistered reconstruction criteria, so external detection and false-alarm rates remain unknown.</p>
+<p>The developer study is a protocol only. No participants have been recruited or measured.</p>
+</details></article>
 <div class="below"><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/minimization">Reduction and single-deletion proof</a><a href="https://github.com/brandon672/dax-counterexamples/blob/v2.1.0/studies/minimization/single-store.json">Single-store engine records</a><a href="#matrix">Compare all ten indicators</a></div></section>
 <section id="matrix" role="tabpanel" aria-labelledby="tab-matrix" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Cross-model study · 60 first drafts</p><h2>Ten indicators across six settings</h2><p class="lead">Each draft faced 27 checks across a screening ledger and two held-out ledgers. A fraction counts correct cells; an error entry identifies where native evaluation stopped.</p></div>
@@ -161,13 +181,32 @@ IF(ISINSCOPE(D[Date]), Result, Result) + 0</code></pre></details>
 <table class="compact" aria-label="Huai Street gross margin"><thead><tr><th>Coordinate</th><th class="num">Reference</th><th class="num">Qwen</th></tr></thead><tbody id="axis"><tr><th scope="row">8 Mar</th><td class="num">0%</td><td class="num">0%</td></tr><tr><th scope="row">12 Mar</th><td class="num">60%</td><td class="num">60%</td></tr><tr><th scope="row">19 Mar</th><td class="num">−25%</td><td class="num">−25%</td></tr><tr><th scope="row">Grand total</th><td class="num">50.41%</td><td class="num">BLANK</td></tr></tbody></table></article></div>
 <div class="record" aria-live="polite"><h3 id="axis-label">One calendar date is visible per daily cell.</h3><p id="axis-note">The three daily margins match. At the total, all 31 calendar dates remain visible and SELECTEDVALUE returns BLANK. The reference is 122 divided by 242.</p></div>
 <div class="below"><a href="./huai-street/">Full ledger reconciliation</a><a href="https://github.com/brandon672/dax-counterexamples/tree/v2.1.0/studies/matrix-context/frozen">Frozen date-axis study</a></div></section>
+<section id="eligibility" role="tabpanel" aria-labelledby="tab-eligibility" tabindex="0" hidden class="other">
+<div class="intro"><p class="eyebrow">External intake · EXT-1 · S02-0001</p>
+<h2>Four joins, no unique reporting axis</h2>
+<p class="lead">This industrial planning measure has no dependencies on other measures. Its definition was readable, yet the importer could not reliably choose which dimensions to put on the report.</p></div>
+<div class="split">
+<article class="card"><h3>The recorded join structure</h3>
+<figure class="intake-shape" aria-label="Table 4 has four active many-to-one joins to tables 0 through 3. Filters flow toward table 4.">
+<span>T0</span><span>T1</span><span>T2</span><span>T3</span>
+<i aria-hidden="true">↘</i><i aria-hidden="true">↓</i><i aria-hidden="true">↓</i><i aria-hidden="true">↙</i>
+<b>T4 · many side</b></figure>
+<p class="plain">The arrows show filter direction. All four joins are active and one-way. Table IDs are local ordinals from the intake record.</p></article>
+<article class="card"><h3>Where testing stopped</h3>
+<p class="plain">The same join structure permits more than one choice of reporting axes. Choosing the first pair would decide a business question on the analyst’s behalf.</p>
+<p class="plain">The importer recorded <code>ambiguous_axes</code> before any formula ran. Without a faithful test context, this measure has no correctness verdict.</p></article>
+</div>
+<div class="record"><h3>Across the eight registered files</h3>
+<p>Seven contained explicit measures. All 493 definitions were extracted, but none met the frozen reconstruction criteria. Detection and false-alarm rates are undefined. The <a href="./context-search.html#walkthrough">guided replay</a> uses the separate, controlled study.</p></div>
+<p class="intake-credit">Source · <a href="https://github.com/rajmodi262/siop-inventory-optimization-hub/tree/43f3c56c65b25af4fd379423916fe6ecfd79e8ed">rajmodi262 / SIOP Inventory Optimization Hub</a>, revision <code>43f3c56</code> · <a href="https://github.com/rajmodi262/siop-inventory-optimization-hub/blob/43f3c56c65b25af4fd379423916fe6ecfd79e8ed/LICENSE">MIT repository license</a>. Review covered local structural metadata only. This summary contains no source expressions or business rows. No source refresh or model redistribution took place.</p>
+<div class="below"><a href="./semantic-audit.pdf">Read the semantic audit (PDF)</a><a href="#witness">Return to the three-row case</a></div></section>
 <section id="store-c" role="tabpanel" aria-labelledby="tab-store-c" tabindex="0" hidden class="other">
 <div class="intro"><p class="eyebrow">Business review · Distinct paying customers</p><h2>Can Store C report zero customers?</h2><p class="lead">Store B and Store C both sent zero sales rows. B confirmed its submission was complete. C had not confirmed. Their daily reports should tell different stories.</p></div>
 <div class="split"><article class="card"><h3>Daily close</h3><table class="compact"><thead><tr><th>Store</th><th>Submission</th><th class="num">Buyers in rows</th><th>Report</th></tr></thead><tbody><tr><th scope="row">A</th><td>Complete</td><td class="num">2</td><td>2</td></tr><tr><th scope="row">B</th><td>Complete</td><td class="num">0</td><td>0</td></tr><tr><th scope="row">C</th><td>Unconfirmed</td><td class="num">0</td><td>Pending</td></tr><tr><th scope="row">D</th><td>Unconfirmed</td><td class="num">1</td><td>Pending</td></tr></tbody></table></article>
 <article class="card"><h3>Scoring sensitivity</h3><p class="plain">An alternative rule accepted BLANK alongside zero only when the filtered transaction table was empty and the reference count was zero.</p><table class="compact"><thead><tr><th>Held-out passes</th><th class="num">Frozen</th><th class="num">Alternative</th></tr></thead><tbody><tr><th scope="row">Initial drafts</th><td class="num">1/24</td><td class="num">2/24</td></tr><tr><th scope="row">Archived revisions</th><td class="num">0/37</td><td class="num">3/37</td></tr></tbody></table></article></div>
 <div class="record"><h3>Submission status supplies a missing fact.</h3><p>The original sales ledger contained no status field. In the daily-close example, the report displays “Pending confirmation” for both unconfirmed stores. The sensitivity counts rescore existing revisions; under the alternative rule three of those calls would never have been triggered.</p></div>
 <div class="below"><a href="./reviews/empty-store.html">Read the decision record</a><a href="./reviews/audit/audit.json">Cell-level scoring audit</a></div></section>
-</main><footer class="wrap fineprint"><span>DAX Counterexample Lab · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0">v3.1.0 release</a> <time datetime="2026-12-24">2026-12-24</time> · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0">v2.1.0 baseline</a> · <a href="https://github.com/brandon672/dax-counterexamples">Repository</a></span><span>Native engine: Microsoft Power BI Desktop Tabular 17.0.83.18</span></footer>
+</main><footer class="wrap fineprint"><span>DAX Counterexample Lab · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v3.2.0">v3.2.0 release</a> <time datetime="2026-12-31">2026-12-31</time> · <a href="https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0">v2.1.0 baseline</a> · <a href="https://github.com/brandon672/dax-counterexamples">Repository</a></span><span>Native engine: Microsoft Power BI Desktop Tabular 17.0.83.18</span></footer>
 <noscript><style>[role=tabpanel][hidden]{display:block!important}.remove,.restore,.choices{display:none}</style><p class="wrap">Enable JavaScript to try single-row deletions and change the date axis.</p></noscript>
 <script type="application/json" id="witness-data">
 {

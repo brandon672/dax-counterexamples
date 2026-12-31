@@ -2,13 +2,34 @@
 
 In a Power BI report, Cedar has one returning buyer and Juniper has none. A measure written by GPT-4.1 mini gets every daily count and both store subtotals right. **The grand total says zero.** [Try removing one of the three transactions](https://brandon672.github.io/dax-counterexamples/) and see which changes make zero the right answer.
 
+[**When a DAX Total Looks Plausible** (PDF)](https://brandon672.github.io/dax-counterexamples/semantic-audit.pdf) · [Guided replay](https://brandon672.github.io/dax-counterexamples/context-search.html#walkthrough) · [Check your measure](#check-your-own-measure) · [All three reports](studies/papers/README.md)
+
+On the [same draft in a different ledger](https://brandon672.github.io/dax-counterexamples/context-search.html#walkthrough), selecting a store with no sales makes a buyer disappear. Step through the reduction, then try deleting each surviving input. To use both demos offline, open `docs/index.html` from the [v3.2.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.2.0) (2026-12-31).
+
+To reproduce the latest report from the source directory, use Python 3.11 or later. The check works offline without Power BI or a model key.
+
+```console
+python studies/papers/semantic_audit.py --replay
+```
+
 ## Why check a measure across filters?
 
 When a large language model (LLM) writes DAX for a single store, the formula can appear to work because each row in the matrix supplies the store name. As soon as a slicer adds a second store or the matrix requests a total, Power BI evaluates the expression again, and that assumption can fail silently.
 
 Even without a trusted formula to compare against, the analyst may know that selecting an idle store should leave the buyer count unchanged. **Metamorphic testing** turns that expectation into a check by comparing the same measure under two related filters, without a reference answer.
 
-[Context Search Lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [Download v3.1.0](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0) (2026-12-24) · [中文上手指南](docs/README.md#中文上手指南)
+[Context Search Lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [External intake](studies/external-validation/README.md) · [中文上手指南](docs/README.md#中文上手指南)
+
+## What can a check actually tell us?
+
+| Evidence | Finding | What to inspect |
+|---|---|---|
+| Post-hoc audit | On archived drafts, scalar checks flagged 10/11 known faults and cross-filter relations flagged 8/11. Together they flagged 11/11, yet missed 190/528 discrepant probes. | [Formula and probe counts](studies/context-generalization/README.md) |
+| Fixed-order replay | With relations alone, adaptive search averaged 3.59 probes to a first hit and round robin averaged 4.91. Rescoring the same orders with both checks reversed the ranking (5.00 versus 2.72). Each mean covers reachable drafts only. | [Order sensitivity](studies/context-generalization/posthoc-sensitivity.csv) |
+| Matrix development cases | At 204 native requests per arm, replacing some filter probes with matrix queries raised detection from 2/9 to 9/9 planted faults on a development panel. | [One sale, two results](studies/context-generalization/matrix/README.md) |
+| External intake | EXT-1 extracted 493 measure definitions. None passed the preregistered reconstruction criteria, so external detection and false-alarm rates remain unknown. | [Industrial planning example](https://brandon672.github.io/dax-counterexamples/#eligibility) |
+
+The developer study is a protocol only. No participants have been recruited or measured. [View the proposed comparison](studies/developer-study/README.md).
 
 ## Check your own measure
 
@@ -44,23 +65,27 @@ python lab.py probe --schema examples/custom-schema/model.json --formula example
 
 ## From a measure to a counterexample
 
-The analyzer uses the structure of the DAX expression and the model relationships to decide which filters to try first. As Tabular returns values, the scheduler adjusts the next choice. If the regular probes find no violation, four built-in tasks also offer exhaustive checks over small ledgers, grouping cases that differ only by an allowed renaming.
+For an imported measure, start with the dependency report. If the importer cannot preserve a relationship or choose the business axes, the report explains why the projection stopped. On a supported model, choose rules that describe the metric. For example, revenue for a store should survive a change from slicer to row, but its share of the selected total may depend on the visual.
 
 ```mermaid
 flowchart LR
-    accTitle: DAX filter context search
-    accDescr: A model, a measure and rules scoped by axis guide adaptive probes. Four built-in tasks also support bounded enumeration. A violation is reduced and saved for offline replay.
-    schema[".pbit / .bim<br/>CSV / JSON schema"] --> prior["Task-agnostic<br/>AST risk priors"]
-    dax["DAX measure"] --> prior
-    rules["Axis-scoped<br/>business rules"] --> probe["Online adaptive<br/>Tabular probes"]
-    prior --> probe
-    probe --> reduce["Joint multi-axis<br/>ddmin"]
-    probe -.->|Optional| bounded["Small-scope<br/>symmetry enumeration"]
-    bounded --> reduce
-    reduce --> proof["1-minimal witness<br/>Offline replay ZIP"]
+    accTitle: From a measure to a reproducible failure
+    accDescr: Verify the imported dependency graph, generate legal inputs, compare native contexts and replay single deletions. Scalar rescoring is a separate archival study.
+    importModel["PBIT or BIM<br/>measure dependencies"] --> gate{"Faithful<br/>projection?"}
+    gate -->|Unsupported| reason["Explain exclusion"]
+    gate -->|Supported| inputs["Legal test rows<br/>and DAX conditions"]
+    manual["Custom schema<br/>and measure"] --> inputs
+    inputs --> native["Tabular engine<br/>filters and groups"]
+    rules["Axis and grouping<br/>contracts"] --> native
+    native -->|Violation| reduce["ddmin<br/>rows, members, groups"]
+    native -->|Quiet run| check["Check input coverage"]
+    reduce --> proof["1-minimal certificate<br/>and replay ZIP"]
+    archive["Archived results"] -.-> audit["Post-hoc comparison<br/>scalar vs relational"]
 ```
 
 Open the HTML report in `runs/` and expand the deletion certificate. A witness is **1-minimal** when removing any one remaining row or filter member either eliminates the contradiction or breaks a precondition of the test. A colleague can [replay the ZIP](docs/README.md#inspect-a-recorded-failure) without Power BI or access to your original report.
+
+Matrix proofs also check deletion of grouping fields. [Conditioned inputs](studies/context-generalization/conditions/README.md) and [query shapes](studies/context-generalization/matrix/README.md) were evaluated on separate development panels. The scalar comparison reuses the original visit orders. It does not establish a universal scheduling advantage.
 
 ## Why the total stays at zero
 
@@ -111,6 +136,7 @@ With Python alone, run `python lab.py probe verify` to reconstruct the search re
 
 | Study | Paper files | Explore |
 |---|---|---|
+| **v3.2.0 release** · When a DAX Total Looks Plausible | [PDF](studies/papers/en/semantic-audit.pdf) · [Markdown](studies/papers/en/semantic-audit.md) | [Verification guide](studies/papers/README.md) · [Proposed developer study](studies/developer-study/README.md) |
 | **v3.1.0 release** · Searching for Counterexamples to DAX Measures | [PDF](studies/papers/en/context-search.pdf) · [Markdown](studies/papers/en/context-search.md) | [Offline context lab](docs/context-search.html) · [Audit your own measure](docs/README.md#audit-a-measure-on-your-own-schema) |
 | **v2.1.0 release** · Six Checks for a DAX Measure | [PDF](studies/papers/en/dax-counterexample-lab.pdf) · [Markdown](studies/papers/en/dax-counterexample-lab.md) | [Three transactions](docs/index.html) · [Release archive](https://github.com/brandon672/dax-counterexamples/releases/tag/v2.1.0) |
 

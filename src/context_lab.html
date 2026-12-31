@@ -111,6 +111,26 @@ pre{padding:16px;background:#142e39;color:#ecf7f7;border-radius:8px;overflow:aut
 .stats table td:not(:first-child),.stats table th:not(:first-child){text-align:right}
 .digest{overflow-wrap:anywhere;font:13px/1.45 var(--mono)}
 footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.tour{display:grid;grid-template-columns:1fr 1.05fr;align-items:start;gap:20px}
+.tour>*{min-width:0}
+.tour a{color:var(--teal);text-underline-offset:3px}
+.tour .scroll{max-height:420px}
+.tour th{position:sticky;top:0}
+.tour h1{max-width:25ch}
+.path{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0 0}
+.path button,.cuts button,.action{padding:10px 8px;border-radius:6px;background:var(--pale);color:var(--teal);font:600 14px system-ui;text-align:center;border:1px solid var(--line)}
+.path button:hover,.cuts button:hover{background:var(--mint)}
+.path [aria-pressed=true],.cuts [aria-pressed=true],.action{background:var(--teal);color:white;border-color:var(--teal)}
+.tour button:hover[aria-pressed=true],.action:hover{background:#07564d}
+.cuts{display:flex;gap:6px;flex-wrap:wrap}
+.cuts button{font-size:13px}
+.tour .note code{overflow-wrap:anywhere}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score span{background:var(--mint);padding:12px 16px;border-radius:8px;color:#07564d;font-size:13px}
+.score .problem{background:var(--sand);color:var(--rust)}
+.score b{display:block;font-size:30px;line-height:1.15}
+.audit-nav{display:flex;flex-wrap:wrap;gap:10px 18px;color:var(--teal);font-size:14px}
+.audit-nav button{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1000px){
  .witness{grid-template-columns:205px minmax(0,1fr);gap:15px}
  .title{grid-template-columns:1fr}
@@ -129,6 +149,13 @@ footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(
  main{margin:15px 0 24px}
  .mobile{display:grid}
  .witness,.feature{grid-template-columns:minmax(0,1fr);gap:13px}
+ .tour{grid-template-columns:minmax(0,1fr);gap:13px}
+ .tour .scroll{max-height:235px}
+ #nav{gap:0 11px;justify-content:space-between}
+ #nav button{font-size:clamp(11px,3.1vw,14px)}
+ .status{display:none}
+ header nav.row{justify-content:flex-start;gap:2px 16px;width:100%}
+ .tour .score span{padding:10px}
  .title{display:block}
  .title h1,.title .kicker{display:none}
  .pad,.detail{padding:14px}
@@ -172,20 +199,23 @@ footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(
         <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
           <path d="M3 8 16 2l13 6-13 6zM3 15l13 6 13-6M3 22l13 6 13-6"/>
         </svg>
-        DAX Counterexample Lab <span>Context search</span>
+        DAX Counterexample Lab <span>Context search · v3.2.0</span>
       </div>
       <nav class="row" aria-label="Project links">
         <a class="classic" href="./index.html#witness" data-site>← Three-row demo</a>
+        <a href="./index.html#eligibility" data-site>External models</a>
+        <a href="./semantic-audit.pdf" data-site>Latest paper (PDF)</a>
         <a href="./context-search.pdf" data-site>v3.0 paper (PDF)</a>
         <a href="https://github.com/brandon672/dax-counterexamples">GitHub</a>
         <span class="status">Offline replay</span>
       </nav>
     </div>
     <nav id="nav" aria-label="Research views">
+      <button data-page="walkthrough" id="walkthrough">Replay</button>
       <button data-page="witnesses">Witnesses</button>
       <button data-page="budgets">Budgets</button>
       <button data-page="outcomes">Outcomes</button>
-      <button data-page="bounded">Bounded checks</button>
+      <button data-page="bounded">Bounds</button>
     </nav>
   </div>
 </header>
@@ -197,7 +227,8 @@ footer{padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(
 <script>
 "use strict";
 // A standalone export has no neighboring demo or paper.
-if(location.protocol==="file:" && !location.pathname.endsWith("/docs/context-search.html")){
+const standalone=location.protocol==="file:" && !location.pathname.endsWith("/docs/context-search.html");
+if(standalone){
   for(const link of document.querySelectorAll("[data-site]")) link.hidden=true;
 }
 const $ = id => document.getElementById(id);
@@ -211,10 +242,13 @@ const pretty = name => ({reference:"Reference", control:"Control"})[name] || h(n
 const sides = {left:"Left",right:"Right",a:"Part A",b:"Part B",union:"A ∪ B"};
 const labels = {draft:"Model drafts",reference:"References",control:"Controls"};
 const axes = ["metamorphic_violation","oracle_only_discrepancy","runtime_error","consistent_and_exact"];
-const pages = {witnesses, budgets, outcomes, bounded};
+const pages = {walkthrough, witnesses, budgets, outcomes, bounded};
 const short = {"01":"Closing balance","02":"Cash received","03":"Paying customers","04":"Daily mean","05":"Daily peak","06":"Gross margin","07":"Returning buyers","08":"Comparable growth","09":"Open orders","10":"Comparable stores"};
 const state = {page:"witnesses", task:ids[0], pick:0, side:0, group:"draft", unit:"probes", budgetMode:"law", k:"5", outcomeGroup:"draft", outcomeTask:"all", boundTask:boundedIds[0], boundPick:0};
 const task = () => data.tasks[state.task];
+const tour = {step:0, cut:-1};
+const example = data.tasks["07"].witnesses.find(w=>w.walkthrough);
+if(!example) document.querySelector('[data-page="walkthrough"]').hidden=true;
 
 function field(id, label, choices, current, css=""){
   return `<label class="field ${css}"><span>${h(label)}</span><select id="${id}">${choices.map(([key,text]) =>
@@ -266,6 +300,47 @@ function formula(label){
     ${f.risks.map(r=>`<div class="signal"><div class="row"><span class="pill good">${r.score} / 3</span><h3>${title(r.family)}</h3></div>
     <ul>${r.reasons.map(s=>`<li>${h(s)}</li>`).join("")}</ul></div>`).join("")||"<p>No positive risk signals.</p>"}
     <details id="formula"><summary>Inspect DAX</summary><pre>${h(f.expression)}</pre></details></section>`;
+}
+function walkthrough(){
+  const {path,rows}=example.walkthrough, stop=path[tour.step];
+  const last=tour.step===path.length-1, cut=example.checks[tour.cut];
+  const outputs=cut?cut.outputs:stop.outputs;
+  const current=rows.filter(r=>stop.rows.includes(r.LineID) && cut?.removed!=="Sales LineID="+r.LineID);
+  const nav=path.map((item,i)=>`<button id="step-${i}" data-step="${i}" aria-label="Keep ${item.rows.length} rows" aria-pressed="${tour.step===i}">${item.rows.length}</button>`).join("");
+  const cuts=example.checks.map((item,i)=>{
+    const label=item.removed.replace("Sales LineID=","Sale ").replace("entities ","Store ").replace("dates ","Date ");
+    return `<button id="cut-${i}" data-cut="${i}" aria-label="Remove ${h(label)}" aria-pressed="${tour.cut===i}">${h(label)}</button>`;
+  }).join("");
+  const next=last?0:tour.step+1;
+  const proofStep=last?`<h2>Try removing one more item</h2>
+    <p class="note">Each button replays one deletion from the same two-row case. Select it again to restore the item.</p>
+    <div class="cuts">${cuts}</div>
+    <p class="callout" role="status">${!cut?"Both sales and all three filter members are necessary. This is the 1-minimal guarantee.":
+      outputs.length?"Without this sale, the two counts agree. The discrepancy disappears.":
+      h(cut.detail)+" The pair no longer satisfies the rule’s preconditions, so there is no engine result."}</p>`:"";
+  const figures=outputs.length?`<div class="score" aria-live="polite">
+    <span>Store A<b>${val(outputs[0])}</b></span>
+    <span class="${outputs[0]!==outputs[1]?"problem":""}">A + idle store I<b>${val(outputs[1])}</b></span></div>`:
+    '<p class="pill">Invalid filter pair · no query</p>';
+  return `<div class="tour">
+    ${pane(`<div><p class="kicker">Recorded search · Task 07 · ${h(example.label)}</p>
+      <h1>One idle store makes a returning buyer disappear</h1></div>
+      <p>Store I has no sales. Including it in the slicer should leave the count unchanged. Both outputs could pass a simple numeric check.</p>
+      ${figures}
+      <div><h2>Replay the reduction</h2><p class="note">Pick a row count from the accepted steps of delta debugging.</p>
+      <div class="path" role="group" aria-label="Retained rows">${nav}</div></div>
+      <div class="between"><button class="action" id="advance" data-step="${next}">${last?"Restart replay":"Reduce to "+path[next].rows.length+" rows →"}</button>
+      <small id="tour-count" aria-live="polite">${current.length} of ${rows.length} rows retained</small></div>
+      ${proofStep}`)}
+    <div class="stack">${pane(`<div class="between"><h2>Sales · ${current.length} ${current.length===1?"row":"rows"}</h2><small>Recorded synthetic ledger</small></div>
+      <p class="note">${outputs.length?dot("#00695f")+"Green rows pass both outer filters on "+h(example.views[0].dates[0])+". Historical rows can still affect the count.":"Filter selection invalid. Rows shown without highlights."}</p>
+      <div class="tables">${table(["Line","Store","Date","Buyer"],current.map(r=>tr([r.LineID,h(r.Store),h(r.SaleDate),h(r.Buyer)],outputs.length && stop.visible.includes(r.LineID)?"visible":"")))}</div>
+      <p>${cut?"Before deletion, buyer R1 had a purchase at H and another at A. The two-row pair needs both transactions and the original filter selections.":
+      "Buyer R1 first bought at H, then returned at A. Adding I makes <code>SELECTEDVALUE</code> return BLANK, so the draft’s store filter loses R1."}</p>
+      <p class="note">This pair tests an idle slicer. The three-row demo tests a different requirement involving two trading stores.</p>
+      <div class="audit-nav"><button id="inspect-tour">Inspect the DAX and certificate</button>
+      <a href="./index.html#eligibility" data-site>External model limits</a></div>`)}
+    </div></div>`;
 }
 function witnesses(){
   const t=task(), w=t.witnesses[state.pick];
@@ -389,6 +464,9 @@ function draw(){
   const active=document.activeElement;
   document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.page===state.page));
   $("main").innerHTML=pages[state.page]();
+  if(standalone){
+    for(const link of document.querySelectorAll("#main [data-site]")) link.hidden=true;
+  }
   document.querySelectorAll(".stats table,.proof table").forEach(table=>{
     const fields=Array.from(table.querySelectorAll("th"),cell=>cell.textContent);
     table.querySelectorAll("tbody tr").forEach(row=>{
@@ -398,13 +476,26 @@ function draw(){
   if(active.id && $(active.id)) $(active.id).focus({preventScroll:true});
   if(active.dataset.task) document.querySelector("#rail [aria-pressed=true]")?.focus({preventScroll:true});
 }
+function selectPage(page){
+  state.page=page;
+  if(location.hash!=="#"+page) history.pushState(null,"","#"+page);
+  draw();
+}
 $("nav").onclick=e=>{
   const b=e.target.closest("button");
-  if(b){state.page=b.dataset.page;draw();}
+  if(b)selectPage(b.dataset.page);
 };
 $("main").onclick=e=>{
   const b=e.target.closest("button");
   if(!b)return;
+  if(b.dataset.step!==undefined){tour.step=Number(b.dataset.step);tour.cut=-1;draw();}
+  if(b.dataset.cut!==undefined){tour.cut=tour.cut===Number(b.dataset.cut)?-1:Number(b.dataset.cut);draw();}
+  if(b.id==="inspect-tour"){
+    state.task="07";state.pick=task().witnesses.indexOf(example);state.side=1;
+    selectPage("witnesses");
+    $("formula").open=true;$("proof").open=true;
+    $("proof").querySelector("summary").focus();
+  }
   if(b.dataset.task){focusTask(b.dataset.task);draw();}
   if(b.dataset.side){
     const views=task().witnesses[state.pick].views;
@@ -424,7 +515,13 @@ $("main").onchange=e=>{
 };
 window.addEventListener("resize",()=>{if($("chart"))$("chart").innerHTML=chart(curves());});
 focusTask(boundedIds.find(id=>data.tasks[id].witnesses.some(featured)) || ids.find(id=>data.tasks[id].witnesses.length) || ids[0]);
-draw();
+function route(){
+  const page=location.hash.slice(1);
+  state.page=Object.hasOwn(pages,page) && (page!=="walkthrough" || example)?page:"witnesses";
+  draw();
+}
+addEventListener("hashchange",route);
+route();
 </script>
 </body>
 </html>

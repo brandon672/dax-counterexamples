@@ -1,6 +1,12 @@
 # Run the lab
 
-[Import a model](#import-a-power-bi-model) · [中文上手指南](#中文上手指南) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [v3.0 paper (PDF)](https://brandon672.github.io/dax-counterexamples/context-search.pdf) · [v3.1.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.1.0) · 2026-12-24
+**v3.2.0** · [When a DAX Total Looks Plausible](semantic-audit.pdf) · [Step through a recorded failure](context-search.html#walkthrough) · [Model eligibility example](index.html#eligibility)
+
+Open the HTML files directly from your checkout. In the walkthrough, move from the first failure to the final ledger and inspect the five remaining deletion checks. This idle-store comparison reduces 15 sales to 2. The three-row example on the home page uses a different ledger and preserves a different failure at the grand total.
+
+[Import a model](#import-a-power-bi-model) · [中文上手指南](#中文上手指南) · [Online context lab](https://brandon672.github.io/dax-counterexamples/context-search.html) · [Three research reports](../studies/papers/README.md) · [v3.2.0 release](https://github.com/brandon672/dax-counterexamples/releases/tag/v3.2.0) · 2026-12-31
+
+To check the latest report from its archived observations, run `python studies/papers/semantic_audit.py --replay` from the source directory. This works in the extracted ZIP without Git or Power BI.
 
 [Studio](#audit-a-measure-on-your-own-schema) accepts a measure straight from the Power BI formula bar. If you're reviewing a colleague's check on a machine without Power BI, ask for the evidence ZIP and [replay it locally](#inspect-a-recorded-failure) to inspect the same results. You can also open a Power BI template, select a measure and decide which rules apply across stores, dates or both.
 
@@ -134,7 +140,15 @@ Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row b
 
 ## 中文上手指南
 
-想看看工具怎样找出总计里的错误，可以在项目根目录运行 `python lab.py studio`，打开终端显示的本机网址，进入 **Context Probe**。下载 v3.1.0 源码包后，解压就能看录制样例，也可以直接导入自己的模型，分别设置门店和日期上的检查规则。
+**先看两次不同的排错。** 在[三笔交易](index.html#witness)里试删一笔，弄清楚为什么有一家店没顾客，总计仍然算错。再打开[缩减回放](context-search.html#walkthrough)，看同一条公式在另一份账本上如何从 15 笔缩到 2 笔。加选一家没有交易的店，顾客数却变了。点到最后还能查看删掉任意一个剩余条件会发生什么。
+
+如果你想检查自己的模型，先用下方命令导出依赖报告。读到了公式不代表原模型的筛选路径也能重建。[工业计划模型](index.html#eligibility)就有多种合理的分组方式，工具无法代替业务人员决定测哪一组。遇到这种情形，先确认业务维度和关系。手动指定的新模型只能验证这组假设。
+
+```console
+python lab.py probe --from-model report.pbit --model-report runs/dependencies.json
+```
+
+下载 v3.2.0 源码包后，在解压出的项目根目录运行 `python lab.py studio`，打开终端显示的本机网址，进入 **Context Probe**。这里可以看录制样例，也可以导入自己的模型，分别设置门店和日期上的检查规则。要离线复核最新研究报告，运行 `python studies/papers/semantic_audit.py --replay`。
 
 **先看一次实测。** 即使电脑没装 Power BI，也能点 **Preview recorded run**，对照客服计费案例中的 A 组、B 组和两组合计。两组分别报了 37 分钟和 27 分钟，合计应为 64 分钟，公式却给出了 33⅔ 分钟。展开 **1-minimal certificate**，可以逐项查看为什么不能再删一行记录或一个筛选项。这里回放的是随项目保存的样例，编辑器里的公式不会被执行或覆盖。
 
@@ -145,6 +159,14 @@ Only built-in tasks 01, 03, 04 and 07 support bounded checks. To try a one-row b
 模型导入和静态检查只需 Python 3.11 或更高版本。要用 **Run native search** 试算自己的公式，电脑还需要 64 位 Windows、Windows PowerShell 和 Power BI Desktop。想在命令行中提取公式，参见[模型导入示例](#import-a-power-bi-model)。同事发来的证据包也能[离线复核](#inspect-a-recorded-failure)，把命令中 `--replay-custom` 后面的样例路径换成收到的 ZIP 文件路径即可。
 
 ## Replay the research
+
+For the [new technical report](semantic-audit.pdf), run the [six offline checks](../studies/papers/README.md#when-a-dax-total-looks-plausible). To inspect a single grouped result without installing Tabular, run the command below and open `runs/subtotal.html`. Compare the scope flags, visible rows and outputs, then expand the single-deletion checks.
+
+```console
+python lab.py probe --replay-custom studies/context-generalization/matrix/subtotal.zip --html runs/subtotal.html
+```
+
+In **Matrix comparisons**, enable grouping equality only if the same effective population should have the same value across views. For intentionally level-dependent ranks or shares, leave it off. A quiet run also deserves a check of the qualifying input counts. Constant output can be correct when the declared domain excludes every qualifying status.
 
 | Command | What you get |
 |---|---|
